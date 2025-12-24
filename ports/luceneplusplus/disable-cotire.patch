@@ -1,0 +1,51 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7ce313c..3dc8e76 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -32,8 +32,6 @@ set(LIB_DESTINATION
+ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+ include(options.cmake)
+ 
+-# pre-compiled headers support
+-include(cotire)
+ 
+ # if setup using the Toolchain-llvm.cmake file, then use llvm...
+ if(ENABLE_LLVM)
+diff --git a/src/contrib/CMakeLists.txt b/src/contrib/CMakeLists.txt
+index 7252b73..5332563 100644
+--- a/src/contrib/CMakeLists.txt
++++ b/src/contrib/CMakeLists.txt
+@@ -83,13 +83,10 @@ target_compile_options(lucene++-contrib PRIVATE -DLPP_BUILDING_LIB)
+ 
+ set_target_properties(lucene++-contrib
+   PROPERTIES
+-    COTIRE_CXX_PREFIX_HEADER_INIT "include/ContribInc.h"
+     CXX_VISIBILITY_PRESET hidden
+     VISIBILITY_INLINES_HIDDEN 1
+     VERSION ${lucene++_VERSION}
+     SOVERSION ${lucene++_SOVERSION})
+-    
+-cotire(lucene++-contrib)
+ 
+ install(TARGETS lucene++-contrib
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index 657de54..bee72d5 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -72,15 +72,11 @@ target_compile_options(lucene++ PRIVATE -DLPP_BUILDING_LIB)
+ 
+ set_target_properties(lucene++
+   PROPERTIES
+-    COTIRE_CXX_PREFIX_HEADER_INIT "include/LuceneInc.h"
+     CXX_VISIBILITY_PRESET hidden
+     VISIBILITY_INLINES_HIDDEN 1
+     VERSION ${lucene++_VERSION}
+     SOVERSION ${lucene++_SOVERSION})
+ 
+-cotire(lucene++)
+-
+-
+ install(TARGETS lucene++
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   COMPONENT runtime)
