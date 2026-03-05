@@ -142,8 +142,9 @@ if (MDL_ENABLE_VULKAN_EXAMPLES)
     vcpkg_copy_tools(
         TOOL_NAMES df_vulkan
         SEARCH_DIR "${CURRENT_PACKAGES_DIR}/examples/mdl_sdk/df_vulkan"
-        AUTO_CLEAN
     )
+    file(REMOVE
+        "${CURRENT_PACKAGES_DIR}/examples/mdl_sdk/df_vulkan/df_vulkan${VCPKG_TARGET_EXECUTABLE_SUFFIX}")
     # Install df_vulkan shaders into share/mdl-sdk/examples/mdl_sdk/df_vulkan
     file(COPY
         "${CURRENT_PACKAGES_DIR}/examples/mdl_sdk/df_vulkan"
