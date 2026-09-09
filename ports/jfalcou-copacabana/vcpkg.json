@@ -1,6 +1,6 @@
 {
   "name": "jfalcou-copacabana",
-  "version": "7",
+  "version": "8",
   "description": "CMake package tools for building, testing, documenting and packaging C++ libraries",
   "homepage": "https://github.com/jfalcou/copacabana",
   "license": "BSL-1.0"
