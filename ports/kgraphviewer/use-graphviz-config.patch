@@ -1,0 +1,20 @@
+diff --git a/cmake/FindGraphviz.cmake b/cmake/FindGraphviz.cmake
+index 4f25aa5..b171f70 100644
+--- a/cmake/FindGraphviz.cmake
++++ b/cmake/FindGraphviz.cmake
+@@ -79,7 +79,14 @@ find_package_handle_standard_args(Graphviz
+     REQUIRED_VARS Graphviz_LIBRARIES Graphviz_INCLUDE_DIRECTORIES
+     VERSION_VAR   Graphviz_VERSION)
+ 
+-if(Graphviz_FOUND AND NOT TARGET Graphviz::Graphviz)
++find_package(graphviz CONFIG QUIET)
++if(Graphviz_FOUND AND NOT TARGET Graphviz::Graphviz AND TARGET graphviz::gvc)
++    add_library(Graphviz::Graphviz INTERFACE IMPORTED)
++    set_target_properties(Graphviz::Graphviz PROPERTIES
++        INTERFACE_LINK_LIBRARIES "graphviz::gvc;graphviz::cgraph;graphviz::cdt;graphviz::pathplan"
++        INTERFACE_INCLUDE_DIRECTORIES "${Graphviz_INCLUDE_DIRECTORIES}"
++    )
++elseif(Graphviz_FOUND AND NOT TARGET Graphviz::Graphviz)
+     add_library(Graphviz::Graphviz UNKNOWN IMPORTED)
+     set_target_properties(Graphviz::Graphviz PROPERTIES
+         IMPORTED_LOCATION "${Graphviz_GVC_LIBRARY}" # randomly picked, should this be another one?
