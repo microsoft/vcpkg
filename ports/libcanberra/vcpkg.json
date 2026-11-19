@@ -8,6 +8,7 @@
   "supports": "!windows | mingw",
   "dependencies": [
     "gettext",
+    "libltdl",
     "libvorbis"
   ],
   "default-features": [
