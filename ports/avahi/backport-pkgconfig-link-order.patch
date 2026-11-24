@@ -1,0 +1,23 @@
+diff --git a/avahi-client.pc.in b/avahi-client.pc.in
+index da8bf57..d719f6d 100644
+--- a/avahi-client.pc.in
++++ b/avahi-client.pc.in
+@@ -6,6 +6,6 @@ includedir=${prefix}/include
+ Name: avahi-client
+ Description: Avahi Multicast DNS Responder (Client Support)
+ Version: @PACKAGE_VERSION@
+-Libs: -L${libdir} -lavahi-common -lavahi-client
++Libs: -L${libdir} -lavahi-client -lavahi-common
+ Cflags: -D_REENTRANT -I${includedir}
+ Requires.private: dbus-1
+diff --git a/avahi-core.pc.in b/avahi-core.pc.in
+index 52491b4..f2fa556 100644
+--- a/avahi-core.pc.in
++++ b/avahi-core.pc.in
+@@ -6,5 +6,5 @@ includedir=${prefix}/include
+ Name: avahi-core
+ Description: Avahi Multicast DNS Responder (Embeddable Stack)
+ Version: @PACKAGE_VERSION@
+-Libs: -L${libdir} -lavahi-common -lavahi-core
++Libs: -L${libdir} -lavahi-core -lavahi-common
+ Cflags: -D_REENTRANT -I${includedir}

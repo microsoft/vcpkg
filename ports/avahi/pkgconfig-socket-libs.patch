@@ -1,0 +1,55 @@
+diff --git a/Makefile.am b/Makefile.am
+index 54a0d65..8aae847 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -175,6 +175,7 @@ pkgconfigdir = $(libdir)/pkgconfig
+ 	    -e 's,@PTHREAD_LIBS\@,$(PTHREAD_LIBS),g' \
+ 	    -e 's,@DL_LIBS\@,$(DL_LIBS),g' \
+ 	    -e 's,@INTL_PC_LIBS\@,$(INTL_PC_LIBS),g' \
++	    -e 's,@SOCKET_LIBS\@,$(SOCKET_LIBS),g' \
+ 	    -e 's,@PACKAGE_VERSION\@,$(PACKAGE_VERSION),g' $< > $@
+ 
+ pkgconfig_DATA = avahi-core.pc
+diff --git a/avahi-client.pc.in b/avahi-client.pc.in
+index 345d4ba..d13b2bb 100644
+--- a/avahi-client.pc.in
++++ b/avahi-client.pc.in
+@@ -7,6 +7,6 @@ Name: avahi-client
+ Description: Avahi Multicast DNS Responder (Client Support)
+ Version: @PACKAGE_VERSION@
+ Libs: -L${libdir} -lavahi-client -lavahi-common
+-Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@ @DL_LIBS@ @INTL_PC_LIBS@
++Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@ @DL_LIBS@ @INTL_PC_LIBS@ @SOCKET_LIBS@
+ Cflags: -D_REENTRANT -I${includedir}
+ Requires.private: dbus-1
+diff --git a/avahi-core.pc.in b/avahi-core.pc.in
+index fa2ea6b..0c3d126 100644
+--- a/avahi-core.pc.in
++++ b/avahi-core.pc.in
+@@ -7,5 +7,5 @@ Name: avahi-core
+ Description: Avahi Multicast DNS Responder (Embeddable Stack)
+ Version: @PACKAGE_VERSION@
+ Libs: -L${libdir} -lavahi-core -lavahi-common
+-Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@ @INTL_PC_LIBS@
++Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@ @INTL_PC_LIBS@ @SOCKET_LIBS@
+ Cflags: -D_REENTRANT -I${includedir}
+diff --git a/configure.ac b/configure.ac
+index a1bd23d..dfd2b71 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -358,6 +358,15 @@ AC_HEADER_SYS_WAIT
+  # Solaris stuff
+  AC_SEARCH_LIBS([inet_ntop],[nsl])
+  AC_SEARCH_LIBS([recv],[socket])
++ # Socket libraries for static consumers (Libs.private in the .pc files)
++ SOCKET_LIBS=
++ for lib in "$ac_cv_search_recv" "$ac_cv_search_inet_ntop"; do
++     case $lib in
++         "none required"|no) ;;
++         *) SOCKET_LIBS="${SOCKET_LIBS:+$SOCKET_LIBS }$lib" ;;
++     esac
++ done
++ AC_SUBST(SOCKET_LIBS)
+  AC_CHECK_DECL([CMSG_SPACE],,CFLAGS="$CFLAGS -D_XOPEN_SOURCE=500 -D__EXTENSIONS__", [[#include <sys/socket.h>]])
+ 
+ # Checks for library functions.
