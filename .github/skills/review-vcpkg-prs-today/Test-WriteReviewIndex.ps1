@@ -27,6 +27,7 @@ foreach ($status in ($sticky + $clear)) {
         reviewedHeadSha = 'a' * 40
         ports = @()
         containers = @()
+        blockingRules = @('LAY-005', 'DEP-003', 'LAY-005')
     }
     [IO.File]::WriteAllText((Join-Path $prDir 'result.json'), ($result | ConvertTo-Json))
     $row = @{
@@ -86,6 +87,17 @@ if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^- `shared-port`: \(5h\) \
 }
 if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^### draft\n\n- \(2h\) \[#998\]\([^)]+\)\n- \(2h\) \[#997\]\([^)]+\)\n- \(<1h\) \[#913\]\(') {
     throw 'Drafts must sort oldest first by exact activity timestamp.'
+}
+
+$snapshot = [IO.File]::ReadAllText($indexPath) -split "`n"
+$number = 900
+foreach ($status in ($sticky + $clear)) {
+    ++$number
+    $statusEntry = @($snapshot | Where-Object { $_ -match "^- \([^)]+\) (?:✨ )?\[#$number\]\(" })[-1]
+    $hasRules = $statusEntry.EndsWith(' - blocking rules: `DEP-003`, `LAY-005`', [StringComparison]::Ordinal)
+    if ($hasRules -ne ($status -in $verdicts)) {
+        throw "Unexpected blocking rules display for ${status}: $statusEntry"
+    }
 }
 
 $number = 900
@@ -196,6 +208,19 @@ catch {
 }
 if (Test-Path -LiteralPath $marker) {
     throw 'Failed fix start left its new marker behind.'
+}
+
+[IO.File]::WriteAllText((Join-Path $reviews 'pr-901' 'result.json'), (@{
+    verdict = 'approve'
+    reviewedHeadSha = 'a' * 40
+    blockingRules = @('F2 (DEP-003)')
+} | ConvertTo-Json))
+try {
+    & $writer -ReviewsRoot $reviews -ResultsPath $resultsPath -DiscoveryDate '2026-01-01'
+    throw 'Expected invalid blockingRules failure.'
+}
+catch {
+    if ($_.Exception.Message -notmatch 'Invalid blockingRules array') { throw }
 }
 
 Write-Output "Passed index refresh tests: $root"
