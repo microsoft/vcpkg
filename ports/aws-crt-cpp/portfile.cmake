@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO awslabs/aws-crt-cpp
     REF "v${VERSION}"
-    SHA512 c45c9bbda8a3544b3b396d5226fb8bc41062d51bbb0eff6bca4d53fcbeffa12cdf37ad396a1a0b76153d6f3c0fdb425e063164ab5e0a6f0edcc525a0167d3edf
+    SHA512 d6f36b892f5b6f0d8c588c4f6e0a7cbf761db46a415b7245c30bed04f3761ee516428fd1db4fb8ffa8b662878106df5d4807749f992e7df3a46cebd1a653f026
 )
 
 string(COMPARE EQUAL "${VCPKG_CRT_LINKAGE}" "static" STATIC_CRT)

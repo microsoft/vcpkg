@@ -2,7 +2,7 @@ string(REGEX MATCH "^[0-9]+\\.[0-9]+" HWLOC_SHORT_VERSION "${VERSION}")
 vcpkg_download_distfile(ARCHIVE
     URLS "https://download.open-mpi.org/release/hwloc/v${HWLOC_SHORT_VERSION}/hwloc-${VERSION}.tar.bz2"
     FILENAME "hwloc-${VERSION}.tar.bz2"
-    SHA512 547a9ed3c6af399de9617fe675bd6d16db300cc98213d6c71b2f1b41dd4a1706c7f2cf0dd1feb0d9f8a546b1976740c7a959dca0c23a4f52eac0b25cc403d087
+    SHA512 05b1df51d792c6136744cba24119fe7f403b25825c4f5d1882cebb26da29f6b323905d5ed350cb91bec372ebd4b9d04b8858867419f0955fdda530c1626a67ed
 )
 
 vcpkg_extract_source_archive(
@@ -11,7 +11,6 @@ vcpkg_extract_source_archive(
     PATCHES
         fix_shared_win_build.patch
         stdout_fileno.patch
-        rename_ANDROID_define.patch
 )
 
 if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
