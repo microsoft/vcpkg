@@ -677,7 +677,7 @@
       "port-version": 0
     },
     "bddisasm": {
-      "baseline": "3.0.1",
+      "baseline": "3.1.2",
       "port-version": 0
     },
     "bde": {
@@ -1497,7 +1497,7 @@
       "port-version": 0
     },
     "bqlog": {
-      "baseline": "2.8.3",
+      "baseline": "2.8.4",
       "port-version": 0
     },
     "braft": {
@@ -2093,7 +2093,7 @@
       "port-version": 0
     },
     "cpp-httplib": {
-      "baseline": "0.67.0",
+      "baseline": "0.69.0",
       "port-version": 0
     },
     "cpp-ipc": {
@@ -3037,7 +3037,7 @@
       "port-version": 1
     },
     "fastdds": {
-      "baseline": "3.6.2",
+      "baseline": "3.6.3",
       "port-version": 0
     },
     "fastfeat": {
@@ -3199,6 +3199,10 @@
     "fltk": {
       "baseline": "1.3.11",
       "port-version": 1
+    },
+    "fluent-qt": {
+      "baseline": "1.12.4",
+      "port-version": 0
     },
     "fluidlite": {
       "baseline": "2023-04-18",
@@ -4309,7 +4313,7 @@
       "port-version": 1
     },
     "kalshi-cpp": {
-      "baseline": "0.9.6",
+      "baseline": "0.9.11",
       "port-version": 0
     },
     "kangaru": {
@@ -5177,7 +5181,7 @@
       "port-version": 0
     },
     "libffi": {
-      "baseline": "3.8.1",
+      "baseline": "3.8.2",
       "port-version": 0
     },
     "libfido2": {
@@ -5365,7 +5369,7 @@
       "port-version": 1
     },
     "libjuice": {
-      "baseline": "1.7.5",
+      "baseline": "1.7.6",
       "port-version": 0
     },
     "libjxl": {
@@ -6013,7 +6017,7 @@
       "port-version": 3
     },
     "libupnp": {
-      "baseline": "22.2.4",
+      "baseline": "22.2.5",
       "port-version": 0
     },
     "liburcu": {
@@ -7093,7 +7097,7 @@
       "port-version": 0
     },
     "mxml": {
-      "baseline": "4.0.6",
+      "baseline": "4.0.7",
       "port-version": 0
     },
     "mygui": {
@@ -7653,7 +7657,7 @@
       "port-version": 0
     },
     "openhtj2k": {
-      "baseline": "0.29.1",
+      "baseline": "0.30.0",
       "port-version": 0
     },
     "openigtlink": {
@@ -7701,7 +7705,7 @@
       "port-version": 15
     },
     "openpit": {
-      "baseline": "0.11.0",
+      "baseline": "0.12.0",
       "port-version": 0
     },
     "openscap": {
@@ -7949,7 +7953,7 @@
       "port-version": 1
     },
     "pdal-c": {
-      "baseline": "2.2.0",
+      "baseline": "2.2.3",
       "port-version": 0
     },
     "pdal-dimbuilder": {
@@ -8901,7 +8905,7 @@
       "port-version": 0
     },
     "rapidcsv": {
-      "baseline": "9.07",
+      "baseline": "9.09",
       "port-version": 0
     },
     "rapidfuzz-cpp": {
@@ -9465,7 +9469,7 @@
       "port-version": 0
     },
     "sentry-native": {
-      "baseline": "0.17.6",
+      "baseline": "0.17.7",
       "port-version": 0
     },
     "septag-dmon": {
@@ -9801,7 +9805,7 @@
       "port-version": 0
     },
     "soralog": {
-      "baseline": "0.4.0",
+      "baseline": "0.5.0",
       "port-version": 0
     },
     "sord": {
@@ -10874,7 +10878,7 @@
     },
     "vcpkg-boost": {
       "baseline": "2026-08-21",
-      "port-version": 0
+      "port-version": 1
     },
     "vcpkg-cmake": {
       "baseline": "2026-11-09",
