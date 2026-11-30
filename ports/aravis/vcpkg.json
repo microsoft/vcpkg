@@ -3,7 +3,7 @@
   "version": "0.8.37",
   "description": " A vision library for genicam based cameras.",
   "homepage": "https://github.com/AravisProject/aravis",
-  "license": "LGPL-2.0-or-later",
+  "license": "LGPL-2.1-or-later",
   "dependencies": [
     "glib",
     {
@@ -32,7 +32,8 @@
       ]
     },
     "packet-socket": {
-      "description": "Enable packet socket support"
+      "description": "Enable packet socket support",
+      "supports": "linux"
     },
     "usb": {
       "description": "Enable USB support",
