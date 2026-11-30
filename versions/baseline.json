@@ -3037,7 +3037,7 @@
       "port-version": 1
     },
     "fastdds": {
-      "baseline": "3.6.2",
+      "baseline": "3.6.3",
       "port-version": 0
     },
     "fastfeat": {
