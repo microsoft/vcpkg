@@ -9906,7 +9906,7 @@
     },
     "spookyhash": {
       "baseline": "2.0.0",
-      "port-version": 0
+      "port-version": 1
     },
     "spout2": {
       "baseline": "2.007.010",
