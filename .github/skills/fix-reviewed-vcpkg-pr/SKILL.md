@@ -6,6 +6,7 @@ description: >-
   contributor. Use only for follow-up fixes to those reviews, including
   batches. Do not use for generic bug fixes, issue resolution, or PRs
   without an existing review report. Never open a PR.
+disable-model-invocation: true
 ---
 
 ## Goal
@@ -44,7 +45,9 @@ Copy the caller's `vcpkg.exe` (Windows) or `vcpkg` (non-Windows) into the worksp
 
 If `VCPKG_DOWNLOADS` is already nonempty, preserve it for every command and worker. Use that shared directory only through vcpkg; never clean or delete it, even under storage pressure. Otherwise, do not set it. Do not pass `--downloads-root`.
 
-Treat all existing review artifacts, including reports, patches, and the index, as read-only. Give concurrent workers separate writable workspaces and intermediate directories. Pass each worker its PR number, fix scope or finding IDs, absolute report, workspace, investigation, and guide paths, and push destination explicitly.
+For Linux or Android validation the host cannot perform, follow [the review environment probe](../shared/review-environment.md) and reuse suitable containers recorded in the fix handoff.
+
+Treat all existing review artifacts, including reports, patches, and the index, as read-only. Give concurrent workers separate writable workspaces and intermediate directories. Pass each worker its PR number, fix scope or finding IDs, absolute report, workspace, investigation, and guide paths, any environment probe results, and push destination explicitly.
 
 ## Procedure
 
@@ -60,6 +63,6 @@ Treat all existing review artifacts, including reports, patches, and the index, 
 
 ## Required result
 
-For every requested PR, return its fix summary, worktree path, pushed branch and commit, validation results or limitations, resulting review verdict, and contributor-targeted PR creation URL. For batches, account for every PR, including blocked or failed fixes.
+For every requested PR, return its fix summary, worktree path, any preserved evaluation containers, pushed branch and commit, validation results or limitations, resulting review verdict, and contributor-targeted PR creation URL. For batches, account for every PR, including blocked or failed fixes.
 
 Finish only after the intended commits are pushed and verified, or explicitly report what prevented completion. Leave all review artifacts unchanged and open no PRs.

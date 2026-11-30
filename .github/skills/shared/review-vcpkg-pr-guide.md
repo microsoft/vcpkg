@@ -26,7 +26,7 @@ Use verdict `approve`, `approve-with-notes`, `request-changes`, or `unknown`.
 Record the following in every report; link to sections of this report rather than duplicating evidence:
 
 - **Revision:** PR URL, contributor repository and branch, reviewed head SHA, target branch and comparison SHA, and affected ports.
-- **Workspace:** Absolute worktree and investigation paths, actual checked-out SHA, and any review-created commits or uncommitted changes. Identify retained sources, builds, installs, examples, and patches; distinguish the original PR from experimental fixes.
+- **Workspace:** Absolute worktree and investigation paths, actual checked-out SHA, and any review-created commits or uncommitted changes. Identify retained sources, builds, installs, examples, patches, and any preserved evaluation containers with their images; distinguish the original PR from experimental fixes.
 - **Findings:** Give each issue a stable identifier such as `F1`. Record blocking/non-blocking status, introduced/pre-existing/unknown classification, evidence, required outcome, and any agreed scope exclusions. Distinguish confirmed causes from hypotheses and optional implementation suggestions.
 - **Validation:** Record exact commands and working directories, triplets, features, configurations, relevant toolchain versions and non-secret settings, expected versus observed results, and what was not tested. Include decisive error excerpts or CI permalinks, not just local log paths. For custom reproducers, include the minimal source/build recipe or exact reconstruction instructions so missing local artifacts do not require rediscovering the issue.
 - **Next steps:** Map remaining fixes and validation to finding IDs. Identify existing patch files and their validation status, unsuccessful approaches worth avoiding, and unresolved questions.
@@ -100,6 +100,8 @@ For `approve-with-notes` or `request-changes`, have a `general-purpose` subagent
 # Constraints
 
 Use web and repository tooling as needed. In the report, prefer concrete evidence and cite relevant files, checklist items, commands, and build or integration results.
+
+For Linux or Android validation the host cannot perform, follow [the review environment probe](review-environment.md).
 
 Keep intermediate files, logs, manually downloaded archives, raw API responses, builds, and examples in `investigation-root`. Mention created examples and supporting-file paths in the report's evidence, never in Contributor Feedback.
 
