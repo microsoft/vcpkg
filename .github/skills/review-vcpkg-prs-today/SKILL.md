@@ -38,6 +38,7 @@ Fetch the current state of each PR in the existing index, with a report under `r
 
 - **Merged or closed:** read its report's `## Fix handoff` first if present, then remove its report directory, index entry, worktree (`git worktree remove`), `pr-<NUMBER>-artifacts` directory, `pr-<NUMBER>-fix-artifacts` directory under `<caller-root>/.worktrees`, preserved containers, review-owned refs, and local `pr-<NUMBER>-*` fix branches.
 - **Converted to draft:** retain all artifacts and list it as `draft`.
+- **Approved with auto-complete enabled:** check GitHub's live review decision, auto-merge request, mergeability, and check summary (for example, `gh pr view --json reviewDecision,autoMergeRequest,mergeStateStatus,statusCheckRollup`). If approved and awaiting automatic merge with no known blocker, retain artifacts and list it as `auto-complete`; skip another review unless `full` was given. If auto-complete is blocked by failed checks, conflicts, or another unmet requirement, surface the reason under the applicable review status and investigate as needed. Pending CI alone is not a blocker. Reclassify on every refresh; a report's `approve` verdict alone does not establish GitHub approval.
 - **Open and a candidate:** Re-review it if it has no complete report, previously failed, or `full` was given. Otherwise compare its current head with the report's reviewed head SHA by diffing each against its merge base with the target branch. If the reviewed SHA cannot be fetched, treat the changes as different. Reuse the report and its verdict only if the PR's own changes are equivalent for review purposes and changes on the target branch do not materially affect its findings or validation. A target-branch advance alone is not a reason to re-review. Otherwise re-review anew: remove its old report, artifacts directory, and preserved containers; detach its worktree at the new head as below; and preserve fix branches.
 - **Open but no longer a candidate:** keep it unchanged.
 
@@ -55,7 +56,7 @@ Never remove `VCPKG_DOWNLOADS`, unrelated worktrees, or containers not recorded 
 `index.md` must include:
 
 1. Coverage summary, including how many PRs were reviewed, pending, skipped, or failed.
-2. PRs grouped by status, sorted in ascending PR number order, with relative links to their reports: the shared guide's verdicts `approve`, `approve-with-notes`, `request-changes`, and `unknown`, plus `pending`, `draft` (artifacts retained), `skipped` (with a reason), `failed` (with short reason), and `retained` for open PRs outside the current candidate search (include their prior verdict).
+2. PRs grouped by status, sorted in ascending PR number order, with relative links to their reports when available: the shared guide's verdicts `approve`, `approve-with-notes`, `request-changes`, and `unknown`, plus `auto-complete` (approved and awaiting automatic merge), `pending`, `draft` (artifacts retained), `skipped` (with a reason), `failed` (with short reason), and `retained` for open PRs outside the current candidate search (include their prior verdict).
 3. Competing PRs grouped only by the specific modified ports they share.
 4. PRs with no touched `ports/<portname>/` entries.
 
