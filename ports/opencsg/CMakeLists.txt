@@ -1,8 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 project(opencsg)
 
-find_package(OpenGL REQUIRED)
-
 set(HEADERS
   include/opencsg.h
 )
@@ -29,7 +27,7 @@ set(SRCS
 add_library(opencsg ${SRCS} ${HEADERS})
 
 target_include_directories(opencsg PRIVATE src src/glad/include include RenderTexture ".")
-target_link_libraries(opencsg PRIVATE OpenGL::GL)
+target_link_libraries(opencsg PRIVATE ${CMAKE_DL_LIBS})
 
 install(
   TARGETS opencsg

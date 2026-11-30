@@ -6,7 +6,6 @@
   "homepage": "https://github.com/floriankirsch/OpenCSG",
   "license": "GPL-2.0-or-later AND (WTFPL OR CC0-1.0) AND Apache-2.0 AND MIT",
   "dependencies": [
-    "opengl",
     {
       "name": "vcpkg-cmake",
       "host": true
