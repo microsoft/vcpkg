@@ -1,11 +1,8 @@
-# soralog.dll has no code of its own: it only links the other soralog libraries
-set(VCPKG_POLICY_DLLS_WITHOUT_EXPORTS enabled)
-
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO xDimon/soralog
-    REF "v${VERSION}"
-    SHA512 d094173937235cd2f8df891cef72b9da871a9197ac54d79dd68820ed158255f0258aa88dc424c1c1c46151311867b66075a113993e6d7478c940ed2a6c09b6c1
+    REF 68d5f6b8c2fc2c5ee47fa07196097e570f21a229
+    SHA512 e7b49d715f1d1720bcd647ec6e0dfbcdae1de77a1baf4a5c2535e12e404469f3bf55533e0959562f73f37e7ba944a4ed57d4fa4c56562617c45448e46c4ae561
     HEAD_REF master
 )
 
