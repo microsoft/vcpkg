@@ -3,7 +3,7 @@
   "version": "1.8.8",
   "description": "BLAKE3 cryptographic hash function.",
   "homepage": "https://github.com/BLAKE3-team/BLAKE3",
-  "license": "CC0-1.0 OR Apache-2.0",
+  "license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
   "dependencies": [
     {
       "name": "vcpkg-cmake",
