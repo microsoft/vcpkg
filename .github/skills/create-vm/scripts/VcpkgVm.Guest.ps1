@@ -76,7 +76,7 @@ switch ($Step) {
         Invoke-Logged 'git config --system core.longpaths true'
         # Git Credential Manager must not open a sign-in prompt in the VM; git uses only tokens from Set-Tokens.ps1.
         Invoke-Logged 'git config --system credential.interactive false'
-        Invoke-Logged "git clone --branch $Branch $RepoUrl C:\vcpkg"
+        Invoke-Logged "git clone --branch `"$Branch`" -- `"$RepoUrl`" C:\vcpkg"
         Invoke-Logged 'C:\vcpkg\bootstrap-vcpkg.bat -disableMetrics'
 
         Write-GuestStep "Running provision-entire-image.ps1 (output in $log)"

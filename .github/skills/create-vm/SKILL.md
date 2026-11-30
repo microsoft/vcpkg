@@ -63,6 +63,8 @@ Write string values in single quotes and double any `'` in them. `Start-Elevated
 
 ## Using the VM
 
+The VM uses "Default Switch", which is NAT through the host: code in the VM can reach the host and every network the host reaches.
+
 1. On the host, create the tokens you need. Each one is optional: open its link and click "Generate token".
    - [gh token](https://github.com/settings/personal-access-tokens/new?name=vcpkg-vm-gh)
    - [Copilot token](https://github.com/settings/personal-access-tokens/new?name=vcpkg-vm-copilot&user_copilot_requests=read)
