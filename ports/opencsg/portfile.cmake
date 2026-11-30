@@ -28,4 +28,5 @@ vcpkg_install_copyright(
         "${SOURCE_PATH}/doc/license/gpl-3.0.txt"
         "${SOURCE_PATH}/src/glad/include/glad/gl.h"
         "${SOURCE_PATH}/src/glad/include/KHR/khrplatform.h"
+        "${CMAKE_CURRENT_LIST_DIR}/LICENSES/Apache-2.0.txt"
 )
