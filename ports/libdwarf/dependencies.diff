@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 133523b4..0c754c6d 100644
+index e7f2091..6c57d61 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -188,7 +188,7 @@ if (ENABLE_DECOMPRESSION)
+@@ -214,11 +214,16 @@ if (ENABLE_DECOMPRESSION)
    #message(STATUS "In ENABLE_DECOMPRESSION setup: TRUE")
    # Zlib and ZSTD need to be found otherwise disable it
    if(NOT TARGET ZLIB::ZLIB)
@@ -11,7 +11,16 @@ index 133523b4..0c754c6d 100644
    else()
      # Presumably in this case, the target has been found externally but set this flag just in case
      set(ZLIB_FOUND TRUE)
-@@ -203,7 +203,7 @@ if (ENABLE_DECOMPRESSION)
+   endif()
++  # zlib's CMake config exports ZLIB::ZLIBSTATIC for static builds instead of ZLIB::ZLIB.
++  if(NOT TARGET ZLIB::ZLIB AND TARGET ZLIB::ZLIBSTATIC)
++    add_library(ZLIB::ZLIB INTERFACE IMPORTED)
++    set_target_properties(ZLIB::ZLIB PROPERTIES INTERFACE_LINK_LIBRARIES ZLIB::ZLIBSTATIC)
++  endif()
+   # This feels excessive, however perhaps better safe than sorry
+   if(
+     NOT (
+@@ -229,7 +234,7 @@ if (ENABLE_DECOMPRESSION)
        TARGET ZSTD::ZSTD
      )
    )
@@ -21,11 +30,18 @@ index 133523b4..0c754c6d 100644
      # Presumably in this case, the target has been found externally but set this flag just in case
      set(zstd_FOUND TRUE)
 diff --git a/src/lib/libdwarf/cmake/libdwarfConfig.cmake.in b/src/lib/libdwarf/cmake/libdwarfConfig.cmake.in
-index 567bcf3..888b801 100644
+index 567bcf3..8ca842f 100644
 --- a/src/lib/libdwarf/cmake/libdwarfConfig.cmake.in
 +++ b/src/lib/libdwarf/cmake/libdwarfConfig.cmake.in
-@@ -7,7 +7,7 @@ if(LIBDWARF_BUILT_WITH_ZLIB_AND_ZSTD)
+@@ -5,9 +5,14 @@ set(LIBDWARF_BUILT_WITH_ZLIB_AND_ZSTD "@BUILT_WITH_ZLIB_AND_ZSTD@")
+ 
+ if(LIBDWARF_BUILT_WITH_ZLIB_AND_ZSTD)
    find_dependency(ZLIB)
++  # zlib's CMake config exports ZLIB::ZLIBSTATIC for static builds instead of ZLIB::ZLIB.
++  if(NOT TARGET ZLIB::ZLIB AND TARGET ZLIB::ZLIBSTATIC)
++    add_library(ZLIB::ZLIB INTERFACE IMPORTED)
++    set_target_properties(ZLIB::ZLIB PROPERTIES INTERFACE_LINK_LIBRARIES ZLIB::ZLIBSTATIC)
++  endif()
    set(CMAKE_MODULE_PATH_OLD "${CMAKE_MODULE_PATH}")
    set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_LIST_DIR}")
 -  find_dependency(zstd)
