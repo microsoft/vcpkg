@@ -3,8 +3,8 @@ vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO axisvela/praxo-core
-    REF cbeade3c91d9035174350ec95560efffb661708c
-    SHA512 95e2b45ea999ff10302b04cc471291c890fb865984d62bffd17896ba6df094028757bf119aabfd158b9816c131cbcd120a0ef9c70a776802d77a655667456141
+    REF e30af3a2e0b36805997b3eb7120d7d7793ffa9af
+    SHA512 33ef9d89bb45751fc39862704a3de46b65b25b7cc52b184d3623eb79ed74d0bdf0356c4bab918238fd2a5de7b350061971558503bc57677e8599c593e936544a
     HEAD_REF main
 )
 
@@ -20,3 +20,4 @@ vcpkg_cmake_config_fixup(
 )
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+
