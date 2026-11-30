@@ -9417,7 +9417,7 @@
       "port-version": 0
     },
     "sdl3-image": {
-      "baseline": "3.4.8",
+      "baseline": "3.4.10",
       "port-version": 0
     },
     "sdl3-mixer": {
