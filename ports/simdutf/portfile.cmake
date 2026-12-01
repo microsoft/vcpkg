@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO simdutf/simdutf
     REF "v${VERSION}"
-    SHA512 47513afa7c4a3fa4ccef14a040143dda03d63c9dd2232df06663993972fd5d2747c16f33c05bdbb567adf1cf94fa626ae5f3d08a6f4ffc1bcf76ebbcf06b0409
+    SHA512 b0e57df01ea1801eea0c33b3fd989fed5784173f572aab98b42738a64056bcf02823ed4fa6c2076c2c0ce4881b3a0b4a47923b77caadd8b934a9904cd29f6bca
     HEAD_REF master
     PATCHES
         bindir.patch
