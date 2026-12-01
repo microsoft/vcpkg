@@ -3,7 +3,7 @@
   "version": "1.6.12",
   "description": "Low-latency audio/video router and processor. This port only builds the client library, not the server.",
   "homepage": "https://pipewire.org",
-  "license": "MIT",
+  "license": "MIT AND LicenseRef-FFTPACK-2004",
   "supports": "linux",
   "dependencies": [
     "glib",

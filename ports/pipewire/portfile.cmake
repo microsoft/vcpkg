@@ -1,3 +1,5 @@
+vcpkg_check_linkage(ONLY_DYNAMIC_LIBRARY)
+
 vcpkg_from_gitlab(
     GITLAB_URL https://gitlab.freedesktop.org
     OUT_SOURCE_PATH SOURCE_PATH
@@ -26,11 +28,13 @@ vcpkg_configure_meson(
         -Dbluez5=disabled
         -Dcontrol=disabled
         -Ddbus=disabled
+        -Debur128=disabled
         -Ddocs=disabled
         -Decho-cancel-webrtc=disabled
         -Devl=disabled
         -Dexamples=disabled
         -Dffmpeg=disabled
+        -Dfftw=disabled
         -Dgstreamer-device-provider=disabled
         -Dgstreamer=disabled
         -Dinstalled_tests=disabled
@@ -39,10 +43,14 @@ vcpkg_configure_meson(
         -Dlegacy-rtkit=false
         -Dlibcamera=disabled
         -Dlibcanberra=disabled
+        -Dlibmysofa=disabled
         -Dlibpulse=disabled
+        -Dlibsystemd=disabled
         -Dlibusb=disabled
+        -Dlogind=disabled
         -Dlv2=disabled
         -Dman=disabled
+        -Donnxruntime=disabled
         -Dopus=disabled
         -Dpipewire-alsa=disabled
         -Dpipewire-jack=disabled
@@ -76,12 +84,15 @@ vcpkg_install_meson()
 vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
-
-if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
-    file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/bin" "${CURRENT_PACKAGES_DIR}/debug/bin")
-endif()
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/COPYING"
+    "${SOURCE_PATH}/spa/plugins/filter-graph/pffft.h"
+)
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/bin"
+    "${CURRENT_PACKAGES_DIR}/debug/bin"
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+)
 
 # remove absolute paths
 file(GLOB config_files "${CURRENT_PACKAGES_DIR}/share/${PORT}/*.conf")
