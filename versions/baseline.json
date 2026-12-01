@@ -7161,7 +7161,7 @@
       "port-version": 0
     },
     "nanopb": {
-      "baseline": "0.4.9.2",
+      "baseline": "0.4.9.3",
       "port-version": 0
     },
     "nanoprintf": {
