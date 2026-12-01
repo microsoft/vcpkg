@@ -149,11 +149,13 @@ function ConvertTo-LegacyWebProxyBypassList
 
 function New-BootstrapWebClient
 {
+    param([Parameter(Mandatory=$true)][uri]$RequestUri)
+
     $webClient = New-Object System.Net.WebClient
 
-    # Modern .NET reads HTTPS_PROXY and NO_PROXY through its default proxy.
-    # Windows PowerShell/.NET Framework does not, so keep the explicit bridge
-    # below for the bootstrap's legacy PowerShell entry point.
+    # Modern .NET selects HTTP_PROXY or HTTPS_PROXY by request scheme and reads
+    # NO_PROXY through its default proxy. Windows PowerShell/.NET Framework does
+    # not, so keep the explicit bridge below for the legacy PowerShell entry point.
     if ($PSVersionTable.PSVersion.Major -ge 6)
     {
         return $webClient
@@ -169,14 +171,28 @@ function New-BootstrapWebClient
         }
     }
 
-    if ([string]::IsNullOrEmpty($env:HTTPS_PROXY))
+    if ($RequestUri.Scheme -eq 'https')
+    {
+        $proxyEnvironmentVariable = 'HTTPS_PROXY'
+    }
+    elseif ($RequestUri.Scheme -eq 'http')
+    {
+        $proxyEnvironmentVariable = 'HTTP_PROXY'
+    }
+    else
+    {
+        return $webClient
+    }
+
+    $proxyAddress = [System.Environment]::GetEnvironmentVariable($proxyEnvironmentVariable)
+    if ([string]::IsNullOrEmpty($proxyAddress))
     {
         return $webClient
     }
 
     try
     {
-        $proxyAddress = $env:HTTPS_PROXY.Trim()
+        $proxyAddress = $proxyAddress.Trim()
         $proxyUri = $null
         $proxyUriIsValid = [System.Uri]::TryCreate($proxyAddress, [System.UriKind]::Absolute, [ref]$proxyUri)
         if (-Not $proxyUriIsValid -or $null -eq $proxyUri -or [string]::IsNullOrEmpty($proxyUri.Host))
@@ -186,7 +202,7 @@ function New-BootstrapWebClient
         }
         if (-Not $proxyUriIsValid -or $null -eq $proxyUri -or [string]::IsNullOrEmpty($proxyUri.Host))
         {
-            throw "The HTTPS_PROXY value is not a valid proxy URI."
+            throw "The $proxyEnvironmentVariable value is not a valid proxy URI."
         }
 
         $proxyUserInfo = $proxyUri.UserInfo
@@ -230,7 +246,7 @@ function New-BootstrapWebClient
     catch
     {
         # WebClient retains the Windows proxy configuration unless the environment proxy is usable.
-        Write-Warning "Could not configure HTTPS_PROXY; falling back to Windows proxy settings."
+        Write-Warning "Could not configure $proxyEnvironmentVariable; falling back to Windows proxy settings."
     }
 
     return $webClient
@@ -265,7 +281,7 @@ function Invoke-DownloadWithRetry
     {
         try
         {
-            $webClient = New-BootstrapWebClient
+            $webClient = New-BootstrapWebClient -RequestUri $Url
             try
             {
                 $webClient.DownloadFile($Url, $tempFile)
