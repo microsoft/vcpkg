@@ -19,14 +19,13 @@ Use verdict `approve`, `approve-with-notes`, `request-changes`, or `unknown`.
 1. Start with a brief `## Summary` containing the verdict and its justification.
 2. For `approve-with-notes` or `request-changes`, immediately follow with the concise `## Contributor Feedback` defined below.
 3. Follow with any findings, evidence, experiments, and detail needed. This thorough portion has no fixed template.
-4. Include the self-contained `## Fix handoff` defined below so a later session can act without chat history.
+4. Include the `## Fix handoff` defined below whenever there are findings, experimental local changes, preserved containers, or follow-up steps so a later session can act without chat history. Clean `approve` reports with none of these may omit `## Fix handoff` once all revision and workspace metadata is recorded in `result.json`.
 
 ### Fix handoff
 
-Record the following in every report; link to sections of this report rather than duplicating evidence:
+Revision and workspace inventory (contributor repo/branch, reviewed head SHA, target branch, comparison SHA, affected ports, worktree/artifacts paths, and preserved containers) belong in `result.json`, not duplicated as prose here. Record only the narrative handoff items that apply; link to sections of this report rather than duplicating evidence:
 
-- **Revision:** PR URL, contributor repository and branch, reviewed head SHA, target branch and comparison SHA, and affected ports.
-- **Workspace:** Absolute worktree and investigation paths, actual checked-out SHA, and any review-created commits or uncommitted changes. Identify retained sources, builds, installs, examples, patches, and any preserved evaluation containers with their images; distinguish the original PR from experimental fixes.
+- **Workspace notes (when needed):** Only note review-created commits, experimental fixes, uncommitted changes, in-container paths for preserved containers, or non-obvious retained artifacts; distinguish the original PR from experimental fixes.
 - **Findings:** Give each issue a stable identifier such as `F1`. Record blocking/non-blocking status, introduced/pre-existing/unknown classification, evidence, required outcome, and any agreed scope exclusions. Distinguish confirmed causes from hypotheses and optional implementation suggestions.
 - **Validation:** Record exact commands and working directories, triplets, features, configurations, relevant toolchain versions and non-secret settings, expected versus observed results, and what was not tested. Include decisive error excerpts or CI permalinks, not just local log paths. For custom reproducers, include the minimal source/build recipe or exact reconstruction instructions so missing local artifacts do not require rediscovering the issue.
 - **Next steps:** Map remaining fixes and validation to finding IDs. Identify existing patch files and their validation status, unsuccessful approaches worth avoiding, and unresolved questions.
@@ -120,12 +119,35 @@ For Azure CI logs, prefer `.github/skills/shared/Get-VcpkgAzureFailureLogs.ps1`;
 # Output
 
 Write all and ONLY final deliverables in the supplied absolute `{{REPORT_DIR}}`, regardless of the current workspace:
-1. `report.md`: a thorough human-readable review with `## Fix handoff`.
+1. `report.md`: a thorough human-readable review (with `## Fix handoff` whenever there are findings, experimental changes, or follow-up steps).
+2. `result.json`: a JSON object recording the review verdict, revision metadata, and workspace/container inventory, matching `report.md`:
 
-Use exactly one of these verdict values: approve, approve-with-notes, request-changes, or unknown.
+```json
+{
+  "verdict": "approve-with-notes",
+  "reviewedHeadSha": "0123456789abcdef0123456789abcdef01234567",
+  "contributorRepo": "owner/vcpkg",
+  "contributorBranch": "branch-name",
+  "targetBranch": "master",
+  "comparisonSha": "fedcba9876543210fedcba9876543210fedcba98",
+  "ports": ["zlib"],
+  "worktreePath": "D:\\vpr\\pr-12345",
+  "artifactsPath": "D:\\vpr\\pr-12345-artifacts",
+  "containers": []
+}
+```
+
+Field rules:
+- `verdict`: exactly one of `approve`, `approve-with-notes`, `request-changes`, or `unknown`.
+- `reviewedHeadSha`: 40-character lowercase hex SHA of the reviewed PR head.
+- `contributorRepo`, `contributorBranch`: contributor repository (`owner/repo`) and branch name (`null` if unavailable, e.g. deleted fork).
+- `targetBranch`, `comparisonSha`: target branch name and 40-character lowercase hex merge-base/comparison SHA (`null` if unavailable).
+- `ports`: array of affected port names (`[]` if no port directories changed).
+- `worktreePath`, `artifactsPath`: absolute paths used for the review (`null` if none).
+- `containers`: array of preserved evaluation containers (`[]` if none), each `{ "name": "...", "image": "..." }`.
 
 # Stop rules
 
-Do not stop until `report.md` exists in `{{REPORT_DIR}}` and is complete.
+Do not stop until both `report.md` and `result.json` exist in `{{REPORT_DIR}}` and are complete.
 
 If a required claim cannot be proven or refuted after reasonable investigation, say so in the report and use unknown when the uncertainty prevents an approve or request-changes verdict.

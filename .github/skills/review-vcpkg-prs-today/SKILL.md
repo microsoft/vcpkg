@@ -21,22 +21,47 @@ disable-model-invocation: true
 1. Before changing directories, resolve `investigation-root`, `reviews/`, and `.github/skills/shared/review-vcpkg-pr-guide.md` against the caller's original directory to absolute paths. Keep the resolved reviews directory as `reviews-root`; never rebase it onto a worker's workspace. If any candidate may need Linux or Android validation the host cannot perform, the coordinator runs [the review environment probe](../shared/review-environment.md) once before launching workers.
 2. Discover candidates using GitHub search (`gh api` or the Search API), not the generic pulls list: `repo:microsoft/vcpkg is:pr is:open draft:false updated:>=<today minus 30 days>`. Prefer authentication via `gh` or `GITHUB_TOKEN` to avoid low unauthenticated limits.
 3. Fetch each candidate's changed files; identify ports from `ports/<portname>/`.
-4. Refresh any previous run as described below before reviewing, even if `index.md` is missing.
-5. Prepare isolated workspaces as below. Review every candidate that needs review independently with a `general-purpose` worker using its default high-capability model; do not override it with a fast or lightweight model. Require it to read the entire guide and follow every instruction. Group competition only in the index. Pass each worker:
+4. Refresh any previous review artifacts as described below, even if `index.md` is missing. Mark candidates that need review as `pending` and render the initial index, including on a first run.
+5. Prepare isolated workspaces as below. Review every candidate that needs review independently with a `general-purpose` worker using its default high-capability model; do not override it with a fast or lightweight model. Require it to read the entire guide and follow every instruction. Leave cross-PR competition grouping to the index formatter. Pass each worker:
    - PR number (`{{PR_NUMBER}}`).
    - Absolute worktree (`pr-{{PR_NUMBER}}` under `investigation-root`) and worker-local `investigation-root` (`pr-{{PR_NUMBER}}-artifacts` under `investigation-root`).
    - Absolute `{{REPORT_DIR}}` (`pr-{{PR_NUMBER}}` under `reviews-root`).
    - Absolute guide path.
    - The environment probe results, if the coordinator probed.
-6. As each review completes, verify the report has a valid verdict, any contributor feedback required by the guide, and a complete Fix handoff. Confirm the reviewed revision still matches the live PR or qualifies for reuse under the rules below. A report appearing on disk is not sufficient. Then update `index.md` with the result before waiting for another review. The coordinator is the sole index writer; workers must not write it. Keep the index accurate as results arrive, including pending, skipped, and failed PRs, and update it when a review is skipped or fails. After all reviews finish, reconcile the index against the final per-PR results and port-specific competition groups.
+6. As each review completes, verify `report.md` and `result.json` exist in `{{REPORT_DIR}}` and confirm the reviewed revision still matches the live PR or qualifies for reuse. Clear the PR's `pending` status in the coordinator snapshot (or mark it `failed` with a reason) and re-render `index.md` before waiting for another result, including when a review is skipped or fails. Reconcile the final results and render the index once more when all reviews finish. The coordinator is the sole index writer.
+
+## Rendering the index
+
+Resolve [Write-ReviewIndex.ps1](Write-ReviewIndex.ps1) to an absolute path (`$indexWriter`) before changing directories. Write a temporary live-state JSON snapshot under `investigation-root` as an array with one object per PR, omitting merged and closed PRs:
+
+```json
+[
+  { "number": 12345, "candidate": true, "ports": ["zlib"], "status": "pending" },
+  { "number": 12346, "candidate": true, "ports": ["curl"] }
+]
+```
+
+- `number`: positive integer PR number.
+- `candidate`: boolean indicating whether the PR is in the live candidate search. Must be `false` for `draft` and `retained` rows and `true` otherwise.
+- `ports`: array of changed port names; use `[]` if no port directories changed.
+- `status`: optional. Omit it (or set it to `null`) for reviewed candidates so the formatter reads `verdict` from `pr-<number>/result.json`. Otherwise supply `auto-complete`, `pending`, `draft`, `skipped`, `failed`, or `retained`.
+- `reason`: string required for `skipped` and `failed`; optional for `retained` (defaults to the verdict in `pr-<number>/result.json` when present). Omit routine verification notes.
+
+Coverage and competing-port groups are limited to candidates. Coverage counts `auto-complete` as skipped.
+
+In `pwsh`, pass the fixed `reviews-root`, the snapshot path, and the discovery date:
+
+```powershell
+& $indexWriter -ReviewsRoot $reviewsRoot -ResultsPath $resultsPath -DiscoveryDate $discoveryDate
+```
 
 ## Refreshing a previous run
 
-GitHub is authoritative for current PR state and revisions; each report's Fix handoff is authoritative for what was reviewed. Build `index.md` from those inputs and the current run's statuses. The coordinator may use a temporary table or snapshot under `investigation-root`, but later runs must be able to rebuild the index without it.
+GitHub is authoritative for current PR state and revisions; each PR's `result.json` is authoritative for what was reviewed and what workspace/container artifacts exist. Later runs must be able to rebuild the index without the previous run's snapshot.
 
 Fetch the current state of each PR in the existing index, with a report under `reviews-root`, or with identifiable review-owned worktrees, artifact directories, or refs. This includes artifacts left by a run interrupted before publishing its report or index entry.
 
-- **Merged or closed:** read its report's `## Fix handoff` first if present, then remove its report directory, index entry, worktree (`git worktree remove`), `pr-<NUMBER>-artifacts` directory, `pr-<NUMBER>-fix-artifacts` directory under `<caller-root>/.worktrees`, preserved containers, review-owned refs, and local `pr-<NUMBER>-*` fix branches.
+- **Merged or closed:** read its `result.json` first if present to identify its worktree, artifacts directory, and preserved containers, then remove its report directory, index entry, worktree (`git worktree remove`), `pr-<NUMBER>-artifacts` directory, `pr-<NUMBER>-fix-artifacts` directory under `<caller-root>/.worktrees`, preserved containers, review-owned refs, and local `pr-<NUMBER>-*` fix branches.
 - **Converted to draft:** retain all artifacts and list it as `draft`.
 - **Approved with auto-complete enabled:** check GitHub's live review decision, auto-merge request, mergeability, and check summary (for example, `gh pr view --json reviewDecision,autoMergeRequest,mergeStateStatus,statusCheckRollup`). If approved and awaiting automatic merge with no known blocker, retain artifacts and list it as `auto-complete`; skip another review unless `full` was given. If auto-complete is blocked by failed checks, conflicts, or another unmet requirement, surface the reason under the applicable review status and investigate as needed. Pending CI alone is not a blocker. Reclassify on every refresh; a report's `approve` verdict alone does not establish GitHub approval.
 - **Open and a candidate:** Re-review it if it has no complete report, previously failed, or `full` was given. Otherwise compare its current head with the report's reviewed head SHA by diffing each against its merge base with the target branch. If the reviewed SHA cannot be fetched, treat the changes as different. Reuse the report and its verdict only if the PR's own changes are equivalent for review purposes and changes on the target branch do not materially affect its findings or validation. A target-branch advance alone is not a reason to re-review. Otherwise re-review anew: remove its old report, artifacts directory, and preserved containers; detach its worktree at the new head as below; and preserve fix branches.
@@ -51,20 +76,11 @@ Never remove `VCPKG_DOWNLOADS`, unrelated worktrees, or containers not recorded 
 3. Use the caller's working tree only when exactly one worker is active and the user explicitly allows it.
 4. If `VCPKG_DOWNLOADS` is already nonempty, preserve it for all workers and review commands. Use that shared directory only through vcpkg; never clean or delete it. Otherwise, do not set it.
 
-## index.md content
-
-`index.md` must include:
-
-1. Coverage summary, including how many PRs were reviewed, pending, skipped, or failed.
-2. PRs grouped by status, sorted in ascending PR number order, with relative links to their reports when available: the shared guide's verdicts `approve`, `approve-with-notes`, `request-changes`, and `unknown`, plus `auto-complete` (approved and awaiting automatic merge), `pending`, `draft` (artifacts retained), `skipped` (with a reason), `failed` (with short reason), and `retained` for open PRs outside the current candidate search (include their prior verdict).
-3. Competing PRs grouped only by the specific modified ports they share.
-4. PRs with no touched `ports/<portname>/` entries.
-
 ## Required output layout
 
 Write only final deliverables under the fixed `reviews-root`, not under `investigation-root`:
 
 1. `index.md` at `reviews-root`.
-2. `report.md` in each worker's `{{REPORT_DIR}}`, including the guide's self-contained `## Fix handoff` for use without this session's chat history.
+2. `report.md` and `result.json` in each worker's `{{REPORT_DIR}}`, following the shared guide's output schema.
 
-Do not stop until the index and every reviewed PR's report exist at these absolute destinations and are complete.
+Do not stop until the index and every reviewed PR's report and `result.json` exist at these absolute destinations and are complete.

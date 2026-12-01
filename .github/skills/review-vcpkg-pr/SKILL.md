@@ -30,6 +30,7 @@ If `VCPKG_DOWNLOADS` is already nonempty, preserve it for all review commands an
 
 Write only final deliverables in `{{REPORT_DIR}}`, not under `investigation-root`. The shared guide defines their contents:
 
-1. `report.md`, including the guide's self-contained `## Fix handoff` for use without this session's chat history.
+1. `report.md`, including `## Fix handoff` when there are findings, experimental changes, or follow-up steps.
+2. `result.json`, recording the verdict, revision metadata, and workspace/container inventory.
 
-Do not stop until `report.md` exists in `{{REPORT_DIR}}` and is complete.
+Do not stop until both `report.md` and `result.json` exist in `{{REPORT_DIR}}` and are complete.
