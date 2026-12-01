@@ -4,7 +4,7 @@
   "description": "A set of libraries and drivers for fast packet processing",
   "homepage": "https://www.dpdk.org",
   "documentation": "https://doc.dpdk.org/guides/",
-  "license": "BSD-3-Clause",
+  "license": "BSD-3-Clause AND MIT AND BSD-2-Clause AND ISC",
   "supports": "freebsd | linux | (windows & x64)",
   "dependencies": [
     {
@@ -25,6 +25,13 @@
     }
   ],
   "features": {
+    "bpf-elf": {
+      "description": "Load BPF programs from ELF files",
+      "supports": "linux",
+      "dependencies": [
+        "elfutils"
+      ]
+    },
     "docs": {
       "description": "Build and install docs"
     },

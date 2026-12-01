@@ -56,6 +56,7 @@ vcpkg_from_github(
       0004-stop-building-apps.patch
       0005-no-absolute-driver-path.patch
       0006-rename-sched.h.patch
+      0007-control-bpf-elf.patch
 )
 
 macro(append_bool_option feature_name option_name)
@@ -71,6 +72,11 @@ set(DPDK_OPTIONS_RELEASE "")
 append_bool_option("docs" "enable_docs")
 append_bool_option("tests" "tests")
 append_bool_option("trace" "enable_trace_fp")
+if("bpf-elf" IN_LIST FEATURES)
+  list(APPEND DPDK_OPTIONS "-Dbpf_elf=enabled")
+else()
+  list(APPEND DPDK_OPTIONS "-Dbpf_elf=disabled")
+endif()
 
 set(PYTHON_PACKAGES "")
 if(VCPKG_TARGET_IS_WINDOWS)
@@ -144,7 +150,17 @@ vcpkg_configure_meson(SOURCE_PATH "${SOURCE_PATH}"
     "doxygen = ['${DOXYGEN}']"
 )
 vcpkg_install_meson()
-vcpkg_fixup_pkgconfig()
+
+if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
+  # Upstream's pkg-config modules use GNU compiler and linker flags.
+  file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib/pkgconfig")
+  if(NOT VCPKG_BUILD_TYPE)
+    file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig")
+  endif()
+else()
+  vcpkg_fixup_pkgconfig()
+  file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage-pkgconfig" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME usage)
+endif()
 
 file(GLOB scripts "${CURRENT_PACKAGES_DIR}/bin/*.py")
 file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/tools/${PORT}")
@@ -162,7 +178,27 @@ endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share" "${CURRENT_PACKAGES_DIR}/share/doc")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/license/README")
+set(license_files
+  "${SOURCE_PATH}/license/README"
+  "${SOURCE_PATH}/license/exceptions.txt"
+  "${SOURCE_PATH}/license/bsd-3-clause.txt"
+  "${SOURCE_PATH}/license/mit.txt"
+)
+if(VCPKG_TARGET_IS_WINDOWS)
+  list(APPEND license_files
+    "${SOURCE_PATH}/license/bsd-2-clause.txt"
+    "${SOURCE_PATH}/license/isc.txt"
+    "${SOURCE_PATH}/lib/eal/windows/getline.c"
+    "${SOURCE_PATH}/lib/eal/windows/getopt.c"
+    "${SOURCE_PATH}/lib/eal/windows/include/dirent.h"
+  )
+else()
+  list(APPEND license_files
+    "${SOURCE_PATH}/drivers/net/gve/base/gve_adminq.c"
+    "${SOURCE_PATH}/drivers/net/gve/base/gve_adminq.h"
+  )
+endif()
+vcpkg_install_copyright(FILE_LIST ${license_files})
 
 # Move dll driver to bin directory.
 file(GLOB PMD_DIRS "${CURRENT_PACKAGES_DIR}/lib/dpdk/pmds-*")
@@ -186,16 +222,4 @@ if(NOT VCPKG_BUILD_TYPE)
       file(REMOVE ${DLLS})
     endif()
   endforeach()
-endif()
-
-# pkg_check_modules doesn't support -l:lib syntax
-# https://gitlab.kitware.com/cmake/cmake/-/issues/27452
-if (VCPKG_TARGET_IS_WINDOWS)
-  set(PREFIX_LIB "")
-else()
-  set(PREFIX_LIB "lib")
-endif()
-vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/libdpdk.pc" "-l:lib" "-l${PREFIX_LIB}")
-if(NOT VCPKG_BUILD_TYPE)
-  vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/libdpdk.pc" "-l:lib" "-l${PREFIX_LIB}")
 endif()
