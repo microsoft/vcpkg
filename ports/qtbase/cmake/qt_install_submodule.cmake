@@ -202,11 +202,13 @@ function(qt_cmake_configure)
         list(APPEND _qarg_OPTIONS_MAYBE_UNUSED QT_ANDROID_API_USED_FOR_JAVA)
     endif()
 
-    # SBOM formats other than SPDX tag:value depend on Python packages found on the build machine.
-    # Keep them off by default; triplets can opt in via VCPKG_CMAKE_CONFIGURE_OPTIONS.
+    # SBOM steps other than writing the SPDX tag:value document (CycloneDX, SPDX JSON, SPDX verification)
+    # depend on Python packages found on the build machine. Keep them off by default; triplets can opt in
+    # via VCPKG_CMAKE_CONFIGURE_OPTIONS.
     list(APPEND _qarg_OPTIONS
         "-DQT_SBOM_GENERATE_CYDX_V1_6:BOOL=OFF"
         "-DQT_SBOM_GENERATE_SPDX_V2_JSON:BOOL=OFF"
+        "-DQT_SBOM_VERIFY_SPDX_V2:BOOL=OFF"
     )
 
     if(NOT PORT MATCHES "qtbase")
