@@ -185,7 +185,12 @@ function New-BootstrapWebClient
     }
 
     $proxyAddress = [System.Environment]::GetEnvironmentVariable($proxyEnvironmentVariable)
-    if ([string]::IsNullOrEmpty($proxyAddress))
+    if ([string]::IsNullOrWhiteSpace($proxyAddress))
+    {
+        $proxyEnvironmentVariable = 'ALL_PROXY'
+        $proxyAddress = [System.Environment]::GetEnvironmentVariable($proxyEnvironmentVariable)
+    }
+    if ([string]::IsNullOrWhiteSpace($proxyAddress))
     {
         return $webClient
     }
