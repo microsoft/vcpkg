@@ -45,5 +45,12 @@ find_dependency(Threads)]]
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE.txt"
+        "${SOURCE_PATH}/LICENSES/FASTLZ.txt"
+        "${SOURCE_PATH}/LICENSES/BITSHUFFLE.txt"
+        "${SOURCE_PATH}/LICENSES/ZLIB-NG.txt"
+        "${SOURCE_PATH}/blosc/win32/pthread.h"
+)
 
