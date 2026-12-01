@@ -51,5 +51,11 @@ Charis SIL from SIL.
 ]]
     FILE_LIST
         "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/source/fitz/bidi-imp.h"
+        "${SOURCE_PATH}/source/fitz/crypt-aes.c"
+        "${SOURCE_PATH}/source/fitz/crypt-arc4.c"
+        "${SOURCE_PATH}/source/fitz/crypt-md5.c"
+        "${SOURCE_PATH}/source/fitz/crypt-sha2.c"
+        "${SOURCE_PATH}/include/mupdf/ucdn.h"
         ${font_licenses}
 )

@@ -4,7 +4,7 @@
   "description": "A lightweight PDF, XPS, and E-book library",
   "homepage": "https://mupdf.com/core",
   "documentation": "https://mupdf.readthedocs.io/",
-  "license": "AGPL-3.0-or-later",
+  "license": "AGPL-3.0-or-later AND Apache-2.0 AND OFL-1.1 AND BSD-3-Clause AND ISC AND Unicode-3.0 AND LicenseRef-Kalle-Kaukonen AND LicenseRef-Public-Domain",
   "dependencies": [
     "freetype",
     "gumbo",
