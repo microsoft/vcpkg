@@ -47,7 +47,7 @@ vcpkg_from_github(
   OUT_SOURCE_PATH SOURCE_PATH
   REPO DPDK/dpdk
   REF "v${VERSION_REF}"
-  SHA512 6cedded34ea2b32db669dd0f038c97e303032a86b42e194e5681ca0af6e239e779b9de15ba67eb8a3599ee4fe36c873f3b8d29015ad9a2eea3c741161f7d9f96
+  SHA512 b083ef6977ca3444b6ebdc25ae0c810946232534004c3caac9cf5f3004b59b03cafd3a5f3cd8a8659ddb1bf05139e6a905f2b9d403d4a4058d3e251db332bff1
   HEAD_REF main
   PATCHES
       0001-enable-either-static-or-shared-build.patch
