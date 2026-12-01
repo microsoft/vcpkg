@@ -2,16 +2,15 @@
 # scivision/mumps is the CMake build system referenced by upstream; it downloads
 # the MUMPS sources itself, so vcpkg pre-downloads them and points FetchContent
 # at the extracted tree to keep the build offline and hash-verified.
-set(MUMPS_CMAKE_REF "v${VERSION}.0")
+set(MUMPS_CMAKE_REF "v${VERSION}.1")
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO scivision/mumps
     REF "${MUMPS_CMAKE_REF}"
-    SHA512 a6e2733972caeb06b46cafd46d36a6aad708cf978852a20dc1decb3b757f7b57662c2043e27c3a668919eaea0ac1d6ceb1889ee00a6ca4792388da1b9f4fc51f
+    SHA512 4339a36c559b5fb053fb52a8c8acdeedf5aa8adb1922a93513eeb99827d7389edb332eb0a82e41e05163d8fff4099a6d69135d2bfc2f3e1d58ad0c3c8f24e83b
     HEAD_REF main
     PATCHES
-        install-mpiseq-headers-in-subdir.patch
         use-vcpkg-lapack.patch
         export-fortran-runtime.patch
         link-blas-explicitly.patch
