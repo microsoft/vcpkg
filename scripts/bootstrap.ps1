@@ -432,16 +432,8 @@ function Invoke-DownloadWithRetry
         [Parameter(Mandatory=$true)][string]$OutFile
     )
 
-    # Prefer the named enum member when this .NET runtime provides it. Older
-    # .NET Framework versions can still accept TLS 1.2 through its numeric value.
-    if ([System.Enum]::IsDefined([System.Net.SecurityProtocolType], 'Tls12'))
-    {
-        $tls12Protocol = [System.Net.SecurityProtocolType]::Tls12
-    }
-    else
-    {
-        $tls12Protocol = [System.Net.SecurityProtocolType]3072
-    }
+    # Both supported PowerShell runtimes expose the named TLS 1.2 enum member.
+    $tls12Protocol = [System.Net.SecurityProtocolType]::Tls12
 
     $currentSecurityProtocols = [int][System.Net.ServicePointManager]::SecurityProtocol
     [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]($currentSecurityProtocols -bor [int]$tls12Protocol)
