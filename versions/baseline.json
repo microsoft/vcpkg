@@ -2645,7 +2645,7 @@
       "port-version": 0
     },
     "dmlc": {
-      "baseline": "2022-06-22",
+      "baseline": "2024-06-14",
       "port-version": 0
     },
     "docopt": {

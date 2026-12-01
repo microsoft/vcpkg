@@ -6,6 +6,7 @@
   "license": "Apache-2.0",
   "supports": "!uwp",
   "dependencies": [
+    "dmlc",
     {
       "name": "vcpkg-cmake",
       "host": true
