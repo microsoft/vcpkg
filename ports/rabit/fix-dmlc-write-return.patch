@@ -1,0 +1,37 @@
+diff --git a/include/rabit/internal/io.h b/include/rabit/internal/io.h
+index 1111111..2222222 100644
+--- a/include/rabit/internal/io.h
++++ b/include/rabit/internal/io.h
+@@ -35,12 +35,13 @@
+     curr_ptr_ += nread;
+     return nread;
+   }
+-  virtual void Write(const void *ptr, size_t size) {
+-    if (size == 0) return;
++  virtual size_t Write(const void *ptr, size_t size) {
++    if (size == 0) return 0;
+     utils::Assert(curr_ptr_ + size <=  buffer_size_,
+                   "write position exceed fixed buffer size");
+     std::memcpy(p_buffer_ + curr_ptr_, ptr, size);
+     curr_ptr_ += size;
++    return size;
+   }
+   virtual void Seek(size_t pos) {
+     curr_ptr_ = static_cast<size_t>(pos);
+@@ -77,13 +78,14 @@
+     curr_ptr_ += nread;
+     return nread;
+   }
+-  virtual void Write(const void *ptr, size_t size) {
+-    if (size == 0) return;
++  virtual size_t Write(const void *ptr, size_t size) {
++    if (size == 0) return 0;
+     if (curr_ptr_ + size > p_buffer_->length()) {
+       p_buffer_->resize(curr_ptr_+size);
+     }
+     std::memcpy(&(*p_buffer_)[0] + curr_ptr_, ptr, size);
+     curr_ptr_ += size;
++    return size;
+   }
+   virtual void Seek(size_t pos) {
+     curr_ptr_ = static_cast<size_t>(pos);

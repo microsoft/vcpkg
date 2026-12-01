@@ -1,3 +1,6 @@
+# Copyright 2026 Google LLC and contributors
+# SPDX-License-Identifier: MIT
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO dmlc/xgboost
