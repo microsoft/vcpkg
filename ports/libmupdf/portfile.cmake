@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ArtifexSoftware/mupdf
     REF "${VERSION}"
-    SHA512 b09fd538670fd22e008238b8bfe056960ac60cb018f69bd2119c2a8eff4159d3239bca82f10f5620489a619113ed209f10160fd6090ebdb64bf3f2fd717d119e
+    SHA512 1f84010fadc08a178c59d74db13947c7546480feaf27eebfdfbc52198c495d48bec9d7e855769c462c9a46acb353a7ee5a3f8c4eb96c64fc08fd1c04597866c5
     HEAD_REF master
 )
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/CMakeLists.txt" DESTINATION "${SOURCE_PATH}")
@@ -51,5 +51,11 @@ Charis SIL from SIL.
 ]]
     FILE_LIST
         "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/source/fitz/bidi-imp.h"
+        "${SOURCE_PATH}/source/fitz/crypt-aes.c"
+        "${SOURCE_PATH}/source/fitz/crypt-arc4.c"
+        "${SOURCE_PATH}/source/fitz/crypt-md5.c"
+        "${SOURCE_PATH}/source/fitz/crypt-sha2.c"
+        "${SOURCE_PATH}/include/mupdf/ucdn.h"
         ${font_licenses}
 )
