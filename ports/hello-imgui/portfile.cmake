@@ -8,6 +8,7 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         install-ios-android.diff
+        fix-config-dependencies.diff
         imgui-test-engine.diff
         disable-sdl-android.patch
         fix-vulkan-binding.patch
