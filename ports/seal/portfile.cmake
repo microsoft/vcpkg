@@ -9,6 +9,7 @@ vcpkg_from_github(
     SHA512 3a4e239d336d6804b389496f12a00093f4aa5579b48dbb3ed0ef8d7b638245d0ef7d0a89dae435833cabf90e04619aa1b40413b0ca8d96cec343232e6c4e4b0b
     HEAD_REF main
     PATCHES
+        remove-pkgconfig-cxx17.patch # https://github.com/microsoft/SEAL/pull/769
         shared-zstd.patch
 )
 
