@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO wxWidgets/wxWidgets
     REF "v${VERSION}"
-    SHA512 c497d6642d6f9fb7f190ab725e3c5ee0e67e96c883eebbe2d7fa7e0b3dec9847871010e53e23c5d46b9158b8a045f162592d0c25f524daedeaca8c1caa555a5a
+    SHA512 6a5cf817826b2a11b396b730211471d78b7ae5a0ee5eafdb36438ff0adbd9bd5d0fb9f55bda45b00f5116d051f6b6740621ca7414005fcdec8a12ec655487592
     HEAD_REF master
     PATCHES
         install-layout.patch
@@ -13,15 +13,14 @@ vcpkg_from_github(
         gtk3-link-libraries.patch
         sdl2.patch
         libsecret-link-dirs.patch
-        fix-wayland-build.patch # https://github.com/wxWidgets/wxWidgets/commit/c70a840f3a6dc288ff968ecd6f37df7251039483
 )
 
 # Submodule dependencies
 vcpkg_from_github(
     OUT_SOURCE_PATH lexilla_SOURCE_PATH
     REPO wxWidgets/lexilla
-    REF "bf6ad20062b98808ffa21419263942a427c150a9"
-    SHA512 08360fcd29e6c021857928375509ea48b9c8a02407bcb3c01865f57734c449fc6ff24afbe011f218b7145116e1805f8c9b4a2e3ec26f4a6298dca9453f610887
+    REF "696ee989b52f718a54869c89576604354f30e153"
+    SHA512 b741e784c51c21c4db6becda38fb7f11fe57c3d22e4d058f2587ab85b477c6f0a90a08f5d92c81bff10da7702949be99f2eddb6289305e0b08df2081294d92ee
     HEAD_REF wx
 )
 file(COPY "${lexilla_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/stc/lexilla")

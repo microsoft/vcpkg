@@ -11337,8 +11337,8 @@
       "port-version": 0
     },
     "wxwidgets": {
-      "baseline": "3.3.3",
-      "port-version": 1
+      "baseline": "3.3.4",
+      "port-version": 0
     },
     "wyhash": {
       "baseline": "2023-12-03",
