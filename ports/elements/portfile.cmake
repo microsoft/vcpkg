@@ -1,5 +1,11 @@
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
+vcpkg_download_distfile(ELEMENTS_BACKPORT_QUILL_COMP_PATCH
+    URLS https://github.com/cycfi/elements/commit/1359354a64c910441d4411f32a327a4cf31f9710.patch?full_index=1
+    FILENAME elements-backport-quill-comp.patch
+    SHA512 eb59cf098663fb951456d4a923d875ce38ca09ef1a3ccb0a1fdd2ff30ae4a96eb1562218108270da08eb2b29f063243936967a811df4c51fea2ba81a2f7324e0
+)
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO cycfi/elements
@@ -8,6 +14,7 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         fix-dependencies.patch
+        "${ELEMENTS_BACKPORT_QUILL_COMP_PATCH}"
 )
 
 vcpkg_from_github(
