@@ -7,6 +7,8 @@ vcpkg_from_github(
     REF "${FAUDIO_REF}"
     SHA512 a78b96164d90bf15e87d84329efaaed0b5b095809096533814468b2e77163c0744e5c20642d4c1468cee8cef1583098d21b24dcddbcb9929ac87250260c1eea4
     HEAD_REF master
+    PATCHES
+        fix-static-linkage.patch
 )
 
 set(options "")
