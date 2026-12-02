@@ -773,7 +773,7 @@
       "port-version": 0
     },
     "blake3": {
-      "baseline": "1.8.8",
+      "baseline": "1.8.9",
       "port-version": 0
     },
     "blas": {
