@@ -89,14 +89,14 @@ switch ($Step) {
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
         Write-GuestStep 'Installing GitHub CLI'
-        $release = Invoke-RestMethod 'https://api.github.com/repos/cli/cli/releases/latest'
-        $msi = $release.assets | Where-Object name -match '^gh_.*_windows_amd64\.msi$'
-        $sums = $release.assets | Where-Object name -match '_checksums\.txt$'
-        Invoke-Logged "curl.exe -fsSL -o `"$dir\$($msi.name)`" $($msi.browser_download_url)"
-        Invoke-Logged "curl.exe -fsSL -o `"$dir\checksums.txt`" $($sums.browser_download_url)"
-        $expected = (Select-String -LiteralPath "$dir\checksums.txt" -SimpleMatch $msi.name).Line.Split(' ')[0]
-        if ((Get-FileHash -LiteralPath "$dir\$($msi.name)").Hash -ne $expected) { throw "SHA256 mismatch for $($msi.name)." }
-        $proc = Start-Process msiexec.exe -ArgumentList "/i `"$dir\$($msi.name)`" /quiet /norestart" -Wait -PassThru
+        $tag = (& curl.exe -fsSL -o NUL -w '%{url_effective}' https://github.com/cli/cli/releases/latest).Split('/')[-1]
+        $msi = "gh_$($tag.TrimStart('v'))_windows_amd64.msi"
+        $download = "https://github.com/cli/cli/releases/download/$tag"
+        Invoke-Logged "curl.exe -fsSL -o `"$dir\$msi`" $download/$msi"
+        Invoke-Logged "curl.exe -fsSL -o `"$dir\checksums.txt`" $download/gh_$($tag.TrimStart('v'))_checksums.txt"
+        $expected = (Select-String -LiteralPath "$dir\checksums.txt" -SimpleMatch $msi).Line.Split(' ')[0]
+        if ((Get-FileHash -LiteralPath "$dir\$msi").Hash -ne $expected) { throw "SHA256 mismatch for $msi." }
+        $proc = Start-Process msiexec.exe -ArgumentList "/i `"$dir\$msi`" /quiet /norestart" -Wait -PassThru
         if ($proc.ExitCode -notin 0, 3010) { throw "msiexec failed with exit code $($proc.ExitCode)." }
 
         Write-GuestStep 'Installing VS Code Insiders'

@@ -21,15 +21,17 @@ foreach ($feature in 'Microsoft-Windows-Subsystem-Linux', 'VirtualMachinePlatfor
 }
 
 if (-not (Get-Command wslc.exe -ErrorAction SilentlyContinue)) {
-    $release = Invoke-RestMethod 'https://api.github.com/repos/microsoft/WSL/releases/latest'
-    $asset = $release.assets | Where-Object name -match '\.x64\.msi$'
-    $msi = Join-Path $env:TEMP $asset.name
-    Write-Host "Installing WSL $($release.tag_name)"
-    & curl.exe -fsSL -o $msi $asset.browser_download_url
-    if ($LASTEXITCODE -ne 0) { throw "Download failed: $($asset.browser_download_url)" }
+    $tag = (& curl.exe -fsSL -o NUL -w '%{url_effective}' https://github.com/microsoft/WSL/releases/latest).Split('/')[-1]
+    $assets = (& curl.exe -fsSL "https://github.com/microsoft/WSL/releases/expanded_assets/$tag") -join "`n"
+    if ($assets -notmatch 'href="(/microsoft/WSL/releases/download/[^"]+\.x64\.msi)"') { throw "No x64 MSI in WSL release $tag." }
+    $url = "https://github.com$($Matches[1])"
+    $msi = Join-Path $env:TEMP ($url.Split('/')[-1])
+    Write-Host "Installing WSL $tag"
+    & curl.exe -fsSL -o $msi $url
+    if ($LASTEXITCODE -ne 0) { throw "Download failed: $url" }
     $signature = Get-AuthenticodeSignature -LiteralPath $msi
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
-        throw "$($asset.name) does not have a valid Microsoft signature."
+        throw "$(Split-Path -Leaf $msi) does not have a valid Microsoft signature."
     }
     $proc = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /quiet /norestart" -Wait -PassThru
     Remove-Item -LiteralPath $msi -Force
