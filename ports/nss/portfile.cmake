@@ -186,7 +186,8 @@ foreach(out_var IN ITEMS NSPR_LIBS_RELEASE NSPR_LIBS_DEBUG SQLITE_LIBS_RELEASE S
     set(lib_dirs "")
     foreach(item IN LISTS libs)
         if(item MATCHES "^-L(.*)")
-            cmake_path(SET dir NORMALIZE "${CMAKE_MATCH_1}")
+            string(REPLACE "\\ " " " dir "${CMAKE_MATCH_1}")
+            cmake_path(SET dir NORMALIZE "${dir}")
             if(VCPKG_DETECTED_MSVC)
                 # gyp appends ".lib" to all libs items, so resolve -l items below instead.
                 list(APPEND lib_dirs "${dir}")
@@ -200,9 +201,14 @@ foreach(out_var IN ITEMS NSPR_LIBS_RELEASE NSPR_LIBS_DEBUG SQLITE_LIBS_RELEASE S
             set(lib_name "${CMAKE_MATCH_1}")
             if(VCPKG_DETECTED_MSVC)
                 # Absolute paths prevent picking same-named Windows SDK libs (e.g. icuuc).
+                # Single-quote for GYP shlex.split, prefix with -l so GYP MakePathRelative
+                # leaves it untouched and AdjustLibraries strips -l, and double-quote the base
+                # path (leaving .lib outside the quotes so AdjustLibraries recognizes the suffix
+                # while MSVC response-file parsing keeps paths with spaces intact).
                 foreach(dir IN LISTS lib_dirs)
                     if(EXISTS "${dir}/${lib_name}.lib")
-                        set(item "${dir}/${lib_name}")
+                        string(REPLACE "'" "'\\''" quoted_path "${dir}/${lib_name}")
+                        set(item "'-l\"${quoted_path}\".lib'")
                         break()
                     endif()
                 endforeach()

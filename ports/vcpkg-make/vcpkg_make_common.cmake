@@ -180,8 +180,9 @@ function(z_vcpkg_make_prepare_compile_flags)
         endforeach()
     endif()
 
-    # MSVC uses the library paths in LIB/LIBPATH, set by z_vcpkg_make_prepare_env.
-    if(NOT (VCPKG_TARGET_IS_WINDOWS AND arg_COMPILER_FRONTEND STREQUAL "MSVC"))
+    # MSVC relies on LIB/LIBPATH from z_vcpkg_make_prepare_env when the install path contains spaces,
+    # because unquoted shell expansion of LDFLAGS splits spaced -LIBPATH: arguments.
+    if(NOT (VCPKG_TARGET_IS_WINDOWS AND arg_COMPILER_FRONTEND STREQUAL "MSVC" AND CURRENT_INSTALLED_DIR MATCHES " "))
         set(library_path_flag "${VCPKG_DETECTED_CMAKE_LIBRARY_PATH_FLAG}")
         string(REPLACE " " "\\ " current_installed_dir_escaped "${CURRENT_INSTALLED_DIR}")
         if(EXISTS "${CURRENT_INSTALLED_DIR}${path_suffix_${var_suffix}}/lib/manual-link")
