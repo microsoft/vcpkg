@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO paullouisageneau/libdatachannel
     REF "v${VERSION}"
-    SHA512 fc4e1ae2b640e8439fb8ca490cfaa27461e74ee44abc1798d49a97a97f1de7fec5cc776b7dedf58e72eb0ccbb5bf0edaf92e4db8052980667567ef6e783b4b39
+    SHA512 7412dab60a1e260e9429f2547a3c43846be3e9b4bcfcd6606e207bc3a4e0d1a9bcb2baba8071be004d07755efd527fd5c229447c20515967c9386c6adf7fd3a3
     HEAD_REF master
     PATCHES
         dependencies.diff
@@ -33,6 +33,10 @@ vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/LibDataChannel)
 if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
     vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/rtc/common.hpp" "#ifdef RTC_STATIC" "#if 1")
     vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/rtc/rtc.h" "#ifdef RTC_STATIC" "#if 1")
+endif()
+
+if("stdcall" IN_LIST FEATURES)
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/rtc/rtc.h" "#ifdef CAPI_STDCALL" "#if 1")
 endif()
 
 foreach(header IN ITEMS common.hpp rtc.h)

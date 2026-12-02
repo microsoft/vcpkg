@@ -1,9 +1,9 @@
 {
   "name": "mongo-c-driver",
-  "version": "2.5.9",
+  "version": "2.5.10",
   "description": "Client library written in C for MongoDB.",
   "homepage": "https://github.com/mongodb/mongo-c-driver",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND BSD-1-Clause AND ISC AND Zlib AND curl",
   "supports": "!uwp",
   "dependencies": [
     "libbson",

@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO libsdl-org/SDL_image
     REF "release-${VERSION}"
-    SHA512 500b06d5c971231f9759d3702058f71155e62b37a3c1eacc8431757e8544c3eecb8d92f65d0f21053ab41437a5f6babfee0315c249dae629019c7492835cd764
+    SHA512 7c82fc55b46d3a494884b5ea7847fd3f717ce83ce66c965f5c6b417b79f0aa0dc3de400af8a4746ef5141486eb85df613a1b1d17e9f983bcb3e3ec6445a842a6
     HEAD_REF main
     PATCHES
         dependencies.diff
