@@ -54,7 +54,7 @@ Write string values in single quotes and double any `'` in them. `Start-Elevated
    After the user replies, ask all questions in one form, with short field descriptions. Do not download the ISO for the user, and do not look for ISO files on the user's machine.
    - vCPU and memory: prefill the suggested values from step 1; the user decides the final values.
    - VM name: default `vcpkg`; 1 to 15 letters, digits, or hyphens, not only digits.
-   - Disk size: default 200 GB. The VHDX is dynamic and grows only as data is written.
+   - Disk size: prefill the suggestion from step 1 for the drive of the default VHDX folder. The VHDX is dynamic and grows only as data is written.
    - VHDX folder: default the Hyper-V default folder.
    - ISO path: the full path of the downloaded ISO.
 4. **Create the VM.** Run `New-VcpkgVm.ps1` with `Name`, `IsoPath`, `ProcessorCount`, `MemoryGB`, `DiskGB`, and `VhdFolder` if the user chose a folder. The user sets the password of the VM's Administrator account in the window. Tell them to save it, for example in a password manager: they need it to sign in to the VM and for step 5. Tell the user that the ISO and the new VHDX partitions appear as drives on the host for a while and not to open them. If the script fails while it waits for the first boot, the VM stays; ask the user to look at it in Hyper-V Manager.
