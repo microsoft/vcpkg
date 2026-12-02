@@ -6361,7 +6361,7 @@
       "port-version": 0
     },
     "llvm": {
-      "baseline": "23.1.6",
+      "baseline": "23.1.7",
       "port-version": 0
     },
     "lmdb": {
