@@ -7718,7 +7718,7 @@
     },
     "openssl": {
       "baseline": "3.6.5",
-      "port-version": 2
+      "port-version": 3
     },
     "opensubdiv": {
       "baseline": "3.8.0",
