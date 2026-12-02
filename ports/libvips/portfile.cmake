@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO libvips/libvips
     REF v${VERSION}
-    SHA512 d56a02bbc1adec311d19886842c951f9184158b4cba99634981731a87f70220397f02be0ec67ae26a2bd0fc7fd7090c723321eaec0c2eec6cf26f2f378778801
+    SHA512 ac61a848a67c2c77bbc97c4d460441500cc3d8970a2e97cadc8881393a1db6a0567dd4e285fdecdeabb46ea0fcf3556f0a653aba8f296e12b549b95a0ef12600
     HEAD_REF master
 )
 
@@ -72,14 +72,7 @@ vcpkg_install_meson()
 vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()
 
-## tools are built by default, uncomment this for next libvips version where
-## there's a tools option in the FEATURES and MESON OPTIONS file.
-## Also, the tools feature should be added in the vcpkg.json file:
-##   ,
-##   "tools": {
-##      "description": "Build tools."
-##   },
-#if("tools" IN_LIST FEATURES)
+if("tools" IN_LIST FEATURES)
 	vcpkg_copy_tools(
 		TOOL_NAMES
 			vips
@@ -88,7 +81,7 @@ vcpkg_fixup_pkgconfig()
 			vipsthumbnail
 		AUTO_CLEAN
 	)
-#endif()
+endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 
