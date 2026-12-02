@@ -9157,7 +9157,7 @@
       "port-version": 0
     },
     "robotraconteur": {
-      "baseline": "1.3.0",
+      "baseline": "1.3.2",
       "port-version": 0
     },
     "robotraconteur-companion": {
