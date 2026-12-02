@@ -1,8 +1,8 @@
 {
   "name": "uni-algo",
-  "version-semver": "1.2.0",
+  "version-semver": "1.6.0",
   "description": "Unicode Algorithms Implementation",
-  "homepage": "https://github.com/uni-algo/uni-algo",
+  "homepage": "https://github.com/jhtrace/uni-algo",
   "license": "Unlicense OR MIT",
   "dependencies": [
     {
