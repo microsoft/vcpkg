@@ -9677,7 +9677,7 @@
       "port-version": 0
     },
     "slick-shm": {
-      "baseline": "0.1.6",
+      "baseline": "0.1.7",
       "port-version": 0
     },
     "slick-socket": {
