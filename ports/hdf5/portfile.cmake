@@ -12,7 +12,7 @@ vcpkg_from_github(
         mpi-flags.diff
         win-compile-flags.diff
         arm64-msvc-ice.diff
-        android-pthread-cancel.diff
+        pthread-cancellation-capability.diff # https://github.com/HDFGroup/hdf5/pull/6916
 )
 
 set(HDF5_ALLOW_UNSUPPORTED OFF)

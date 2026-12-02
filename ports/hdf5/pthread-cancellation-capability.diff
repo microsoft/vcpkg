@@ -1,0 +1,140 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -915,6 +915,7 @@ if (H5_HAVE_PARALLEL)
+ endif ()
+ 
+ # Determine if a threading package is available on this system
++set (H5_HAVE_PTHREAD_CANCELLATION 0)
+ if (HDF5_ENABLE_THREADS)
+   set (THREADS_PREFER_PTHREAD_FLAG ON)
+   find_package (Threads)
+@@ -935,6 +936,36 @@ if (HDF5_ENABLE_THREADS)
+       set (H5_HAVE_C11_THREADS 1)
+     elseif (CMAKE_USE_PTHREADS_INIT)
+       set (H5_HAVE_PTHREAD_H 1)
++
++      # Check for usable pthread cancellation APIs without running a target executable.
++      include (CheckCSourceCompiles)
++      block ()
++        cmake_push_check_state (RESET)
++        set (CMAKE_REQUIRED_LIBRARIES Threads::Threads)
++        set (CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
++        check_c_source_compiles ([=[
++          #include <pthread.h>
++
++          static void cleanup(void *arg) { (void)arg; }
++
++          int main(void)
++          {
++              int (*cancel)(pthread_t) = pthread_cancel;
++              int (*setcancelstate)(int, int *) = pthread_setcancelstate;
++              int oldstate = 0;
++              int ret = setcancelstate(PTHREAD_CANCEL_DISABLE, &oldstate);
++              pthread_cleanup_push(cleanup, 0);
++              ret |= cancel(pthread_self());
++              pthread_cleanup_pop(0);
++              ret |= setcancelstate(oldstate, 0);
++              return ret;
++          }
++        ]=] H5_PTHREAD_CANCELLATION_WORKS)
++        cmake_pop_check_state ()
++      endblock ()
++      if (H5_PTHREAD_CANCELLATION_WORKS)
++        set (H5_HAVE_PTHREAD_CANCELLATION 1)
++      endif ()
+     else ()
+       message (FATAL_ERROR " **** thread support requires C11 threads, Win32 threads or Pthreads **** ")
+     endif ()
+diff --git a/src/H5TSprivate.h b/src/H5TSprivate.h
+--- a/src/H5TSprivate.h
++++ b/src/H5TSprivate.h
+@@ -67,17 +67,19 @@
+ #define H5TS_MUTEX_TYPE_RECURSIVE 1
+ #else
+ /* Static initialization values */
+-#define H5TS_ONCE_INITIALIZER      PTHREAD_ONCE_INIT
++#define H5TS_ONCE_INITIALIZER     PTHREAD_ONCE_INIT
+ 
+ /* Thread macros */
+-#define H5TS_thread_self()         pthread_self()
+-#define H5TS_thread_equal(t1, t2)  pthread_equal((t1), (t2))
+-#define H5TS_THREAD_RETURN_TYPE    H5TS_thread_ret_t
++#define H5TS_thread_self()        pthread_self()
++#define H5TS_thread_equal(t1, t2) pthread_equal((t1), (t2))
++#define H5TS_THREAD_RETURN_TYPE   H5TS_thread_ret_t
++#ifdef H5_HAVE_PTHREAD_CANCELLATION
+ #define H5TS_THREAD_CANCEL_DISABLE PTHREAD_CANCEL_DISABLE
++#endif
+ 
+ /* Mutex macros */
+-#define H5TS_MUTEX_TYPE_PLAIN      0
+-#define H5TS_MUTEX_TYPE_RECURSIVE  1
++#define H5TS_MUTEX_TYPE_PLAIN     0
++#define H5TS_MUTEX_TYPE_RECURSIVE 1
+ #endif
+ #endif
+ 
+diff --git a/src/H5private.h b/src/H5private.h
+--- a/src/H5private.h
++++ b/src/H5private.h
+@@ -1149,8 +1149,8 @@ extern char H5_lib_vers_info_g[];
+ 
+ #ifdef H5_HAVE_THREADS
+ 
+-/* Thread cancellation is only possible w/pthreads */
+-#if defined(H5_HAVE_PTHREAD_H)
++/* Thread cancellation is only possible when the pthread cancellation APIs are available. */
++#ifdef H5_HAVE_PTHREAD_CANCELLATION
+ 
+ /* Local variable for saving cancellation state */
+ #define H5CANCEL_DECL_REAL int oldstate = 0;
+diff --git a/src/H5pubconf.h.in b/src/H5pubconf.h.in
+--- a/src/H5pubconf.h.in
++++ b/src/H5pubconf.h.in
+@@ -255,6 +255,9 @@
+ /* Define to 1 if the compiler supports the pthread_barrier_*() routines */
+ #cmakedefine H5_HAVE_PTHREAD_BARRIER @H5_HAVE_PTHREAD_BARRIER@
+ 
++/* Define to 1 if the pthread cancellation APIs are available. */
++#cmakedefine H5_HAVE_PTHREAD_CANCELLATION @H5_HAVE_PTHREAD_CANCELLATION@
++
+ /* Define to 1 if you have the <pwd.h> header file. */
+ #cmakedefine H5_HAVE_PWD_H @H5_HAVE_PWD_H@
+ 
+diff --git a/test/ttsafe.c b/test/ttsafe.c
+--- a/test/ttsafe.c
++++ b/test/ttsafe.c
+@@ -149,10 +149,10 @@ main(int argc, char *argv[])
+ 
+     AddTest("dcreate", tts_dcreate, NULL, cleanup_dcreate, NULL, 0, "multi-dataset creation");
+     AddTest("error", tts_error, NULL, cleanup_error, NULL, 0, "per-thread error stacks");
+-#ifdef H5_HAVE_PTHREAD_H
+-    /* Thread cancellability only supported with pthreads ... */
++#ifdef H5_HAVE_PTHREAD_CANCELLATION
++    /* Only test thread cancellation when the required pthread APIs are available. */
+     AddTest("cancel", tts_cancel, NULL, cleanup_cancel, NULL, 0, "thread cancellation safety test");
+-#endif /* H5_HAVE_PTHREAD_H */
++#endif /* H5_HAVE_PTHREAD_CANCELLATION */
+     AddTest("acreate", tts_acreate, NULL, cleanup_acreate, NULL, 0, "multi-attribute creation");
+     AddTest("attr_vlen", tts_attr_vlen, NULL, cleanup_attr_vlen, NULL, 0, "multi-file-attribute-vlen read");
+ 
+diff --git a/test/ttsafe_cancel.c b/test/ttsafe_cancel.c
+--- a/test/ttsafe_cancel.c
++++ b/test/ttsafe_cancel.c
+@@ -30,7 +30,7 @@
+ #include "ttsafe.h"
+ 
+ #ifdef H5_HAVE_THREADSAFE_API
+-#ifdef H5_HAVE_PTHREAD_H
++#ifdef H5_HAVE_PTHREAD_CANCELLATION
+ 
+ #define FILENAME    "ttsafe_cancel.h5"
+ #define DATASETNAME "commonname"
+@@ -209,5 +209,5 @@ cleanup_cancel(void H5_ATTR_UNUSED *params)
+     }
+ }
+ 
+-#endif /* H5_HAVE_PTHREAD_H */
++#endif /* H5_HAVE_PTHREAD_CANCELLATION */
+ #endif /* H5_HAVE_THREADSAFE_API */
