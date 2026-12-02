@@ -4109,7 +4109,7 @@
       "port-version": 0
     },
     "intel-mkl": {
-      "baseline": "2026.2.1",
+      "baseline": "2026.2.2",
       "port-version": 0
     },
     "intelrdfpmathlib": {
