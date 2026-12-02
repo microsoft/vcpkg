@@ -27,21 +27,19 @@ vcpkg_cmake_configure(
 )
 vcpkg_cmake_install()
 if ("tool" IN_LIST FEATURES)
-    vcpkg_cmake_config_fixup(
-        PACKAGE_NAME sdbus-c++
-        CONFIG_PATH lib/cmake/sdbus-c++
-        DO_NOT_DELETE_PARENT_CONFIG_PATH
-    )
-else()
-    vcpkg_cmake_config_fixup(PACKAGE_NAME sdbus-c++ CONFIG_PATH lib/cmake/sdbus-c++)
+    block(SCOPE_FOR VARIABLES)
+        set(VCPKG_BUILD_TYPE release)
+        vcpkg_cmake_config_fixup(
+            PACKAGE_NAME sdbus-c++-tools
+            CONFIG_PATH lib/cmake/sdbus-c++-tools
+            DO_NOT_DELETE_PARENT_CONFIG_PATH
+        )
+    endblock()
 endif()
+vcpkg_cmake_config_fixup(PACKAGE_NAME sdbus-c++ CONFIG_PATH lib/cmake/sdbus-c++)
 vcpkg_fixup_pkgconfig()
 
 if ("tool" IN_LIST FEATURES)
-    block(SCOPE_FOR VARIABLES)
-        set(VCPKG_BUILD_TYPE release)
-        vcpkg_cmake_config_fixup(PACKAGE_NAME sdbus-c++-tools CONFIG_PATH lib/cmake/sdbus-c++-tools)
-    endblock()
     vcpkg_copy_tools(TOOL_NAMES sdbus-c++-xml2cpp AUTO_CLEAN)
 endif()
 
