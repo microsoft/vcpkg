@@ -16,6 +16,7 @@ jobs:
         with:
           # demonstrte that treeless works - and we don't need to "hope" that we get the whole PR history any more
           filter: "tree:0"
+          fetch-depth: 0
 
       - name: Bootstrap
         run: ./bootstrap-vcpkg.sh
