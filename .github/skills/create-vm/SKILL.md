@@ -58,8 +58,8 @@ Write string values in single quotes and double any `'` in them. `Start-Elevated
    - VHDX folder: default the Hyper-V default folder.
    - ISO path: the full path of the downloaded ISO.
 4. **Create the VM.** Run `New-VcpkgVm.ps1` with `Name`, `IsoPath`, `ProcessorCount`, `MemoryGB`, `DiskGB`, and `VhdFolder` if the user chose a folder. The user sets the password of the VM's Administrator account in the window. Tell them to save it, for example in a password manager: they need it to sign in to the VM and for step 5. Tell the user that the ISO and the new VHDX partitions appear as drives on the host for a while and not to open them. If the script fails while it waits for the first boot, the VM stays; ask the user to look at it in Hyper-V Manager.
-5. **Set up the guest.** Run `Initialize-VcpkgVm.ps1` with `Name`. Add `RepoUrl` and `Branch` only if the user asks for another repository or branch than microsoft/vcpkg master. The user enters the VM password. It removes Defender, installs the vcpkg CI toolchain, clones the repository to `C:\vcpkg`, installs gh and VS Code Insiders, and takes the `clean-baseline` checkpoint. On failure, if the output is not enough, ask the user to open `%TEMP%\vcpkg-vm\<Step>.log` in the VM.
-6. **Hand over.** Give the user the next section with `<name>` filled in and the links as clickable Markdown links. Do not open the links.
+5. **Set up the guest.** Run `Initialize-VcpkgVm.ps1` with `Name`. Add `RepoUrl` and `Branch` only if the user asks for another repository or branch than microsoft/vcpkg master. The user enters the VM password. It removes Defender, enables Remote Desktop, installs the vcpkg CI toolchain, clones the repository to `C:\vcpkg`, installs gh and VS Code Insiders, takes the `clean-baseline` checkpoint, and creates `<name>.rdp` on the user's desktop. On failure, if the output is not enough, ask the user to open `%TEMP%\vcpkg-vm\<Step>.log` in the VM.
+6. **Hand over.** Give the user the next section with `<name>` filled in and the links as clickable Markdown links. Do not open the links. Then open the Remote Desktop connection without elevation: `Start-Process mstsc.exe -ArgumentList '"<path>"'`, where `<path>` is the `.rdp` path that `Initialize-VcpkgVm.ps1` printed.
 
 ## Using the VM
 
@@ -69,7 +69,7 @@ The VM uses "Default Switch", which is NAT through the host: code in the VM can 
    - [gh token](https://github.com/settings/personal-access-tokens/new?name=vcpkg-vm-gh)
    - [Copilot token](https://github.com/settings/personal-access-tokens/new?name=vcpkg-vm-copilot&user_copilot_requests=read)
    - Fork token: only when `fix-reviewed-vcpkg-pr` asks for push access; it explains the settings.
-2. Connect to the VM: run `vmconnect localhost <name>` from an elevated prompt, or open the VM in Hyper-V Manager. Sign in as Administrator.
+2. Connect to the VM with `<name>.rdp` on your desktop. In the security warning, select Clipboard, which you need to paste tokens, and Connect. Sign in with the VM's Administrator password and accept the VM's certificate. Alternatively, open the VM in Hyper-V Manager.
 3. Run `C:\vcpkg\scripts\vm\Set-Tokens.ps1` and paste each token you created. Leave a prompt empty and press Enter to skip that token.
 4. Update vcpkg and start Copilot CLI:
 

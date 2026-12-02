@@ -66,3 +66,26 @@ function Get-VcpkgVmCredential([string]$Name, [switch]$New) {
     }
     New-Object pscredential 'Administrator', $password
 }
+
+function New-VcpkgVmRdpFile([string]$Name) {
+    # Shares only the clipboard with the VM.
+    $path = Join-Path ([Environment]::GetFolderPath('Desktop')) "$Name.rdp"
+    @(
+        "full address:s:$Name.mshome.net"
+        "username:s:$Name\Administrator"
+        'redirectclipboard:i:1'
+        'redirectdrives:i:0'
+        'drivestoredirect:s:'
+        'redirectprinters:i:0'
+        'redirectcomports:i:0'
+        'redirectsmartcards:i:0'
+        'redirectwebauthn:i:0'
+        'redirectlocation:i:0'
+        'redirectposdevices:i:0'
+        'devicestoredirect:s:'
+        'usbdevicestoredirect:s:'
+        'camerastoredirect:s:'
+        'audiocapturemode:i:0'
+    ) | Set-Content -LiteralPath $path -Encoding Unicode
+    Write-Note "Remote Desktop connection: $path"
+}

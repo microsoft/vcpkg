@@ -4,7 +4,8 @@ Sets up the vcpkg VM over PowerShell Direct and takes the "clean-baseline" check
 
 .DESCRIPTION
 Runs the steps of VcpkgVm.Guest.ps1 inside the VM (Base,
-Toolchain, Tools) and restarts the VM when a step asks for it.
+Toolchain, Tools) and restarts the VM when a step asks for it. Creates <Name>.rdp
+on the desktop, a Remote Desktop connection to the VM.
 
 Asks for the VM Administrator password.
 
@@ -46,3 +47,4 @@ Stop-VM -Name $Name -Force
 Checkpoint-VM -Name $Name -SnapshotName 'clean-baseline'
 Start-VM -Name $Name
 Wait-VcpkgVmReady -Name $Name -Credential $credential
+New-VcpkgVmRdpFile $Name

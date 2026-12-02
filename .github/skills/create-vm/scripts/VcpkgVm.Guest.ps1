@@ -4,8 +4,8 @@ Guest-side setup steps for the vcpkg review VM. Initialize-VcpkgVm.ps1 runs it i
 
 .DESCRIPTION
 Base       Removes cached unattend files (they can hold the encoded Administrator
-           password), enables Win32 long paths, and uninstalls Microsoft
-           Defender Antivirus.
+           password), enables Win32 long paths and Remote Desktop, and uninstalls
+           Microsoft Defender Antivirus.
 Toolchain  Installs Git, clones the vcpkg repository to C:\vcpkg, bootstraps it,
            and runs the vcpkg CI image provisioning (provision-entire-image.ps1).
 Tools      Installs GitHub CLI and VS Code Insiders. Its copilot command
@@ -50,9 +50,11 @@ function Invoke-LoggedScript([string]$Path) {
 $rebootRequired = $false
 switch ($Step) {
     'Base' {
-        Write-GuestStep 'Removing cached unattend files, enabling long paths'
+        Write-GuestStep 'Removing cached unattend files, enabling long paths and Remote Desktop'
         Get-ChildItem -LiteralPath 'C:\Windows\Panther' -Filter '*unattend*.xml' -Recurse -Force -ErrorAction SilentlyContinue | Remove-Item -Force
         Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -Value 1
+        Get-CimInstance -Namespace root\cimv2\TerminalServices -ClassName Win32_TerminalServiceSetting |
+            Invoke-CimMethod -MethodName SetAllowTSConnections -Arguments @{ AllowTSConnections = 1; ModifyFirewallException = 1 } | Out-Null
 
         if ((Get-WindowsFeature -Name Windows-Defender).Installed) {
             Write-GuestStep 'Uninstalling Microsoft Defender Antivirus'
