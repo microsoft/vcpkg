@@ -3,7 +3,7 @@
   "version": "4.2.1",
   "description": "COLMAP is a general-purpose Structure-from-Motion (SfM) and Multi-View Stereo (MVS) pipeline with a graphical and command-line interface.",
   "homepage": "https://colmap.github.io/",
-  "license": "BSD-3-Clause AND AGPL-3.0-or-later",
+  "license": "BSD-3-Clause AND AGPL-3.0-or-later AND BSD-2-Clause AND MIT",
   "supports": "(linux | windows | osx) & (x86 | x64 | arm64)",
   "dependencies": [
     "boost-algorithm",
@@ -41,16 +41,16 @@
   ],
   "default-features": [
     "cgal",
-    "download",
-    "gui"
+    "download"
   ],
   "features": {
     "caspar": {
       "description": "Build the experimental Caspar GPU bundle adjustment backend (requires SM75 or newer).",
-      "license": "BSD-3-Clause AND AGPL-3.0-or-later AND Apache-2.0",
+      "license": null,
       "dependencies": [
         {
           "name": "colmap",
+          "default-features": false,
           "features": [
             "cuda"
           ]
@@ -66,6 +66,7 @@
     },
     "cuda": {
       "description": "Build with CUDA support for the native architecture.",
+      "license": null,
       "dependencies": [
         {
           "name": "ceres",
@@ -79,6 +80,7 @@
     },
     "cuda-redist": {
       "description": "Build with redistributable CUDA support for common supported compute architectures.",
+      "license": null,
       "dependencies": [
         {
           "name": "ceres",
@@ -119,6 +121,7 @@
     },
     "gui": {
       "description": "Build with GUI support.",
+      "license": null,
       "dependencies": [
         "glew",
         "qtbase",
@@ -134,9 +137,11 @@
     },
     "onnx-cuda": {
       "description": "Build with ONNX Runtime support and its CUDA execution provider.",
+      "license": null,
       "dependencies": [
         {
           "name": "colmap",
+          "default-features": false,
           "features": [
             "cuda",
             "onnx"

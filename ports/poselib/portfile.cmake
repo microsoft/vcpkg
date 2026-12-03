@@ -8,6 +8,8 @@ vcpkg_from_github(
     REF 6a636b1d84273d5e3ba97676463476569611572a
     SHA512 64913141f0d1f268440266bed89927fddc34bdfbff285c05422970556e281acfc973157850e21340d8df1ddeacd23cfab1649030cf561427725c20ef3c9497ec
     HEAD_REF master
+    PATCHES
+        find-eigen3.patch
 )
 
 vcpkg_cmake_configure(

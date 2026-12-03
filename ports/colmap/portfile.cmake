@@ -1,7 +1,4 @@
-if(VCPKG_TARGET_IS_WINDOWS)
-    # colmap does not export its symbols (no dllexport, no export header): it cannot be built as a DLL on Windows.
-    vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
-endif()
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 # Update all three, literally.
 set(COLMAP_REF 4.2.1 "bd1fcf654d2dd8fefa1466999c190a246f83f4b9" "2026-09-29")
@@ -124,7 +121,7 @@ vcpkg_cmake_configure(
         ${FEATURE_OPTIONS}
         -DCMAKE_POLICY_DEFAULT_CMP0091=NEW
         -DCUDA_ENABLED=${CUDA_ENABLED}
-        -DCMAKE_CUDA_ARCHITECTURES=${CUDA_ARCHITECTURES}
+        "-DCMAKE_CUDA_ARCHITECTURES=${CUDA_ARCHITECTURES}"
         -DGIT_COMMIT_ID=${GIT_COMMIT_ID}
         -DGIT_COMMIT_DATE=${GIT_COMMIT_DATE}
         -DOPENMP_ENABLED=${OPENMP_ENABLED}
@@ -185,7 +182,12 @@ set(COPYRIGHT_FILES
     "${SOURCE_PATH}/COPYING.txt"
     "${SOURCE_PATH}/src/thirdparty/LSD/LICENSE"
     "${SOURCE_PATH}/src/thirdparty/LSD/lsd.h"
+    "${SOURCE_PATH}/src/thirdparty/PoissonRecon/LICENSE"
+    "${SOURCE_PATH}/src/thirdparty/VLFeat/LICENSE"
 )
+if(GUI_ENABLED OR CUDA_ENABLED)
+    list(APPEND COPYRIGHT_FILES "${SOURCE_PATH}/src/thirdparty/SiftGPU/LICENSE")
+endif()
 if(CASPAR_ENABLED)
     list(APPEND COPYRIGHT_FILES "${SOURCE_PATH}/src/thirdparty/Symforce-Caspar/LICENSE")
 endif()
