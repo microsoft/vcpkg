@@ -3,7 +3,7 @@
   "version": "1.62",
   "description": "A runtime library for GnuPG and other software which likes to use it.",
   "homepage": "https://gnupg.org/software/libgpg-error/",
-  "license": "LGPL-2.1-or-later",
+  "license": "LGPL-2.1-or-later AND GPL-2.0-or-later AND FSFULLR",
   "supports": "!windows | mingw",
   "dependencies": [
     {
