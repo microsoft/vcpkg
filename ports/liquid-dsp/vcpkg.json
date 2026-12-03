@@ -6,7 +6,6 @@
   "license": "MIT",
   "supports": "linux | osx",
   "dependencies": [
-    "fftw3",
     {
       "name": "vcpkg-cmake",
       "host": true
