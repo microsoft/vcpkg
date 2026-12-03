@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO jhtrace/uni-algo
     REF "v${VERSION}"
-    SHA512 a0663c9e80b9868957f5075cfa312bbc6be05d0e5baa8a3702cf3ce393012697ae674693a11bfe9a22aeb9d1185ebd93575049ab178b50cdacf3941840f711d3
+    SHA512 e8dc86fa5bf393840ff043d05c8f52bccf9c79c71055a773309c80ddf8ce66d816abfc9b261f945cae8aa44b4dd7f0005800658c9c5c3726a20fe8fb0d2f0583
     HEAD_REF main
 )
 
@@ -20,5 +20,8 @@ vcpkg_copy_pdbs()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE.md"
+    "${SOURCE_PATH}/include/uni_algo/impl/data/LICENSE.txt"
+)
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
