@@ -12,7 +12,7 @@ if (VCPKG_TARGET_IS_LINUX)
     vcpkg_download_distfile(ARCHIVE
         URLS "https://github.com/microsoft/DirectXShaderCompiler/releases/download/${DIRECTX_DXC_TAG}/linux_dxc_${DIRECTX_DXC_VERSION_WSL}.x86_x64.tar.gz"
         FILENAME "linux_dxc_${DIRECTX_DXC_VERSION_WSL}.tar.gz"
-        SHA512 62c5727b0826cd391d186a8c5febf10349d380f280d2634a334a140515c7ae927402dcb215be0479b83959afb2e80cffeaff502e3abaf17ff5509ce3ccd26075
+        SHA512 d0c7ac5f97c9f15fe0862b01bb9863baec27d62f8a22fface79808999ff084107e55581c1bbb84f2b62e7d4a5779c5da9e33b84bb8390cd69071ce05ae4aa6b7
     )
 else()
     vcpkg_download_distfile(ARCHIVE
