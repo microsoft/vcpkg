@@ -3,11 +3,11 @@
 Writes index.md for an initial review run or a refresh.
 
 .DESCRIPTION
-Renders status groups, report links, candidate coverage (including auto-complete
-as skipped), competing ports among candidates, and candidates with no changed
-ports. For reviewed PRs, it reads verdicts from pr-<number>/result.json next to
-report.md. It creates ReviewsRoot if needed and does not read an existing index
-or query GitHub.
+Renders maintainer notices (competing ports and PRs with no modified port
+directories), maintainer-triage status groups, and below them waiting, skipped,
+draft, and retained PRs. For AI-reviewed PRs, it reads verdicts from
+pr-<number>/result.json next to report.md. It creates ReviewsRoot if needed and
+does not read an existing index or query GitHub.
 
 .PARAMETER ReviewsRoot
 The fixed directory for the index and per-PR reports.
@@ -18,15 +18,21 @@ A coordinator-owned JSON array of live run state, with one row per PR:
   candidate: boolean indicating membership in the live candidate search;
              must be false for draft and retained rows and true otherwise.
   ports: array of changed port names; use [] if no ports changed.
-  status: optional; omit (or null) for reviewed candidates so the verdict is
+  status: optional; omit (or null) for AI-reviewed candidates so the verdict is
           read from pr-<number>/result.json. Otherwise supply one of
-          auto-complete, pending, draft, skipped, failed, or retained.
-  reason: required for skipped and failed; optional for retained (defaults to
-          the verdict in pr-<number>/result.json when usable; warns and omits
-          the annotation if the sidecar cannot be read or is invalid).
-          Omit for routine verdict verification.
+          approved-no-autocomplete, needs-maintainer, fixing, pending, failed,
+          auto-complete, waiting-for-contributor, team-review, skipped, draft,
+          or retained.
+  reason: required for needs-maintainer, skipped, and failed; optional for
+          approved-no-autocomplete, fixing, auto-complete,
+          waiting-for-contributor, team-review, draft, and retained (for
+          retained, defaults to the verdict in pr-<number>/result.json when
+          usable; warns and omits the annotation if the sidecar cannot be read
+          or is invalid). Omit for routine verdict verification.
 Exclude merged and closed PRs. At the start of a first run, supply pending
 rows for candidates that need review; no reports need to exist for those rows.
+Statuses other than AI verdicts do not require report.md, though an existing
+report is linked when present.
 
 .PARAMETER DiscoveryDate
 The date used to calculate the 30-day GitHub search cutoff.
@@ -47,9 +53,20 @@ param(
 $ErrorActionPreference = 'Stop'
 $ReviewsRoot = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($ReviewsRoot)
 $verdicts = @('approve', 'approve-with-notes', 'request-changes', 'unknown')
-$overrideStatuses = @('auto-complete', 'pending', 'draft', 'skipped', 'failed', 'retained')
+$triageOverrideStatuses = @('approved-no-autocomplete', 'needs-maintainer', 'fixing', 'pending', 'failed')
+$waitingStatuses = @('auto-complete', 'waiting-for-contributor', 'team-review')
+$otherStatuses = @('skipped', 'draft', 'retained')
+$overrideStatuses = $triageOverrideStatuses + $waitingStatuses + $otherStatuses
 $nonCandidateStatuses = @('draft', 'retained')
-$statuses = $verdicts + $overrideStatuses
+$reasonRequiredStatuses = @('needs-maintainer', 'skipped', 'failed')
+$slaStatuses = @(
+    'approve', 'approve-with-notes', 'approved-no-autocomplete', 'needs-maintainer',
+    'request-changes', 'unknown', 'fixing', 'pending', 'failed'
+)
+$nonSlaStatuses = @(
+    'auto-complete', 'waiting-for-contributor', 'team-review', 'skipped', 'draft', 'retained'
+)
+$statuses = $slaStatuses + $nonSlaStatuses
 $results = Get-Content -LiteralPath $ResultsPath -Raw | ConvertFrom-Json -NoEnumerate
 if ($results -isnot [array]) {
     throw 'Review results must be a JSON array.'
@@ -135,7 +152,7 @@ foreach ($result in $results) {
         throw "PR #${number} with status '$effectiveStatus' must have candidate=true."
     }
 
-    if (($effectiveStatus -in @('skipped', 'failed') -and [string]::IsNullOrWhiteSpace($reason)) -or
+    if (($effectiveStatus -in $reasonRequiredStatuses -and [string]::IsNullOrWhiteSpace($reason)) -or
         ($null -ne $reason -and ($reason -isnot [string] -or $reason -match '[\r\n]'))) {
         throw "Invalid or missing status reason for PR #${number}."
     }
@@ -152,8 +169,11 @@ foreach ($result in $results) {
 $results = @($resolved | Sort-Object number)
 $candidates = @($results | Where-Object candidate)
 $reviewed = @($candidates | Where-Object status -In $verdicts).Count
+$maintainerOnly = @($candidates | Where-Object status -In @('approved-no-autocomplete', 'needs-maintainer')).Count
+$fixing = @($candidates | Where-Object status -EQ 'fixing').Count
+$waiting = @($candidates | Where-Object status -In $waitingStatuses).Count
 $pending = @($candidates | Where-Object status -EQ 'pending').Count
-$skipped = @($candidates | Where-Object status -In @('skipped', 'auto-complete')).Count
+$skipped = @($candidates | Where-Object status -EQ 'skipped').Count
 $failed = @($candidates | Where-Object status -EQ 'failed').Count
 $date = $DiscoveryDate.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
 $cutoff = $DiscoveryDate.AddDays(-30).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
@@ -164,12 +184,44 @@ $lines.AddRange([string[]]@(
     ''
     ('Discovery: open, non-draft `microsoft/vcpkg` pull requests updated on or after {0}.' -f $cutoff)
     ''
-    "**Coverage:** $($candidates.Count) candidates; $reviewed reviewed, $pending pending, $skipped skipped, $failed failed."
+    "**Coverage:** $($candidates.Count) candidates; $reviewed reviewed, $maintainerOnly maintainer-only, $fixing fixing, $waiting waiting, $pending pending, $skipped skipped, $failed failed."
 ))
 
-foreach ($status in $statuses) {
-    $lines.AddRange([string[]]@('', "## $status", ''))
-    $group = @($results | Where-Object status -EQ $status)
+$lines.AddRange([string[]]@('', '## Notices', '', '### Competing PRs by port', ''))
+$ports = foreach ($result in $candidates) {
+    foreach ($port in ($result.ports | Sort-Object -Unique)) {
+        [pscustomobject]@{ Port = $port; Number = $result.number }
+    }
+}
+$groups = @($ports | Group-Object Port | Where-Object Count -GT 1 | Sort-Object Name)
+if (!$groups.Count) {
+    $lines.Add('None.')
+}
+foreach ($group in $groups) {
+    $links = $group.Group.Number | Sort-Object | ForEach-Object {
+        "[#$_](https://github.com/microsoft/vcpkg/pull/$_)"
+    }
+    $lines.Add(('- `{0}`: {1}' -f $group.Name, ($links -join ', ')))
+}
+
+$lines.AddRange([string[]]@('', '### No modified port directories', ''))
+$withoutPorts = @($candidates | Where-Object { !$_.ports.Count })
+if (!$withoutPorts.Count) {
+    $lines.Add('None.')
+}
+foreach ($result in $withoutPorts) {
+    $number = $result.number
+    $lines.Add("- [#$number](https://github.com/microsoft/vcpkg/pull/$number)")
+}
+
+function Add-StatusSection {
+    param(
+        [Parameter(Mandatory)]
+        [string]$Status
+    )
+
+    $lines.AddRange([string[]]@('', "### $Status", ''))
+    $group = @($results | Where-Object status -EQ $Status)
     if (!$group.Count) {
         $lines.Add('None.')
     }
@@ -178,10 +230,10 @@ foreach ($status in $statuses) {
         $relative = "pr-$number/report.md"
         $prLink = "https://github.com/microsoft/vcpkg/pull/$number"
         $hasReport = Test-Path -LiteralPath (Join-Path $ReviewsRoot "pr-$number" 'report.md') -PathType Leaf
-        if ($status -in $verdicts -and !$hasReport) {
+        if ($Status -in $verdicts -and !$hasReport) {
             throw "Missing report for PR #${number}: $relative"
         }
-        $reportLink = $hasReport -and $status -notin @('pending', 'failed')
+        $reportLink = $hasReport -and $Status -notin @('pending', 'failed')
         $entry = "- [#$number]($prLink)"
         if ($result.ports.Count) {
             $ports = ($result.ports | Sort-Object -Unique) -join ', '
@@ -202,31 +254,14 @@ foreach ($status in $statuses) {
     }
 }
 
-$lines.AddRange([string[]]@('', '## Competing PRs by port', ''))
-$ports = foreach ($result in $candidates) {
-    foreach ($port in ($result.ports | Sort-Object -Unique)) {
-        [pscustomobject]@{ Port = $port; Number = $result.number }
-    }
-}
-$groups = @($ports | Group-Object Port | Where-Object Count -GT 1 | Sort-Object Name)
-if (!$groups.Count) {
-    $lines.Add('None.')
-}
-foreach ($group in $groups) {
-    $links = $group.Group.Number | Sort-Object | ForEach-Object {
-        "[#$_](https://github.com/microsoft/vcpkg/pull/$_)"
-    }
-    $lines.Add(('- `{0}`: {1}' -f $group.Name, ($links -join ', ')))
+$lines.AddRange([string[]]@('', '## SLA-required (Maintainer Triage)'))
+foreach ($status in $slaStatuses) {
+    Add-StatusSection -Status $status
 }
 
-$lines.AddRange([string[]]@('', '## No modified port directories', ''))
-$withoutPorts = @($candidates | Where-Object { !$_.ports.Count })
-if (!$withoutPorts.Count) {
-    $lines.Add('None.')
-}
-foreach ($result in $withoutPorts) {
-    $number = $result.number
-    $lines.Add("- [#$number](https://github.com/microsoft/vcpkg/pull/$number)")
+$lines.AddRange([string[]]@('', '## Not SLA-required (Waiting / Retained)'))
+foreach ($status in $nonSlaStatuses) {
+    Add-StatusSection -Status $status
 }
 
 [IO.Directory]::CreateDirectory($ReviewsRoot) | Out-Null

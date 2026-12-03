@@ -100,6 +100,8 @@ For `approve-with-notes` or `request-changes`, have a `general-purpose` subagent
 
 Use web and repository tooling as needed. In the report, prefer concrete evidence and cite relevant files, checklist items, commands, and build or integration results.
 
+This review runs inside a disposable guest review VM that can be wiped if anything goes wrong. Do **not** avoid building contributor-submitted ports or compiling and executing consumer example binaries out of caution about untrusted code—building ports and running examples is required to validate catalog readiness. Still protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and still flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
+
 For Linux or Android validation the host cannot perform, follow [the review environment probe](review-environment.md).
 
 Keep intermediate files, logs, manually downloaded archives, raw API responses, builds, and examples in `investigation-root`. Mention created examples and supporting-file paths in the report's evidence, never in Contributor Feedback.
@@ -109,6 +111,8 @@ For unpatched upstream GitHub code, prefer citations at upstream's reviewed comm
 If `VCPKG_DOWNLOADS` is already nonempty, preserve and use it through vcpkg, including in subagents. Treat that directory as shared, not worker-owned: never clean or delete it, even under storage pressure. Otherwise, do not set `VCPKG_DOWNLOADS`; leave vcpkg's default downloads location unchanged. Do not pass `--downloads-root` or place manual downloads or review artifacts in the cache.
 
 Avoid `--clean-after-build`: retain sources, builds, packages, installs, logs, and examples for follow-up. If storage is exhausted, clean only targeted worker-local artifacts.
+
+Do not throttle builds with an aggressively low `VCPKG_MAX_CONCURRENCY`; leave it unset unless mitigating an observed OOM.
 
 Publishing or constraining version numbers through pkg-config or `find_package` is allowed but strongly discouraged.
 
