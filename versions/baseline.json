@@ -9173,7 +9173,7 @@
       "port-version": 0
     },
     "rocksdb": {
-      "baseline": "11.13.2",
+      "baseline": "11.14.0",
       "port-version": 0
     },
     "rocm": {
