@@ -473,6 +473,7 @@ jemalloc(android)=fail
 jkqtplotter:arm64-linux=cascade
 jsonnet:arm64-windows=cascade
 juce:arm64-linux=fail
+juce[extras](android)=feature-fails # needs android-29
 karchive:arm64-linux=cascade
 karchive[translations]:arm64-linux=cascade
 karchive(android)=skip # needs newer ECM version
