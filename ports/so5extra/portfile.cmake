@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO stiffstream/so5extra
     REF "v${VERSION}"
-    SHA512 0c2209bb42023ca016ac0fe661c057033da2a3327331e78d14c5ee247f9c13bdcf409813dfbd0c2b4e36ebac053f28426e7cd25dd1a4d1c755db1ce20e85845c
+    SHA512 68d1d327649615e92f6b0b66eadeacb16e852705f35826245b0d604b7ec2a127434e854277d14cc663dbc8c7771d61c2f032f20b7fffd87f3c27de44202d2e09
 )
 
 vcpkg_cmake_configure(
