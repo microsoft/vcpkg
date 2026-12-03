@@ -361,6 +361,7 @@
           "name": "ffmpeg",
           "default-features": false,
           "features": [
+            "avformat",
             "gpl"
           ]
         },

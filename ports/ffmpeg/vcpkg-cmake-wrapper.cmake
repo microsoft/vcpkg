@@ -31,6 +31,20 @@ if(NOT z_vcpkg_using_vcpkg_find_ffmpeg AND NOT "@BUILD_SHARED_LIBS@")
 
 include(SelectLibraryConfigurations)
 
+# Preserve dependencies from vendored imported targets that use the legacy
+# imported link interface.
+if(vcpkg_no_avformat_target AND TARGET FFmpeg::avformat)
+  get_target_property(z_vcpkg_avformat_interface FFmpeg::avformat INTERFACE_LINK_LIBRARIES)
+  if(NOT z_vcpkg_avformat_interface)
+    get_target_property(z_vcpkg_avformat_legacy_interface FFmpeg::avformat IMPORTED_LINK_INTERFACE_LIBRARIES)
+    if(z_vcpkg_avformat_legacy_interface)
+      set_property(TARGET FFmpeg::avformat PROPERTY INTERFACE_LINK_LIBRARIES "${z_vcpkg_avformat_legacy_interface}")
+    endif()
+    unset(z_vcpkg_avformat_legacy_interface)
+  endif()
+  unset(z_vcpkg_avformat_interface)
+endif()
+
 # On Windows, default to the pkgconf vcpkg installs for the host. Leave a
 # PKG_CONFIG_EXECUTABLE or PKG_CONFIG the user set alone, and if pkgconf is not
 # where vcpkg installs it, let FindPkgConfig search as usual.
@@ -341,12 +355,8 @@ if(@WITH_DVDVIDEO@)
   foreach(z_vcpkg_dvd_lib IN ITEMS dvdnav dvdread dvdcss)
     find_library(FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY_RELEASE NAMES ${z_vcpkg_dvd_lib} PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH)
     find_library(FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY_DEBUG   NAMES ${z_vcpkg_dvd_lib} PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH)
-    if(FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY_RELEASE)
-      list(APPEND z_vcpkg_dvd_libs "$<$<NOT:$<CONFIG:DEBUG>>:${FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY_RELEASE}>")
-    endif()
-    if(FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY_DEBUG)
-      list(APPEND z_vcpkg_dvd_libs "$<$<CONFIG:DEBUG>:${FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY_DEBUG}>")
-    endif()
+    select_library_configurations(FFMPEG_${z_vcpkg_dvd_lib})
+    list(APPEND z_vcpkg_dvd_libs ${FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY})
   endforeach()
   # System dependencies of libdvdcss
   if(WIN32)
