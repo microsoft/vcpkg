@@ -1,5 +1,5 @@
 diff --git a/cmake/defaults/Packages.cmake b/cmake/defaults/Packages.cmake
-index d4bdb60e82..1c88565b0c 100644
+index d4bdb60e82..21a1fc9465 100644
 --- a/cmake/defaults/Packages.cmake
 +++ b/cmake/defaults/Packages.cmake
 @@ -221,7 +221,12 @@ if (PXR_BUILD_IMAGING)
@@ -24,14 +24,14 @@ index d4bdb60e82..1c88565b0c 100644
              find_package(Vulkan REQUIRED COMPONENTS shaderc_combined)
              list(APPEND VULKAN_LIBS Vulkan::Vulkan Vulkan::shaderc_combined)
  
-@@ -242,10 +247,14 @@ if (PXR_BUILD_IMAGING)
+@@ -242,9 +247,17 @@ if (PXR_BUILD_IMAGING)
                  # No extra libs required
              endif()
  
 -            add_definitions(-DPXR_VULKAN_SUPPORT_ENABLED)
 -        else()
 -            message(FATAL_ERROR "VULKAN_SDK not valid")
-         endif()
++        endif()
 +        add_definitions(-DPXR_VULKAN_SUPPORT_ENABLED)
 +        find_package(Vulkan REQUIRED)
 +        find_package(unofficial-shaderc CONFIG REQUIRED)
@@ -39,36 +39,57 @@ index d4bdb60e82..1c88565b0c 100644
 +        list(APPEND VULKAN_LIBS Vulkan::Vulkan)
 +        list(APPEND VULKAN_LIBS unofficial::shaderc::shaderc)
 +        list(APPEND VULKAN_LIBS GPUOpen::VulkanMemoryAllocator)
++        if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
++            find_package(X11 REQUIRED)
++            list(APPEND VULKAN_LIBS X11::X11)
+         endif()
      endif()
      # --Opensubdiv
-     find_package(OpenSubdiv 3.6...<4 REQUIRED CONFIG)
+diff --git a/pxr/imaging/hgiVulkan/CMakeLists.txt b/pxr/imaging/hgiVulkan/CMakeLists.txt
+index fc43536838..db08853153 100644
+--- a/pxr/imaging/hgiVulkan/CMakeLists.txt
++++ b/pxr/imaging/hgiVulkan/CMakeLists.txt
+@@ -1,3 +1,7 @@
++if(NOT WIN32)
++    set(CMAKE_INCLUDE_CURRENT_DIR OFF)
++endif()
++
+ set(PXR_PREFIX pxr/imaging)
+ set(PXR_PACKAGE hgiVulkan)
+ 
 diff --git a/pxr/imaging/hgiVulkan/vk_mem_alloc.cpp b/pxr/imaging/hgiVulkan/vk_mem_alloc.cpp
-index 8f47ddc85f..fdce33640b 100644
+index 8f47ddc85f..3c0e0642eb 100644
 --- a/pxr/imaging/hgiVulkan/vk_mem_alloc.cpp
 +++ b/pxr/imaging/hgiVulkan/vk_mem_alloc.cpp
-@@ -7,4 +7,4 @@
+@@ -7,4 +7,8 @@
  #include "pxr/imaging/hgiVulkan/vk_mem_alloc.h"
  
  #define VMA_IMPLEMENTATION
--#include <vma/vk_mem_alloc.h>
++#ifdef _WIN32
+ #include <vma/vk_mem_alloc.h>
++#else
 +#include <vk_mem_alloc.h>
++#endif
 diff --git a/pxr/imaging/hgiVulkan/vk_mem_alloc.h b/pxr/imaging/hgiVulkan/vk_mem_alloc.h
-index 48f5fceff2..3bc4a76ea0 100644
+index 48f5fceff2..1184e21d3c 100644
 --- a/pxr/imaging/hgiVulkan/vk_mem_alloc.h
 +++ b/pxr/imaging/hgiVulkan/vk_mem_alloc.h
-@@ -10,6 +10,6 @@
+@@ -10,6 +10,10 @@
  // This is an implementation of VMA (Vulkan Memory Allocator) included
  // from the Vulkan SDK.
  
--#include <vma/vk_mem_alloc.h>
++#ifdef _WIN32
+ #include <vma/vk_mem_alloc.h>
++#else
 +#include <vk_mem_alloc.h>
++#endif
  
  #endif
 diff --git a/pxr/pxrConfig.cmake.in b/pxr/pxrConfig.cmake.in
-index 680d3c72c5..062d24412e 100644
+index 680d3c72c5..5d96042dcb 100644
 --- a/pxr/pxrConfig.cmake.in
 +++ b/pxr/pxrConfig.cmake.in
-@@ -18,6 +18,25 @@ set(PXR_VERSION "@PXR_VERSION@")
+@@ -18,6 +18,28 @@ set(PXR_VERSION "@PXR_VERSION@")
  
  include(CMakeFindDependencyMacro)
  
@@ -88,13 +109,16 @@ index 680d3c72c5..062d24412e 100644
 +        find_dependency(Vulkan REQUIRED)
 +        find_dependency(unofficial-shaderc CONFIG)
 +        find_dependency(VulkanMemoryAllocator CONFIG)
++        if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
++            find_dependency(X11 REQUIRED)
++        endif()
 +    endif()
 +endif()
 +
  # If Python support was enabled for this USD build, find the import
  # targets by invoking the appropriate FindPython module. Use the same
  # LIBRARY and INCLUDE_DIR settings from the original build if they
-@@ -102,7 +121,7 @@ if(@Imath_FOUND@)
+@@ -102,7 +124,7 @@ if(@Imath_FOUND@)
              set(Imath_DIR [[@Imath_DIR@]])
          endif()
      endif()
@@ -103,7 +127,7 @@ index 680d3c72c5..062d24412e 100644
  endif()
  
  # If this build is using a custom work implementation, find the package
-@@ -116,14 +135,14 @@ if(NOT "@PXR_WORK_IMPL_PACKAGE@" STREQUAL "")
+@@ -116,14 +138,14 @@ if(NOT "@PXR_WORK_IMPL_PACKAGE@" STREQUAL "")
      find_dependency(@PXR_WORK_IMPL_PACKAGE@)
  endif()
  
