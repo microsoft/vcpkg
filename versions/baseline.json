@@ -3565,7 +3565,7 @@
       "port-version": 5
     },
     "glslang": {
-      "baseline": "16.6.0",
+      "baseline": "16.7.0",
       "port-version": 0
     },
     "glui": {
@@ -4309,7 +4309,7 @@
       "port-version": 1
     },
     "kalshi-cpp": {
-      "baseline": "0.11.0",
+      "baseline": "0.12.0",
       "port-version": 0
     },
     "kangaru": {
@@ -4729,6 +4729,10 @@
       "port-version": 0
     },
     "kservice": {
+      "baseline": "6.32.0",
+      "port-version": 0
+    },
+    "kstatusnotifieritem": {
       "baseline": "6.32.0",
       "port-version": 0
     },
