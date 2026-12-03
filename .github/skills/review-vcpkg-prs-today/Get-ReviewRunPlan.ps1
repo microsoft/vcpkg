@@ -32,6 +32,21 @@ COLLABORATOR associations (excluding bots and the PR author).
 
 .PARAMETER SnapshotOutPath
 Optional path to write an initial Write-ReviewIndex.ps1 snapshot JSON file.
+
+.PARAMETER BaseDataPath
+Optional path to a base PR data JSON file previously written by the
+unauthenticated fallback step (REST + local git), to be merged with
+PreFetchedDataPath.
+
+.PARAMETER PreFetchedDataPath
+Optional path(s) to one or more JSON files containing PR metadata fetched via
+GitHub MCP (for example, per-chunk files written by lightweight subagents).
+When provided, Get-ReviewRunPlan.ps1 merges them with BaseDataPath (if given)
+and runs the deterministic SLA classifier without calling gh or GraphQL.
+
+.PARAMETER ForceFallback
+Force the unauthenticated REST + local git + MCP worklist fallback even when
+gh or GITHUB_TOKEN is available (useful for testing).
 #>
 
 #Requires -Version 7.0
@@ -51,7 +66,13 @@ param(
 
     [string[]]$Maintainers = @('BillyONeal', 'vicroms', 'Blackhex', 'nikolaytsoy'),
 
-    [string]$SnapshotOutPath
+    [string]$SnapshotOutPath,
+
+    [string]$BaseDataPath,
+
+    [string[]]$PreFetchedDataPath,
+
+    [switch]$ForceFallback
 )
 
 Set-StrictMode -Version Latest
@@ -71,7 +92,14 @@ elseif ($RepoRoot) {
 if ($SnapshotOutPath) {
     $SnapshotOutPath = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($SnapshotOutPath)
 }
+if ($BaseDataPath) {
+    $BaseDataPath = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($BaseDataPath)
+}
+if ($PreFetchedDataPath) {
+    $PreFetchedDataPath = @($PreFetchedDataPath | ForEach-Object { $PSCmdlet.GetUnresolvedProviderPathFromPSPath($_) })
+}
 
+$cutoffUtc = $DiscoveryDate.AddDays(-30).ToUniversalTime().Date
 $cutoffDate = $DiscoveryDate.AddDays(-30).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
 $discoveryUtc = $DiscoveryDate.ToUniversalTime()
 $maintainerSet = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -116,39 +144,697 @@ function Get-HostInfo {
     }
 }
 
+function Get-GraphQlAuth {
+    $token = if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_TOKEN)) {
+        $env:GITHUB_TOKEN.Trim()
+    }
+    elseif (-not [string]::IsNullOrWhiteSpace($env:GH_TOKEN)) {
+        $env:GH_TOKEN.Trim()
+    }
+    else {
+        $null
+    }
+
+    if ($token) {
+        return [pscustomobject]@{ mode = 'token'; token = $token }
+    }
+
+    $ghCmd = Get-Command gh -ErrorAction SilentlyContinue
+    if ($ghCmd) {
+        $ghToken = (& gh auth token 2>$null)
+        if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace(($ghToken -join ''))) {
+            return [pscustomobject]@{ mode = 'gh'; token = $null }
+        }
+    }
+
+    return [pscustomobject]@{ mode = 'none'; token = $null }
+}
+
 function Invoke-GhGraphQl {
     param(
         [Parameter(Mandatory)]
         [string]$Query,
 
-        [hashtable]$Variables = @{}
-    )
+        [hashtable]$Variables = @{},
 
-    $args = @('api', 'graphql', '-f', "query=$Query")
-    foreach ($key in $Variables.Keys) {
-        $val = $Variables[$key]
-        if ($null -ne $val) {
-            $args += @('-f', "$key=$val")
-        }
-    }
+        [Parameter(Mandatory)]
+        $Auth
+    )
 
     $maxAttempts = 3
     for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
-        $output = & gh @args 2>&1
-        if ($LASTEXITCODE -eq 0) {
-            $parsed = ($output -join "`n") | ConvertFrom-Json -NoEnumerate
-            if ($parsed.PSObject.Properties['errors'] -and $parsed.errors) {
-                $messages = ($parsed.errors | ForEach-Object { $_.message }) -join '; '
-                throw "GitHub GraphQL errors: $messages"
+        if ($Auth.mode -eq 'token') {
+            $body = @{ query = $Query }
+            if ($Variables.Count -gt 0) {
+                $body['variables'] = $Variables
             }
-            return $parsed.data
+            $jsonBody = ConvertTo-Json -InputObject $body -Depth 6 -Compress
+            $headers = @{
+                'Authorization' = "Bearer $($Auth.token)"
+                'User-Agent'    = 'vcpkg-review-plan'
+                'Accept'        = 'application/vnd.github+json'
+            }
+            try {
+                $parsed = Invoke-RestMethod -Method Post -Uri 'https://api.github.com/graphql' -Headers $headers -Body $jsonBody -ContentType 'application/json' -ErrorAction Stop
+                if ($parsed.PSObject.Properties['errors'] -and $parsed.errors) {
+                    $messages = ($parsed.errors | ForEach-Object { $_.message }) -join '; '
+                    throw "GitHub GraphQL errors: $messages"
+                }
+                return $parsed.data
+            }
+            catch {
+                $errText = $_.Exception.Message
+                if ($attempt -lt $maxAttempts -and $errText -match '50[234]|Bad Gateway|Service Unavailable|Gateway Timeout') {
+                    Start-Sleep -Seconds ($attempt * 2)
+                    continue
+                }
+                throw "GitHub GraphQL request failed: $errText"
+            }
         }
-        $errText = $output -join "`n"
-        if ($attempt -lt $maxAttempts -and $errText -match 'HTTP 50[234]|Bad Gateway|Service Unavailable|Gateway Timeout') {
-            Start-Sleep -Seconds ($attempt * 2)
-            continue
+        else {
+            $args = @('api', 'graphql', '-f', "query=$Query")
+            foreach ($key in $Variables.Keys) {
+                $val = $Variables[$key]
+                if ($null -ne $val) {
+                    $args += @('-f', "$key=$val")
+                }
+            }
+
+            $output = & gh @args 2>&1
+            if ($LASTEXITCODE -eq 0) {
+                $parsed = ($output -join "`n") | ConvertFrom-Json -NoEnumerate
+                if ($parsed.PSObject.Properties['errors'] -and $parsed.errors) {
+                    $messages = ($parsed.errors | ForEach-Object { $_.message }) -join '; '
+                    throw "GitHub GraphQL errors: $messages"
+                }
+                return $parsed.data
+            }
+            $errText = $output -join "`n"
+            if ($attempt -lt $maxAttempts -and $errText -match 'HTTP 50[234]|Bad Gateway|Service Unavailable|Gateway Timeout') {
+                Start-Sleep -Seconds ($attempt * 2)
+                continue
+            }
+            throw "gh api graphql failed: $errText"
         }
-        throw "gh api graphql failed: $errText"
+    }
+}
+
+function Get-LocallyTrackedPrNumbers {
+    $tracked = [System.Collections.Generic.HashSet[int]]::new()
+
+    if (Test-Path -LiteralPath $ReviewsRoot -PathType Container) {
+        foreach ($dir in Get-ChildItem -LiteralPath $ReviewsRoot -Directory -ErrorAction SilentlyContinue) {
+            if ($dir.Name -match '^pr-(\d+)$') {
+                [void]$tracked.Add([int]$Matches[1])
+            }
+        }
+    }
+
+    if (Test-Path -LiteralPath $InvestigationRoot -PathType Container) {
+        foreach ($dir in Get-ChildItem -LiteralPath $InvestigationRoot -Directory -ErrorAction SilentlyContinue) {
+            if ($dir.Name -match '^pr-(\d+)(?:-(?:artifacts|fix-artifacts))?$') {
+                [void]$tracked.Add([int]$Matches[1])
+            }
+        }
+    }
+
+    if ($RepoRoot -and (Test-Path -LiteralPath $RepoRoot -PathType Container)) {
+        $branches = & git -C $RepoRoot branch --list 'pr-*' --format='%(refname:short)' 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            foreach ($b in $branches) {
+                if ($b -match '^pr-(\d+)-') {
+                    [void]$tracked.Add([int]$Matches[1])
+                }
+            }
+        }
+        $wtLines = & git -C $RepoRoot worktree list --porcelain 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            foreach ($line in $wtLines) {
+                if ($line -match '^worktree\s+(.+)$') {
+                    $leaf = Split-Path -Leaf $Matches[1]
+                    if ($leaf -match '^pr-(\d+)$') {
+                        [void]$tracked.Add([int]$Matches[1])
+                    }
+                }
+            }
+        }
+    }
+
+    return $tracked
+}
+
+function Convert-RestPrToNormalized {
+    param(
+        [Parameter(Mandatory)]
+        $Item,
+
+        [bool]$AutoMergeKnown = $true
+    )
+
+    $stateRaw = [string]$Item.state
+    $isMerged = ($Item.PSObject.Properties['merged'] -and [bool]$Item.merged) -or
+        ($Item.PSObject.Properties['merged_at'] -and -not [string]::IsNullOrWhiteSpace([string]$Item.merged_at))
+    $state = if ($isMerged -or $stateRaw -ieq 'MERGED') {
+        'MERGED'
+    }
+    elseif ($stateRaw -ieq 'CLOSED') {
+        'CLOSED'
+    }
+    else {
+        'OPEN'
+    }
+
+    $isDraft = if ($Item.PSObject.Properties['isDraft']) {
+        [bool]$Item.isDraft
+    }
+    elseif ($Item.PSObject.Properties['draft']) {
+        [bool]$Item.draft
+    }
+    else {
+        $false
+    }
+
+    $updatedAt = if ($Item.PSObject.Properties['updatedAt'] -and $Item.updatedAt) {
+        [string]$Item.updatedAt
+    }
+    elseif ($Item.PSObject.Properties['updated_at'] -and $Item.updated_at) {
+        [string]$Item.updated_at
+    }
+    else {
+        ''
+    }
+
+    $baseRefName = if ($Item.PSObject.Properties['baseRefName'] -and $Item.baseRefName) {
+        [string]$Item.baseRefName
+    }
+    elseif ($Item.PSObject.Properties['base'] -and $Item.base -and $Item.base.PSObject.Properties['ref']) {
+        [string]$Item.base.ref
+    }
+    else {
+        'master'
+    }
+
+    $headRefOid = if ($Item.PSObject.Properties['headRefOid'] -and $Item.headRefOid) {
+        [string]$Item.headRefOid
+    }
+    elseif ($Item.PSObject.Properties['head'] -and $Item.head -and $Item.head.PSObject.Properties['sha']) {
+        [string]$Item.head.sha
+    }
+    else {
+        ''
+    }
+
+    $mergeStateStatus = if ($Item.PSObject.Properties['mergeStateStatus'] -and $Item.mergeStateStatus) {
+        ([string]$Item.mergeStateStatus).ToUpperInvariant()
+    }
+    elseif ($Item.PSObject.Properties['mergeable_state'] -and $Item.mergeable_state) {
+        ([string]$Item.mergeable_state).ToUpperInvariant()
+    }
+    else {
+        $null
+    }
+
+    $authorObj = $null
+    $rawAuthor = if ($Item.PSObject.Properties['author'] -and $Item.author) {
+        $Item.author
+    }
+    elseif ($Item.PSObject.Properties['user'] -and $Item.user) {
+        $Item.user
+    }
+    else {
+        $null
+    }
+    if ($rawAuthor) {
+        $typeName = if ($rawAuthor.PSObject.Properties['__typename'] -and $rawAuthor.__typename) {
+            [string]$rawAuthor.__typename
+        }
+        elseif ($rawAuthor.PSObject.Properties['type'] -and $rawAuthor.type) {
+            [string]$rawAuthor.type
+        }
+        else {
+            'User'
+        }
+        $authorObj = [pscustomobject]@{
+            login      = [string]$rawAuthor.login
+            __typename = $typeName
+        }
+    }
+
+    $autoMergeReq = $null
+    if ($Item.PSObject.Properties['autoMergeRequest'] -and $null -ne $Item.autoMergeRequest) {
+        $autoMergeReq = $Item.autoMergeRequest
+    }
+    elseif ($Item.PSObject.Properties['auto_merge'] -and $null -ne $Item.auto_merge) {
+        $autoMergeReq = [pscustomobject]@{ enabledAt = 'enabled' }
+    }
+
+    $labelNodes = @()
+    if ($Item.PSObject.Properties['labels'] -and $Item.labels) {
+        if ($Item.labels.PSObject.Properties['nodes']) {
+            $labelNodes = @($Item.labels.nodes)
+        }
+        else {
+            $labelNodes = @($Item.labels | ForEach-Object {
+                if ($_ -is [string]) { [pscustomobject]@{ name = $_ } }
+                elseif ($_.PSObject.Properties['name']) { [pscustomobject]@{ name = [string]$_.name } }
+            })
+        }
+    }
+
+    return [pscustomobject]@{
+        number           = [int]$Item.number
+        state            = $state
+        isDraft          = $isDraft
+        updatedAt        = $updatedAt
+        baseRefName      = $baseRefName
+        headRefOid       = $headRefOid
+        mergeStateStatus = $mergeStateStatus
+        reviewDecision   = if ($Item.PSObject.Properties['reviewDecision']) { $Item.reviewDecision } else { $null }
+        author           = $authorObj
+        autoMergeRequest = $autoMergeReq
+        autoMergeKnown   = $AutoMergeKnown
+        labels           = [pscustomobject]@{ nodes = $labelNodes }
+        files            = [pscustomobject]@{ nodes = @() }
+        commits          = [pscustomobject]@{ nodes = @() }
+        headCommit       = [pscustomobject]@{ nodes = @() }
+        reviews          = [pscustomobject]@{ nodes = @() }
+        comments         = [pscustomobject]@{ nodes = @() }
+    }
+}
+
+function Populate-PrGitData {
+    param(
+        [Parameter(Mandatory)]
+        [hashtable]$PrDetails,
+
+        [Parameter(Mandatory)]
+        [int[]]$PrNumbers
+    )
+
+    $failedNumbers = [System.Collections.Generic.List[int]]::new()
+    if (-not $RepoRoot -or -not (Test-Path -LiteralPath $RepoRoot -PathType Container) -or $PrNumbers.Count -eq 0) {
+        foreach ($n in $PrNumbers) { $failedNumbers.Add($n) }
+        return @($failedNumbers)
+    }
+
+    $createdRefs = [System.Collections.Generic.List[string]]::new()
+    try {
+        # Fetch base master branch once
+        $baseRef = 'refs/review-plan/base-master'
+        & git -C $RepoRoot fetch --no-tags --quiet origin "+refs/heads/master:$baseRef" 2>$null
+        if ($LASTEXITCODE -ne 0) {
+            foreach ($n in $PrNumbers) { $failedNumbers.Add($n) }
+            return @($failedNumbers)
+        }
+        $createdRefs.Add($baseRef)
+
+        # Fetch PR heads in batches of 40
+        $chunkSize = 40
+        $fetchedSet = [System.Collections.Generic.HashSet[int]]::new()
+        for ($i = 0; $i -lt $PrNumbers.Count; $i += $chunkSize) {
+            $end = [Math]::Min($i + $chunkSize - 1, $PrNumbers.Count - 1)
+            $chunk = @($PrNumbers[$i..$end])
+            $refspecs = @($chunk | ForEach-Object { "+refs/pull/$_/head:refs/review-plan/pr-$_" })
+            & git -C $RepoRoot fetch --no-tags --quiet origin @refspecs 2>$null
+            if ($LASTEXITCODE -eq 0) {
+                foreach ($n in $chunk) {
+                    [void]$fetchedSet.Add($n)
+                    $createdRefs.Add("refs/review-plan/pr-$n")
+                }
+            }
+            else {
+                # Retry individually so one missing ref does not fail the whole chunk
+                foreach ($n in $chunk) {
+                    & git -C $RepoRoot fetch --no-tags --quiet origin "+refs/pull/$n/head:refs/review-plan/pr-$n" 2>$null
+                    if ($LASTEXITCODE -eq 0) {
+                        [void]$fetchedSet.Add($n)
+                        $createdRefs.Add("refs/review-plan/pr-$n")
+                    }
+                    else {
+                        $failedNumbers.Add($n)
+                    }
+                }
+            }
+        }
+
+        foreach ($n in $PrNumbers) {
+            if (-not $fetchedSet.Contains($n)) { continue }
+            if (-not $PrDetails.ContainsKey($n)) { continue }
+            $prRef = "refs/review-plan/pr-$n"
+
+            $diffPaths = @(& git -C $RepoRoot diff --name-only "$baseRef...$prRef" 2>$null)
+            if ($LASTEXITCODE -eq 0) {
+                $PrDetails[$n].files = [pscustomobject]@{
+                    nodes = @($diffPaths | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | ForEach-Object { [pscustomobject]@{ path = $_ } })
+                }
+            }
+
+            $logLines = @(& git -C $RepoRoot log -n 10 --reverse "--format=%H`t%cI`t%P`t%s" "$baseRef..$prRef" 2>$null)
+            if ($LASTEXITCODE -eq 0) {
+                $commitNodes = foreach ($line in $logLines) {
+                    if ([string]::IsNullOrWhiteSpace($line)) { continue }
+                    $parts = $line -split "`t", 4
+                    if ($parts.Count -lt 4) { continue }
+                    $parentCount = if ([string]::IsNullOrWhiteSpace($parts[2])) { 0 } else { @($parts[2] -split '\s+').Count }
+                    [pscustomobject]@{
+                        commit = [pscustomobject]@{
+                            oid             = $parts[0]
+                            committedDate   = $parts[1]
+                            messageHeadline = $parts[3]
+                            parents         = [pscustomobject]@{ totalCount = $parentCount }
+                            author          = [pscustomobject]@{ user = $null }
+                        }
+                    }
+                }
+                $PrDetails[$n].commits = [pscustomobject]@{ nodes = @($commitNodes) }
+            }
+        }
+    }
+    finally {
+        foreach ($r in $createdRefs) {
+            & git -C $RepoRoot update-ref -d $r 2>$null
+        }
+    }
+
+    return @($failedNumbers)
+}
+
+function Invoke-UnauthenticatedRestFallback {
+    param(
+        [Parameter(Mandatory)]
+        [System.Collections.Generic.HashSet[int]]$TrackedNumbers
+    )
+
+    $headers = @{
+        'User-Agent' = 'vcpkg-review-plan'
+        'Accept'     = 'application/vnd.github+json'
+    }
+
+    $candidateSet = [System.Collections.Generic.HashSet[int]]::new()
+    $prDetails = @{}
+    $restSucceeded = $true
+
+    try {
+        # Page through open PRs sorted by updated desc until older than cutoff
+        $page = 1
+        $keepPaging = $true
+        while ($keepPaging -and $page -le 5) {
+            $uri = "https://api.github.com/repos/microsoft/vcpkg/pulls?state=open&sort=updated&direction=desc&per_page=100&page=$page"
+            $rawItems = Invoke-RestMethod -Method Get -Uri $uri -Headers $headers -ErrorAction Stop
+            $items = if ($rawItems -is [array]) { $rawItems } elseif ($null -ne $rawItems) { @($rawItems) } else { @() }
+            if ($items.Count -eq 0) { break }
+
+            foreach ($item in $items) {
+                $num = [int]$item.number
+                $updatedUtc = ([datetime]$item.updated_at).ToUniversalTime()
+                $inWindow = $updatedUtc -ge $cutoffUtc
+                $isCandidate = $inWindow -and (-not [bool]$item.draft)
+                if ($isCandidate -or $TrackedNumbers.Contains($num)) {
+                    $prDetails[$num] = Convert-RestPrToNormalized -Item $item -AutoMergeKnown $true
+                    if ($isCandidate) {
+                        [void]$candidateSet.Add($num)
+                    }
+                }
+            }
+
+            $lastUpdated = ([datetime]$items[$items.Count - 1].updated_at).ToUniversalTime()
+            if ($items.Count -lt 100 -or $lastUpdated -lt $cutoffUtc) {
+                $keepPaging = $false
+            }
+            $page++
+        }
+
+        # Check whether any locally tracked PRs were not in the open list
+        $missingTracked = @($TrackedNumbers | Where-Object { -not $prDetails.ContainsKey($_) })
+        if ($missingTracked.Count -gt 0) {
+            $closedUri = 'https://api.github.com/repos/microsoft/vcpkg/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=1'
+            $rawClosed = Invoke-RestMethod -Method Get -Uri $closedUri -Headers $headers -ErrorAction Stop
+            $closedItems = if ($rawClosed -is [array]) { $rawClosed } elseif ($null -ne $rawClosed) { @($rawClosed) } else { @() }
+            foreach ($item in $closedItems) {
+                $num = [int]$item.number
+                if ($TrackedNumbers.Contains($num) -and -not $prDetails.ContainsKey($num)) {
+                    $prDetails[$num] = Convert-RestPrToNormalized -Item $item -AutoMergeKnown $true
+                }
+            }
+        }
+    }
+    catch {
+        $restSucceeded = $false
+    }
+
+    $prsNeedingBasicInfo = @($TrackedNumbers | Where-Object { -not $prDetails.ContainsKey($_) } | Sort-Object)
+    $candidateList = @($candidateSet | Sort-Object)
+
+    # Fetch files & commits locally via unauthenticated git for open non-draft PRs (candidates + tracked retained)
+    $openNumbers = @($prDetails.Keys | Where-Object { $prDetails[$_].state -eq 'OPEN' -and (-not $prDetails[$_].isDraft) } | Sort-Object)
+    $prsNeedingGitData = @()
+    if ($openNumbers.Count -gt 0) {
+        $prsNeedingGitData = @(Populate-PrGitData -PrDetails $prDetails -PrNumbers $openNumbers)
+    }
+
+    # Write base data file under InvestigationRoot
+    [IO.Directory]::CreateDirectory($InvestigationRoot) | Out-Null
+    $baseOutPath = Join-Path $InvestigationRoot 'review-plan-base.json'
+    $prsMap = [ordered]@{}
+    foreach ($k in ($prDetails.Keys | Sort-Object)) {
+        $prsMap["$k"] = $prDetails[$k]
+    }
+    $basePayload = [pscustomobject]@{
+        discoveryDate = $DiscoveryDate.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+        cutoffDate    = $cutoffDate
+        restSucceeded = $restSucceeded
+        candidates    = $candidateList
+        prs           = $prsMap
+    }
+    [IO.File]::WriteAllText($baseOutPath, (ConvertTo-Json -InputObject $basePayload -Depth 10) + "`n")
+
+    $worklist = [pscustomobject]@{
+        status        = 'needs-mcp-enrichment'
+        reason        = 'GitHub GraphQL authentication unavailable (no GITHUB_TOKEN/GH_TOKEN and gh is not authenticated)'
+        discoveryDate = $DiscoveryDate.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+        cutoffDate    = $cutoffDate
+        host          = Get-HostInfo
+        baseDataPath  = $baseOutPath
+        restSucceeded = $restSucceeded
+        mcpWorklist   = [pscustomobject]@{
+            needsSearch                 = (-not $restSucceeded)
+            searchQuery                 = "is:open draft:false updated:>=$cutoffDate"
+            prsNeedingBasicInfo         = $prsNeedingBasicInfo
+            prsNeedingReviewsAndComments = $candidateList
+            prsNeedingGitData           = $prsNeedingGitData
+        }
+    }
+
+    return $worklist
+}
+
+function Merge-McpPrEntry {
+    param(
+        [Parameter(Mandatory)]
+        [hashtable]$PrDetails,
+
+        [Parameter(Mandatory)]
+        $Entry
+    )
+
+    if ($null -eq $Entry -or -not $Entry.PSObject.Properties['number']) { return }
+    $num = [int]$Entry.number
+
+    if (-not $PrDetails.ContainsKey($num)) {
+        $hasAutoMerge = $Entry.PSObject.Properties['autoMergeRequest'] -or $Entry.PSObject.Properties['auto_merge']
+        $PrDetails[$num] = Convert-RestPrToNormalized -Item $Entry -AutoMergeKnown $hasAutoMerge
+    }
+    else {
+        $existing = $PrDetails[$num]
+        if ($Entry.PSObject.Properties['mergeable_state'] -and $Entry.mergeable_state) {
+            $existing.mergeStateStatus = ([string]$Entry.mergeable_state).ToUpperInvariant()
+        }
+        elseif ($Entry.PSObject.Properties['mergeStateStatus'] -and $Entry.mergeStateStatus) {
+            $existing.mergeStateStatus = ([string]$Entry.mergeStateStatus).ToUpperInvariant()
+        }
+        if ($Entry.PSObject.Properties['reviewDecision'] -and $Entry.reviewDecision) {
+            $existing.reviewDecision = [string]$Entry.reviewDecision
+        }
+        if ($Entry.PSObject.Properties['state'] -and $Entry.state -and [string]::IsNullOrWhiteSpace($existing.state)) {
+            $norm = Convert-RestPrToNormalized -Item $Entry -AutoMergeKnown $existing.autoMergeKnown
+            $existing.state = $norm.state
+            $existing.isDraft = $norm.isDraft
+        }
+    }
+
+    $target = $PrDetails[$num]
+
+    # Merge files
+    if ($Entry.PSObject.Properties['files'] -and $Entry.files) {
+        $rawFiles = if ($Entry.files.PSObject.Properties['nodes']) { @($Entry.files.nodes) } else { @($Entry.files) }
+        $fileNodes = foreach ($f in $rawFiles) {
+            if ($f -is [string]) { [pscustomobject]@{ path = $f } }
+            elseif ($f.PSObject.Properties['path']) { [pscustomobject]@{ path = [string]$f.path } }
+            elseif ($f.PSObject.Properties['filename']) { [pscustomobject]@{ path = [string]$f.filename } }
+        }
+        if (@($fileNodes).Count -gt 0) {
+            $target.files = [pscustomobject]@{ nodes = @($fileNodes) }
+        }
+    }
+
+    # Merge commits
+    if ($Entry.PSObject.Properties['commits'] -and $Entry.commits) {
+        $rawCommits = if ($Entry.commits.PSObject.Properties['nodes']) { @($Entry.commits.nodes) } else { @($Entry.commits) }
+        $commitNodes = foreach ($c in $rawCommits) {
+            if ($c.PSObject.Properties['commit'] -and $c.commit.PSObject.Properties['oid']) {
+                $c
+            }
+            else {
+                $oid = if ($c.PSObject.Properties['sha']) { [string]$c.sha } elseif ($c.PSObject.Properties['oid']) { [string]$c.oid } else { '' }
+                $msg = if ($c.PSObject.Properties['commit'] -and $c.commit -and $c.commit.PSObject.Properties['message']) {
+                    ([string]$c.commit.message -split "`r?`n", 2)[0]
+                }
+                elseif ($c.PSObject.Properties['messageHeadline']) {
+                    [string]$c.messageHeadline
+                }
+                else { '' }
+                $cDate = if ($c.PSObject.Properties['commit'] -and $c.commit -and $c.commit.PSObject.Properties['committer'] -and $c.commit.committer.date) {
+                    [string]$c.commit.committer.date
+                }
+                elseif ($c.PSObject.Properties['commit'] -and $c.commit -and $c.commit.PSObject.Properties['author'] -and $c.commit.author.date) {
+                    [string]$c.commit.author.date
+                }
+                elseif ($c.PSObject.Properties['committedDate']) {
+                    [string]$c.committedDate
+                }
+                else { '' }
+                $pCount = if ($c.PSObject.Properties['parents']) {
+                    if ($c.parents -is [array]) { $c.parents.Count }
+                    elseif ($c.parents.PSObject.Properties['totalCount']) { [int]$c.parents.totalCount }
+                    else { 1 }
+                }
+                else { 1 }
+                $aLogin = if ($c.PSObject.Properties['author'] -and $c.author -and $c.author.PSObject.Properties['login']) {
+                    [string]$c.author.login
+                }
+                else { $null }
+                [pscustomobject]@{
+                    commit = [pscustomobject]@{
+                        oid             = $oid
+                        committedDate   = $cDate
+                        messageHeadline = $msg
+                        parents         = [pscustomobject]@{ totalCount = $pCount }
+                        author          = [pscustomobject]@{ user = if ($aLogin) { [pscustomobject]@{ login = $aLogin } } else { $null } }
+                    }
+                }
+            }
+        }
+        if (@($commitNodes).Count -gt 0) {
+            $target.commits = [pscustomobject]@{ nodes = @($commitNodes) }
+        }
+    }
+
+    # Merge reviews (supports raw MCP get_reviews or GraphQL reviews.nodes)
+    if ($Entry.PSObject.Properties['reviews'] -and $Entry.reviews) {
+        $rawReviews = if ($Entry.reviews.PSObject.Properties['nodes']) { @($Entry.reviews.nodes) } else { @($Entry.reviews) }
+        $reviewNodes = foreach ($r in $rawReviews) {
+            $rAuthor = if ($r.PSObject.Properties['author'] -and $r.author) { $r.author }
+                       elseif ($r.PSObject.Properties['user'] -and $r.user) { $r.user }
+                       else { $null }
+            $normAuthor = if ($rAuthor) {
+                $tName = if ($rAuthor.PSObject.Properties['__typename'] -and $rAuthor.__typename) { [string]$rAuthor.__typename }
+                         elseif ($rAuthor.PSObject.Properties['type'] -and $rAuthor.type) { [string]$rAuthor.type }
+                         else { 'User' }
+                [pscustomobject]@{ login = [string]$rAuthor.login; __typename = $tName }
+            }
+            else { $null }
+            $subAt = if ($r.PSObject.Properties['submittedAt'] -and $r.submittedAt) { [string]$r.submittedAt }
+                     elseif ($r.PSObject.Properties['submitted_at'] -and $r.submitted_at) { [string]$r.submitted_at }
+                     else { $null }
+            $assoc = if ($r.PSObject.Properties['authorAssociation'] -and $r.authorAssociation) { [string]$r.authorAssociation }
+                     elseif ($r.PSObject.Properties['author_association'] -and $r.author_association) { [string]$r.author_association }
+                     else { '' }
+            $cOid = if ($r.PSObject.Properties['commit'] -and $r.commit -and $r.commit.PSObject.Properties['oid']) { [string]$r.commit.oid }
+                    elseif ($r.PSObject.Properties['commit_id'] -and $r.commit_id) { [string]$r.commit_id }
+                    else { $null }
+            $hasCommentsProp = $r.PSObject.Properties['comments'] -and $null -ne $r.comments
+            [pscustomobject]@{
+                author            = $normAuthor
+                authorAssociation = $assoc
+                state             = ([string]$r.state).ToUpperInvariant()
+                body              = if ($r.PSObject.Properties['body']) { [string]$r.body } else { '' }
+                submittedAt       = $subAt
+                commit            = if ($cOid) { [pscustomobject]@{ oid = $cOid } } else { $null }
+                comments          = if ($hasCommentsProp) { $r.comments } else { $null }
+                fromRest          = (-not $hasCommentsProp)
+            }
+        }
+        $target.reviews = [pscustomobject]@{ nodes = @($reviewNodes) }
+    }
+
+    # Merge comments (supports raw MCP get_comments or GraphQL comments.nodes)
+    if ($Entry.PSObject.Properties['comments'] -and $Entry.comments) {
+        $rawComments = if ($Entry.comments.PSObject.Properties['nodes']) { @($Entry.comments.nodes) } else { @($Entry.comments) }
+        $commentNodes = foreach ($c in $rawComments) {
+            $cAuthor = if ($c.PSObject.Properties['author'] -and $c.author) { $c.author }
+                       elseif ($c.PSObject.Properties['user'] -and $c.user) { $c.user }
+                       else { $null }
+            $normAuthor = if ($cAuthor) {
+                $tName = if ($cAuthor.PSObject.Properties['__typename'] -and $cAuthor.__typename) { [string]$cAuthor.__typename }
+                         elseif ($cAuthor.PSObject.Properties['type'] -and $cAuthor.type) { [string]$cAuthor.type }
+                         else { 'User' }
+                [pscustomobject]@{ login = [string]$cAuthor.login; __typename = $tName }
+            }
+            else { $null }
+            $crAt = if ($c.PSObject.Properties['createdAt'] -and $c.createdAt) { [string]$c.createdAt }
+                    elseif ($c.PSObject.Properties['created_at'] -and $c.created_at) { [string]$c.created_at }
+                    else { $null }
+            $assoc = if ($c.PSObject.Properties['authorAssociation'] -and $c.authorAssociation) { [string]$c.authorAssociation }
+                     elseif ($c.PSObject.Properties['author_association'] -and $c.author_association) { [string]$c.author_association }
+                     else { '' }
+            [pscustomobject]@{
+                author            = $normAuthor
+                authorAssociation = $assoc
+                body              = if ($c.PSObject.Properties['body']) { [string]$c.body } else { '' }
+                createdAt         = $crAt
+            }
+        }
+        $target.comments = [pscustomobject]@{ nodes = @($commentNodes) }
+    }
+
+    # Merge check_runs and statuses into headCommit.statusCheckRollup.contexts
+    $contexts = [System.Collections.Generic.List[pscustomobject]]::new()
+    if ($Entry.PSObject.Properties['check_runs'] -and $Entry.check_runs) {
+        $runs = if ($Entry.check_runs.PSObject.Properties['check_runs']) { @($Entry.check_runs.check_runs) } else { @($Entry.check_runs) }
+        foreach ($cr in $runs) {
+            if ($null -eq $cr) { continue }
+            $contexts.Add([pscustomobject]@{
+                __typename = 'CheckRun'
+                name       = [string]$cr.name
+                status     = if ($cr.PSObject.Properties['status'] -and $cr.status) { ([string]$cr.status).ToUpperInvariant() } else { '' }
+                conclusion = if ($cr.PSObject.Properties['conclusion'] -and $cr.conclusion) { ([string]$cr.conclusion).ToUpperInvariant() } else { '' }
+            })
+        }
+    }
+    if ($Entry.PSObject.Properties['statuses'] -and $Entry.statuses) {
+        $sts = if ($Entry.statuses.PSObject.Properties['statuses']) { @($Entry.statuses.statuses) } else { @($Entry.statuses) }
+        foreach ($st in $sts) {
+            if ($null -eq $st) { continue }
+            $contexts.Add([pscustomobject]@{
+                __typename = 'StatusContext'
+                context    = [string]$st.context
+                state      = if ($st.PSObject.Properties['state'] -and $st.state) { ([string]$st.state).ToUpperInvariant() } else { '' }
+            })
+        }
+    }
+    if ($contexts.Count -gt 0) {
+        $target.headCommit = [pscustomobject]@{
+            nodes = @(
+                [pscustomobject]@{
+                    commit = [pscustomobject]@{
+                        statusCheckRollup = [pscustomobject]@{
+                            state    = $null
+                            contexts = [pscustomobject]@{ nodes = @($contexts) }
+                        }
+                    }
+                }
+            )
+        }
     }
 }
 
@@ -228,10 +914,85 @@ function Read-LocalResult {
     }
 }
 
-# 1. Discover live candidates via GitHub search
+# 1. Discover locally tracked PRs and choose data acquisition mode
+$trackedNumbers = Get-LocallyTrackedPrNumbers
 $candidateSet = [System.Collections.Generic.HashSet[int]]::new()
-$searchQueryString = "repo:microsoft/vcpkg is:pr is:open draft:false updated:>=$cutoffDate"
-$searchGraphQl = @'
+$prDetails = @{}
+
+if ($PreFetchedDataPath -and $PreFetchedDataPath.Count -gt 0) {
+    # Mode C: Merge base data (if any) + MCP-collected JSON files
+    if ($BaseDataPath -and (Test-Path -LiteralPath $BaseDataPath -PathType Leaf)) {
+        $baseData = Get-Content -LiteralPath $BaseDataPath -Raw | ConvertFrom-Json -NoEnumerate
+        if ($baseData.PSObject.Properties['candidates'] -and $baseData.candidates) {
+            foreach ($c in $baseData.candidates) {
+                [void]$candidateSet.Add([int]$c)
+            }
+        }
+        if ($baseData.PSObject.Properties['prs'] -and $baseData.prs) {
+            foreach ($prop in $baseData.prs.PSObject.Properties) {
+                $prDetails[[int]$prop.Name] = $prop.Value
+            }
+        }
+    }
+
+    foreach ($path in $PreFetchedDataPath) {
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+            throw "PreFetchedDataPath not found: $path"
+        }
+        $chunk = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -NoEnumerate
+        if ($chunk -is [array]) {
+            foreach ($entry in $chunk) {
+                Merge-McpPrEntry -PrDetails $prDetails -Entry $entry
+            }
+        }
+        else {
+            if ($chunk.PSObject.Properties['candidates'] -and $chunk.candidates) {
+                foreach ($c in $chunk.candidates) {
+                    [void]$candidateSet.Add([int]$c)
+                }
+            }
+            if ($chunk.PSObject.Properties['prs'] -and $chunk.prs) {
+                if ($chunk.prs -is [array]) {
+                    foreach ($entry in $chunk.prs) {
+                        Merge-McpPrEntry -PrDetails $prDetails -Entry $entry
+                    }
+                }
+                else {
+                    foreach ($prop in $chunk.prs.PSObject.Properties) {
+                        $entry = $prop.Value
+                        if (-not $entry.PSObject.Properties['number']) {
+                            $entry | Add-Member -NotePropertyName number -NotePropertyValue ([int]$prop.Name)
+                        }
+                        Merge-McpPrEntry -PrDetails $prDetails -Entry $entry
+                    }
+                }
+            }
+        }
+    }
+
+    $allNumbers = [System.Collections.Generic.HashSet[int]]::new($candidateSet)
+    foreach ($n in $trackedNumbers) { [void]$allNumbers.Add($n) }
+    foreach ($n in $prDetails.Keys) { [void]$allNumbers.Add([int]$n) }
+    $sortedNumbers = @($allNumbers | Sort-Object)
+}
+else {
+    $auth = if ($ForceFallback) {
+        [pscustomobject]@{ mode = 'none'; token = $null }
+    }
+    else {
+        Get-GraphQlAuth
+    }
+
+    if ($auth.mode -eq 'none') {
+        # Mode B: Unauthenticated REST + local git + emit compact MCP worklist
+        $worklist = Invoke-UnauthenticatedRestFallback -TrackedNumbers $trackedNumbers
+        ConvertTo-Json -InputObject $worklist -Depth 6
+        exit 0
+    }
+
+    # Mode A: Fast path via authenticated GraphQL (GITHUB_TOKEN/GH_TOKEN or gh)
+    $searchQueryString = "repo:microsoft/vcpkg is:pr is:open draft:false updated:>=$cutoffDate"
+    $searchGraphQl = @'
 query($q: String!, $cursor: String) {
   search(query: $q, type: ISSUE, first: 100, after: $cursor) {
     pageInfo { hasNextPage endCursor }
@@ -242,71 +1003,30 @@ query($q: String!, $cursor: String) {
 }
 '@
 
-$cursor = $null
-do {
-    $vars = @{ q = $searchQueryString }
-    if ($cursor) { $vars['cursor'] = $cursor }
-    $data = Invoke-GhGraphQl -Query $searchGraphQl -Variables $vars
-    foreach ($node in $data.search.nodes) {
-        if ($node -and $node.PSObject.Properties['number'] -and $node.number) {
-            [void]$candidateSet.Add([int]$node.number)
-        }
-    }
-    $hasNext = [bool]$data.search.pageInfo.hasNextPage
-    $cursor = $data.search.pageInfo.endCursor
-} while ($hasNext -and $cursor)
-
-# 2. Discover locally tracked PRs (reviews, investigation dirs, worktrees, fix branches)
-$allNumbers = [System.Collections.Generic.HashSet[int]]::new($candidateSet)
-
-if (Test-Path -LiteralPath $ReviewsRoot -PathType Container) {
-    foreach ($dir in Get-ChildItem -LiteralPath $ReviewsRoot -Directory -ErrorAction SilentlyContinue) {
-        if ($dir.Name -match '^pr-(\d+)$') {
-            [void]$allNumbers.Add([int]$Matches[1])
-        }
-    }
-}
-
-if (Test-Path -LiteralPath $InvestigationRoot -PathType Container) {
-    foreach ($dir in Get-ChildItem -LiteralPath $InvestigationRoot -Directory -ErrorAction SilentlyContinue) {
-        if ($dir.Name -match '^pr-(\d+)(?:-(?:artifacts|fix-artifacts))?$') {
-            [void]$allNumbers.Add([int]$Matches[1])
-        }
-    }
-}
-
-if ($RepoRoot -and (Test-Path -LiteralPath $RepoRoot -PathType Container)) {
-    $branches = & git -C $RepoRoot branch --list 'pr-*' --format='%(refname:short)' 2>$null
-    if ($LASTEXITCODE -eq 0) {
-        foreach ($b in $branches) {
-            if ($b -match '^pr-(\d+)-') {
-                [void]$allNumbers.Add([int]$Matches[1])
+    $cursor = $null
+    do {
+        $vars = @{ q = $searchQueryString }
+        if ($cursor) { $vars['cursor'] = $cursor }
+        $data = Invoke-GhGraphQl -Query $searchGraphQl -Variables $vars -Auth $auth
+        foreach ($node in $data.search.nodes) {
+            if ($node -and $node.PSObject.Properties['number'] -and $node.number) {
+                [void]$candidateSet.Add([int]$node.number)
             }
         }
-    }
-    $wtLines = & git -C $RepoRoot worktree list --porcelain 2>$null
-    if ($LASTEXITCODE -eq 0) {
-        foreach ($line in $wtLines) {
-            if ($line -match '^worktree\s+(.+)$') {
-                $leaf = Split-Path -Leaf $Matches[1]
-                if ($leaf -match '^pr-(\d+)$') {
-                    [void]$allNumbers.Add([int]$Matches[1])
-                }
-            }
-        }
-    }
-}
+        $hasNext = [bool]$data.search.pageInfo.hasNextPage
+        $cursor = $data.search.pageInfo.endCursor
+    } while ($hasNext -and $cursor)
 
-# 3. Fetch live PR metadata in batched GraphQL queries
-$prDetails = @{}
-$sortedNumbers = @($allNumbers | Sort-Object)
-$batchSize = 10
+    $allNumbers = [System.Collections.Generic.HashSet[int]]::new($candidateSet)
+    foreach ($n in $trackedNumbers) { [void]$allNumbers.Add($n) }
+    $sortedNumbers = @($allNumbers | Sort-Object)
+    $batchSize = 10
 
-for ($i = 0; $i -lt $sortedNumbers.Count; $i += $batchSize) {
-    $end = [Math]::Min($i + $batchSize - 1, $sortedNumbers.Count - 1)
-    $batch = $sortedNumbers[$i..$end]
+    for ($i = 0; $i -lt $sortedNumbers.Count; $i += $batchSize) {
+        $end = [Math]::Min($i + $batchSize - 1, $sortedNumbers.Count - 1)
+        $batch = $sortedNumbers[$i..$end]
 
-    $fragments = foreach ($num in $batch) {
+        $fragments = foreach ($num in $batch) {
 @"
     pr$num`: pullRequest(number: $num) {
       number
@@ -369,14 +1089,15 @@ for ($i = 0; $i -lt $sortedNumbers.Count; $i += $batchSize) {
       }
     }
 "@
-    }
+        }
 
-    $query = "query { repository(owner: `"microsoft`", name: `"vcpkg`") {`n$($fragments -join "`n")`n} }"
-    $data = Invoke-GhGraphQl -Query $query
-    foreach ($num in $batch) {
-        $prop = "pr$num"
-        if ($data.repository.PSObject.Properties[$prop] -and $data.repository.$prop) {
-            $prDetails[$num] = $data.repository.$prop
+        $query = "query { repository(owner: `"microsoft`", name: `"vcpkg`") {`n$($fragments -join "`n")`n} }"
+        $data = Invoke-GhGraphQl -Query $query -Auth $auth
+        foreach ($num in $batch) {
+            $prop = "pr$num"
+            if ($data.repository.PSObject.Properties[$prop] -and $data.repository.$prop) {
+                $prDetails[$num] = $data.repository.$prop
+            }
         }
     }
 }
@@ -476,7 +1197,8 @@ foreach ($num in $sortedNumbers) {
         $at = ([datetime]$rev.submittedAt).ToUniversalTime()
         $login = if ($rev.author) { [string]$rev.author.login } else { '' }
         $hasBody = (-not [string]::IsNullOrWhiteSpace([string]$rev.body)) -or
-            ($rev.PSObject.Properties['comments'] -and $rev.comments -and [int]$rev.comments.totalCount -gt 0)
+            ($rev.PSObject.Properties['comments'] -and $rev.comments -and [int]$rev.comments.totalCount -gt 0) -or
+            ($rev.PSObject.Properties['fromRest'] -and [bool]$rev.fromRest -and $rev.state -eq 'COMMENTED')
 
         if (Test-IsMaintainer -Author $rev.author -AuthorAssociation ([string]$rev.authorAssociation) -PrAuthorLogin $prAuthor) {
             if ($rev.state -eq 'APPROVED') {
@@ -645,7 +1367,13 @@ foreach ($num in $sortedNumbers) {
                 $snapshot.Add($entry)
             }
             else {
-                $reason = "approved by @$($latestApproval.login), no auto-complete"
+                $autoMergeUnverified = ($pr.PSObject.Properties['autoMergeKnown'] -and (-not [bool]$pr.autoMergeKnown))
+                $reason = if ($autoMergeUnverified) {
+                    "approved by @$($latestApproval.login) (auto-complete status unverified via MCP)"
+                }
+                else {
+                    "approved by @$($latestApproval.login), no auto-complete"
+                }
                 $entry = [pscustomobject]@{
                     number    = $num
                     candidate = $true
