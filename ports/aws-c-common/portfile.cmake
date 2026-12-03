@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO awslabs/aws-c-common
     REF "v${VERSION}"
-    SHA512 a3de190295117d3fd61213523bcb184226ce757cbb89d4ce3b034e5cc4f856dfa931236f0d16f8b055b04d675f37cc9d3e2726fc8e73410215c831b8975820a1
+    SHA512 6f919625f407ad89db09029d156e616efc36764d9b20913443b4f0584a17a89e5eca689bf96f88f93b47ee60ab2668bb113a8017c180695e201446dd1f5ab9b1
     HEAD_REF master
     PATCHES
         disable-internal-crt-option.patch # Disable internal crt option because vcpkg contains crt processing flow
