@@ -971,7 +971,6 @@ osg[nvtt](android | arm)=cascade
 osg[plugins]:arm64-linux=combination-fails
 osg[sdl]:arm64-linux=combination-fails
 osg[tools]:arm64-linux=combination-fails
-osg-qt:arm64-linux=cascade
 osgearth:arm64-linux=cascade
 osgearth[tools]:arm64-osx=feature-fails # Undefined _NSSearchPathForDirectoriesInDomains
 pagmo2[ipopt](android | uwp)=cascade # coin-or-ipopt -> lapack (!android), coinutils (!uwp)
