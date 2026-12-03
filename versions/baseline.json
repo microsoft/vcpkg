@@ -2573,7 +2573,7 @@
       "port-version": 0
     },
     "directx12-agility": {
-      "baseline": "1.620.2",
+      "baseline": "1.621.0",
       "port-version": 0
     },
     "directxmath": {
