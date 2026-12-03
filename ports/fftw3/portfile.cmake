@@ -51,7 +51,7 @@ foreach(package_name IN LISTS package_names)
     vcpkg_cmake_configure(
         SOURCE_PATH "${SOURCE_PATH}"
         LOGFILE_BASE "config-${package_name}-${TARGET_TRIPLET}"
-        OPTIONS 
+        OPTIONS
             ${FEATURE_OPTIONS}
             ${${package_name}_options} # may override FEATURE_OPTIONS
             -DBUILD_TESTS=OFF
