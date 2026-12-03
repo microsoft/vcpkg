@@ -45,6 +45,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$ReviewsRoot = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($ReviewsRoot)
 $verdicts = @('approve', 'approve-with-notes', 'request-changes', 'unknown')
 $overrideStatuses = @('auto-complete', 'pending', 'draft', 'skipped', 'failed', 'retained')
 $nonCandidateStatuses = @('draft', 'retained')
@@ -175,17 +176,24 @@ foreach ($status in $statuses) {
     foreach ($result in $group) {
         $number = $result.number
         $relative = "pr-$number/report.md"
-        $link = "https://github.com/microsoft/vcpkg/pull/$number"
+        $prLink = "https://github.com/microsoft/vcpkg/pull/$number"
         $hasReport = Test-Path -LiteralPath (Join-Path $ReviewsRoot "pr-$number" 'report.md') -PathType Leaf
         if ($status -in $verdicts -and !$hasReport) {
             throw "Missing report for PR #${number}: $relative"
         }
-        if ($hasReport -and $status -notin @('pending', 'failed')) {
-            $link = $relative
-        }
-        $entry = "- [#$number]($link)"
+        $reportLink = $hasReport -and $status -notin @('pending', 'failed')
+        $entry = "- [#$number]($prLink)"
         if ($result.ports.Count) {
-            $entry += ' - ' + (($result.ports | Sort-Object -Unique) -join ', ')
+            $ports = ($result.ports | Sort-Object -Unique) -join ', '
+            if ($reportLink) {
+                $entry += " - [$ports]($relative)"
+            }
+            else {
+                $entry += " - $ports"
+            }
+        }
+        elseif ($reportLink) {
+            $entry += " - [report]($relative)"
         }
         if ($result.reason) {
             $entry += " ($($result.reason))"

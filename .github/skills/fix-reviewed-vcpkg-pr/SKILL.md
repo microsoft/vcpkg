@@ -39,7 +39,7 @@ Before changing directories, resolve `reviews-root` and `.github/skills/shared/r
 
 ## Workspace and artifact safety
 
-Derive each PR's worktree, investigation paths, revision metadata, and preserved containers from its `result.json`, wherever they are. Reuse the worktree when suitable; inspect its status and history first. Discard the review's uncommitted experimental changes in that worktree, but preserve previous fix commits and fix branches. If the origin of uncommitted changes is unclear, ask before discarding them. Limit cleanup to those source changes; retain review artifacts and build evidence. If a new worktree is needed, create `<caller-root>/.worktrees/pr-<NUMBER>` with `git worktree add --detach` from the caller's repository, not a clone or copy; `<caller-root>` is the root of the caller's working tree, which is the path printed by `git rev-parse --show-toplevel` in the caller's original directory. If that path is unavailable, ask for a replacement and resolve it to an absolute path. Invoking this skill explicitly requests these worktrees. Never use the Copilot session directory or an arbitrary long temp path. Never switch branches or run mutable fix/build steps in the caller's working tree.
+Derive each PR's worktree, investigation paths, revision metadata, and preserved containers from its `result.json`, wherever it is. Reuse the worktree when suitable; inspect its status and history first. Discard the review's uncommitted experimental changes in that worktree, but preserve previous fix commits and fix branches. If the origin of uncommitted changes is unclear, ask before discarding them. Limit cleanup to those source changes; retain review artifacts and build evidence. If a new worktree is needed, create `<caller-root>/.worktrees/pr-<NUMBER>` with `git worktree add --detach` from the caller's repository, not a clone or copy; `<caller-root>` is the root of the caller's working tree, which is the path printed by `git rev-parse --show-toplevel` in the caller's original directory. If that path is unavailable, ask for a replacement and resolve it to an absolute path. Invoking this skill explicitly requests these worktrees. Never use the Copilot session directory or an arbitrary long temp path. Never switch branches or run mutable fix/build steps in the caller's working tree.
 
 Copy the caller's `vcpkg.exe` (Windows) or `vcpkg` (non-Windows) into the workspace root if needed. Keep builds, installs, logs, and examples worker-local, putting fix logs and examples in `<caller-root>/.worktrees/pr-<NUMBER>-fix-artifacts`, and retain them for follow-up; do not use `--clean-after-build`.
 
@@ -47,7 +47,7 @@ If `VCPKG_DOWNLOADS` is already nonempty, preserve it for every command and work
 
 For Linux or Android validation the host cannot perform, follow [the review environment probe](../shared/review-environment.md) and reuse suitable containers recorded in `result.json`.
 
-Treat all existing review artifacts, including reports, `result.json` files, patches, and the index, as read-only. Give concurrent workers separate writable workspaces and intermediate directories. Pass each worker its PR number, fix scope or finding IDs, absolute report, workspace, investigation, and guide paths, any environment probe results, and push destination explicitly.
+Treat existing review artifacts, including reports, patches, and the index, as read-only. The sole exceptions are `containers`, `fixWorktreePath`, and `fixArtifactsPath` in `result.json`. Before the workflow reaches any later terminal outcome, update these fields to describe the fix workflow's current inventory: preserve still-retained container entries, add newly preserved fix containers, remove fix containers deleted by the workflow, and record the absolute fix worktree and artifacts paths or `null`. Leave every other field unchanged. Give concurrent workers separate writable workspaces and intermediate directories. Pass each worker its PR number, fix scope or finding IDs, absolute report, workspace, investigation, and guide paths, any environment probe results, and push destination explicitly.
 
 ## Procedure
 
@@ -63,6 +63,6 @@ Treat all existing review artifacts, including reports, `result.json` files, pat
 
 ## Required result
 
-For every requested PR, return its fix summary, worktree path, any preserved evaluation containers, pushed branch and commit, validation results or limitations, resulting review verdict, and contributor-targeted PR creation URL. For batches, account for every PR, including blocked or failed fixes.
+For every requested PR, return its fix summary, worktree path, artifacts path, any preserved evaluation containers, the `result.json` path when its fix inventory was updated, pushed branch and commit, validation results or limitations, resulting review verdict, and contributor-targeted PR creation URL. For batches, account for every PR, including blocked or failed fixes.
 
-Finish only after the intended commits are pushed and verified, or explicitly report what prevented completion. Leave all review artifacts unchanged and open no PRs.
+Finish only after the intended commits are pushed and verified, or explicitly report what prevented completion. Leave review artifacts unchanged except for the `result.json` fix inventory fields when applicable, and open no PRs.

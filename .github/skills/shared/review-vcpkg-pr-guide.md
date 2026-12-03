@@ -133,7 +133,9 @@ Write all and ONLY final deliverables in the supplied absolute `{{REPORT_DIR}}`,
   "ports": ["zlib"],
   "worktreePath": "D:\\vpr\\pr-12345",
   "artifactsPath": "D:\\vpr\\pr-12345-artifacts",
-  "containers": []
+  "containers": [],
+  "fixWorktreePath": null,
+  "fixArtifactsPath": null
 }
 ```
 
@@ -144,7 +146,8 @@ Field rules:
 - `targetBranch`, `comparisonSha`: target branch name and 40-character lowercase hex merge-base/comparison SHA (`null` if unavailable).
 - `ports`: array of affected port names (`[]` if no port directories changed).
 - `worktreePath`, `artifactsPath`: absolute paths used for the review (`null` if none).
-- `containers`: array of preserved evaluation containers (`[]` if none), each `{ "name": "...", "image": "..." }`.
+- `containers`: array of preserved evaluation containers from review and subsequent fix workflows (`[]` if none), each `{ "name": "...", "image": "..." }`.
+- `fixWorktreePath`, `fixArtifactsPath`: absolute paths used by `fix-reviewed-vcpkg-pr` (`null` if none or if it reused the corresponding review path).
 
 # Stop rules
 
