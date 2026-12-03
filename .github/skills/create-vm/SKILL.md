@@ -39,25 +39,20 @@ Write string values in single quotes and double any `'` in them. `Start-Elevated
 
 1. **Check the host.** Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '<scripts>\Test-VcpkgVmHost.ps1'`.
 2. **Enable Hyper-V** if step 1 shows it not enabled: run `Enable-HyperV.ps1`. The user restarts the host, then starts the skill again.
-3. **Ask everything at once.** End your turn with this text block as your whole reply. Fill in the host values from step 1 and copy the rest word for word:
-
-   ```text
-   Host: <N> logical processors, <N> GB memory (<N> GB free now). Free space: <drive> <N> GB, ...
-   The VM memory is static: it must be free on the host each time the VM starts.
-
-   Download a Windows Server 2025 ISO, for example the evaluation ISO:
-   https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025
-
-   Reply when you have the ISO, and I will ask for the VM settings.
-   ```
-
-   After the user replies, ask all questions in one form, with short field descriptions. Do not download the ISO for the user, and do not look for ISO files on the user's machine.
-   - vCPU and memory: prefill the suggested values from step 1; the user decides the final values.
+3. **Ask everything at once.** Show the host report from step 1, then ask all questions in one form, with short field descriptions. Do not look for ISO files on the user's machine.
+   - vCPU and memory: prefill the suggested values from step 1; the user decides the final values. The memory must be free on the host each time the VM starts.
    - VM name: default `vcpkg`; 1 to 15 letters, digits, or hyphens, not only digits.
    - Disk size: prefill the suggestion from step 1 for the drive of the default VHDX folder. The VHDX is dynamic and grows only as data is written.
    - VHDX folder: default the Hyper-V default folder.
-   - ISO path: the full path of the downloaded ISO.
-4. **Create the VM.** Run `New-VcpkgVm.ps1` with `Name`, `IsoPath`, `ProcessorCount`, `MemoryGB`, `DiskGB`, and `VhdFolder` if the user chose a folder. The user sets the password of the VM's Administrator account in the window. Tell them to save it, for example in a password manager: they need it to sign in to the VM and for step 5. Tell the user that the ISO and the new VHDX partitions appear as drives on the host for a while and not to open them. If the script fails while it waits for the first boot, the VM stays; ask the user to look at it in Hyper-V Manager.
+   - Download the Windows Server 2025 evaluation ISO (8 GB) from https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025: default yes.
+   - ISO path: where to save the download, or the path of an ISO the user has. Default `%USERPROFILE%\Downloads\WindowsServer2025-Eval-x64-en-US.iso`.
+4. **Create the VM.** If the user chose the download, run in async mode and wait for it to finish; if it fails, run it again, and it continues:
+
+   ```powershell
+   curl.exe -fL -C - --retry 5 -o '<ISO path>' 'https://go.microsoft.com/fwlink/?linkid=2345730'
+   ```
+
+   Run `New-VcpkgVm.ps1` with `Name`, `IsoPath`, `ProcessorCount`, `MemoryGB`, `DiskGB`, and `VhdFolder` if the user chose a folder. The user sets the password of the VM's Administrator account in the window. Tell them to save it, for example in a password manager: they need it to sign in to the VM and for step 5. Tell the user that the ISO and the new VHDX partitions appear as drives on the host for a while and not to open them. If the script fails while it waits for the first boot, the VM stays; ask the user to look at it in Hyper-V Manager.
 5. **Set up the guest.** Run `Initialize-VcpkgVm.ps1` with `Name`. Add `RepoUrl` and `Branch` only if the user asks for another repository or branch than microsoft/vcpkg master. The user enters the VM password. It removes Defender, enables Remote Desktop, installs the vcpkg CI toolchain, clones the repository to `C:\vcpkg`, installs gh and VS Code Insiders, takes the `clean-baseline` checkpoint, and creates `<name>.rdp` on the user's desktop. On failure, if the output is not enough, ask the user to open `%TEMP%\vcpkg-vm\<Step>.log` in the VM.
 6. **Hand over.** Give the user the next section with `<name>` filled in and the links as clickable Markdown links. Do not open the links. Then open the Remote Desktop connection without elevation: `Start-Process mstsc.exe -ArgumentList '"<path>"'`, where `<path>` is the `.rdp` path that `Initialize-VcpkgVm.ps1` printed.
 
