@@ -6,11 +6,6 @@
       "port-version": 0
     },
     {
-      "git-tree": "edc7b18fc296746e19fff210640c0e190b5a06f9",
-      "version": "0.8.1",
-      "port-version": 0
-    },
-    {
       "git-tree": "0d665efdde67fc1703338f3fa5100196b7f6d5bc",
       "version": "0.7.0",
       "port-version": 0
