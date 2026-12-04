@@ -7745,7 +7745,7 @@
       "port-version": 0
     },
     "openvino": {
-      "baseline": "2026.4.1",
+      "baseline": "2026.5.0",
       "port-version": 0
     },
     "openvpn3": {
