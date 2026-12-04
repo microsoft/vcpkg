@@ -10,6 +10,14 @@ vcpkg_from_github(
         fix-include-path.patch
 )
 
+# The 1.1.3 release still reports 1.1.2 in its CMake and pkg-config metadata.
+if(NOT VCPKG_USE_HEAD_VERSION)
+    vcpkg_replace_string("${SOURCE_PATH}/CMakeLists.txt"
+        [[set (URDF_VERSION ${URDF_MAJOR_VERSION}.${URDF_MINOR_VERSION}.${URDF_PATCH_VERSION})]]
+        "set (URDF_VERSION ${VERSION})"
+    )
+endif()
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS_RELEASE
