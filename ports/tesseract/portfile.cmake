@@ -8,6 +8,7 @@ vcpkg_from_github(
         fix-arm64-windows.patch
         fix-link-include-path.patch
         target-curl.diff
+        fix-pkgconfig-deps.patch
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
