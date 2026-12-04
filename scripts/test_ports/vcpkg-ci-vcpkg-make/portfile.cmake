@@ -14,6 +14,8 @@ if("z-vcpkg-make-prepare-compile-flags" IN_LIST FEATURES)
         vcpkg_execute_required_process(
             COMMAND "${CMAKE_COMMAND}"
                 "-DCURRENT_HOST_INSTALLED_DIR=${CURRENT_HOST_INSTALLED_DIR}"
+                "-DSCRIPTS=${SCRIPTS}"
+                "-DVCPKG_HOST_PATH_SEPARATOR=${VCPKG_HOST_PATH_SEPARATOR}"
                 -P "${CURRENT_PORT_DIR}/test-z_vcpkg_make_prepare_compile_flags.cmake"
             WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
             LOGNAME test-prepare-compile-flags
