@@ -31,6 +31,20 @@ if(NOT z_vcpkg_using_vcpkg_find_ffmpeg AND NOT "@BUILD_SHARED_LIBS@")
 
 include(SelectLibraryConfigurations)
 
+# Preserve dependencies from vendored imported targets that use the legacy
+# imported link interface.
+if(vcpkg_no_avformat_target AND TARGET FFmpeg::avformat)
+  get_target_property(z_vcpkg_avformat_interface FFmpeg::avformat INTERFACE_LINK_LIBRARIES)
+  if(NOT z_vcpkg_avformat_interface)
+    get_target_property(z_vcpkg_avformat_legacy_interface FFmpeg::avformat IMPORTED_LINK_INTERFACE_LIBRARIES)
+    if(z_vcpkg_avformat_legacy_interface)
+      set_property(TARGET FFmpeg::avformat PROPERTY INTERFACE_LINK_LIBRARIES "${z_vcpkg_avformat_legacy_interface}")
+    endif()
+    unset(z_vcpkg_avformat_legacy_interface)
+  endif()
+  unset(z_vcpkg_avformat_interface)
+endif()
+
 # On Windows, default to the pkgconf vcpkg installs for the host. Leave a
 # PKG_CONFIG_EXECUTABLE or PKG_CONFIG the user set alone, and if pkgconf is not
 # where vcpkg installs it, let FindPkgConfig search as usual.
@@ -333,6 +347,28 @@ if(@WITH_RUBBERBAND@)
   if(vcpkg_no_avfilter_target AND TARGET FFmpeg::avfilter)
     target_link_libraries(FFmpeg::avfilter INTERFACE PkgConfig::rubberband)
   endif()
+endif()
+
+if(@WITH_DVDVIDEO@)
+  # In static link order: each library comes before the ones it needs.
+  set(z_vcpkg_dvd_libs "")
+  foreach(z_vcpkg_dvd_lib IN ITEMS dvdnav dvdread dvdcss)
+    find_library(FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY_RELEASE NAMES ${z_vcpkg_dvd_lib} PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH)
+    find_library(FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY_DEBUG   NAMES ${z_vcpkg_dvd_lib} PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH)
+    select_library_configurations(FFMPEG_${z_vcpkg_dvd_lib})
+    list(APPEND z_vcpkg_dvd_libs ${FFMPEG_${z_vcpkg_dvd_lib}_LIBRARY})
+  endforeach()
+  # System dependencies of libdvdcss
+  if(WIN32)
+    list(APPEND z_vcpkg_dvd_libs shell32)
+  elseif(APPLE)
+    list(APPEND z_vcpkg_dvd_libs "-framework CoreFoundation" "-framework IOKit")
+  endif()
+  list(APPEND FFMPEG_LIBRARIES ${z_vcpkg_dvd_libs})
+  if(vcpkg_no_avformat_target AND TARGET FFmpeg::avformat)
+    target_link_libraries(FFmpeg::avformat INTERFACE ${z_vcpkg_dvd_libs})
+  endif()
+  unset(z_vcpkg_dvd_libs)
 endif()
 
 if(@WITH_OPENSSL@)

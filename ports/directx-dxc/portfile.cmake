@@ -1,8 +1,8 @@
 set(VCPKG_POLICY_DLLS_IN_STATIC_LIBRARY enabled)
 
-set(DIRECTX_DXC_TAG v1.9.2609)
-set(DIRECTX_DXC_VERSION 2026_09_29)
-set(DIRECTX_DXC_VERSION_WSL 2026_09_28)
+set(DIRECTX_DXC_TAG v1.10.2611)
+set(DIRECTX_DXC_VERSION 2026_11_26)
+set(DIRECTX_DXC_VERSION_WSL 2026_11_25)
 
 if (NOT VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
    message(STATUS "Note: ${PORT} always requires dynamic library linkage at runtime.")
@@ -12,13 +12,13 @@ if (VCPKG_TARGET_IS_LINUX)
     vcpkg_download_distfile(ARCHIVE
         URLS "https://github.com/microsoft/DirectXShaderCompiler/releases/download/${DIRECTX_DXC_TAG}/linux_dxc_${DIRECTX_DXC_VERSION_WSL}.x86_x64.tar.gz"
         FILENAME "linux_dxc_${DIRECTX_DXC_VERSION_WSL}.tar.gz"
-        SHA512 b31acf9712354b6eb4e8d843108fe4949da10bf8c9cf6a93e418992d007e45ccf98d71c525537be5a61066d76cc334d0de675f8c5411893025878a92e8d73557
+        SHA512 d0c7ac5f97c9f15fe0862b01bb9863baec27d62f8a22fface79808999ff084107e55581c1bbb84f2b62e7d4a5779c5da9e33b84bb8390cd69071ce05ae4aa6b7
     )
 else()
     vcpkg_download_distfile(ARCHIVE
         URLS "https://github.com/microsoft/DirectXShaderCompiler/releases/download/${DIRECTX_DXC_TAG}/dxc_${DIRECTX_DXC_VERSION}.zip"
         FILENAME "dxc_${DIRECTX_DXC_VERSION}.zip"
-        SHA512 cec5e575dbf542a902eab64686fd31edc14b6d512e0735d0237fb0befec86746e8024bed21f409db5d9b86b61f0fb26470801a6fdd88f035fd0faaacbacc09f4
+        SHA512 8f4efb9680d868e746f5ab980c9f4c8a753ff5d1557d4609a644a994eb4c6ead8a783109457668c2df68dcc93bf837f52aa6f8e7e6b4c3b9bc9eeaf0025313df
     )
 endif()
 
