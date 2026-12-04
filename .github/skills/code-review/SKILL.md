@@ -63,6 +63,8 @@ Search online to assess provenance. Highlight unusual portfile techniques and se
 
 ## Example validation
 
+Validate on the host when it can run the needed checks. Only for Linux or Android validation the host cannot perform, follow [the review environment probe](../shared/review-environment.md) within the available tools and time.
+
 Use an environment-owned, isolated scratch workspace at the reviewed head for mutable validation, with a short path on Windows. Do not switch branches or clean the provided checkout. Reuse an installation only when its provenance matches the reviewed port revision, features, and triplet; do not test an unrelated system installation.
 
 Use the repository's vcpkg executable and an available supported triplet. Keep builds, installs, logs, and consumer sources in the isolated workspace. Do not install system packages or change machine configuration just to enable validation. Preserve a nonempty `VCPKG_DOWNLOADS` and use that shared cache only through vcpkg; never clean it or put review artifacts there. Otherwise leave the default downloads setting unchanged. Avoid `--clean-after-build` so sources and logs remain available during the review. On Windows, run CMake, Ninja, and the compiler in the VS Developer Prompt environment.
