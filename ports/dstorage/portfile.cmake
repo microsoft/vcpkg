@@ -14,10 +14,12 @@ vcpkg_extract_source_archive(
     NO_REMOVE_ONE_LEVEL
 )
 
-if(VCPKG_TARGET_ARCHITECTURE MATCHES "arm64|arm64ec")
-    set(DS_ARCH arm64)
+if(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm64")
+    set(DS_ARCH ARM64)
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "x86")
+    set(DS_ARCH x86)
 else()
-    set(DS_ARCH ${VCPKG_TARGET_ARCHITECTURE})
+    set(DS_ARCH x64)
 endif()
 
 file(INSTALL "${PACKAGE_PATH}/native/include/dstorage.h" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
