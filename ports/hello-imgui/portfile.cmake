@@ -4,10 +4,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO pthom/hello_imgui
     REF "v${VERSION}"
-    SHA512 30c870c4b48fb82587359e397d8ca9c07fa07348991864013694d0b44a7b70da31bc8e04ca2ba157a04541038a84c1b6b9a48012160a37aef44e2b9828b55bed
+    SHA512 6ffefe08b0c3d3c5ae75dda7aa6da1ac9c3334e58b159627079fadb0188becce1af598b4a00f694ba84c6509a5d21313cd8b1636e12893fa5d37040aa1483545
     HEAD_REF master
     PATCHES
-        cmake-config.diff
+        install-ios-android.diff
+        fix-config-dependencies.diff
         imgui-test-engine.diff
         disable-sdl-android.patch
         fix-vulkan-binding.patch
@@ -57,12 +58,14 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 
-vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/hello_imgui" PACKAGE_NAME "hello-imgui")
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/hello_imgui" PACKAGE_NAME "hello_imgui" DO_NOT_DELETE_PARENT_CONFIG_PATH)
+# Deprecated compatibility shim for the former package name: find_package(hello-imgui)
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/hello-imgui" PACKAGE_NAME "hello-imgui")
 
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
     "${CURRENT_PACKAGES_DIR}/debug/share"
-    "${CURRENT_PACKAGES_DIR}/share/hello-imgui/hello_imgui_cmake/ios-cmake"
+    "${CURRENT_PACKAGES_DIR}/share/hello_imgui/hello_imgui_cmake/ios-cmake"
 )
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
@@ -117,4 +120,6 @@ vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/src/hello_imgui/internal/inicpp_LICENSE.txt"
     "${SOURCE_PATH}/src/hello_imgui/internal/pnm.h"
     "${SOURCE_PATH}/src/hello_imgui/internal/imguial_term.h"
+    "${SOURCE_PATH}/external/imgui_kit/imgui_kit/LICENSE"
+    "${SOURCE_PATH}/external/imgui_touch/imgui_touch/LICENSE"
 )
