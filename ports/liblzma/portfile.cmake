@@ -29,18 +29,20 @@ vcpkg_cmake_configure(
         ${FEATURE_OPTIONS}
         ${WASM_OPTIONS}
         -DBUILD_TESTING=OFF
-        -DCREATE_XZ_SYMLINKS=OFF
-        -DCREATE_LZMA_SYMLINKS=OFF
+        -DXZ_TOOL_SYMLINKS=OFF
+        -DXZ_TOOL_SYMLINKS_LZMA=OFF
+        -DXZ_TOOL_SCRIPTS=OFF
         -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=   # using flags from (vcpkg) toolchain
         -DENABLE_NLS=OFF # nls is not supported by this port, yet
         -DXZ_NLS=OFF
         -DXZ_SANDBOX:STRING=${XZ_SANDBOX}
     MAYBE_UNUSED_VARIABLES
         CMAKE_MSVC_DEBUG_INFORMATION_FORMAT
-        CREATE_XZ_SYMLINKS
-        CREATE_LZMA_SYMLINKS
         ENABLE_NLS
-        # Only used with the tools feature.
+        # Tool options are only used with the tools feature; aliases and scripts are Unix-only.
+        XZ_TOOL_SYMLINKS
+        XZ_TOOL_SYMLINKS_LZMA
+        XZ_TOOL_SCRIPTS
         XZ_SANDBOX
 )
 vcpkg_cmake_install()

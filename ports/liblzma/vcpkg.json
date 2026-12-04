@@ -16,7 +16,7 @@
   ],
   "features": {
     "tools": {
-      "description": "Build tools",
+      "description": "Build the xz, xzdec, lzmadec, and lzmainfo executables",
       "license": "LGPL-2.1-or-later"
     }
   }
