@@ -4,8 +4,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Azure/azure-sdk-for-cpp
-    REF "azure-core-amqp_${VERSION}"
-    SHA512 8144427eafc705ae66fc4339ec5f785756c0316bbcf227d01a2860f91086ac71e8a7ac7fd74e4614535e81de292a23204840c71c3248fac80cea1b83d47981ed
+    REF 789071abee08041af2a71db1476e11690d304866
+    SHA512 df46ae290e6483b7a6455dadd5649fb1bd81e2afa91b81d029ed639a5a7030e81a18a70fd870ec1dcacce6c0dffcabb7bab8609c1859675e3300b60cefdc2129
     HEAD_REF main
 )
 
