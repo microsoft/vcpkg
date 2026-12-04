@@ -11,7 +11,10 @@
       "name": "slick-queue",
       "version>=": "2.5.0"
     },
-    "slick-shm",
+    {
+      "name": "slick-shm",
+      "version>=": "0.1.7"
+    },
     {
       "name": "vcpkg-cmake",
       "host": true
