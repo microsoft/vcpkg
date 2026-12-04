@@ -1,3 +1,19 @@
+cmake_minimum_required(VERSION 3.25)
+
+include("${CMAKE_CURRENT_LIST_DIR}/../unit-test-cmake/test-macros.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/z_vcpkg_function_arguments.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/vcpkg_list.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/vcpkg_host_path_list.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/vcpkg_backup_restore_env_vars.cmake")
+include("${CURRENT_HOST_INSTALLED_DIR}/share/vcpkg-make/vcpkg_scripts.cmake")
+include("${CURRENT_HOST_INSTALLED_DIR}/share/vcpkg-make/vcpkg_make.cmake")
+
+if(CMAKE_HOST_WIN32)
+    set(VCPKG_HOST_PATH_SEPARATOR ";")
+else()
+    set(VCPKG_HOST_PATH_SEPARATOR ":")
+endif()
+
 set(VCPKG_COMBINED_C_FLAGS_Release "-O2 -DNDEBUG")
 set(VCPKG_COMBINED_CXX_FLAGS_Release "-O2 -DNDEBUG")
 set(VCPKG_COMBINED_C_FLAGS_Debug "-g -O0 -DDEBUG")
@@ -99,7 +115,8 @@ if(NOT CXXFLAGS_Release)
 endif()
 
 block()
-    set(CURRENT_INSTALLED_DIR "${CURRENT_BUILDTREES_DIR}/installed with spaces")
+    # Relative fixtures keep the tested spelling independent of spaces in parent directories.
+    set(CURRENT_INSTALLED_DIR "installed with spaces")
     file(MAKE_DIRECTORY "${CURRENT_INSTALLED_DIR}/lib/manual-link" "${CURRENT_INSTALLED_DIR}/debug/lib/manual-link")
     set(VCPKG_TARGET_IS_WINDOWS TRUE)
     set(VCPKG_DETECTED_CMAKE_LIBRARY_PATH_FLAG "-LIBPATH:")
@@ -124,7 +141,7 @@ block()
 endblock()
 
 block()
-    set(CURRENT_INSTALLED_DIR "${CURRENT_BUILDTREES_DIR}/installed_no_spaces")
+    set(CURRENT_INSTALLED_DIR "installed_no_spaces")
     file(MAKE_DIRECTORY "${CURRENT_INSTALLED_DIR}/lib/manual-link" "${CURRENT_INSTALLED_DIR}/debug/lib/manual-link")
     set(VCPKG_TARGET_IS_WINDOWS TRUE)
     set(VCPKG_DETECTED_CMAKE_LIBRARY_PATH_FLAG "-LIBPATH:")
@@ -141,7 +158,7 @@ block()
 endblock()
 
 block()
-    set(CURRENT_INSTALLED_DIR "${CURRENT_BUILDTREES_DIR}/installed with spaces")
+    set(CURRENT_INSTALLED_DIR "installed with spaces")
     file(MAKE_DIRECTORY "${CURRENT_INSTALLED_DIR}/lib/manual-link" "${CURRENT_INSTALLED_DIR}/debug/lib/manual-link")
     set(VCPKG_TARGET_IS_WINDOWS FALSE)
     set(path_suffix_DEBUG "/debug")
@@ -165,3 +182,5 @@ block()
 
     vcpkg_restore_env_variables(VARS INCLUDE C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIB LIBPATH LIBRARY_PATH CPPFLAGS CPPFLAGS_FOR_BUILD CFLAGS CFLAGS_FOR_BUILD CXXFLAGS RCFLAGS LDFLAGS LDFLAGS_FOR_BUILD ARFLAGS)
 endblock()
+
+unit_test_report_result()
