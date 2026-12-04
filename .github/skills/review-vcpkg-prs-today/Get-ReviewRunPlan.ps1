@@ -1210,12 +1210,13 @@ foreach ($num in $sortedNumbers) {
                     }
                 }
             }
-            if ($rev.state -in @('CHANGES_REQUESTED', 'APPROVED') -or ($rev.state -eq 'COMMENTED' -and $hasBody)) {
+            # Dismissal revokes the decision, not feedback still visible on the PR.
+            if ($rev.state -in @('CHANGES_REQUESTED', 'APPROVED') -or ($rev.state -in @('COMMENTED', 'DISMISSED') -and $hasBody)) {
                 if ($null -eq $latestMaintainerEvent -or $at -gt $latestMaintainerEvent.at) {
                     $latestMaintainerEvent = [pscustomobject]@{
                         login = $login
                         at    = $at
-                        kind  = [string]$rev.state
+                        kind  = if ($rev.state -eq 'DISMISSED') { 'COMMENT' } else { [string]$rev.state }
                     }
                 }
             }

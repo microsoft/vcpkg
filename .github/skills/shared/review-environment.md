@@ -1,4 +1,12 @@
-# Review environment probe
+# Review environment
+
+## Review execution
+
+Invoking a maintainer review skill requests building PR ports and compiling and running consumer examples. Maintainers are expected to invoke it in a disposable review VM or another isolated environment suitable for running contributor code. Do not require automatic VM detection. Whether the command runner itself is sandboxed does not establish whether the machine running it is a disposable VM.
+
+If available information gives a concrete reason to doubt that the environment is suitable, ask the maintainer to confirm before running contributor code. Ask once per run, not once per PR, and use any confirmation the maintainer already supplied. For batch reviews the coordinator passes the decision to every worker. If the maintainer cannot confirm, continue with steps that do not execute contributor code and explicitly report which validation is blocked; do not present a static-only review as complete. Confirmation does not override execution restrictions or tool permissions.
+
+## Linux and Android probe
 
 Use this probe only when a review needs Linux or Android validation the host cannot perform. On Windows, check whether `wslc` is available and already has the exact CI images, read from the caller's checkout (do not hard-code tags):
 

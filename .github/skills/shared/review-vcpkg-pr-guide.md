@@ -100,9 +100,9 @@ For `approve-with-notes` or `request-changes`, have a `general-purpose` subagent
 
 Use web and repository tooling as needed. In the report, prefer concrete evidence and cite relevant files, checklist items, commands, and build or integration results.
 
-This review runs inside a disposable guest review VM that can be wiped if anything goes wrong. Do **not** avoid building contributor-submitted ports or compiling and executing consumer example binaries out of caution about untrusted code—building ports and running examples is required to validate catalog readiness. Still protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and still flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
+Follow the [review execution check](review-environment.md#review-execution), using the coordinator's decision when provided. Building ports and compiling and executing consumer examples are required to validate catalog readiness. Protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
 
-For Linux or Android validation the host cannot perform, follow [the review environment probe](review-environment.md).
+For Linux or Android validation the host cannot perform, follow [the review environment probe](review-environment.md#linux-and-android-probe).
 
 Keep intermediate files, logs, manually downloaded archives, raw API responses, builds, and examples in `investigation-root`. Mention created examples and supporting-file paths in the report's evidence, never in Contributor Feedback.
 
