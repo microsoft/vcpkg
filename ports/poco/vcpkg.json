@@ -7,6 +7,7 @@
   "license": "BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT AND Zlib",
   "supports": "!uwp",
   "dependencies": [
+    "double-conversion",
     "pcre2",
     "utf8proc",
     {
