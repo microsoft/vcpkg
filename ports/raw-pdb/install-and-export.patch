@@ -1,5 +1,5 @@
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 8b4f5a8..2cfcf78 100644
+index 8b4f5a8..8e5cc95 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -71,7 +71,8 @@ set_target_properties(raw_pdb PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -59,7 +59,7 @@ index 8b4f5a8..2cfcf78 100644
 -endif (UNIX)
 +install(
 +	EXPORT raw_pdb-targets
-+	FILE raw_pdb-config.cmake
-+	NAMESPACE raw_pdb::
-+	DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/raw_pdb"
++	FILE unofficial-raw-pdb-config.cmake
++	NAMESPACE unofficial::raw_pdb::
++	DESTINATION "${CMAKE_INSTALL_DATADIR}/unofficial-raw-pdb"
 +)

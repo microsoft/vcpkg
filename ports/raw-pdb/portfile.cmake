@@ -17,7 +17,7 @@ vcpkg_cmake_configure(
 )
 vcpkg_cmake_install()
 vcpkg_copy_pdbs()
-vcpkg_cmake_config_fixup(PACKAGE_NAME raw_pdb CONFIG_PATH lib/cmake/raw_pdb)
+vcpkg_cmake_config_fixup(PACKAGE_NAME unofficial-raw-pdb CONFIG_PATH share/unofficial-raw-pdb)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
