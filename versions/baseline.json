@@ -6353,7 +6353,7 @@
       "port-version": 1
     },
     "llhttp": {
-      "baseline": "9.4.3",
+      "baseline": "9.4.4",
       "port-version": 0
     },
     "llnl-units": {
