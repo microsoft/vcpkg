@@ -1,18 +1,8 @@
 diff --git a/cmake/defaults/Packages.cmake b/cmake/defaults/Packages.cmake
-index 8742546462..16bc7306e1 100644
+index d4bdb60e82..21a1fc9465 100644
 --- a/cmake/defaults/Packages.cmake
 +++ b/cmake/defaults/Packages.cmake
-@@ -172,7 +172,8 @@ if (PXR_BUILD_IMAGING)
-     # --OpenImageIO
-     if (PXR_BUILD_OPENIMAGEIO_PLUGIN)
-         set(REQUIRES_Imath TRUE)
--        find_package(OpenImageIO REQUIRED)
-+        find_package(OpenImageIO CONFIG REQUIRED)
-+        set(OIIO_LIBRARIES OpenImageIO::OpenImageIO)
-         add_definitions(-DPXR_OIIO_PLUGIN_ENABLED)
-         if (OIIO_idiff_BINARY)
-             set(IMAGE_DIFF_TOOL ${OIIO_idiff_BINARY} CACHE STRING "Uses idiff for image diffing")
-@@ -190,7 +191,12 @@ if (PXR_BUILD_IMAGING)
+@@ -221,7 +221,12 @@ if (PXR_BUILD_IMAGING)
          if (POLICY CMP0072)
              cmake_policy(SET CMP0072 OLD)
          endif()
@@ -25,7 +15,7 @@ index 8742546462..16bc7306e1 100644
          add_definitions(-DPXR_GL_SUPPORT_ENABLED)
      endif()
      # --Metal
-@@ -199,7 +205,7 @@ if (PXR_BUILD_IMAGING)
+@@ -230,7 +235,7 @@ if (PXR_BUILD_IMAGING)
      endif()
      if (PXR_ENABLE_VULKAN_SUPPORT)
          message(STATUS "Enabling experimental feature Vulkan support")
@@ -34,14 +24,14 @@ index 8742546462..16bc7306e1 100644
              find_package(Vulkan REQUIRED COMPONENTS shaderc_combined)
              list(APPEND VULKAN_LIBS Vulkan::Vulkan Vulkan::shaderc_combined)
  
-@@ -211,10 +217,14 @@ if (PXR_BUILD_IMAGING)
+@@ -242,9 +247,17 @@ if (PXR_BUILD_IMAGING)
                  # No extra libs required
              endif()
  
 -            add_definitions(-DPXR_VULKAN_SUPPORT_ENABLED)
 -        else()
 -            message(FATAL_ERROR "VULKAN_SDK not valid")
-         endif()
++        endif()
 +        add_definitions(-DPXR_VULKAN_SUPPORT_ENABLED)
 +        find_package(Vulkan REQUIRED)
 +        find_package(unofficial-shaderc CONFIG REQUIRED)
@@ -49,73 +39,57 @@ index 8742546462..16bc7306e1 100644
 +        list(APPEND VULKAN_LIBS Vulkan::Vulkan)
 +        list(APPEND VULKAN_LIBS unofficial::shaderc::shaderc)
 +        list(APPEND VULKAN_LIBS GPUOpen::VulkanMemoryAllocator)
++        if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
++            find_package(X11 REQUIRED)
++            list(APPEND VULKAN_LIBS X11::X11)
+         endif()
      endif()
      # --Opensubdiv
-     set(OPENSUBDIV_USE_GPU ${PXR_BUILD_GPU_SUPPORT})
 diff --git a/pxr/imaging/hgiVulkan/CMakeLists.txt b/pxr/imaging/hgiVulkan/CMakeLists.txt
-index e98893d3f0..772c3edb64 100644
+index fc43536838..db08853153 100644
 --- a/pxr/imaging/hgiVulkan/CMakeLists.txt
 +++ b/pxr/imaging/hgiVulkan/CMakeLists.txt
-@@ -41,7 +41,6 @@ pxr_library(hgiVulkan
-         shaderProgram
-         shaderSection
-         texture
--        vk_mem_alloc
- 
-     PUBLIC_HEADERS
-         api.h
-diff --git a/pxr/imaging/hgiVulkan/device.cpp b/pxr/imaging/hgiVulkan/device.cpp
-index a1c44143a9..2ac706e89a 100644
---- a/pxr/imaging/hgiVulkan/device.cpp
-+++ b/pxr/imaging/hgiVulkan/device.cpp
-@@ -11,7 +11,8 @@
- #include "pxr/imaging/hgiVulkan/hgi.h"
- #include "pxr/imaging/hgiVulkan/instance.h"
- #include "pxr/imaging/hgiVulkan/pipelineCache.h"
--#include "pxr/imaging/hgiVulkan/vk_mem_alloc.h"
-+#define VMA_IMPLEMENTATION
-+#include <vk_mem_alloc.h>
- 
- #include "pxr/base/tf/diagnostic.h"
- 
-diff --git a/pxr/imaging/hgiVulkan/vulkan.h b/pxr/imaging/hgiVulkan/vulkan.h
-index 2e8f590646..7521f1f37e 100644
---- a/pxr/imaging/hgiVulkan/vulkan.h
-+++ b/pxr/imaging/hgiVulkan/vulkan.h
-@@ -35,7 +35,7 @@
-     #define VK_EXTERNAL_MEMORY_HANDLE_AUTO 0
- #endif
- 
--#include "pxr/imaging/hgiVulkan/vk_mem_alloc.h"
-+#include <vk_mem_alloc.h>
- 
- // Use the default allocator (nullptr)
- inline VkAllocationCallbacks*
-diff --git a/pxr/imaging/plugin/hioOiio/CMakeLists.txt b/pxr/imaging/plugin/hioOiio/CMakeLists.txt
-index 0a055b711d..de4b73a47d 100644
---- a/pxr/imaging/plugin/hioOiio/CMakeLists.txt
-+++ b/pxr/imaging/plugin/hioOiio/CMakeLists.txt
-@@ -7,6 +7,7 @@ if (NOT ${PXR_BUILD_GPU_SUPPORT})
-     return()
- endif()
- 
-+if(0) # No need because OpenImageIO::OpenImageIO already declare its transitive dependencies correctly
- # Use the import targets set by Imath's package config
- if (Imath_FOUND)
-     set(__OIIO_IMATH_LIBS "Imath::Imath")
-@@ -14,6 +15,7 @@ else()
-     set(__OIIO_IMATH_INCLUDE ${OPENEXR_INCLUDE_DIRS})
-     set(__OIIO_IMATH_LIBS ${OPENEXR_LIBRARIES})
- endif()
+@@ -1,3 +1,7 @@
++if(NOT WIN32)
++    set(CMAKE_INCLUDE_CURRENT_DIR OFF)
 +endif()
++
+ set(PXR_PREFIX pxr/imaging)
+ set(PXR_PACKAGE hgiVulkan)
  
- pxr_plugin(hioOiio
-     LIBRARIES
+diff --git a/pxr/imaging/hgiVulkan/vk_mem_alloc.cpp b/pxr/imaging/hgiVulkan/vk_mem_alloc.cpp
+index 8f47ddc85f..3c0e0642eb 100644
+--- a/pxr/imaging/hgiVulkan/vk_mem_alloc.cpp
++++ b/pxr/imaging/hgiVulkan/vk_mem_alloc.cpp
+@@ -7,4 +7,8 @@
+ #include "pxr/imaging/hgiVulkan/vk_mem_alloc.h"
+ 
+ #define VMA_IMPLEMENTATION
++#ifdef _WIN32
+ #include <vma/vk_mem_alloc.h>
++#else
++#include <vk_mem_alloc.h>
++#endif
+diff --git a/pxr/imaging/hgiVulkan/vk_mem_alloc.h b/pxr/imaging/hgiVulkan/vk_mem_alloc.h
+index 48f5fceff2..1184e21d3c 100644
+--- a/pxr/imaging/hgiVulkan/vk_mem_alloc.h
++++ b/pxr/imaging/hgiVulkan/vk_mem_alloc.h
+@@ -10,6 +10,10 @@
+ // This is an implementation of VMA (Vulkan Memory Allocator) included
+ // from the Vulkan SDK.
+ 
++#ifdef _WIN32
+ #include <vma/vk_mem_alloc.h>
++#else
++#include <vk_mem_alloc.h>
++#endif
+ 
+ #endif
 diff --git a/pxr/pxrConfig.cmake.in b/pxr/pxrConfig.cmake.in
-index b83cf3d730..611a29cbc1 100644
+index 680d3c72c5..5d96042dcb 100644
 --- a/pxr/pxrConfig.cmake.in
 +++ b/pxr/pxrConfig.cmake.in
-@@ -18,6 +18,25 @@ set(PXR_VERSION "@PXR_VERSION@")
+@@ -18,6 +18,28 @@ set(PXR_VERSION "@PXR_VERSION@")
  
  include(CMakeFindDependencyMacro)
  
@@ -135,13 +109,16 @@ index b83cf3d730..611a29cbc1 100644
 +        find_dependency(Vulkan REQUIRED)
 +        find_dependency(unofficial-shaderc CONFIG)
 +        find_dependency(VulkanMemoryAllocator CONFIG)
++        if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
++            find_dependency(X11 REQUIRED)
++        endif()
 +    endif()
 +endif()
 +
  # If Python support was enabled for this USD build, find the import
  # targets by invoking the appropriate FindPython module. Use the same
  # LIBRARY and INCLUDE_DIR settings from the original build if they
-@@ -101,7 +120,7 @@ if(@Imath_FOUND@)
+@@ -102,7 +124,7 @@ if(@Imath_FOUND@)
              set(Imath_DIR [[@Imath_DIR@]])
          endif()
      endif()
@@ -150,7 +127,7 @@ index b83cf3d730..611a29cbc1 100644
  endif()
  
  # If this build is using a custom work implementation, find the package
-@@ -115,14 +134,14 @@ if(NOT "@PXR_WORK_IMPL_PACKAGE@" STREQUAL "")
+@@ -116,14 +138,14 @@ if(NOT "@PXR_WORK_IMPL_PACKAGE@" STREQUAL "")
      find_dependency(@PXR_WORK_IMPL_PACKAGE@)
  endif()
  
