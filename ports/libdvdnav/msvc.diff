@@ -1,25 +1,12 @@
-diff --git a/meson.build b/meson.build
-index ca2f9de..8778d73 100644
---- a/meson.build
-+++ b/meson.build
-@@ -38,7 +38,7 @@ cdata.set_quoted('VERSION', dvdnav_version)
- test_args = ['-D_DEFAULT_SOURCE']
- 
- if cc.get_argument_syntax() == 'msvc'
--    test_args += ['-D_CRT_NONSTDC_NO_WARNINGS', '-D_CRT_SECURE_NO_WARNINGS']
-+    test_args += ['-D_CRT_NONSTDC_NO_WARNINGS', '-D_CRT_SECURE_NO_WARNINGS', '-DWIN32_LEAN_AND_MEAN']
- elif host_machine.system() == 'freebsd'
-     test_args += '-DTHREAD_SAFE'
- elif host_machine.system() == 'sunos'
 diff --git a/msvc/include/sys/time.h b/msvc/include/sys/time.h
-index fe7fd84..9efd15d 100644
+index fe7fd84..8f2678b 100644
 --- a/msvc/include/sys/time.h
 +++ b/msvc/include/sys/time.h
 @@ -26,3 +26,4 @@
   */
  
  #include <time.h>
-+#include <winsock2.h>
++#include <winsock.h>
 diff --git a/src/dvdnav_internal.h b/src/dvdnav_internal.h
 index 8bc5706..3b1afbe 100644
 --- a/src/dvdnav_internal.h
