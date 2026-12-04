@@ -1,6 +1,7 @@
 {
   "name": "sdl3-shadercross",
   "version": "3.0.0-preview2",
+  "port-version": 1,
   "description": "This is a library for translating shaders to different formats, intended for use with SDL's GPU API. It takes SPIRV or HLSL as the source and outputs DXBC, DXIL, SPIRV, MSL, or HLSL.",
   "homepage": "https://www.libsdl.org",
   "license": "Zlib",
@@ -8,7 +9,7 @@
   "dependencies": [
     {
       "name": "directx-dxc",
-      "version>=": "2026-02-20"
+      "version>=": "1.10.2611"
     },
     {
       "name": "sdl3",
