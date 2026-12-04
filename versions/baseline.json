@@ -11265,7 +11265,7 @@
       "port-version": 0
     },
     "winreg": {
-      "baseline": "14.1.1",
+      "baseline": "15.0.0",
       "port-version": 0
     },
     "winsock2": {
