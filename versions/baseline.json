@@ -545,7 +545,7 @@
       "port-version": 0
     },
     "azure-core-cpp": {
-      "baseline": "1.16.4",
+      "baseline": "1.16.5",
       "port-version": 0
     },
     "azure-core-tracing-opentelemetry-cpp": {
