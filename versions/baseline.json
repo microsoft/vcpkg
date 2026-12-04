@@ -5829,7 +5829,7 @@
       "port-version": 0
     },
     "libslirp": {
-      "baseline": "4.9.7",
+      "baseline": "4.9.8",
       "port-version": 0
     },
     "libsm": {
