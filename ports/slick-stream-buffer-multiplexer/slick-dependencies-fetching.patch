@@ -1,10 +1,10 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 29ec70f..95ea616 100644
+index edbfb81..878f470 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -13,9 +13,9 @@ option(BUILD_SLICK_STREAM_BUFFER_MULTIPLEXER_TESTS "Build tests" ${PROJECT_IS_TO
- set(SLICK_STREAM_BUFFER_MIN_VERSION 2.1.0)
- set(SLICK_QUEUE_MIN_VERSION 2.3.0)
+ set(SLICK_STREAM_BUFFER_MIN_VERSION 2.1.1)
+ set(SLICK_QUEUE_MIN_VERSION 2.5.0)
  
 -find_package(slick-stream-buffer ${SLICK_STREAM_BUFFER_MIN_VERSION} CONFIG QUIET)
 +find_package(slick-stream-buffer CONFIG REQUIRED)
