@@ -58,11 +58,6 @@ foreach(boolean_option IN LISTS MESON_BOOLEAN_OPTIONS)
     endif()
 endforeach()
 
-## until we get libvips v8.19 where fuzz has an option for being disabled,
-## we have to avoid fuzz directory from meson.build in order for windows to build
-## because MSVC does not support `__attribute__((weak))`
-vcpkg_replace_string("${SOURCE_PATH}/meson.build" "subdir('fuzz')" "")
-
 vcpkg_configure_meson(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS ${OPTIONS}
@@ -72,15 +67,28 @@ vcpkg_install_meson()
 vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()
 
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/vips.pc" " -DHAVE_CONFIG_H" "")
+    if(NOT VCPKG_BUILD_TYPE)
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/vips.pc" " -DHAVE_CONFIG_H" "")
+    endif()
+    if("cplusplus" IN_LIST FEATURES)
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/vips-cpp.pc" " -DHAVE_CONFIG_H" "")
+        if(NOT VCPKG_BUILD_TYPE)
+            vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/vips-cpp.pc" " -DHAVE_CONFIG_H" "")
+        endif()
+    endif()
+endif()
+
 if("tools" IN_LIST FEATURES)
-	vcpkg_copy_tools(
-		TOOL_NAMES
-			vips
-			vipsedit
-			vipsheader
-			vipsthumbnail
-		AUTO_CLEAN
-	)
+    vcpkg_copy_tools(
+        TOOL_NAMES
+            vips
+            vipsedit
+            vipsheader
+            vipsthumbnail
+        AUTO_CLEAN
+    )
 endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
