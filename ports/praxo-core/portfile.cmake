@@ -1,9 +1,9 @@
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 vcpkg_download_distfile(ARCHIVE
-    URLS "https://api.github.com/repos/axisvela/praxo-core/tarball/e30af3a2e0b36805997b3eb7120d7d7793ffa9af"
-    FILENAME "praxo-core-e30af3a2e0b3.tar.gz"
-    SHA512 33ef9d89bb45751fc39862704a3de46b65b25b7cc52b184d3623eb79ed74d0bdf0356c4bab918238fd2a5de7b350061971558503bc57677e8599c593e936544a
+    URLS "https://api.github.com/repos/axisvela/praxo-core/tarball/5f94e5d095ad15f760c1b45210f327c3e8070eeb"
+    FILENAME "praxo-core-5f94e5d095ad.tar.gz"
+    SHA512 136112610378774e3821a0be183c3a817b1a65bda44ebc16cbb2ca451ad52210b4621b4170423a88c4c7f675a2b47a4693246a2462257e49b42aebc142da9cd2
 )
 vcpkg_extract_source_archive(
     SOURCE_PATH
