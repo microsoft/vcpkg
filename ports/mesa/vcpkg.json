@@ -184,6 +184,14 @@
             "opengl"
           ]
         },
+        {
+          "name": "mesa",
+          "default-features": false,
+          "features": [
+            "softpipe"
+          ],
+          "platform": "windows"
+        },
         "opengl"
       ]
     },
@@ -196,6 +204,14 @@
           "features": [
             "opengl"
           ]
+        },
+        {
+          "name": "mesa",
+          "default-features": false,
+          "features": [
+            "softpipe"
+          ],
+          "platform": "windows"
         },
         "opengl"
       ]

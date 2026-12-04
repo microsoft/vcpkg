@@ -157,8 +157,8 @@ if(MESA_VULKAN_DRIVERS)
     # (e.g. lvp_icd.x86_64.json), since a vcpkg installed tree only contains one architecture.
     list(APPEND MESA_OPTIONS -Dvulkan-manifest-per-architecture=false)
 endif()
-mesa_meson_array(MESA_VULKAN_DRIVERS ${MESA_VULKAN_DRIVERS})
-list(APPEND MESA_OPTIONS "-Dvulkan-drivers=${MESA_VULKAN_DRIVERS}")
+mesa_meson_array(MESA_VULKAN_DRIVERS_OPTION ${MESA_VULKAN_DRIVERS})
+list(APPEND MESA_OPTIONS "-Dvulkan-drivers=${MESA_VULKAN_DRIVERS_OPTION}")
 
 # These Vulkan drivers compile BVH shaders with glslang.
 foreach(feature IN ITEMS lavapipe radv anv turnip)
@@ -256,6 +256,37 @@ vcpkg_configure_meson(
         python3=['${PYTHON3}','-E','-s']
 )
 vcpkg_install_meson()
+if(MESA_VULKAN_DRIVERS)
+    if(VCPKG_TARGET_IS_WINDOWS)
+        set(icd_library_dir bin)
+    else()
+        set(icd_library_dir lib)
+    endif()
+    # Mesa installs its own driver manifests in this Vulkan loader search directory.
+    # https://gitlab.freedesktop.org/mesa/mesa/-/blob/fec8830e9c94b1d67f3d8469467d5529fb2978cd/meson.build#L694-696
+    # Rewrite only the manifests staged by Mesa so they point to the relocated Release drivers.
+    set(icd_dir "${CURRENT_PACKAGES_DIR}/share/vulkan/icd.d")
+    file(GLOB manifests "${icd_dir}/*.json")
+    if(NOT manifests)
+        message(FATAL_ERROR "No Vulkan ICD manifests were installed.")
+    endif()
+    foreach(manifest IN LISTS manifests)
+        file(READ "${manifest}" json)
+        string(JSON library_name GET "${json}" ICD library_path)
+        get_filename_component(library_name "${library_name}" NAME)
+        set(library "${CURRENT_PACKAGES_DIR}/${icd_library_dir}/${library_name}")
+        if(NOT EXISTS "${library}")
+            message(FATAL_ERROR "Vulkan ICD manifest ${manifest} references a missing driver: ${library}")
+        endif()
+        file(RELATIVE_PATH library_path "${icd_dir}" "${library}")
+        if(VCPKG_TARGET_IS_WINDOWS)
+            # Older Windows Vulkan loaders recognize only backslashes as directory separators.
+            string(REPLACE "/" "\\\\" library_path "${library_path}")
+        endif()
+        string(JSON json SET "${json}" ICD library_path "\"${library_path}\"")
+        file(WRITE "${manifest}" "${json}\n")
+    endforeach()
+endif()
 if("dozen" IN_LIST FEATURES)
     vcpkg_copy_tools(TOOL_NAMES spirv2dxil AUTO_CLEAN)
 endif()
@@ -263,6 +294,7 @@ vcpkg_fixup_pkgconfig()
 
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
+    # The loader does not select manifests by build configuration. Keep the Release manifests only.
     "${CURRENT_PACKAGES_DIR}/debug/share"
     # installed by egl-registry
     "${CURRENT_PACKAGES_DIR}/include/KHR"
