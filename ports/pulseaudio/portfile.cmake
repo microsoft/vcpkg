@@ -4,6 +4,8 @@ vcpkg_from_github(
     REF "v${VERSION}"
     SHA512  84b5218dca3a6f793eec5427606a09cabcf108a2aad8316c15422c130d76d1ed6de14e93549c6d952e4f33bcd1e7621d30ebaa145986a5e6fc890e0655c00e07
     HEAD_REF master
+    PATCHES
+        undefined-version.patch
 )
 
 file(WRITE "${SOURCE_PATH}/.tarball-version" "${VERSION}")
@@ -24,17 +26,6 @@ else()
     -Doss-output=disabled
   )
 endif()
-if("gstreamer" IN_LIST FEATURES)
-  list(APPEND opts -Dgstreamer=enabled)
-else()
-  list(APPEND opts -Dgstreamer=disabled)
-endif()
-
-vcpkg_cmake_get_vars(cmake_vars_file)
-include("${cmake_vars_file}")
-if(CMAKE_LINKER MATCHES "lld")
-    list(APPEND opts "-Dc_link_args=-Wl,--undefined-version")
-endif()
 
 vcpkg_configure_meson(
     SOURCE_PATH "${SOURCE_PATH}"
@@ -44,6 +35,7 @@ vcpkg_configure_meson(
       -Dclient=true
       -Ddoxygen=false
       -Dgcov=false
+      -Dgstreamer=disabled
       -Dman=false
       -Dtests=false
       -Dbashcompletiondir=no
