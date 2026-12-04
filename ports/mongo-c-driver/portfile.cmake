@@ -3,13 +3,12 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mongodb/mongo-c-driver
     REF "${VERSION}"
-    SHA512 d9c9341159c36c38054b282f4272265c9ee7614f2be3e9f7d026992b1728d7fcad146d2b18c44ff2b6a5b2150782f0537d5974703b18d23cec4b0d7fb2bca720
+    SHA512 e49de1b11af2749411783cdc8d83020c4a8fa6e6b42048db91b2cdf17b8db1b3d136323f22f07288893ba4bb503769c51c24a50806a35815da8c0f82f9d2b558
     HEAD_REF master
     PATCHES
         disable-dynamic-when-static.patch
         fix-dependencies.patch
         fix-include-directory.patch
-        fix-mingw.patch
         remove_abs_patch.cmake
         msvc-warnings-not-errors.patch # Keep diagnostics for valid C pointer-to-bool conversions nonfatal.
 )

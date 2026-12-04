@@ -4,8 +4,8 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/glslang
     REF "${VERSION}"
-    SHA512 00abbf97dfb17dab530f17acb4d3cd66c5c4f88d265c5e8a7fa3fcbd37f02ced6a9435874fdf68ba0f0c7a0b6f5ddb84f3f19a217ba3230e5504b95048b3da24
-    HEAD_REF master
+    SHA512 e284ecc08e6afabd66d7c93236320e78272daac91c59618b52495351c91b0e33f3340cf5b541bae3974f1a6f969bf1ff9d933c75d8e9503d704e9ddecb867826
+    HEAD_REF main
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS

@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO libvips/libvips
     REF v${VERSION}
-    SHA512 d56a02bbc1adec311d19886842c951f9184158b4cba99634981731a87f70220397f02be0ec67ae26a2bd0fc7fd7090c723321eaec0c2eec6cf26f2f378778801
+    SHA512 ac61a848a67c2c77bbc97c4d460441500cc3d8970a2e97cadc8881393a1db6a0567dd4e285fdecdeabb46ea0fcf3556f0a653aba8f296e12b549b95a0ef12600
     HEAD_REF master
 )
 
@@ -58,11 +58,6 @@ foreach(boolean_option IN LISTS MESON_BOOLEAN_OPTIONS)
     endif()
 endforeach()
 
-## until we get libvips v8.19 where fuzz has an option for being disabled,
-## we have to avoid fuzz directory from meson.build in order for windows to build
-## because MSVC does not support `__attribute__((weak))`
-vcpkg_replace_string("${SOURCE_PATH}/meson.build" "subdir('fuzz')" "")
-
 vcpkg_configure_meson(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS ${OPTIONS}
@@ -72,23 +67,29 @@ vcpkg_install_meson()
 vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()
 
-## tools are built by default, uncomment this for next libvips version where
-## there's a tools option in the FEATURES and MESON OPTIONS file.
-## Also, the tools feature should be added in the vcpkg.json file:
-##   ,
-##   "tools": {
-##      "description": "Build tools."
-##   },
-#if("tools" IN_LIST FEATURES)
-	vcpkg_copy_tools(
-		TOOL_NAMES
-			vips
-			vipsedit
-			vipsheader
-			vipsthumbnail
-		AUTO_CLEAN
-	)
-#endif()
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/vips.pc" " -DHAVE_CONFIG_H" "")
+    if(NOT VCPKG_BUILD_TYPE)
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/vips.pc" " -DHAVE_CONFIG_H" "")
+    endif()
+    if("cplusplus" IN_LIST FEATURES)
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/vips-cpp.pc" " -DHAVE_CONFIG_H" "")
+        if(NOT VCPKG_BUILD_TYPE)
+            vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/vips-cpp.pc" " -DHAVE_CONFIG_H" "")
+        endif()
+    endif()
+endif()
+
+if("tools" IN_LIST FEATURES)
+    vcpkg_copy_tools(
+        TOOL_NAMES
+            vips
+            vipsedit
+            vipsheader
+            vipsthumbnail
+        AUTO_CLEAN
+    )
+endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 
