@@ -6,6 +6,7 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         fix-arm-thumb-inline-asm.patch
+        fix-math-library-linkage.patch
 )
 
 vcpkg_cmake_configure(

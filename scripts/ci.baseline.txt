@@ -146,7 +146,6 @@ directxsdk:x86-windows=skip
 discount:x64-android=fail
 dpdk:arm64-linux=fail
 eathread:x64-android=fail
-faad2:arm64-linux=fail
 faiss:arm64-osx=fail # No openmp on default osx toolchain
 fizz:arm64-linux=fail
 fltk:arm-neon-android=fail
