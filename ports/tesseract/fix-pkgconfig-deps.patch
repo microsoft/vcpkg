@@ -1,0 +1,33 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bdde03f..0de607c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -910,6 +910,15 @@ get_target_property(tesseract_NAME libtesseract NAME)
+ get_target_property(tesseract_VERSION libtesseract VERSION)
+ get_target_property(tesseract_OUTPUT_NAME libtesseract OUTPUT_NAME)
+ 
++set(tesseract_REQUIRES_PRIVATE lept)
++if(LibArchive_FOUND)
++  list(APPEND tesseract_REQUIRES_PRIVATE libarchive)
++endif()
++if(CURL_FOUND)
++  list(APPEND tesseract_REQUIRES_PRIVATE libcurl)
++endif()
++list(JOIN tesseract_REQUIRES_PRIVATE " " tesseract_REQUIRES_PRIVATE)
++
+ configure_file(tesseract.pc.cmake ${CMAKE_CURRENT_BINARY_DIR}/tesseract.pc.in
+                @ONLY)
+ # to resolve generator expression in OUTPUT_NAME
+diff --git a/tesseract.pc.cmake b/tesseract.pc.cmake
+index dd801ae..00cccf2 100644
+--- a/tesseract.pc.cmake
++++ b/tesseract.pc.cmake
+@@ -7,7 +7,7 @@ Name: @tesseract_NAME@
+ Description: An OCR Engine that was developed at HP Labs (1985-1995) and Google (2006-2018).
+ URL: https://github.com/tesseract-ocr/tesseract
+ Version: @tesseract_VERSION@
+-Requires.private: lept
++Requires.private: @tesseract_REQUIRES_PRIVATE@
+ Libs: -L${libdir} -l@tesseract_OUTPUT_NAME@ @libarchive_LIBS@ @libcurl_LIBS@
+ Libs.private:
+ Cflags: -I${includedir}

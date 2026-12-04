@@ -1,7 +1,6 @@
 {
   "name": "usd",
-  "version": "26.8",
-  "port-version": 3,
+  "version": "26.11.1",
   "description": "Universal Scene Description (USD) is an efficient, scalable system for authoring, reading, and streaming time-sampled scene description for interchange between graphics applications.",
   "homepage": "https://github.com/PixarAnimationStudios/OpenUSD",
   "license": null,
@@ -54,16 +53,26 @@
       "description": "Enable Vulkan based components",
       "supports": "!ios",
       "dependencies": [
-        "opengl",
         {
-          "name": "opensubdiv",
-          "default-features": false,
-          "features": [
-            "patch-shader-source"
-          ]
+          "name": "libx11",
+          "platform": "linux"
         },
         "shaderc",
+        {
+          "name": "usd",
+          "default-features": false,
+          "features": [
+            "imaging"
+          ]
+        },
         "vulkan",
+        {
+          "name": "vulkan-loader",
+          "features": [
+            "xlib"
+          ],
+          "platform": "linux"
+        },
         "vulkan-memory-allocator",
         "vulkan-utility-libraries"
       ]

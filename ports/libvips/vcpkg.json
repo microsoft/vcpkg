@@ -1,6 +1,6 @@
 {
   "name": "libvips",
-  "version": "8.18.8",
+  "version": "8.19.0",
   "description": "libvips is a demand-driven, horizontally threaded image processing library.",
   "homepage": "https://github.com/libvips/libvips",
   "license": "LGPL-2.1-or-later",
@@ -72,6 +72,9 @@
       "dependencies": [
         "tiff"
       ]
+    },
+    "tools": {
+      "description": "Build tools."
     },
     "webp": {
       "description": "Build with WebP support.",

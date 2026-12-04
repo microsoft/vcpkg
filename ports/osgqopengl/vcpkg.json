@@ -1,10 +1,11 @@
 {
   "name": "osgqopengl",
   "version-semver": "4.1.2",
+  "port-version": 1,
   "description": "OpenSceneGraph Qt library for using Qt with OpenSceneGraph.",
   "homepage": "https://github.com/emminizer/osgQOpenGL",
   "license": null,
-  "supports": "!(arm | x86 | wasm32 | android | xbox)",
+  "supports": "!((arm & !arm64) | x86 | wasm32 | android | xbox)",
   "dependencies": [
     "opengl",
     {

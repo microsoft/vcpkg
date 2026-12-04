@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO SlickQuant/slick-queue
     REF "v${VERSION}"
-    SHA512 a56ab94dac8d0c26e8fd014f42cf6a91f231476811d4c748bf4f2b964e696ca2b0c24f9e08aac00b36107c643ddcc1a5fee56971ef0dac9efd6d005fee0c91c0
+    SHA512 acc41ad84316101766f7f9cdd33c0db874f0994a9470d2bb5bfa76edad14df51d141b78c08effeee4daf0413fb799c4e78144515edb75e4fc70061a6d2ba1997
     HEAD_REF main
     PATCHES
         slick-shm.patch
