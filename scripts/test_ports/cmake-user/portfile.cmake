@@ -4,10 +4,10 @@ set(cmake_commands "")
 if("cmake-current" IN_LIST FEATURES)
     list(APPEND cmake_commands "${CMAKE_COMMAND}")
 endif()
-if("cmake-3-16" IN_LIST FEATURES)
+if("cmake-3-18" IN_LIST FEATURES)
     # For convenient updates, use
     # vcpkg install ... --cmake-args=-DVCPKG_CMAKE_USER_UPDATE=1
-    set(cmake_version 3.16.3)
+    set(cmake_version 3.18.6)
     set(legacy_cmake_archive NOTFOUND)
     string(REGEX REPLACE "([^.]*[.][^.]*).*" "\\1" cmake_major_minor "${cmake_version}")
     if(VCPKG_HOST_IS_WINDOWS OR VCPKG_CMAKE_USER_UPDATE)
@@ -16,7 +16,7 @@ if("cmake-3-16" IN_LIST FEATURES)
             FILENAME "${name}.zip"
             URLS "https://github.com/Kitware/CMake/releases/download/v${cmake_version}/${name}.zip"
                  "https://cmake.org/files/v${cmake_major_minor}/${name}.zip"
-            SHA512 724d22f3736f0f3503ceb6b49ebec64cd569c4c16ad4fae8ac38918b09ee67e3eaa8072e30546f14f4c13bb94c5639ec940ea1b4695c94225b2a597bb4da1ede
+            SHA512 ef3e2581b1fd4f94d21804b8813a970c22647b75da5faef792aa45ffc72c5d8de862c40aaffd84b09753e87027362bacc7661948d1ab07725d8e9ab43bcbad9d
         )
         set(cmake_bin_dir "/bin")
     endif()
@@ -26,7 +26,7 @@ if("cmake-3-16" IN_LIST FEATURES)
             FILENAME "${name}.tar.gz"
             URLS "https://github.com/Kitware/CMake/releases/download/v${cmake_version}/${name}.tar.gz"
                  "https://cmake.org/files/v${cmake_major_minor}/${name}.tar.gz"
-            SHA512 3e59e2406f4e088b60922fbf23e92e1be3bb34c00f919625210fd93c059b5e6785afa40d3a501f36b281cde29de592f2ccffade6fa3980d0cf31dc845483184f
+            SHA512 a4759d70c579563e9fe4c03f7260ff5e3c71741cfe2d5f7809162fb95324d6d9ee7f0ebd9c33981dfdb6f9bc4f21b5ae8dafcd41a21b20dcea77e5e3adcb689d
         )
         set(cmake_bin_dir "/CMake.app/Contents/bin")
     endif()
@@ -36,12 +36,12 @@ if("cmake-3-16" IN_LIST FEATURES)
             FILENAME "${name}.tar.gz"
             URLS "https://github.com/Kitware/CMake/releases/download/v${cmake_version}/${name}.tar.gz"
                  "https://cmake.org/files/v${cmake_major_minor}/${name}.tar.gz"
-            SHA512 03be16ad06fcabe40a36d0a510fdb58f5612108aed70cef7f68879d82b9e04ad62a9d0c30f3406df618ec219c74fc27b4be533d970bc60ac22333951d6cabe1a
+            SHA512 43a550d6ff9801077fa65facb0e6701f10afb8273a5be7ab43ec6e67d90437b2347e85ac187d81b15834179f9e59bd1c475c50b96e80f9aac08c43155659285b
         )
         set(cmake_bin_dir "/bin")
     endif()
     if(NOT legacy_cmake_archive)
-        message(FATAL_ERROR "Unable to test feature 'cmake-3-16' for '${HOST_TRIPLET}' host.")
+        message(FATAL_ERROR "Unable to test feature 'cmake-3-18' for '${HOST_TRIPLET}' host.")
     endif()
     if(VCPKG_CMAKE_USER_UPDATE)
         message(STATUS "All downloads are up-to-date.")
