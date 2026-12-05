@@ -1,10 +1,11 @@
 string(REPLACE "." "_" curl_version "curl-${VERSION}")
+set(curl_version "rc-8_24_0-3")
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO curl/curl
     REF ${curl_version}
-    SHA512 e1003f374675a6ae50463995a6c705208c4247120093f1fcccf030847161235b3dfc0e40927114ccbc5b4530893990ccb96ec15400ffe4bcb275d26a0499f10e
+    SHA512 b5f8d380b2371d9a95ab455f83a23794c9385b3e57412f812d4fad7c5a084d4fc3d89c5b9bcce5cdcf745ae502cc38eae843d64fe432efbfd3b8ea44da40a0b7
     HEAD_REF master
     PATCHES
         dependencies.patch
