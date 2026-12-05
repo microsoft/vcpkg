@@ -40,6 +40,10 @@ vcpkg_extract_source_archive(SOURCE_PATH
 vcpkg_replace_string("${SOURCE_PATH}/windows/iconv.rc" "PACKAGE_VERSION_STRING" "\"${VERSION}\"")
 vcpkg_replace_string("${SOURCE_PATH}/windows/libiconv.rc" "PACKAGE_VERSION_STRING" "\"${VERSION}\"")
 
+# cvtres is called without -machine and emits an x64 object for other targets.
+vcpkg_replace_string("${SOURCE_PATH}/lib/Makefile.in" "cvtres -out:" "cvtres -machine:${VCPKG_TARGET_ARCHITECTURE} -out:")
+vcpkg_replace_string("${SOURCE_PATH}/src/Makefile.in" "cvtres -out:" "cvtres -machine:${VCPKG_TARGET_ARCHITECTURE} -out:")
+
 vcpkg_list(SET OPTIONS)
 if (NOT VCPKG_TARGET_IS_ANDROID)
     vcpkg_list(APPEND OPTIONS --enable-relocatable)
