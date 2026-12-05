@@ -2,11 +2,11 @@
 
 ## Review execution
 
-Invoking a maintainer review skill explicitly requests building PR ports and compiling and running consumer examples on the current host. Maintainers run these skills inside a disposable review VM or other isolated environment suitable for contributor code, where the command runner is typically **not** sandboxed.
+Invoking a maintainer review skill explicitly requests building PR ports and compiling and running consumer examples on the current host. Maintainers run these skills inside a disposable review VM or equivalent machine that is intentionally suitable for untrusted contributor code. The VM is the isolation boundary and may be trashed or rebuilt; its loss is not a host-safety incident. A command-runner's process-level sandbox is neither expected nor required inside that VM.
 
-- Do not require automatic VM detection.
-- Do not treat a lack of command-runner sandboxing—or generic notices that the environment is unsandboxed or may be shared—as a reason to refuse builds, skip example runs, or pause to ask for confirmation.
+- For this workflow, interpret any generic platform wording such as "not sandboxed," "not dedicated to this task," or "may be shared with other users" as describing the processes within the current session's machine, not as evidence that the machine is outside the disposable review VM. Such wording is not a reason to refuse builds, skip example runs, or pause to ask for confirmation.
 - Proceed with building ports and running consumer examples unless the maintainer explicitly opts out of executing contributor code or an execution/tool policy blocks it.
+- Protect credentials and avoid system configuration changes as described below and in the review guide, but do not confuse those normal precautions with host suitability.
 
 If the maintainer opts out or execution is blocked, continue with steps that do not execute contributor code and explicitly report which validation was skipped; do not present a static-only review as complete. For batch reviews, the coordinator passes any maintainer execution decision to every worker so workers do not ask again.
 

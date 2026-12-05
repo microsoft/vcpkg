@@ -44,16 +44,70 @@ The date used to calculate the 30-day GitHub search cutoff.
 #Requires -Version 7.0
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'Snapshot')]
     [string]$ReviewsRoot,
 
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'Snapshot')]
     [string]$ResultsPath,
 
+    [Parameter(Mandatory, ParameterSetName = 'RefreshFixing')]
+    [string]$RefreshFixingReviewsRoot,
+
+    [Parameter(Mandatory, ParameterSetName = 'RefreshFixing')]
+    [ValidateRange(1, [int]::MaxValue)]
+    [int]$FixingPrNumber,
+
+    [Parameter(ParameterSetName = 'Snapshot')]
     [datetime]$DiscoveryDate = (Get-Date)
 )
 
 $ErrorActionPreference = 'Stop'
+if ($PSCmdlet.ParameterSetName -eq 'RefreshFixing') {
+    $indexPath = Join-Path $RefreshFixingReviewsRoot 'index.md'
+    $markerPath = Join-Path $RefreshFixingReviewsRoot "pr-$FixingPrNumber" 'fixing'
+    if (-not (Test-Path -LiteralPath $indexPath -PathType Leaf)) {
+        throw "Missing review index: $indexPath"
+    }
+    if (-not (Test-Path -LiteralPath $markerPath -PathType Leaf)) {
+        throw "Missing fixing marker: $markerPath"
+    }
+
+    $lines = [System.Collections.Generic.List[string]]::new(
+        [string[]](Get-Content -LiteralPath $indexPath)
+    )
+    $entryCount = 0
+    $inStatusSections = $false
+    for ($i = 0; $i -lt $lines.Count; ++$i) {
+        if ($lines[$i] -eq '## SLA-required (Maintainer Triage)') {
+            $inStatusSections = $true
+            continue
+        }
+        if ($inStatusSections -and $lines[$i].StartsWith('## ')) {
+            $inStatusSections = $false
+        }
+        if ($inStatusSections -and $lines[$i] -match ("^- (?:✨ )?\[#$FixingPrNumber\]\(")) {
+            $sparkles = [char]::ConvertFromUtf32(0x2728)
+            if (-not $lines[$i].StartsWith("- $sparkles ")) {
+                $lines[$i] = $lines[$i].Insert(2, "$sparkles ")
+            }
+            ++$entryCount
+        }
+    }
+    if ($entryCount -ne 1) {
+        throw "Expected exactly one index entry for PR #${FixingPrNumber}; found $entryCount."
+    }
+
+    $tempPath = "$indexPath.$([guid]::NewGuid().ToString('N')).tmp"
+    try {
+        [IO.File]::WriteAllText($tempPath, ($lines -join "`n") + "`n")
+        Move-Item -LiteralPath $tempPath -Destination $indexPath -Force
+    }
+    finally {
+        Remove-Item -LiteralPath $tempPath -Force -ErrorAction SilentlyContinue
+    }
+    return
+}
+
 $ReviewsRoot = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($ReviewsRoot)
 $verdicts = @('approve', 'approve-with-notes', 'request-changes', 'unknown')
 $triageOverrideStatuses = @('approved-no-autocomplete', 'needs-maintainer', 'pending', 'failed')
@@ -157,12 +211,13 @@ foreach ($result in $results) {
 
     $fixingMarkerPath = Join-Path $ReviewsRoot "pr-$number" 'fixing'
     $isFixing = $false
+    $clearFixing = $false
     if (Test-Path -LiteralPath $fixingMarkerPath -PathType Leaf) {
         if ($effectiveStatus -in $fixingStickyStatuses) {
             $isFixing = $true
         }
         elseif ($effectiveStatus -in $fixingClearStatuses) {
-            Remove-Item -LiteralPath $fixingMarkerPath -Force -ErrorAction SilentlyContinue
+            $clearFixing = $true
         }
     }
 
@@ -185,6 +240,8 @@ foreach ($result in $results) {
         ports     = $result.ports
         reason    = $reason
         fixing    = $isFixing
+        fixingMarkerPath = $fixingMarkerPath
+        clearFixing = $clearFixing
     })
 }
 
@@ -289,3 +346,6 @@ foreach ($status in $nonSlaStatuses) {
 
 [IO.Directory]::CreateDirectory($ReviewsRoot) | Out-Null
 [IO.File]::WriteAllText((Join-Path $ReviewsRoot 'index.md'), ($lines -join "`n") + "`n")
+foreach ($result in ($results | Where-Object clearFixing)) {
+    Remove-Item -LiteralPath $result.fixingMarkerPath -Force -ErrorAction Stop
+}
