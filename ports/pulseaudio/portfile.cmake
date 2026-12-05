@@ -9,7 +9,7 @@ vcpkg_from_github(
 file(WRITE "${SOURCE_PATH}/.tarball-version" "${VERSION}")
 file(REMOVE "${SOURCE_PATH}/git-version-gen")
 vcpkg_replace_string ("${SOURCE_PATH}/meson.build"
-  "run_command(find_program('git-version-gen'), join_paths(meson.current_source_dir(), '.tarball-version'), check : false).stdout().strip()" 
+  "run_command(find_program('git-version-gen'), join_paths(meson.current_source_dir(), '.tarball-version'), check : false).stdout().strip()"
   "'${VERSION}'")
 
 set(opts "")
@@ -30,6 +30,12 @@ else()
   list(APPEND opts -Dgstreamer=disabled)
 endif()
 
+vcpkg_cmake_get_vars(cmake_vars_file)
+include("${cmake_vars_file}")
+if(CMAKE_LINKER MATCHES "lld")
+    list(APPEND opts "-Dc_link_args=-Wl,--undefined-version")
+endif()
+
 vcpkg_configure_meson(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
@@ -42,7 +48,7 @@ vcpkg_configure_meson(
       -Dtests=false
       -Dbashcompletiondir=no
       -Dzshcompletiondir=no
-      
+
       -Dasyncns=disabled # requires port?
       -Davahi=disabled
       -Dbluez5=disabled
@@ -67,7 +73,7 @@ vcpkg_configure_meson(
       -Dudev=disabled # port ?
       -Dvalgrind=disabled
       -Dx11=disabled
-      
+
       -Dadrian-aec=false
       -Dwebrtc-aec=disabled
 )
