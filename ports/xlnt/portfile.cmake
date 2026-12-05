@@ -1,6 +1,6 @@
 # Download the xlnt source code
 set(ARCHIVE_NAME "xlnt-${VERSION}.tar.gz")
-set(ARCHIVE_SHA512 2d016416447b56c3902fc86c0441fd1d10cb86c3a542a2a38929e32f8f55470c33e4a3938f9c47b1a672ac4d6784a981c4738a61fd076622a2baa64dbc632810)
+set(ARCHIVE_SHA512 d47748b4b64d9bc3c265d8bfe8d3280192d84a76a8dc7710b3da5554ed562e3808b611afdcf7353e4ae4e51c190e206dc778cd0d2836aa15900ce80cd93a1a33)
 vcpkg_download_distfile(ARCHIVE
     URLS "https://github.com/xlnt-community/xlnt/archive/v${VERSION}.tar.gz"
     FILENAME "${ARCHIVE_NAME}"
@@ -12,7 +12,6 @@ vcpkg_extract_source_archive(
     SOURCE_PATH
     ARCHIVE "${ARCHIVE}"
     PATCHES
-        fix-not-found-include.patch
         fix-configure-dependencies.patch
 )
 
