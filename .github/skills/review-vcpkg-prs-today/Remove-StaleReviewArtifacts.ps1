@@ -107,7 +107,7 @@ function Test-BranchVerifiedReachable {
         return $true
     }
 
-    # 2. Check squash-merge equivalence against origin/<TargetBranch>
+    # 2. Check rebase or squash-merge equivalence against origin/<TargetBranch>
     if (-not [string]::IsNullOrWhiteSpace($TargetBranch)) {
         $remoteTarget = "refs/remotes/origin/$TargetBranch"
         & git -C $RepoRoot rev-parse --verify $remoteTarget 2>$null | Out-Null
@@ -118,6 +118,22 @@ function Test-BranchVerifiedReachable {
                 $unapplied = @($cherry | Where-Object { $_ -match '^\+' })
                 if ($unapplied.Count -eq 0) {
                     return $true
+                }
+            }
+
+            # Multi-commit squash-merge check: compare a synthetic single-commit squash against origin/<TargetBranch>
+            $mergeBase = (& git -C $RepoRoot merge-base $remoteTarget $sha 2>$null)
+            if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($mergeBase)) {
+                $mergeBase = $mergeBase.Trim()
+                $tree = (& git -C $RepoRoot rev-parse "${sha}^{tree}" 2>$null)
+                if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($tree)) {
+                    $squashed = (& git -C $RepoRoot commit-tree $tree.Trim() -p $mergeBase -m '_' 2>$null)
+                    if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($squashed)) {
+                        $squashCherry = & git -C $RepoRoot cherry $remoteTarget $squashed.Trim() 2>$null
+                        if ($LASTEXITCODE -eq 0 -and (@($squashCherry | Where-Object { $_ -match '^-' }).Count -gt 0)) {
+                            return $true
+                        }
+                    }
                 }
             }
         }

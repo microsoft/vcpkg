@@ -92,6 +92,8 @@ For `approve-with-notes` or `request-changes`, have a `general-purpose` subagent
 - Be technical and impersonal; use GitHub-flavored markdown and disclose AI assistance.
 - Focus only on issues, without repeating passing points or the verdict.
 - Separate all blocking and non-blocking issues; omit empty categories. Concisely describe each problem and required outcome, linking guidance where possible. Prescribe an implementation only when uniquely required.
+- Put each issue, with its required outcome, in its own fenced code block of quoted Markdown so a maintainer can paste any single block into a GitHub comment. Tag the fence `markdown` and make it longer than any fence inside it (normally four backticks). Start every line inside with `> `, using a bare `>` on blank lines so the quote stays continuous. Keep category headings outside the blocks.
+- Immediately before each issue's block, outside it, link to where the maintainer should post it, labeled with the target path and line. Prefer a line shown in the PR diff, linked in the PR's Files changed view as `https://github.com/microsoft/vcpkg/pull/{{PR_NUMBER}}/files#diff-<hash>R<line>`, where `<hash>` is the lowercase hex SHA-256 of the repository-relative file path and `<line>` is the line number at the reviewed head (`L<line>` for a removed line). If no shown line fits, omit the `R<line>` suffix to target a changed file, or link to `https://github.com/microsoft/vcpkg/pull/{{PR_NUMBER}}` for a general comment.
 - Describe problems, not checklist numbers; contributors do not care to reference this checklist.
 - Optional trivial-fix examples may follow the complete feedback; distinguish them from required outcomes and do not imply that their implementation is mandatory.
 - Do not refer to locally created files. Use GitHub permalinks when possible in citations (SHA, not tag/branch), with the link name as the relative path into the project.
@@ -100,7 +102,7 @@ For `approve-with-notes` or `request-changes`, have a `general-purpose` subagent
 
 Use web and repository tooling as needed. In the report, prefer concrete evidence and cite relevant files, checklist items, commands, and build or integration results.
 
-Follow the [review execution check](review-environment.md#review-execution), using the coordinator's decision when provided. Building ports and compiling and executing consumer examples are required to validate catalog readiness. Protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
+Follow the [review execution rules](review-environment.md#review-execution), respecting any opt-out passed by the coordinator. Building ports and compiling and executing consumer examples are required to validate catalog readiness. Protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
 
 For Linux or Android validation the host cannot perform, follow [the review environment probe](review-environment.md#linux-and-android-probe).
 
@@ -139,7 +141,8 @@ Write all and ONLY final deliverables in the supplied absolute `{{REPORT_DIR}}`,
   "artifactsPath": "D:\\vpr\\pr-12345-artifacts",
   "containers": [],
   "fixWorktreePath": null,
-  "fixArtifactsPath": null
+  "fixArtifactsPath": null,
+  "fixing": false
 }
 ```
 
@@ -152,6 +155,7 @@ Field rules:
 - `worktreePath`, `artifactsPath`: absolute paths used for the review (`null` if none).
 - `containers`: array of preserved evaluation containers from review and subsequent fix workflows (`[]` if none), each `{ "name": "...", "image": "..." }`.
 - `fixWorktreePath`, `fixArtifactsPath`: absolute paths used by `fix-reviewed-vcpkg-pr` (`null` if none or if it reused the corresponding review path).
+- `fixing`: optional boolean (`false` by default) set to `true` by `fix-reviewed-vcpkg-pr` when a fix is started, and cleared automatically once the PR leaves waiting-on-maintainer states or is re-reviewed.
 
 # Stop rules
 
