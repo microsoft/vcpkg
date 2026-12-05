@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Reddimus/kalshi-cpp
     REF "v${VERSION}"
-    SHA512 724c878b0b021ba74b3e5fe891cc6ecdb3334d580caae8c9198e00477a5f50735158e0b59a9ba406cddb48f943ed5fe61ddb26768024817db89f0bc1c2f1cde8
+    SHA512 e84ea483f49b61beb8f36615c24ac0f9327ff43759ac94ac58d3d88c02e97db2c6dfcac61a0ccc85f067b93dde2232610e152a462ebcc8b5b87e3a6b481fb501
     HEAD_REF main
 )
 
