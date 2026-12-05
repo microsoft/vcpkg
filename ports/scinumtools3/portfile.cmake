@@ -8,6 +8,7 @@ vcpkg_from_github(
     PATCHES
         use-vcpkg-nlohmann-json.patch
         use-vcpkg-imgui-glfw.patch
+        fix-cross-completions.patch
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -73,7 +74,8 @@ vcpkg_cmake_configure(
         -DENABLE_SNT_MCP=OFF
 )
 
-vcpkg_cmake_install()
+# Shell completion generation runs snt and needs its dependency DLLs.
+vcpkg_cmake_install(ADD_BIN_TO_PATH)
 
 vcpkg_copy_tools(TOOL_NAMES snt AUTO_CLEAN)
 
