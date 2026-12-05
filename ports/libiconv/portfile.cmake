@@ -50,7 +50,7 @@ vcpkg_make_configure(
     OPTIONS
         --enable-extra-encodings
         --without-libiconv-prefix
-        --without-libintl-prefix
+        --disable-nls
         ${OPTIONS}
 )
 vcpkg_make_install()
