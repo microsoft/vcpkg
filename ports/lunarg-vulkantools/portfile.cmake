@@ -7,7 +7,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO LunarG/VulkanTools
     REF "vulkan-sdk-${VERSION}"
-    SHA512 f9724dacf5a9be1241f7414cf6eb7159bc75779650441a68c20f29b7bfbb3472418bf7611ae034f16ff80708e30c1ce62b088af429c408d57273a3b3628a57ed
+    SHA512 2ee5bac8c4437254b8b93b42081d7a8b62f39faea729cd96498fdaabf32aab66956458b2a41d6962c3aba253e291d34e3a4fdeba1d7583b873c9bf500923a7b1
     HEAD_REF main
     PATCHES
         disable-qtdeploy.patch

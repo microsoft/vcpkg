@@ -1,30 +1,28 @@
-diff --git a/CMakeFilters.cmake b/CMakeFilters.cmake
-index 6b75ff6..1be154e 100644
---- a/CMakeFilters.cmake
-+++ b/CMakeFilters.cmake
-@@ -202,12 +202,6 @@ endif ()
- if (HDF5_ENABLE_SZIP_SUPPORT)
-   cmake_dependent_option (HDF5_ENABLE_SZIP_ENCODING "Use SZip Encoding" ON HDF5_ENABLE_SZIP_SUPPORT OFF)
-   if (NOT SZIP_USE_EXTERNAL) # This checks if szip should be found on the system or built from an external source
--    if (HDF5_USE_LIBAEC_STATIC)
--      set (LIBAEC_SEARCH_TYPE "static")
--    else ()
--      set (LIBAEC_SEARCH_TYPE "shared")
--    endif ()
--    set (libaec_USE_STATIC_LIBS ${HDF5_USE_LIBAEC_STATIC})
-     set (SZIP_FOUND FALSE)
-     find_package (${LIBAEC_PACKAGE_NAME} OPTIONAL_COMPONENTS ${LIBAEC_SEARCH_TYPE})
-     set (H5_SZIP_FOUND ${${LIBAEC_PACKAGE_NAME}_FOUND})
+diff --git a/config/HDF5UseLibaec.cmake b/config/HDF5UseLibaec.cmake
+--- a/config/HDF5UseLibaec.cmake
++++ b/config/HDF5UseLibaec.cmake
+@@ -43,12 +43,5 @@ function (system_szip_library)
+   endif ()
+ 
+-  if (HDF5_USE_LIBAEC_STATIC)
+-    set (LIBAEC_SEARCH_TYPE "static")
+-  else ()
+-    set (LIBAEC_SEARCH_TYPE "shared")
+-  endif ()
+-  set (libaec_USE_STATIC_LIBS ${HDF5_USE_LIBAEC_STATIC})
+-
+   # For "libaec", start with our own Findlibaec.cmake module that prefers a
+   # CONFIG find mode if possible and falls back to MODULE find mode if necessary.
+   # For "szip", use CMake's standard MODULE find mode followed by a CONFIG find
 diff --git a/config/install/hdf5-config.cmake.in b/config/install/hdf5-config.cmake.in
-index bb9a8d6..a73bec8 100644
 --- a/config/install/hdf5-config.cmake.in
 +++ b/config/install/hdf5-config.cmake.in
-@@ -137,7 +137,7 @@ endif ()
- 
- if (${HDF5_PACKAGE_NAME}_PROVIDES_SZIP_SUPPORT)
-   if (NOT @SZIP_USE_EXTERNAL@)
+@@ -287,7 +287,7 @@
+     # file is available for libaec, the module will prefer to use it.
+     set (_hdf5_cmake_module_path_saved ${CMAKE_MODULE_PATH})
+     set (CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_LIST_DIR}/Modules")
 -    find_dependency (@LIBAEC_PACKAGE_NAME@ OPTIONAL_COMPONENTS @LIBAEC_SEARCH_TYPE@)
 +    find_dependency (@LIBAEC_PACKAGE_NAME@ CONFIG)
+     set (CMAKE_MODULE_PATH ${_hdf5_cmake_module_path_saved})
+     unset (_hdf5_cmake_module_path_saved)
    endif ()
- endif ()
- 

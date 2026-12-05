@@ -3,10 +3,10 @@ vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO nanopb/nanopb
-    REF ${VERSION}
-    SHA512 1580c94d558f707c88d8d2ddf4aa3bf4ef244ddc07b13e02de7124da8d156fb30a6999bb3c54ff0497abb033e498fb85ea671774f2fb817f55fa64937f537c77
+    REF nanopb-${VERSION}
+    SHA512 1044b80d993d7b52b8853bfcc31593ac45020aee312a20119d335a5b7dea33645976ed08710cdc9ba6312cde1b072c92b24bbde4865285e1c08a33120177d043
     HEAD_REF master
-    PATCHES 
+    PATCHES
         fix-cmakelist.patch
 )
 

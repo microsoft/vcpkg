@@ -1,6 +1,7 @@
 ---
 name: review-vcpkg-pr
 description: Review a microsoft/vcpkg pull request end-to-end.
+disable-model-invocation: true
 ---
 
 ## Inputs
@@ -8,8 +9,7 @@ description: Review a microsoft/vcpkg pull request end-to-end.
 | Input | Required | Meaning |
 |---|---|---|
 | `pr` | Yes | Pull request number to review. Substituted for `{{PR_NUMBER}}` throughout this skill and the shared guide. |
-| `investigation-root` | No | Preferred directory for large temporary work such as detached worktrees, extracted archives, build trees, example builds, installs, caches, and other investigation artifacts. Final review deliverables are not investigation artifacts and must still be written under `reviews/` in the caller's current directory. When omitted, infer a short same-drive investigations location if that is clear; otherwise ask the user. Do not use the Copilot session directory or an arbitrary long temp path. |
-| `review-depth` | No | One of `no-examples`, `examples`, or `examples-and-patches`. Default to `no-examples`. |
+| `investigation-root` | No | Directory for PR worktrees and intermediate artifacts: sources, builds, installs, logs, and examples. Defaults to `.worktrees` at the root of the caller's working tree, which is the path printed by `git rev-parse --show-toplevel` in the caller's original directory. Never use the Copilot session directory or an arbitrary long temp path. |
 
 ### Example invocations
 
@@ -18,15 +18,19 @@ description: Review a microsoft/vcpkg pull request end-to-end.
 
 ## Review requirements
 
-Check out the PR in a detached worktree or equivalent detached-HEAD workspace, and copy vcpkg.exe (Windows) or vcpkg (non-Windows) into it. For example, after `git worktree add D:\vcpkg2 origin/master`, copy `.\vcpkg.exe` to `D:\vcpkg2`. Do **not** switch branches or run mutable review steps in the caller's current working tree. Then apply the review process as described in .github/skills/shared/review-vcpkg-pr-guide.md.
+Before changing directories, resolve `investigation-root` and `reviews/pr-{{PR_NUMBER}}` against the caller's original directory to absolute paths. Use the resolved report directory as `{{REPORT_DIR}}` throughout this skill and the shared guide; never rebase it onto the review workspace.
 
-Be sure to read all of .github/skills/shared/review-vcpkg-pr-guide.md
+Before leaving the caller's directory, read all of `.github/skills/shared/review-vcpkg-pr-guide.md`; every instruction in it is mandatory. Apply the [review execution check](../shared/review-environment.md#review-execution) and build the port and compile/run consumer examples as required by the guide.
+
+Create `<investigation-root>/pr-{{PR_NUMBER}}` at the PR head with `git worktree add --detach` from the caller's repository, and review the PR there. It must be a linked worktree, not a clone or copy. Invoking this skill explicitly requests this worktree. If it already exists, detach it at the PR head instead; preserve its branches and commits, and ask before discarding uncommitted changes whose origin is unclear. Keep other intermediate artifacts in `<investigation-root>/pr-{{PR_NUMBER}}-artifacts`. Copy the caller's `vcpkg.exe` (Windows) or `vcpkg` (non-Windows) into the worktree root. Do **not** switch branches or run mutable review steps in the caller's working tree.
+
+If `VCPKG_DOWNLOADS` is already nonempty, preserve it for all review commands and subagents. Use that shared directory only through vcpkg; never clean or delete it. Otherwise, do not set it.
 
 ## Required outputs
 
-Write all final deliverables under `reviews/pr-{{PR_NUMBER}}` in the caller's current directory, not under `investigation-root`. Find out what these mean from review-vcpkg-pr-guide.md.
+Write only final deliverables in `{{REPORT_DIR}}`, not under `investigation-root`. The shared guide defines their contents:
 
-1. `reviews/pr-{{PR_NUMBER}}/report.md`
-2. `reviews/pr-{{PR_NUMBER}}/patches/*.patch` — only expected if review-depth is `examples-and-patches` and patches were produced
+1. `report.md`, including `## Fix handoff` when there are findings, experimental changes, or follow-up steps.
+2. `result.json`, recording the verdict, revision metadata, and workspace/container inventory.
 
-Do not stop until `reviews/pr-{{PR_NUMBER}}/report.md` exists and is complete.
+Do not stop until both `report.md` and `result.json` exist in `{{REPORT_DIR}}` and are complete.

@@ -2,17 +2,28 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kcrash
     REF "v${VERSION}"
-    SHA512 28cc29232f0cbe8c2fa92bdcc4971709fd809e78a5e455537ba78fb0f33c751e3b626ef3632cc597c40b1d0857756bbb370bf0a25f406730dd6030a86171e0eb
+    SHA512 15f9f63d8f845f3b7cd4dcbc1d1e052cc67826f8cebfe6f5b7c1de296a52cb3fc53335bacb6ee0dee598a4120aaaff88107a598c34d62f8446b5d570a59ba98a
     HEAD_REF master
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure
 file(WRITE "${SOURCE_PATH}/.clang-format" "DisableFormat: true\nSortIncludes: false\n")
 
+if(VCPKG_TARGET_IS_LINUX OR VCPKG_TARGET_IS_BSD)
+    list(APPEND FEATURE_OPTIONS -DWITH_X11=ON)
+else()
+    list(APPEND FEATURE_OPTIONS -DWITH_X11=OFF)
+endif()
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         -DBUILD_TESTING=OFF
+        -DCMAKE_DISABLE_FIND_PACKAGE_Qt6Tools=ON
+        -DCMAKE_DISABLE_FIND_PACKAGE_Qt6ToolsTools=ON
+        ${FEATURE_OPTIONS}
+    MAYBE_UNUSED_VARIABLES
+        WITH_X11
 )
 
 vcpkg_cmake_install()

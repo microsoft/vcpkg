@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO tukaani-project/xz
     REF "v${VERSION}"
-    SHA512 8fb5e6a13397d259d8ff7484f9b63f8a6752ff1c63e1a4601170ad8175aadefb5126a1cae7f73370bfc6c2a0b4e1c0bad57a58fc5b781d3f7d45e5a483c091cc
+    SHA512 7b1f6439cf69fac45cc5a70e038a6794eb0cbcbe00717e33da93ba20d01d01339d237dd3a8a6d683ffe111566a4d3d977ba2099ca4c76e7e861651b860252481
     HEAD_REF master
     PATCHES
         build-tools.patch
@@ -29,17 +29,21 @@ vcpkg_cmake_configure(
         ${FEATURE_OPTIONS}
         ${WASM_OPTIONS}
         -DBUILD_TESTING=OFF
-        -DCREATE_XZ_SYMLINKS=OFF
-        -DCREATE_LZMA_SYMLINKS=OFF
+        -DXZ_TOOL_SYMLINKS=OFF
+        -DXZ_TOOL_SYMLINKS_LZMA=OFF
+        -DXZ_TOOL_SCRIPTS=OFF
         -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=   # using flags from (vcpkg) toolchain
         -DENABLE_NLS=OFF # nls is not supported by this port, yet
         -DXZ_NLS=OFF
         -DXZ_SANDBOX:STRING=${XZ_SANDBOX}
     MAYBE_UNUSED_VARIABLES
         CMAKE_MSVC_DEBUG_INFORMATION_FORMAT
-        CREATE_XZ_SYMLINKS
-        CREATE_LZMA_SYMLINKS
         ENABLE_NLS
+        # Tool options are only used with the tools feature; aliases and scripts are Unix-only.
+        XZ_TOOL_SYMLINKS
+        XZ_TOOL_SYMLINKS_LZMA
+        XZ_TOOL_SCRIPTS
+        XZ_SANDBOX
 )
 vcpkg_cmake_install()
 vcpkg_copy_pdbs()
@@ -90,4 +94,5 @@ endif()
 
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/vcpkg-cmake-wrapper.cmake" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")

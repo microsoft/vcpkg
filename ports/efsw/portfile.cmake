@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO SpartanJ/efsw
     REF "${VERSION}"
-    SHA512 d745f1c61ca80c69aff657a25f35e07bcae548bfe15fe36a8392e467b04d67b78a271e9bdd9b744c607c8fdf558c3046ad5986a20e9b4527078f4e36c60ad5c4
+    SHA512 a3c77869ea72564f029d620928e01cf9c43841ef9094e0519088e3a67af228f979ea43acccee28ee2c07944afbd15811380b9d418f60af39086bf75d9a0d005a
     HEAD_REF master
 )
 
@@ -27,4 +27,7 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
 vcpkg_copy_pdbs()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${SOURCE_PATH}/src/efsw/String.hpp"
+)

@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO AcademySoftwareFoundation/openexr
     REF "v${VERSION}"
-    SHA512 da3310f9c3f8b927c7f8fca9edeb381f16e5a492298ae19a3f9d54fa46859542a71ca923a7806ed40a9bbddea34e15cfaa25f9a07a288cc70f0e0fd267a52729
+    SHA512 df3f2bae270fbedc4fd1d09d06f24129c063d1d67362a64abd8dec8f78ee443fd06316c9c383a2114a312d427a6d9d3e54e05aae9582c6413dffb23d72f4d4ea
     HEAD_REF main
 )
 
@@ -17,7 +17,10 @@ vcpkg_cmake_configure(
         ${OPTIONS}
         -DBUILD_TESTING=OFF
         -DBUILD_WEBSITE=OFF
+        -DCMAKE_REQUIRE_FIND_PACKAGE_Imath=ON
         -DCMAKE_REQUIRE_FIND_PACKAGE_libdeflate=ON
+        -DCMAKE_REQUIRE_FIND_PACKAGE_openjph=ON
+        -DCMAKE_REQUIRE_FIND_PACKAGE_zstd=ON
         -DOPENEXR_BUILD_EXAMPLES=OFF
         -DOPENEXR_INSTALL_PKG_CONFIG=ON
     OPTIONS_DEBUG

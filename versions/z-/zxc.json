@@ -1,6 +1,51 @@
 {
   "versions": [
     {
+      "git-tree": "3ef67c62ba150506ddfbd86ae630f7509b28b46d",
+      "version": "1.0.3",
+      "port-version": 0
+    },
+    {
+      "git-tree": "6e73f0795be851fa8feb35d612e47e5bce7e5a42",
+      "version": "1.0.2",
+      "port-version": 0
+    },
+    {
+      "git-tree": "aaeba21f93e8113796e57573453d093df66f6785",
+      "version": "1.0.1",
+      "port-version": 0
+    },
+    {
+      "git-tree": "c73df366daf2d1c2d579730966eb0b403cbd9418",
+      "version": "1.0.0",
+      "port-version": 0
+    },
+    {
+      "git-tree": "c108e69069d0ced7fabff99b86164dfebc08485b",
+      "version": "0.15.0",
+      "port-version": 0
+    },
+    {
+      "git-tree": "a0a38c5cbf9c53563c229aebd91f6bf20f2fabb9",
+      "version": "0.14.1",
+      "port-version": 0
+    },
+    {
+      "git-tree": "80b450c5eb20006a8eb21aa99835b20cd2f14698",
+      "version": "0.14.0",
+      "port-version": 0
+    },
+    {
+      "git-tree": "dc4bd4ebc722a76439fcb410966c678ab32e41f2",
+      "version": "0.13.3",
+      "port-version": 0
+    },
+    {
+      "git-tree": "439d0622a460f79600905c76cbb7bf40f65e9a26",
+      "version": "0.13.2",
+      "port-version": 0
+    },
+    {
       "git-tree": "8eff2cd4a76438fa10dce95cade9a5f2a08eb50e",
       "version": "0.13.1",
       "port-version": 0

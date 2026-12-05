@@ -1,13 +1,14 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO harfbuzz/harfbuzz
-    REF ${VERSION}
-    SHA512 b7642a81eb021bf96cf8c91c5ebdde7f4fdfd40c76db722f00cf001125f4b81b954d08485774d2b23318d49b1e954fa0189ba8f10db56d148f33f9d90891d0cb
+    REF "${VERSION}"
+    SHA512 65b7a0ca1a5fa6b1508384e8b777050e3370c88e48f82b2e90d2f194c9b9b49b0045b7106ad70d29f33a737848518dbb05892b2fac2b6ff2b6d33b30362b34d4
     HEAD_REF master
     PATCHES
         ${ANDROID_LOCALECONV_L_PATCH}
-        ignore-unused-template.patch
         no-threads-on-emscripten.patch
+        fix-meson-cxx-link.patch
+        fix-clangcl-cxx14.patch
 )
 
 if("icu" IN_LIST FEATURES)

@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO  HDFGroup/hdf5
     REF "${VERSION}"
-    SHA512 45844e2f0e89b5a0291c9fecd9b4b663eed1a7a21b38e358fd6f6198fe509c19bcf91651d1ae3b4cf8de7445f7a71854acdb1635b939b6d08fdaf6b6c0e396d1
+    SHA512 19d8bccd63b4114caff4e0cb16728a92500b7364d19fb23219a2961dae05c4e14567606ff529c5942b35e497c126e8de261673f94f38a4d9389942ec3b6ba088
     HEAD_REF develop
     PATCHES
         default-plugin-dir.diff # avoid absolute path
@@ -12,6 +12,7 @@ vcpkg_from_github(
         mpi-flags.diff
         win-compile-flags.diff
         arm64-msvc-ice.diff
+        pthread-cancellation-capability.diff # https://github.com/HDFGroup/hdf5/pull/6916
 )
 
 set(HDF5_ALLOW_UNSUPPORTED OFF)
@@ -137,8 +138,10 @@ foreach(script IN ITEMS h5cc h5c++ h5hlcc h5hlc++ h5pcc h5fuse.sh)
 endforeach()
 vcpkg_clean_executables_in_bin(FILE_NAMES none)
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+)
 
 configure_file("${CMAKE_CURRENT_LIST_DIR}/vcpkg-cmake-wrapper.cmake" "${CURRENT_PACKAGES_DIR}/share/${PORT}/vcpkg-cmake-wrapper.cmake" @ONLY)
 if("parallel" IN_LIST FEATURES)
@@ -149,4 +152,4 @@ if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
     vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/H5public.h" "#define H5public_H" "#define H5public_H\n#ifndef H5_BUILT_AS_DYNAMIC_LIB\n#define H5_BUILT_AS_DYNAMIC_LIB\n#endif\n")
 endif()
 
-file(RENAME "${CURRENT_PACKAGES_DIR}/share/${PORT}/data/LICENSE" "${CURRENT_PACKAGES_DIR}/share/${PORT}/copyright")
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")

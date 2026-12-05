@@ -3,8 +3,8 @@ set(VCPKG_BUILD_TYPE release)
 vcpkg_from_github(
   OUT_SOURCE_PATH SOURCE_PATH
   REPO sentomk/patternia
-  REF ae21772a77caffc7dbe4734030cf46c518416e2e # url of v0.9.3 returns 300, so use the commit hash instead
-  SHA512 2edf6a0f2f34d33777772355fdc5087145f98b5f00f238f1cadb57c380a6a7adb3b46874dde91203193d9afae65b610d1757f1eaace2970cde523ca095d82787
+  REF "v${VERSION}"
+  SHA512 6548a51662f937ca854ed976d12c75a2e1fffa578f4afde5995db2a88697f4c6b7a4edd80cb50c261b7d25ac18a5148fddb0a8cc541a4cc9af3c738a3155974a
   HEAD_REF main
 )
 

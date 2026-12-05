@@ -1,11 +1,58 @@
+if(VCPKG_TARGET_IS_LINUX)
+    set(system_packages "")
+    if("x11" IN_LIST FEATURES)
+        list(APPEND system_packages
+            libx11-dev libxext-dev libxcursor-dev libxi-dev libxfixes-dev
+            libxrandr-dev libxrender-dev libxtst-dev
+        )
+    endif()
+    if("x11-libthai" IN_LIST FEATURES)
+        list(APPEND system_packages libthai-dev)
+    endif()
+    if("x11-xscrnsaver" IN_LIST FEATURES)
+        list(APPEND system_packages libxss-dev)
+    endif()
+    if("wayland" IN_LIST FEATURES)
+        list(APPEND system_packages libwayland-dev libxkbcommon-dev libegl-dev)
+    endif()
+    if("wayland-libdecor" IN_LIST FEATURES)
+        list(APPEND system_packages libdecor-0-dev)
+    endif()
+    if("kmsdrm" IN_LIST FEATURES)
+        list(APPEND system_packages libdrm-dev libgbm-dev libegl-dev)
+    endif()
+    if("sndio" IN_LIST FEATURES)
+        list(APPEND system_packages libsndio-dev)
+    endif()
+    if("udev" IN_LIST FEATURES)
+        list(APPEND system_packages libudev-dev)
+    endif()
+    if("ibus" IN_LIST FEATURES)
+        list(APPEND system_packages libibus-1.0-dev)
+    endif()
+    if(system_packages)
+        list(REMOVE_DUPLICATES system_packages)
+        list(JOIN system_packages " " system_packages)
+        message(STATUS
+            "${PORT} currently requires the following development packages from the system package manager.\n"
+            "These can be installed on Ubuntu systems via:\n"
+            "    sudo apt install ${system_packages}"
+        )
+    endif()
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO libsdl-org/SDL
     REF "release-${VERSION}"
-    SHA512 fc0a55ca01c32f613b9cd8c6cffad17ee0855ee542f03fa455632043c99a0a259599557a46c7c636032444260e64476867d9af43a1da689837f99c22942cd863
+    SHA512 91d24360f561e18ad194620300a32cf741ce026a34849cbd284b4e23cfa72ea50ed7a3fcc783e190751a16897623ae75bd52f492fcffc4865cf1c323a40432b5
     HEAD_REF main
     PATCHES
         fix-freebsd.patch
+        libusb-pkgconfig.patch
+        require-dependencies.patch
+        runtime-loaded-dependencies.patch
+        liburing-static.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" SDL_STATIC)
@@ -14,13 +61,32 @@ string(COMPARE EQUAL "${VCPKG_CRT_LINKAGE}" "static" FORCE_STATIC_VCRT)
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
-        alsa     SDL_ALSA
-        dbus     SDL_DBUS
-        ibus     SDL_IBUS
-        vulkan   SDL_VULKAN
-        wayland  SDL_WAYLAND
-        x11      SDL_X11
-        libusb   SDL_HIDAPI_LIBUSB
+        alsa             SDL_ALSA
+        dbus             SDL_DBUS
+        ibus             SDL_IBUS
+        jack             SDL_JACK
+        kmsdrm           SDL_KMSDRM
+        liburing         SDL_LIBURING
+        libusb           SDL_HIDAPI_LIBUSB
+        pipewire         SDL_PIPEWIRE
+        pulseaudio       SDL_PULSEAUDIO
+        sndio            SDL_SNDIO
+        udev             SDL_LIBUDEV
+        vulkan           SDL_VULKAN
+        wayland          SDL_WAYLAND
+        wayland-libdecor SDL_WAYLAND_LIBDECOR
+        x11              SDL_FRIBIDI
+        x11              SDL_X11
+        x11              SDL_X11_XCURSOR
+        x11              SDL_X11_XDBE
+        x11              SDL_X11_XFIXES
+        x11              SDL_X11_XINPUT
+        x11              SDL_X11_XRANDR
+        x11              SDL_X11_XSHAPE
+        x11              SDL_X11_XSYNC
+        x11              SDL_X11_XTEST
+        x11-libthai      SDL_LIBTHAI
+        x11-xscrnsaver   SDL_X11_XSCRNSAVER
 )
 
 if (VCPKG_TARGET_IS_EMSCRIPTEN)
@@ -31,28 +97,21 @@ if (VCPKG_TARGET_IS_EMSCRIPTEN)
     vcpkg_list(APPEND FEATURE_OPTIONS "${EMSCRIPTEN_FEATURE_OPTIONS}")
 endif()
 
-if ("x11" IN_LIST FEATURES)
-    message(WARNING "You will need to install Xorg dependencies to use feature x11:\nsudo apt install libx11-dev libxft-dev libxext-dev\n")
-endif()
-if ("wayland" IN_LIST FEATURES)
-    message(WARNING "You will need to install Wayland dependencies to use feature wayland:\nsudo apt install libwayland-dev libxkbcommon-dev libegl1-mesa-dev\n")
-endif()
-if ("ibus" IN_LIST FEATURES)
-    message(WARNING "You will need to install ibus dependencies to use feature ibus:\nsudo apt install libibus-1.0-dev\n")
-endif()
-
-if ("libusb" IN_LIST FEATURES)
-    if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
-        vcpkg_list(APPEND FEATURE_OPTIONS "-DSDL_HIDAPI_LIBUSB_SHARED=ON")
-    else()
-        vcpkg_list(APPEND FEATURE_OPTIONS "-DSDL_HIDAPI_LIBUSB_SHARED=OFF")
-    endif()
+if ("macos-keyboard-grab" IN_LIST FEATURES)
+    # SDL only disables the system shortcuts in SDL_SetWindowKeyboardGrab() on
+    # macOS if SDL_MAC_NO_SANDBOX is defined
+    string(APPEND VCPKG_C_FLAGS " -DSDL_MAC_NO_SANDBOX")
+    string(APPEND VCPKG_CXX_FLAGS " -DSDL_MAC_NO_SANDBOX")
 endif()
 
 # option for not need to show windows
 list(APPEND FEATURE_OPTIONS -DSDL_UNIX_CONSOLE_BUILD=ON)
-if (VCPKG_TARGET_IS_LINUX AND NOT "x11" IN_LIST FEATURES AND NOT "wayland" IN_LIST FEATURES)
-    message(WARNING "The selected features don't allow sdl3 to create windows, which is usually unintentional. You can get windowing support by installing the x11 and/or wayland features.")
+if (VCPKG_TARGET_IS_LINUX AND NOT (
+        "x11" IN_LIST FEATURES OR
+        "wayland" IN_LIST FEATURES OR
+        "kmsdrm" IN_LIST FEATURES
+    ))
+    message(WARNING "The selected features don't allow sdl3 to create windows, which is usually unintentional. You can get video support by installing the x11, wayland and/or kmsdrm features.")
 endif()
 
 vcpkg_cmake_configure(
@@ -63,12 +122,12 @@ vcpkg_cmake_configure(
         -DSDL_SHARED=${SDL_SHARED}
         -DSDL_FORCE_STATIC_VCRT=${FORCE_STATIC_VCRT}
         -DSDL_LIBC=ON
+        -DSDL_ROCKCHIP=OFF # Requires a device-specific vendor Mali graphics stack.
+        -DSDL_RPI=OFF # Requires the legacy Broadcom bcm_host/brcmegl graphics stack.
         -DSDL_TEST_LIBRARY=OFF
         -DSDL_TESTS=OFF
-        -DSDL_X11_XSCRNSAVER=OFF
         -DSDL_INSTALL_CMAKEDIR_ROOT=share/${PORT}
-        # Specifying the revision skips the need to use git to determine a version
-        -DSDL_REVISION=vcpkg
+        -DSDL_REVISION=vcpkg # Skip invoking git to determine the revision.
     MAYBE_UNUSED_VARIABLES
         SDL_FORCE_STATIC_VCRT
 )
@@ -85,6 +144,13 @@ vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt"
-    COMMENT "Some configurations may use code licensed under the MIT and Apache-2.0 licenses."
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE.txt"
+        "${SOURCE_PATH}/src/hidapi/LICENSE-bsd.txt"
+        "${SOURCE_PATH}/src/video/stb_image.h"
+        "${SOURCE_PATH}/src/video/yuv2rgb/LICENSE"
+        "${SOURCE_PATH}/include/SDL3/SDL_opengles2_gl2.h"
+        "${SOURCE_PATH}/include/SDL3/SDL_opengles2_gl2platform.h"
+    COMMENT "SDL_opengles2_gl2platform.h is licensed under Apache-2.0; see https://www.apache.org/licenses/LICENSE-2.0."
 )

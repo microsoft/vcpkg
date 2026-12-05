@@ -2,12 +2,14 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO HappySeaFox/sail
     REF "v${VERSION}"
-    SHA512 63ad4ee0cee6d5511e069f2203947c6ae0e9c0b64b3423d1f03f50f059b768d62fe658ae4631c1b7a3fdeb375f26f22ed5439ee30a480c5c3ccf2357a717ac6d
+    SHA512 66d1147f51cc4db7dd794c1a5772416d73aea3f96d6f1c852c3c6f7c3297ba5e31b7e08eeea0308edf521bee8a328ae59cd9a49be75961825f072f624ba8b27b
     HEAD_REF master
     PATCHES
         fix-always-nanosvg.diff
         fix-heif.patch
         fix-include-directory.patch
+        fix-jpegxl-pkg-config.patch
+        fix-libraw-cmake.patch
 )
 
 # Enable selected codecs
@@ -25,6 +27,10 @@ foreach(CODEC ${HIGHEST_PRIORITY_CODECS} ${HIGH_PRIORITY_CODECS} ${MEDIUM_PRIORI
         list(APPEND ONLY_CODECS "${CODEC}")
     endif()
 endforeach()
+
+if (NOT ONLY_CODECS)
+    message(FATAL_ERROR "At least one codec feature must be selected, for example sail[bmp] or sail[png].")
+endif()
 
 list(JOIN ONLY_CODECS "\;" ONLY_CODECS_ESCAPED)
 
@@ -48,16 +54,20 @@ if (VCPKG_TARGET_IS_WINDOWS)
     endif()
 endif()
 
+vcpkg_find_acquire_program(PKGCONFIG)
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
         -DSAIL_COMBINE_CODECS=ON
         -DSAIL_ENABLE_OPENMP=${SAIL_ENABLE_OPENMP}
+        -DSAIL_MANIP_USE_SWSCALE=ON
         -DSAIL_ONLY_CODECS=${ONLY_CODECS_ESCAPED}
         -DSAIL_BUILD_APPS=OFF
         -DSAIL_BUILD_EXAMPLES=OFF
         ${SAIL_WINDOWS_STATIC_CRT_FLAG}
+        -DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}
 )
 
 vcpkg_cmake_install()
@@ -86,10 +96,6 @@ vcpkg_cmake_config_fixup(PACKAGE_NAME sailmanip  CONFIG_PATH lib/cmake/sailmanip
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib/cmake"
                     "${CURRENT_PACKAGES_DIR}/debug/lib/cmake")
 
-
-# Fix pkg-config files
-vcpkg_fixup_pkgconfig()
-
 # Unused because SAIL_COMBINE_CODECS is ON, removes an absolute path from the output
 vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/sail-common/config.h" "#define SAIL_CODECS_PATH [^\r\n]+[\r\n]*" "" REGEX)
 
@@ -97,4 +103,7 @@ vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/sail-common/config.h" "#de
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 
 # Handle copyright
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE.txt"
+    "${SOURCE_PATH}/LICENSE.INIH.txt"
+)

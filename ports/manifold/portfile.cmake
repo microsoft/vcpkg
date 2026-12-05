@@ -2,7 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO elalish/manifold
     REF "v${VERSION}"
-    SHA512 439ff566bdf7703f257efcc79cec7679790042edfcdb3a57b865c8fa6a13fd59d87452900e0d3707eca03e700528c4037a84f35007f0940b72534834c138b5dd
+    SHA512 89db482659dd08e3a5541a78ee19f066670141107f828cf89cafeadabd47c5d34bb7894f67ea3584e8273e21c21c17a4139e6537a85f67a7e835fa0f7ac1eb29
+    PATCHES
+        fix-pkgconfig-cflags.patch # https://github.com/elalish/manifold/pull/1824
+        fix-pkgconfig-requires-private.patch # https://github.com/elalish/manifold/pull/1854
 )
 
 vcpkg_cmake_configure(

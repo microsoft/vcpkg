@@ -5,17 +5,30 @@ if(VCPKG_TARGET_IS_WINDOWS)
   )
 endif()
 
+vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
+    INVERTED_FEATURES
+    remote-api USE_SYSTEM_TZ_DB
+)
+
+set(patches)
+if(VCPKG_TARGET_IS_WINDOWS)
+  if(NOT USE_SYSTEM_TZ_DB)
+    list(APPEND patches windows-remote-api.patch)
+  endif()
+  if(NOT VCPKG_TARGET_IS_MINGW)
+    list(APPEND patches pkgconfig-msvc.patch)
+  endif()
+elseif(USE_SYSTEM_TZ_DB)
+  list(APPEND patches system-tzdb.patch)
+endif()
+
 vcpkg_from_github(
   OUT_SOURCE_PATH SOURCE_PATH
   REPO HowardHinnant/date
   REF "v${VERSION}"
-  SHA512 9bffca5c7cfd1769f66bef330fe4ef0ad2512a8afd229ddb4043a4f166741e697c7a5fbdddf29f7157b3fc2c2c2a80fa7cff45078f1d8ab248d3b07e14518fcf
+  SHA512 c57728e85ebb39247bad18a5311e5e750ec3a18133ea95627c2cb326d57657e03926fd34c810fe881892d7ceaf5676a314d8302cba4db3e88777af5a71600262
   HEAD_REF master
-)
-
-vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
-    INVERTED_FEATURES
-    remote-api USE_SYSTEM_TZ_DB
+  PATCHES ${patches}
 )
 
 vcpkg_cmake_configure(
@@ -26,6 +39,7 @@ vcpkg_cmake_configure(
 )
 
 vcpkg_cmake_install()
+vcpkg_fixup_pkgconfig()
 
 if(VCPKG_TARGET_IS_WINDOWS)
   vcpkg_cmake_config_fixup(CONFIG_PATH CMake)

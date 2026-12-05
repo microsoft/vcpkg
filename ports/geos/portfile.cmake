@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
-    URLS "https://download.osgeo.org/geos/geos-${VERSION}.tar.bz2"
+    URLS "https://github.com/libgeos/geos/releases/download/${VERSION}/geos-${VERSION}.tar.bz2"
     FILENAME "geos-${VERSION}.tar.bz2"
-    SHA512 a5a27c34249a6b7fa8bc5d6d557f278bcc3a81ca188f9f543bee7afb6e47d9f8a545e676c5884c0651530bccd24eb929feaaf95cda8e73b033296073e6626f0d
+    SHA512 fafc5fd3a222b5418ab312194c8285ec74d2d5965ae0bfc3da2c4d7a7d49bcb0a4a5d06fd8de3d2b77e43121c45830735eb1e666893d8ede82ddb4d8b2211013
 )
 vcpkg_extract_source_archive(SOURCE_PATH
     ARCHIVE "${ARCHIVE}"
@@ -50,4 +50,10 @@ endif()
 vcpkg_copy_pdbs()
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/src/deps/ryu/LICENSE"
+        "${SOURCE_PATH}/src/deps/ryu/LICENSE-Apache2"
+        "${SOURCE_PATH}/src/deps/ryu/LICENSE-Boost"
+)

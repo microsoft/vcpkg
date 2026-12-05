@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO cesanta/mongoose
     REF "${VERSION}"
-    SHA512 49ddbb53a1d0588bfef06b6c541479ddc26d5a9e7ded34900f6e9e44023fcf54db7dca8ddf6d8a1cadd8ccf65ec3672dc692973cbbd083847efef19810e8df42
+    SHA512 aa4a318c919a27a29bcac4215d3c78df2d0f1b078420eaa808e8f5ac17c569c04fda84257d6bc3fa8144e4216da0f58c7516fc7f1541a8fbc68d7df028212c5d
     HEAD_REF master
 )
 

@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO wirestead/wirestead
     REF v${VERSION}
-    SHA512 dd6d67fbeb665cd9c3477e1e96ecf173691143e892c196b0286609fd7d605b402e84e8c68beb6bd8357ea0e54d874b8a28aae8ebb8390814615c28c0abb6f017
+    SHA512 1a0c0855ec5ffc6c65c77ca5312dfc04cecf6118a8169a6c5f0c54aed91f01699d7eda251dd588bb09126be1feeb81d284ceaae8b428199a56766f6f1e398d37
     HEAD_REF main
 )
 
@@ -26,12 +26,6 @@ vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(
     PACKAGE_NAME wirestead
     CONFIG_PATH "lib/cmake/wirestead"
-    DO_NOT_DELETE_PARENT_CONFIG_PATH
-)
-
-vcpkg_cmake_config_fixup(
-    PACKAGE_NAME unilink
-    CONFIG_PATH "lib/cmake/unilink"
 )
 
 vcpkg_fixup_pkgconfig()
@@ -39,9 +33,7 @@ vcpkg_fixup_pkgconfig()
 if(VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "static")
     foreach(_pc_file IN ITEMS
         "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/wirestead.pc"
-        "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/wirestead.pc"
-        "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/unilink.pc"
-        "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/unilink.pc")
+        "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/wirestead.pc")
         if(EXISTS "${_pc_file}")
             file(READ "${_pc_file}" _wirestead_pc_contents)
             string(REGEX REPLACE "([ \t]+)-lboost_system" "\\1" _wirestead_pc_contents "${_wirestead_pc_contents}")
@@ -56,4 +48,7 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${SOURCE_PATH}/NOTICE"
+)

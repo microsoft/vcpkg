@@ -1,6 +1,6 @@
 {
   "name": "ffmpeg",
-  "version": "8.1.2",
+  "version": "9.1",
   "port-version": 3,
   "description": [
     "A library to decode, encode, transcode, mux, demux, stream, filter and play pretty much anything that humans and machines have created.",
@@ -55,6 +55,7 @@
             "iconv",
             "lzma",
             "mp3lame",
+            "network",
             "openjpeg",
             "openmpt",
             "opus",
@@ -173,22 +174,6 @@
           "name": "ffmpeg",
           "default-features": false,
           "features": [
-            "opengl"
-          ],
-          "platform": "!uwp & !(arm64 & windows)"
-        },
-        {
-          "name": "ffmpeg",
-          "default-features": false,
-          "features": [
-            "tensorflow"
-          ],
-          "platform": "x64 & !static & !uwp & !windows"
-        },
-        {
-          "name": "ffmpeg",
-          "default-features": false,
-          "features": [
             "dav1d"
           ],
           "platform": "!(uwp | (windows & x86 & !static))"
@@ -292,7 +277,11 @@
     "ass": {
       "description": "Libass subtitles rendering, needed for subtitles and ass filter support in ffmpeg",
       "dependencies": [
-        "libass"
+        "libass",
+        {
+          "name": "libiconv",
+          "platform": "windows & static"
+        }
       ]
     },
     "avcodec": {
@@ -340,9 +329,6 @@
         }
       ]
     },
-    "avresample": {
-      "description": "Build the avresample library"
-    },
     "bzip2": {
       "description": "Bzip2 support",
       "dependencies": [
@@ -375,6 +361,7 @@
           "name": "ffmpeg",
           "default-features": false,
           "features": [
+            "avformat",
             "gpl"
           ]
         },
@@ -499,6 +486,9 @@
         "mp3lame"
       ]
     },
+    "network": {
+      "description": "Enable networking and the network protocols (HTTP, RTMP, TLS, etc.). Without it, only the local protocols (file, pipe, etc.) are built and no TLS library (schannel, SecureTransport, OpenSSL) is linked. With it, TLS uses schannel on Windows and SecureTransport on macOS/iOS unless the openssl feature is selected."
+    },
     "nonfree": {
       "description": "Allow use of nonfree code, the resulting libs and binaries will be unredistributable"
     },
@@ -514,14 +504,6 @@
       "supports": "!uwp",
       "dependencies": [
         "opencl"
-      ]
-    },
-    "opengl": {
-      "description": "OpenGL rendering",
-      "supports": "!uwp",
-      "dependencies": [
-        "opengl",
-        "opengl-registry"
       ]
     },
     "openh264": {
@@ -549,6 +531,7 @@
           "name": "ffmpeg",
           "default-features": false,
           "features": [
+            "network",
             "version3"
           ]
         },
@@ -626,12 +609,26 @@
       "description": "Haivision SRT protocol",
       "supports": "!uwp",
       "dependencies": [
+        {
+          "name": "ffmpeg",
+          "default-features": false,
+          "features": [
+            "network"
+          ]
+        },
         "libsrt"
       ]
     },
     "ssh": {
       "description": "SFTP protocol via libssh",
       "dependencies": [
+        {
+          "name": "ffmpeg",
+          "default-features": false,
+          "features": [
+            "network"
+          ]
+        },
         "libssh"
       ]
     },
@@ -647,13 +644,6 @@
     },
     "swscale": {
       "description": "Build the swscale library"
-    },
-    "tensorflow": {
-      "description": "TensorFlow as a DNN module backend for DNN based filters like sr",
-      "supports": "!static",
-      "dependencies": [
-        "tensorflow"
-      ]
     },
     "tesseract": {
       "description": "Tesseract, needed for ocr filter",
@@ -708,8 +698,13 @@
       ]
     },
     "vulkan": {
-      "description": "H.264, HEVC and AV1 de/encoding via Vulkan",
+      "description": "Vulkan video de/encoding (H.264, HEVC, AV1), Vulkan encoding (FFV1, ProRes), and Vulkan filters",
       "dependencies": [
+        {
+          "name": "shaderc",
+          "host": true
+        },
+        "spirv-headers",
         "vulkan-headers"
       ]
     },
@@ -760,6 +755,13 @@
     "zmq": {
       "description": "Enable ZeroMQ support",
       "dependencies": [
+        {
+          "name": "ffmpeg",
+          "default-features": false,
+          "features": [
+            "network"
+          ]
+        },
         "zeromq"
       ]
     }

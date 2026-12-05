@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/extra-cmake-modules
     REF "v${VERSION}"
-    SHA512 1cf0785d61191305e62f3374a11f98de7bcceab5d03ee30ad178bb95c310c7f1ef86b9ba6f5c7f4de375000784b7981006361f4fa0c39436165dd45a6566e7d3
+    SHA512 bb58eb611aad4606d65d8aedbd894ecc588394e06e06b26841038d973a9f654f71fd225edff62d835dee1bb7a2a71944987bfdd483b89bb6f79fc712f69ee7a1
     HEAD_REF master
     PATCHES
         fix_generateqmltypes.patch # https://invent.kde.org/frameworks/extra-cmake-modules/-/merge_requests/201
@@ -33,4 +33,10 @@ vcpkg_cmake_config_fixup(CONFIG_PATH share/ECM/cmake)
 
 file(COPY "${CURRENT_PORT_DIR}/vcpkg-port-config.cmake" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 file(COPY "${CURRENT_PORT_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING-CMAKE-SCRIPTS")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSES/BSD-2-Clause.txt"
+    "${SOURCE_PATH}/LICENSES/BSD-3-Clause.txt"
+    "${SOURCE_PATH}/LICENSES/CC0-1.0.txt"
+    "${SOURCE_PATH}/toolchain/generate-fastlane-metadata.py"
+    "${SOURCE_PATH}/LICENSES/MIT.txt"
+)

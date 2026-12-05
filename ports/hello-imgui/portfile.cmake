@@ -4,10 +4,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO pthom/hello_imgui
     REF "v${VERSION}"
-    SHA512 a81faf70a564147cf9c4587de54e46965b744ce93afadf7c9ce8a4868a9a584eea0c8f8df0c7f701e0404b4984f95ecfa3f5aa36a94ef2a84eaadbcc1e80c9b7
+    SHA512 6ffefe08b0c3d3c5ae75dda7aa6da1ac9c3334e58b159627079fadb0188becce1af598b4a00f694ba84c6509a5d21313cd8b1636e12893fa5d37040aa1483545
     HEAD_REF master
     PATCHES
-        cmake-config.diff
+        install-ios-android.diff
+        fix-config-dependencies.diff
         imgui-test-engine.diff
         disable-sdl-android.patch
         fix-vulkan-binding.patch
@@ -57,12 +58,14 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 
-vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/hello_imgui" PACKAGE_NAME "hello-imgui")
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/hello_imgui" PACKAGE_NAME "hello_imgui" DO_NOT_DELETE_PARENT_CONFIG_PATH)
+# Deprecated compatibility shim for the former package name: find_package(hello-imgui)
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/hello-imgui" PACKAGE_NAME "hello-imgui")
 
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
     "${CURRENT_PACKAGES_DIR}/debug/share"
-    "${CURRENT_PACKAGES_DIR}/share/hello-imgui/hello_imgui_cmake/ios-cmake"
+    "${CURRENT_PACKAGES_DIR}/share/hello_imgui/hello_imgui_cmake/ios-cmake"
 )
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
@@ -109,4 +112,14 @@ if (no_rendering_backend OR no_platform_backend)
     ")
 endif()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${SOURCE_PATH}/hello_imgui_assets/fonts/LICENSE-DroidSans.txt"
+    "${SOURCE_PATH}/hello_imgui_assets/fonts/LICENSE-FontAwesome.txt"
+    "${SOURCE_PATH}/src/hello_imgui/internal/whereami/LICENSE.MIT"
+    "${SOURCE_PATH}/src/hello_imgui/internal/inicpp_LICENSE.txt"
+    "${SOURCE_PATH}/src/hello_imgui/internal/pnm.h"
+    "${SOURCE_PATH}/src/hello_imgui/internal/imguial_term.h"
+    "${SOURCE_PATH}/external/imgui_kit/imgui_kit/LICENSE"
+    "${SOURCE_PATH}/external/imgui_touch/imgui_touch/LICENSE"
+)
