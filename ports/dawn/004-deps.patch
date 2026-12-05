@@ -1,5 +1,5 @@
 diff --git a/src/cmake/BundleLibraries.cmake b/src/cmake/BundleLibraries.cmake
-index 1ea9cfb..1f97124 100644
+index 1ea9cfb4e..1f971241c 100644
 --- a/src/cmake/BundleLibraries.cmake
 +++ b/src/cmake/BundleLibraries.cmake
 @@ -97,7 +97,18 @@ function(bundle_libraries output_target library_type)
@@ -30,7 +30,7 @@ index 1ea9cfb..1f97124 100644
    # Add dependencies to ensure input targets are built before the bundled library.
    # This handles the build order correctly.
 diff --git a/src/cmake/DawnConfig.cmake.in b/src/cmake/DawnConfig.cmake.in
-index 8bfeda5..a0f9858 100644
+index 8bfeda55b..a0f985853 100644
 --- a/src/cmake/DawnConfig.cmake.in
 +++ b/src/cmake/DawnConfig.cmake.in
 @@ -31,4 +31,9 @@
@@ -44,10 +44,10 @@ index 8bfeda5..a0f9858 100644
 +
  include ("${CMAKE_CURRENT_LIST_DIR}/DawnTargets.cmake")
 diff --git a/src/dawn/native/CMakeLists.txt b/src/dawn/native/CMakeLists.txt
-index fb6f446..fbbaccf 100644
+index d34a9a428..c66464c51 100644
 --- a/src/dawn/native/CMakeLists.txt
 +++ b/src/dawn/native/CMakeLists.txt
-@@ -681,11 +681,17 @@ if (DAWN_ENABLE_SPIRV_VALIDATION)
+@@ -682,11 +682,17 @@ if (DAWN_ENABLE_SPIRV_VALIDATION)
  endif()
  
  if (DAWN_ENABLE_OPENGL)
@@ -66,7 +66,7 @@ index fb6f446..fbbaccf 100644
               "--supported-extensions"
               "${Dawn_SOURCE_DIR}/src/dawn/native/opengl/supported_extensions.json"
          OUTPUT_HEADERS DAWN_NATIVE_OPENGL_AUTOGEN_HEADERS
-@@ -1102,7 +1108,7 @@ endif ()
+@@ -1103,7 +1109,7 @@ endif ()
  # They happen because dxcompiler is declared a shared library and bundle_libraries
  # doesn't work well with shared libs
  if (DAWN_USE_BUILT_DXC)
@@ -76,7 +76,7 @@ index fb6f446..fbbaccf 100644
  
  # Copy d3dcompiler_47.dll from Windows SDK when not using system component loading
 diff --git a/third_party/CMakeLists.txt b/third_party/CMakeLists.txt
-index bba2b8a..1249457 100644
+index c58d71c7e..0ffde9603 100644
 --- a/third_party/CMakeLists.txt
 +++ b/third_party/CMakeLists.txt
 @@ -46,6 +46,8 @@ if (DAWN_FETCH_DEPENDENCIES)
@@ -99,7 +99,7 @@ index bba2b8a..1249457 100644
 @@ -160,6 +163,10 @@ if (NOT TARGET SPIRV-Tools AND
  endif()
  
- if(NOT TARGET glslang AND (((TINT_BUILD_GLSL_WRITER OR TINT_BUILD_GLSL_VALIDATOR) AND TINT_BUILD_CMD_TOOLS) OR TINT_BUILD_MESA))
+ if(NOT TARGET glslang AND (TINT_BUILD_GLSL_WRITER OR TINT_BUILD_GLSL_VALIDATOR) AND TINT_BUILD_CMD_TOOLS)
 +    find_package(glslang CONFIG REQUIRED GLOBAL)
 +    add_library(glslang ALIAS glslang::glslang)
 +    add_library(glslang-default-resource-limits ALIAS glslang::glslang-default-resource-limits)
@@ -107,7 +107,7 @@ index bba2b8a..1249457 100644
      set(SKIP_GLSLANG_INSTALL ON CACHE BOOL "" FORCE)
      set(ENABLE_OPT OFF CACHE BOOL "" FORCE)
      message(STATUS "Dawn: using GLSLang at ${DAWN_GLSLANG_DIR}")
-@@ -169,6 +176,7 @@ if(NOT TARGET glslang AND (((TINT_BUILD_GLSL_WRITER OR TINT_BUILD_GLSL_VALIDATOR
+@@ -169,6 +176,7 @@ if(NOT TARGET glslang AND (TINT_BUILD_GLSL_WRITER OR TINT_BUILD_GLSL_VALIDATOR)
      set(BUILD_SHARED_LIBS 0)
      add_subdirectory("${DAWN_GLSLANG_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/glslang" EXCLUDE_FROM_ALL)
      set(BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS_SAVED})
@@ -115,7 +115,7 @@ index bba2b8a..1249457 100644
  endif()
  
  if (NOT TARGET glfw AND DAWN_USE_GLFW)
-@@ -197,10 +205,16 @@ endif()
+@@ -192,10 +200,16 @@ endif()
  if (DAWN_ENABLE_DESKTOP_GL OR DAWN_ENABLE_OPENGLES)
      # Header-only library for khrplatform.h
      add_library(dawn_khronos_platform INTERFACE)
@@ -134,7 +134,7 @@ index bba2b8a..1249457 100644
  if (NOT TARGET Vulkan::Headers AND DAWN_ENABLE_VULKAN)
      message(STATUS "Dawn: using Vulkan::Headers at ${DAWN_VULKAN_HEADERS_DIR}")
  
-@@ -217,6 +231,7 @@ if (NOT TARGET Vulkan::UtilityHeaders AND DAWN_ENABLE_VULKAN)
+@@ -207,6 +221,7 @@ if (NOT TARGET Vulkan::UtilityHeaders AND DAWN_ENABLE_VULKAN)
      message(STATUS "Dawn: using VulkanUtilityLibraries at ${DAWN_VULKAN_UTILITY_LIBRARIES_DIR}")
      add_subdirectory(${DAWN_VULKAN_UTILITY_LIBRARIES_DIR} "${CMAKE_CURRENT_BINARY_DIR}/vulkan-utility-libraries/src")
  endif()
@@ -142,7 +142,7 @@ index bba2b8a..1249457 100644
  
  if (DAWN_ENABLE_SWIFTSHADER AND NOT TARGET vk_swiftshader)
      set(SWIFTSHADER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-@@ -367,7 +382,7 @@ function(AddSubdirectoryDXC)
+@@ -357,7 +372,7 @@ function(AddSubdirectoryDXC)
  endfunction()
  
  if (DAWN_USE_BUILT_DXC)
@@ -150,4 +150,4 @@ index bba2b8a..1249457 100644
 +    find_package(directx-dxc CONFIG REQUIRED GLOBAL)
  endif()
  
- if (TINT_BUILD_MESA)
+ if (DAWN_USE_AGILITY_SDK AND NOT TARGET agility-sdk)
