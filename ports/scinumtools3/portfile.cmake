@@ -3,9 +3,10 @@ vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO scinumtools/snt3
-    REF v0.9.1
-    SHA512 117218c3949c67a00aace7d5a5aefd75303985763d1fcdfb150633e7545331ce2e51cdde729e08568290caed644ba3802a3502acca5a67521090504e2535c1dd
+    REF v0.12.0
+    SHA512 f04fd20c119a2386194cfaed858c5645533ad2a379419c0ce6c717e72287f308ad0c8695d9ef599203a6bbe4c0c59837d0fc6ebf93ea87adf6b0e676e8b667e3
     PATCHES
+        use-vcpkg-nlohmann-json.patch
         use-vcpkg-imgui-glfw.patch
 )
 
@@ -13,6 +14,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         report ENABLE_SNT_REPORT
         server ENABLE_SNT_SERVER
+        mcp ENABLE_SNT_MCP
         viewer ENABLE_SNT_VIEW
 )
 
@@ -26,16 +28,21 @@ if("report" IN_LIST FEATURES)
     set(SNT_BRIEFPP_OPTION -DSNT_BRIEFPP_INCLUDE_DIR=${BRIEFPP_SOURCE_PATH}/include)
 endif()
 
-if("server" IN_LIST FEATURES)
+if("server" IN_LIST FEATURES OR "mcp" IN_LIST FEATURES)
     set(SNT_HTTPLIB_OPTION -DSNT_HTTPLIB_INCLUDE_DIR=${CURRENT_INSTALLED_DIR}/include)
 endif()
 
 vcpkg_find_acquire_program(PKGCONFIG)
+vcpkg_find_acquire_program(PYTHON3)
 
 vcpkg_cmake_configure(
     SOURCE_PATH ${SOURCE_PATH}
+    MAYBE_UNUSED_VARIABLES
+        PKG_CONFIG_EXECUTABLE
+        Python3_EXECUTABLE
     OPTIONS
         "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
+        "-DPython3_EXECUTABLE=${PYTHON3}"
         -DENABLE_UNIT_TESTS=OFF
         -DENABLE_BINDING_PYTHON=OFF
 
@@ -44,8 +51,9 @@ vcpkg_cmake_configure(
         -DENABLE_VAL=ON
         -DENABLE_PUQ=ON
         -DENABLE_DIP=ON
-        -DENABLE_MAT=OFF
+        -DENABLE_MAT=ON
         -DENABLE_API=ON
+        -DENABLE_BINDING_C=ON
 
         -DENABLE_EXEC_APPS=ON
         -DENABLE_EXEC_APPS_SNT=ON
@@ -62,6 +70,7 @@ vcpkg_cmake_configure(
         -DENABLE_SNT_SERVER=OFF
         -DENABLE_SNT_VIEW=OFF
         -DENABLE_SNT_DMAP=OFF
+        -DENABLE_SNT_MCP=OFF
 )
 
 vcpkg_cmake_install()
