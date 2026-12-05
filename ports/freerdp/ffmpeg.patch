@@ -1,0 +1,41 @@
+diff --git a/cmake/FindFFmpeg.cmake b/cmake/FindFFmpeg.cmake
+index 02f0e9a09..3a0b8fcdf 100644
+--- a/cmake/FindFFmpeg.cmake
++++ b/cmake/FindFFmpeg.cmake
+@@ -86,7 +86,35 @@ endmacro()
+ # include directories.
+ #
+ macro(find_component _component _pkgconfig _library _header)
+-  if(NOT WIN32)
++  find_package(PkgConfig QUIET)
++  if(PkgConfig_FOUND)
++    pkg_check_modules(PC_${_component} QUIET ${_pkgconfig})
++  endif()
++
++  if(PC_${_component}_FOUND)
++    set(${_component}_INCLUDE_DIRS "${PC_${_component}_INCLUDE_DIRS}")
++    set(${_component}_LIBRARIES "")
++
++    foreach(_library_name IN LISTS PC_${_component}_LINK_LIBRARIES)
++      if(IS_ABSOLUTE "${_library_name}")
++        list(APPEND ${_component}_LIBRARIES "${_library_name}")
++      else()
++        find_library(
++          _resolved_${_component}_${_library_name}
++          NAMES "${_library_name}"
++          HINTS ${PC_${_component}_LIBRARY_DIRS}
++        )
++        if(_resolved_${_component}_${_library_name})
++          list(APPEND ${_component}_LIBRARIES
++            "${_resolved_${_component}_${_library_name}}")
++        endif()
++      endif()
++    endforeach()
++  else()
++    set(${_component}_INCLUDE_DIRS "")
++    set(${_component}_LIBRARIES "")
++  endif()
++  if(0)
+     # use pkg-config to get the directories and then use these values
+     # in the FIND_PATH() and FIND_LIBRARY() calls
+     find_package(PkgConfig)
