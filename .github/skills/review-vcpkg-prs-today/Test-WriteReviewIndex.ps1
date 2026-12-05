@@ -44,8 +44,16 @@ foreach ($status in ($sticky + $clear)) {
 }
 $resultsPath = Join-Path $root 'results.json'
 [IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
-& $writer -ReviewsRoot $reviews -ResultsPath $resultsPath -DiscoveryDate '2026-01-01'
 $indexPath = Join-Path $reviews 'index.md'
+$standaloneMarker = Join-Path $reviews 'pr-901' 'fixing'
+[IO.File]::WriteAllText($standaloneMarker, '')
+& $writer -RefreshFixingReviewsRoot $reviews -FixingPrNumber 901
+if ((Test-Path -LiteralPath $indexPath) -or -not (Test-Path -LiteralPath $standaloneMarker -PathType Leaf)) {
+    throw 'Refresh for a standalone review must preserve the marker without creating an index.'
+}
+Remove-Item -LiteralPath $standaloneMarker
+
+& $writer -ReviewsRoot $reviews -ResultsPath $resultsPath -DiscoveryDate '2026-01-01'
 
 $number = 900
 foreach ($status in ($sticky + $clear)) {

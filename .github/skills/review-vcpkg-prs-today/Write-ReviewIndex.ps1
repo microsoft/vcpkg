@@ -72,11 +72,11 @@ $fixingClearStatuses = @(
 if ($PSCmdlet.ParameterSetName -eq 'RefreshFixing') {
     $indexPath = Join-Path $RefreshFixingReviewsRoot 'index.md'
     $markerPath = Join-Path $RefreshFixingReviewsRoot "pr-$FixingPrNumber" 'fixing'
-    if (-not (Test-Path -LiteralPath $indexPath -PathType Leaf)) {
-        throw "Missing review index: $indexPath"
-    }
     if (-not (Test-Path -LiteralPath $markerPath -PathType Leaf)) {
         throw "Missing fixing marker: $markerPath"
+    }
+    if (-not (Test-Path -LiteralPath $indexPath)) {
+        return
     }
 
     $lines = [System.Collections.Generic.List[string]]::new(
