@@ -141,8 +141,7 @@ Write all and ONLY final deliverables in the supplied absolute `{{REPORT_DIR}}`,
   "artifactsPath": "D:\\vpr\\pr-12345-artifacts",
   "containers": [],
   "fixWorktreePath": null,
-  "fixArtifactsPath": null,
-  "fixing": false
+  "fixArtifactsPath": null
 }
 ```
 
@@ -155,7 +154,6 @@ Field rules:
 - `worktreePath`, `artifactsPath`: absolute paths used for the review (`null` if none).
 - `containers`: array of preserved evaluation containers from review and subsequent fix workflows (`[]` if none), each `{ "name": "...", "image": "..." }`.
 - `fixWorktreePath`, `fixArtifactsPath`: absolute paths used by `fix-reviewed-vcpkg-pr` (`null` if none or if it reused the corresponding review path).
-- `fixing`: optional boolean (`false` by default) set to `true` by `fix-reviewed-vcpkg-pr` when a fix is started, and cleared automatically once the PR leaves waiting-on-maintainer states or is re-reviewed.
 
 # Stop rules
 

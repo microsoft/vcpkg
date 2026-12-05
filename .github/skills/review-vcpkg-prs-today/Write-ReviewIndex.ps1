@@ -6,13 +6,11 @@ Writes index.md for an initial review run or a refresh.
 Renders maintainer notices (competing ports and PRs with no modified port
 directories), maintainer-triage status groups, and below them waiting, skipped,
 draft, and retained PRs. For AI-reviewed PRs, it reads verdicts from
-pr-<number>/result.json next to report.md. When pr-<number>/result.json has
-"fixing": true, it prefixes the entry with U+2728 (sparkles) while the PR
-remains in a waiting-on-maintainer state, and clears "fixing" to false in
-result.json once the PR transitions to a maintainer-done state (such as
-approved-no-autocomplete, auto-complete, waiting-for-contributor, team-review,
-skipped, draft, or retained). It creates ReviewsRoot if needed and does not
-read an existing index or query GitHub.
+pr-<number>/result.json next to report.md. When pr-<number>/fixing exists, it
+prefixes the entry with U+2728 (sparkles) while the PR remains in a
+waiting-on-maintainer state, and removes pr-<number>/fixing once the PR
+transitions to a maintainer-done or pending state. It creates ReviewsRoot if
+needed and does not read an existing index or query GitHub.
 
 .PARAMETER ReviewsRoot
 The fixed directory for the index and per-PR reports.
@@ -106,9 +104,6 @@ function Read-PrResult {
     if ($null -ne $data.containers -and $data.containers -isnot [array]) {
         throw [System.IO.InvalidDataException]::new("Invalid containers array in ${Path} for PR #${Number}.")
     }
-    if ($null -ne $data.fixing -and $data.fixing -isnot [bool]) {
-        throw [System.IO.InvalidDataException]::new("Invalid fixing flag in ${Path} for PR #${Number}.")
-    }
     return $data
 }
 
@@ -136,7 +131,6 @@ foreach ($result in $results) {
     $hasResultJson = Test-Path -LiteralPath $resultJsonPath -PathType Leaf
     $explicitStatus = $result.status
     $reason = $result.reason
-    $prResult = $null
 
     if ($null -eq $explicitStatus -or ($explicitStatus -is [string] -and $explicitStatus -eq '')) {
         if (!$hasResultJson) {
@@ -150,29 +144,25 @@ foreach ($result in $results) {
             throw "Invalid status for PR #${number}: $explicitStatus"
         }
         $effectiveStatus = $explicitStatus
-        if ($hasResultJson) {
+        if ($effectiveStatus -eq 'retained' -and [string]::IsNullOrWhiteSpace($reason) -and $hasResultJson) {
             try {
                 $prResult = Read-PrResult -Number $number -Path $resultJsonPath
+                $reason = $prResult.verdict
             }
             catch [System.ArgumentException], [System.InvalidOperationException], [System.IO.InvalidDataException], [System.IO.IOException], [System.UnauthorizedAccessException], [System.Management.Automation.ItemNotFoundException] {
-                if ($effectiveStatus -eq 'retained' -and [string]::IsNullOrWhiteSpace($reason)) {
-                    Write-Warning "Omitting prior verdict for retained PR #${number} (${resultJsonPath}): $($_.Exception.Message)"
-                }
+                Write-Warning "Omitting prior verdict for retained PR #${number} (${resultJsonPath}): $($_.Exception.Message)"
             }
-        }
-        if ($effectiveStatus -eq 'retained' -and [string]::IsNullOrWhiteSpace($reason) -and $null -ne $prResult) {
-            $reason = $prResult.verdict
         }
     }
 
+    $fixingMarkerPath = Join-Path $ReviewsRoot "pr-$number" 'fixing'
     $isFixing = $false
-    if ($null -ne $prResult -and $prResult.fixing -eq $true) {
+    if (Test-Path -LiteralPath $fixingMarkerPath -PathType Leaf) {
         if ($effectiveStatus -in $fixingStickyStatuses) {
             $isFixing = $true
         }
         elseif ($effectiveStatus -in $fixingClearStatuses) {
-            $prResult.fixing = $false
-            [IO.File]::WriteAllText($resultJsonPath, ($prResult | ConvertTo-Json -Depth 10) + "`n")
+            Remove-Item -LiteralPath $fixingMarkerPath -Force -ErrorAction SilentlyContinue
         }
     }
 
