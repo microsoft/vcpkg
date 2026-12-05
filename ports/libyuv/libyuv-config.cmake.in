@@ -1,0 +1,8 @@
+include(CMakeFindDependencyMacro)
+
+if (NOT @LIBYUV_DISABLE_JPEG@)
+  find_dependency(JPEG)
+endif()
+
+set(libyuv_INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}/../../include")
+include("${CMAKE_CURRENT_LIST_DIR}/libyuv-targets.cmake")

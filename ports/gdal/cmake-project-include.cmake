@@ -1,6 +1,8 @@
 find_package(FastFloat CONFIG REQUIRED)
 cmake_language(DEFER DIRECTORY . CALL target_link_libraries GDAL PRIVATE "$<BUILD_LOCAL_INTERFACE:FastFloat::fast_float>")
 cmake_language(DEFER DIRECTORY . CALL target_link_libraries ogr_GeoJSON PRIVATE "$<BUILD_LOCAL_INTERFACE:FastFloat::fast_float>")
+cmake_language(DEFER DIRECTORY . CALL target_link_libraries cpl PRIVATE "$<BUILD_LOCAL_INTERFACE:FastFloat::fast_float>")
+cmake_language(DEFER DIRECTORY . CALL target_link_libraries ogr PRIVATE "$<BUILD_LOCAL_INTERFACE:FastFloat::fast_float>")
 add_definitions(-DUSE_SYSTEM_FAST_FLOAT)
 
 find_package(libdivide CONFIG REQUIRED)

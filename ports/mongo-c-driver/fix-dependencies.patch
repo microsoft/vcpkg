@@ -25,24 +25,24 @@ index 3825395..a7dc9cc 100644
  endif ()
  
  mongo_bool01 (MONGOC_ENABLE_SHM_COUNTERS ENABLE_SHM_COUNTERS)
-@@ -785,7 +785,7 @@ set (STATIC_LIBRARIES
- )
- 
- # utf8proc configuration
--find_package(Utf8Proc REQUIRED)
-+find_package(utf8proc CONFIG REQUIRED)
- set(UTF8PROC_INCLUDE_DIRS, "")
- if (USE_BUNDLED_UTF8PROC)
-    set (
-@@ -794,7 +794,7 @@ if (USE_BUNDLED_UTF8PROC)
-    )
-    list(APPEND SOURCES $<TARGET_OBJECTS:utf8proc_obj>)
- else()
--   target_link_libraries(_mongoc-dependencies INTERFACE utf8proc)
-+   target_link_libraries(_mongoc-dependencies INTERFACE utf8proc::utf8proc)
+@@ -788,15 +788,15 @@ set (STATIC_LIBRARIES
+ # utf8proc is only needed for SCRAM authentication.
+ set(UTF8PROC_INCLUDE_DIRS "")
+ if (MONGOC_ENABLE_CRYPTO)
+-   find_package(Utf8Proc REQUIRED)
++   find_package(utf8proc CONFIG REQUIRED)
+    if (USE_BUNDLED_UTF8PROC)
+       set (
+          UTF8PROC_INCLUDE_DIRS
+          "${mongo-c-driver_SOURCE_DIR}/src/utf8proc-2.11.3"
+       )
+       list(APPEND SOURCES $<TARGET_OBJECTS:utf8proc_obj>)
+    else()
+-      target_link_libraries(_mongoc-dependencies INTERFACE utf8proc)
++      target_link_libraries(_mongoc-dependencies INTERFACE utf8proc::utf8proc)
+    endif()
  endif()
- 
- if(ENABLE_SRV)
+
 @@ -918,7 +918,7 @@ if (ENABLE_SHARED)
        OUTPUT_NAME "${MONGOC_OUTPUT_BASENAME}${PROJECT_VERSION_MAJOR}"
        VERSION "${PROJECT_VERSION}"

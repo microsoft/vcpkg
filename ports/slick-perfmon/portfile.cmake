@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO SlickQuant/slick-perfmon
     REF "v${VERSION}"
-    SHA512 4278563388babb6e04f21bc30584c9c5a363175989371fda565dff0245061a8765a9c729abeb61be2cc2b7e925e806c82bc8880a74ab3534e690b79b010165ad
+    SHA512 ec9c0b8f26a51ab6220a9269dac133ada44aeacd2a401fde2a43af273fbd4a90e56f62599fea1887e5b32a043ae70da71efe176f0eb2326d5eb4a29e22c10145
     HEAD_REF main
     PATCHES
         slick-dependencies.patch

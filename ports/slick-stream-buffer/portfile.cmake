@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO SlickQuant/slick-stream-buffer
     REF "v${VERSION}"
-    SHA512 4de4a041434381fa28b9143992a6bd95dee07e6f14075a0ec8044a22b21f2406a6ead60463ad20ea2c71855dcab488cdf6bd35eab12def8a96774460aa2d380f
+    SHA512 1f29bdd1bdac6d670e9d71a9c1772bdf2b4e077f9bf2067387d10d7cbceaf0e073f87c9f30ea38d202f90c89d2b11877dc0be8673f213a0ce93cc8d5d6f167f3
     HEAD_REF main
 )
 

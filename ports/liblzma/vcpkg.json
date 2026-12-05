@@ -1,6 +1,6 @@
 {
   "name": "liblzma",
-  "version": "5.8.4",
+  "version": "5.8.5",
   "description": "Compression library with an API similar to that of zlib.",
   "homepage": "https://tukaani.org/xz/",
   "license": "0BSD",
@@ -16,7 +16,7 @@
   ],
   "features": {
     "tools": {
-      "description": "Build tools",
+      "description": "Build the xz, xzdec, lzmadec, and lzmainfo executables",
       "license": "LGPL-2.1-or-later"
     }
   }
