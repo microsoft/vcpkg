@@ -5433,7 +5433,7 @@
       "port-version": 1
     },
     "liblzma": {
-      "baseline": "5.8.4",
+      "baseline": "5.8.5",
       "port-version": 0
     },
     "libmad": {
