@@ -62,6 +62,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$fixingStickyStatuses = @(
+    'approve', 'approve-with-notes', 'needs-maintainer', 'request-changes', 'unknown', 'failed'
+)
+$fixingClearStatuses = @(
+    'approved-no-autocomplete', 'pending', 'auto-complete', 'waiting-for-contributor',
+    'team-review', 'skipped', 'draft', 'retained'
+)
 if ($PSCmdlet.ParameterSetName -eq 'RefreshFixing') {
     $indexPath = Join-Path $RefreshFixingReviewsRoot 'index.md'
     $markerPath = Join-Path $RefreshFixingReviewsRoot "pr-$FixingPrNumber" 'fixing'
@@ -77,24 +84,41 @@ if ($PSCmdlet.ParameterSetName -eq 'RefreshFixing') {
     )
     $entryCount = 0
     $inStatusSections = $false
+    $status = $null
+    $changed = $false
+    $sparkles = [char]::ConvertFromUtf32(0x2728)
     for ($i = 0; $i -lt $lines.Count; ++$i) {
-        if ($lines[$i] -eq '## SLA-required (Maintainer Triage)') {
-            $inStatusSections = $true
+        if ($lines[$i].StartsWith('## ')) {
+            $inStatusSections = $lines[$i] -in @(
+                '## SLA-required (Maintainer Triage)', '## Not SLA-required (Waiting / Retained)'
+            )
+            $status = $null
             continue
         }
-        if ($inStatusSections -and $lines[$i].StartsWith('## ')) {
-            $inStatusSections = $false
+        if ($inStatusSections -and $lines[$i].StartsWith('### ')) {
+            $status = $lines[$i].Substring(4)
+            continue
         }
         if ($inStatusSections -and $lines[$i] -match ("^- (?:✨ )?\[#$FixingPrNumber\]\(")) {
-            $sparkles = [char]::ConvertFromUtf32(0x2728)
-            if (-not $lines[$i].StartsWith("- $sparkles ")) {
+            if ($status -notin ($fixingStickyStatuses + $fixingClearStatuses)) {
+                throw "Invalid index status for PR #${FixingPrNumber}: $status"
+            }
+            if ($status -in $fixingStickyStatuses -and -not $lines[$i].StartsWith("- $sparkles ")) {
                 $lines[$i] = $lines[$i].Insert(2, "$sparkles ")
+                $changed = $true
+            }
+            elseif ($status -in $fixingClearStatuses -and $lines[$i].StartsWith("- $sparkles ")) {
+                $lines[$i] = $lines[$i].Remove(2, $sparkles.Length + 1)
+                $changed = $true
             }
             ++$entryCount
         }
     }
     if ($entryCount -ne 1) {
         throw "Expected exactly one index entry for PR #${FixingPrNumber}; found $entryCount."
+    }
+    if (-not $changed) {
+        return
     }
 
     $tempPath = "$indexPath.$([guid]::NewGuid().ToString('N')).tmp"
@@ -122,13 +146,6 @@ $slaStatuses = @(
 )
 $nonSlaStatuses = @(
     'auto-complete', 'waiting-for-contributor', 'team-review', 'skipped', 'draft', 'retained'
-)
-$fixingStickyStatuses = @(
-    'approve', 'approve-with-notes', 'needs-maintainer', 'request-changes', 'unknown', 'failed'
-)
-$fixingClearStatuses = @(
-    'approved-no-autocomplete', 'pending', 'auto-complete', 'waiting-for-contributor',
-    'team-review', 'skipped', 'draft', 'retained'
 )
 $statuses = $slaStatuses + $nonSlaStatuses
 $results = Get-Content -LiteralPath $ResultsPath -Raw | ConvertFrom-Json -NoEnumerate
