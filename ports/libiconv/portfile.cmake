@@ -24,7 +24,7 @@ vcpkg_download_distfile(ARCHIVE
          "https://ftp.gnu.org/gnu/libiconv/libiconv-${VERSION}.tar.gz"
          "https://www.mirrorservice.org/sites/ftp.gnu.org/gnu/libiconv/libiconv-${VERSION}.tar.gz"
     FILENAME "libiconv-${VERSION}.tar.gz"
-    SHA512 1e8150f9bca907579330cd9c44ebbee46a260271fbe8f50d5ee24a39ef29c8d254505e85c3409324f7440596da711a8bd49e89f848a6be0cb3238a58c24aaecd
+    SHA512 6e737df70a7f75791bb2425078488a2a630d9deb705821326e106b935114d750ba3cb14e294e29a76c306fb3b5424ae41f4adf63060674130e67bc01b12be531
 )
 vcpkg_extract_source_archive(SOURCE_PATH
     ARCHIVE "${ARCHIVE}"
@@ -32,7 +32,6 @@ vcpkg_extract_source_archive(SOURCE_PATH
     PATCHES
         0002-Config-for-MSVC.patch
         0003-Add-export.patch
-        0004-ModuleFileName.patch
 )
 
 # When targeting *some* MinGW toolchains, the quotes around the version string passed to windres
