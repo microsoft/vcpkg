@@ -44,19 +44,5 @@
       "name": "vcpkg-tool-meson",
       "host": true
     }
-  ],
-  "features": {
-    "gstreamer": {
-      "description": [
-        "Use GStreamer media-related functionality.",
-        "This feauture may cause dependency cycles with other libs used by gstreamer."
-      ],
-      "dependencies": [
-        {
-          "name": "gstreamer",
-          "default-features": false
-        }
-      ]
-    }
-  }
+  ]
 }
