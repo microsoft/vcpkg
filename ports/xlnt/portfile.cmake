@@ -19,8 +19,8 @@ vcpkg_extract_source_archive(
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH_LIBSTUDXML
     URL https://git.codesynthesis.com/libstudxml/libstudxml.git
-    FETCH_REF v1.1.0-b.10+2
-    REF c8015cb75d7d3b3c499ec86b84d099c4c1ab942b
+    FETCH_REF v1.1.0
+    REF 4b801ce48b65cc12972b3a817024541614b03395
     HEAD_REF master
 )
 file(COPY "${SOURCE_PATH_LIBSTUDXML}/" DESTINATION "${SOURCE_PATH}/third-party/libstudxml")
