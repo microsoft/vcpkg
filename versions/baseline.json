@@ -9117,8 +9117,8 @@
       "port-version": 0
     },
     "rioki-glow": {
-      "baseline": "0.2.1",
-      "port-version": 1
+      "baseline": "0.3.0",
+      "port-version": 0
     },
     "ripper37-libbase": {
       "baseline": "1.1.2",
