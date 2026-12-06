@@ -2,15 +2,18 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO bitfactory-software/anyxx
     REF "${VERSION}"
-    SHA512 111d4f182daff5393c46015dd2c03d40859370c79e0e1ac17b832205852dcbb42959bacc48d1ac937ab0285aaacbd5dd72d8acd89c86e41d22fe648d664acf8b
+    SHA512 eee1ca00632a59fa4b22f012bdfd659ab606ce0791ece2d8684f4922ca11c6faf42cb39c36c1cc8bbe338f38784f53188dacc70c33e452e59cbfce23e7c74799
     HEAD_REF master
 )
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
-	OPTIONS
-		-Danyxx_INSTALL_ONLY=ON
-)
+    OPTIONS
+        -DBUILD_TESTING=OFF
+        -Danyxx_BUILD_TESTS=OFF
+        -Danyxx_ENABLE_CLANG_TIDY=OFF
+        -Danyxx_ENABLE_CPPCHECK=OFF
+        -Danyxx_ENABLE_CACHE=OFF)
 
 vcpkg_cmake_install()
 
