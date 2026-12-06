@@ -7924,6 +7924,10 @@
       "baseline": "0.9.7",
       "port-version": 0
     },
+    "paymos-sdk": {
+      "baseline": "1.0.0",
+      "port-version": 0
+    },
     "pbc": {
       "baseline": "0.5.14",
       "port-version": 9
