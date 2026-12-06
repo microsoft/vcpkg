@@ -8354,7 +8354,7 @@
     },
     "pulseaudio": {
       "baseline": "17.0",
-      "port-version": 3
+      "port-version": 4
     },
     "pulzed-mini": {
       "baseline": "0.9.20",
