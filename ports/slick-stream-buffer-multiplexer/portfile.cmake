@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO SlickQuant/slick-stream-buffer-multiplexer
     REF "v${VERSION}"
-    SHA512 767afff658aa57ec14df5e62bfe8c313e9c1383f939bfa96130e3d38bdac99f7e1dbeae578840ba6dc401ce9dd2bac146351c1fdb6682ad22ad8f723c64400d4
+    SHA512 acaa84a8b7336d7cf5801561d5bde34f913026a1dc6b77569f39df39107fae7aef953dee6936f73fe1c1876fd5e7769279bd1c48578336eb5e9a450f0816839e
     HEAD_REF main
     PATCHES
         slick-dependencies-fetching.patch
