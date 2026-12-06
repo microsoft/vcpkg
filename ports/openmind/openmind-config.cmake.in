@@ -1,0 +1,45 @@
+include(CMakeFindDependencyMacro)
+find_dependency(Boost CONFIG COMPONENTS chrono filesystem random serialization thread)
+find_dependency(Threads)
+find_dependency(leveldb CONFIG)
+find_dependency(TBB CONFIG)
+
+if(TARGET OpenMind::math)
+    return()
+endif()
+
+get_filename_component(_openmind_prefix "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+foreach(_openmind_library IN ITEMS @openmind_libraries@)
+    set(_openmind_target "OpenMind::${_openmind_library}")
+    set(_openmind_filename "@CMAKE_STATIC_LIBRARY_PREFIX@openmind_${_openmind_library}@CMAKE_STATIC_LIBRARY_SUFFIX@")
+    add_library("${_openmind_target}" STATIC IMPORTED)
+    set_target_properties("${_openmind_target}" PROPERTIES
+        IMPORTED_LOCATION "${_openmind_prefix}/lib/${_openmind_filename}"
+        INTERFACE_INCLUDE_DIRECTORIES "${_openmind_prefix}/include"
+        INTERFACE_COMPILE_FEATURES cxx_std_23)
+    if(EXISTS "${_openmind_prefix}/debug/lib/${_openmind_filename}")
+        set_target_properties("${_openmind_target}" PROPERTIES
+            IMPORTED_CONFIGURATIONS DEBUG
+            IMPORTED_LOCATION_DEBUG "${_openmind_prefix}/debug/lib/${_openmind_filename}"
+            MAP_IMPORTED_CONFIG_RELEASE ""
+            MAP_IMPORTED_CONFIG_RELWITHDEBINFO ""
+            MAP_IMPORTED_CONFIG_MINSIZEREL "")
+    endif()
+endforeach()
+
+target_link_libraries(OpenMind::rt INTERFACE Boost::chrono Boost::filesystem
+    Boost::random Boost::serialization Boost::thread TBB::tbb Threads::Threads)
+target_link_libraries(OpenMind::storage INTERFACE OpenMind::rt leveldb::leveldb)
+target_link_libraries(OpenMind::math INTERFACE OpenMind::storage
+    "$<$<PLATFORM_ID:Windows>:bcrypt>")
+target_link_libraries(OpenMind::logic INTERFACE OpenMind::math)
+target_link_libraries(OpenMind::extrapolator INTERFACE OpenMind::math)
+target_compile_definitions(OpenMind::rt INTERFACE NOOMDEBUG
+    "$<$<CXX_COMPILER_ID:MSVC>:BOOST_ALL_NO_LIB>")
+target_compile_definitions(OpenMind::storage INTERFACE OPENMIND_STORAGE_LEVELDB)
+target_compile_definitions(OpenMind::math INTERFACE OPENMIND_MATH_USE_LEVELDB_CACHE)
+
+unset(_openmind_prefix)
+unset(_openmind_library)
+unset(_openmind_target)
+unset(_openmind_filename)

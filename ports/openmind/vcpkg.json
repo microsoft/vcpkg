@@ -1,0 +1,20 @@
+{
+  "name": "openmind",
+  "version-semver": "0.42.1",
+  "description": "OpenMind C++ symbolic mathematics and logic libraries",
+  "homepage": "https://github.com/ohhmm/openmind",
+  "license": "BSD-3-Clause",
+  "dependencies": [
+    "boost",
+    "leveldb",
+    {
+      "name": "pkgconf",
+      "host": true
+    },
+    "tbb",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    }
+  ]
+}

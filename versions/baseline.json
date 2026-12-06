@@ -7672,6 +7672,10 @@
       "baseline": "11.0",
       "port-version": 0
     },
+    "openmind": {
+      "baseline": "0.42.1",
+      "port-version": 0
+    },
     "openmpi": {
       "baseline": "5.0.11",
       "port-version": 0
