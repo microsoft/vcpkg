@@ -2,7 +2,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS "https://www.nuget.org/api/v2/package/Microsoft.Windows.CppWinRT/${VERSION}"
     FILENAME "cppwinrt.${VERSION}.zip"
-    SHA512 6dd1c104365de3a3ead5e3581dcad27be43be2032bb3ed5b21f77e94b1d938849a3297542f22b0f44b1b90541f9822eadd365f912b90a499065fe23c4ba42775
+    SHA512 09c5066f07db56816bdb0f4f45f4b98c2a62c2ff03a4770fbd97fb6bf3acc0366eeb63231002508f101881cc01829a49873d7a3b35022cdfba0081fb3b78e93b
 )
 
 vcpkg_extract_source_archive(
