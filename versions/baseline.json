@@ -8437,7 +8437,7 @@
       "port-version": 0
     },
     "qpdf": {
-      "baseline": "12.4.2",
+      "baseline": "12.4.3",
       "port-version": 0
     },
     "qpid-proton": {
