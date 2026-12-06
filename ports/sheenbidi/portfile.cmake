@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Tehreer/SheenBidi
     REF "v${VERSION}"
-    SHA512 67c8ef7bea9fc677fbb83601403b40bcc274842597df53a699fd5758f4f170ac5d1fc9a719d590da25f6a72769fe59a2a1cf57e54f0ef6859561bfb77c0c72c4
+    SHA512 e8561ac068fa94d0843bb583e9e3cf89b495ca81f790e4fa852f180b1ed4c52baa3d3cd968b276924c438890dedb83b68eeed32ccc15b2aef05f4d8f8234af91
 )
 
 vcpkg_check_features(
