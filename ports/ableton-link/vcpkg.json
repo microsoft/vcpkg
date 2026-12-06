@@ -1,6 +1,6 @@
 {
   "name": "ableton-link",
-  "version": "3.1.5",
+  "version": "4.1.1",
   "description": "Ableton Link, a technology that synchronizes musical beat, tempo, and phase across multiple applications running on one or more devices.",
   "homepage": "https://www.ableton.com/en/link/",
   "documentation": "http://ableton.github.io/link/",
@@ -17,6 +17,24 @@
     }
   ],
   "features": {
+    "audiohut": {
+      "description": "Build LinkAudioHut command line tool",
+      "supports": "!android",
+      "dependencies": [
+        {
+          "name": "alsa",
+          "platform": "linux | android | freebsd | openbsd"
+        },
+        {
+          "name": "asiosdk",
+          "platform": "windows"
+        },
+        {
+          "name": "portaudio",
+          "platform": "linux | android | freebsd | openbsd"
+        }
+      ]
+    },
     "coretest": {
       "description": "Build LinkCoreTest suite",
       "supports": "!uwp",
