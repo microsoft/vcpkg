@@ -2337,7 +2337,7 @@
       "port-version": 17
     },
     "cudnn-frontend": {
-      "baseline": "1.33.0",
+      "baseline": "1.34.0",
       "port-version": 0
     },
     "cunit": {
