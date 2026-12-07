@@ -4,7 +4,7 @@
   "description": "C API for the fsspec-rs filesystem registry and backends",
   "homepage": "https://github.com/1kbgz/fsspec-rs",
   "license": "Apache-2.0",
-  "supports": "native & (linux | osx) & !staticcrt",
+  "supports": "native & (x64 | arm64) & (linux | osx) & !staticcrt",
   "dependencies": [
     {
       "name": "libgit2",

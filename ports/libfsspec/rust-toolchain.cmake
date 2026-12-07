@@ -1,0 +1,38 @@
+set(rust_version 1.100.1)
+if(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm64")
+    set(rust_arch aarch64)
+else()
+    set(rust_arch x86_64)
+endif()
+if(VCPKG_TARGET_IS_OSX)
+    set(rust_host "${rust_arch}-apple-darwin")
+else()
+    set(rust_host "${rust_arch}-unknown-linux-gnu")
+endif()
+
+set(rust_prefix "${CURRENT_BUILDTREES_DIR}/tools/rust-${rust_version}-${rust_host}")
+file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/rust.sha512" rust_components REGEX "^${rust_host} ")
+foreach(entry IN LISTS rust_components)
+    string(REPLACE " " ";" fields "${entry}")
+    list(GET fields 1 component)
+    list(GET fields 2 sha512)
+    set(stem "${component}-${rust_version}-${rust_host}")
+    vcpkg_download_distfile(archive
+        URLS "https://static.rust-lang.org/dist/${stem}.tar.xz"
+        FILENAME "${stem}.tar.xz"
+        SHA512 "${sha512}"
+    )
+    vcpkg_extract_source_archive(component_path ARCHIVE "${archive}")
+    if(component STREQUAL "rust-std")
+        set(component "rust-std-${rust_host}")
+    endif()
+    foreach(dir IN ITEMS bin lib)
+        if(IS_DIRECTORY "${component_path}/${component}/${dir}")
+            file(COPY "${component_path}/${component}/${dir}" DESTINATION "${rust_prefix}")
+        endif()
+    endforeach()
+endforeach()
+
+set(CARGO "${rust_prefix}/bin/cargo")
+set(ENV{RUSTC} "${rust_prefix}/bin/rustc")
+vcpkg_add_to_path(PREPEND "${rust_prefix}/bin")

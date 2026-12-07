@@ -50,7 +50,7 @@ directory = "vendor"
 offline = true
 ]=])
 
-find_program(CARGO cargo REQUIRED)
+include("${CMAKE_CURRENT_LIST_DIR}/rust-toolchain.cmake")
 vcpkg_find_acquire_program(PKGCONFIG)
 set(ENV{CARGO_HOME} "${CURRENT_BUILDTREES_DIR}/cargo-home")
 set(ENV{PKG_CONFIG} "${PKGCONFIG}")
