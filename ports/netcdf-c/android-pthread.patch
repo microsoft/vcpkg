@@ -1,0 +1,12 @@
+diff --git a/libdispatch/dcrc64.c b/libdispatch/dcrc64.c
+--- a/libdispatch/dcrc64.c
++++ b/libdispatch/dcrc64.c
+@@ -123,7 +123,7 @@
+ /* Run the init() function exactly once.  If pthread.h is not included, then
+    this macro will use a simple static state variable for the purpose, which is
+    not thread-safe.  The init function must be of the type void init(void). */
+-#ifdef PTHREAD_ONCE_INIT
++#if 0
+ #  define ONCE(init) \
+     do { \
+         static pthread_once_t once = PTHREAD_ONCE_INIT; \
