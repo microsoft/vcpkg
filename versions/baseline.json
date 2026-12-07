@@ -61,7 +61,7 @@
       "port-version": 0
     },
     "aeron": {
-      "baseline": "1.52.2",
+      "baseline": "1.54.3",
       "port-version": 0
     },
     "air-ctl": {
