@@ -73,7 +73,7 @@
       "port-version": 1
     },
     "aklomp-base64": {
-      "baseline": "0.5.3",
+      "baseline": "0.6.0",
       "port-version": 0
     },
     "alac": {
