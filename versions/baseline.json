@@ -2408,6 +2408,10 @@
       "baseline": "3.3.1",
       "port-version": 1
     },
+    "cycfi-infra": {
+      "baseline": "2026-09-14",
+      "port-version": 0
+    },
     "cyclonedds": {
       "baseline": "0.10.5",
       "port-version": 0
@@ -2866,7 +2870,7 @@
     },
     "elements": {
       "baseline": "1.0.2",
-      "port-version": 1
+      "port-version": 2
     },
     "elfio": {
       "baseline": "3.12",
@@ -8378,6 +8382,10 @@
     },
     "python3": {
       "baseline": "3.14.10",
+      "port-version": 0
+    },
+    "q": {
+      "baseline": "1.5.5",
       "port-version": 0
     },
     "qca": {

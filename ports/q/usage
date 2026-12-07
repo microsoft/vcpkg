@@ -1,0 +1,8 @@
+This port packages Q Core (q_lib) only. QIO and QPlug are not included because
+their upstream CMake configuration fetches dependencies directly, and QPlug
+also relies on platform-specific SDKs.
+
+Q is a header-only C++20 library. CMake consumers can use:
+
+    find_package(unofficial-q CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE unofficial::q::q)
