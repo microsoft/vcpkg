@@ -51,20 +51,13 @@ vcpkg_replace_string(
 # third-party libraries since they provide no functional benefit.
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/include/rerun/third_party")
 
-# rerun_c is prebuilt and statically links a large Rust dependency tree, so those licenses have to be acknowledged.
-# Provide instructions for how to obtain these licenses per the vcpkg maintainer guide.
-string(CONCAT RERUN_LICENSE_COMMENT
-    "The prebuilt rerun_c static library contains statically linked Rust dependencies.  Their licenses and "
-    "corresponding copyright notices can be obtained by checking out the matching Rerun release at "
-    "https://github.com/rerun-io/rerun/tree/${VERSION} and running `cargo-about` against "
-    "`crates/top/rerun_c/Cargo.toml`."
-)
-
+# rerun_c is prebuilt and statically links a large Rust dependency tree, whose licenses upstream ships in
+# THIRD_PARTY_NOTICES.md.
 vcpkg_install_copyright(
-    COMMENT "${RERUN_LICENSE_COMMENT}"
     FILE_LIST
         "${SOURCE_PATH}/LICENSE-MIT"
         "${SOURCE_PATH}/LICENSE-APACHE"
+        "${SOURCE_PATH}/THIRD_PARTY_NOTICES.md"
 )
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
