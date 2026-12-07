@@ -3,14 +3,14 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mongodb/mongo-c-driver
     REF "${VERSION}"
-    SHA512 6398585c449bd3116a04f6e1b0f6692a3c7f7eac3af7e2c8e739db01c108d1e9c4bb07c65d4e93e2c52892f661082e4a8f1c7ac7df728992a7b9e778eb142836
+    SHA512 e49de1b11af2749411783cdc8d83020c4a8fa6e6b42048db91b2cdf17b8db1b3d136323f22f07288893ba4bb503769c51c24a50806a35815da8c0f82f9d2b558
     HEAD_REF master
     PATCHES
         disable-dynamic-when-static.patch
         fix-dependencies.patch
         fix-include-directory.patch
-        fix-mingw.patch
         remove_abs_patch.cmake
+        msvc-warnings-not-errors.patch # Keep diagnostics for valid C pointer-to-bool conversions nonfatal.
 )
 file(WRITE "${SOURCE_PATH}/VERSION_CURRENT" "${VERSION}")
 file(TOUCH "${SOURCE_PATH}/src/utf8proc-editable")

@@ -2,7 +2,7 @@ if (VCPKG_TARGET_IS_EMSCRIPTEN)
     vcpkg_download_distfile(ARCHIVE
         URLS "https://github.com/google/dawn/releases/download/v${VERSION}/emdawnwebgpu_pkg-v${VERSION}.zip"
         FILENAME "emdawnwebgpu_pkg-v${VERSION}.zip"
-        SHA512 bd89894435f502d904955ad0207a4245c192dda183857eb87c6487cdb5a799ae3bbd19ab1f4c90e32b8f808dfcabf58a190e5c480de198dd7aa5728506bef6c1
+        SHA512 4e95f4a2898da7e4fccf0d235e6ee5dcf87e5898556ba002de3f784687087978b684fe96e7cdb85f29996c19a1a106f45f41c6faf1114bcc20c18ffc2e2a3fb7
     )
     vcpkg_extract_source_archive(
         SOURCE_PATH
@@ -36,7 +36,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO google/dawn
     REF "v${VERSION}"
-    SHA512 3c1c2f71508547adbe564dc0da8215e6d54c64176e611ba7e597db2f38d93cba2e735dc6f672585da8ed7ae0ad0c0784f02adcdda85026fe6def3b87fc4349d5
+    SHA512 8ff2011cd180b60b0858ffe9084b44e1e99246b36264fb43942980078a06f047a662afa0362b943e903ae42727efb7fc84b33534d9def22e114b110863310681
     HEAD_REF master
     PATCHES
         # DAWN_BUILD_MONOLITHIC_LIBRARY SHARED/STATIC requires BUILD_SHARED_LIBS=OFF
@@ -97,7 +97,7 @@ endfunction()
 z_vcpkg_from_git_to_path(
     OUT_SOURCE_PATH "${SOURCE_PATH}/third_party/jinja2"
     URL "https://chromium.googlesource.com/chromium/src/third_party/jinja2"
-    REF c3027d884967773057bf74b957e3fea87e5df4d7
+    REF fde3c16799bd5937e4f15aedc9037c89f96236b9
 )
 
 z_vcpkg_from_git_to_path(
@@ -109,16 +109,16 @@ z_vcpkg_from_git_to_path(
 z_vcpkg_from_github_to_path(
     OUT_SOURCE_PATH "${SOURCE_PATH}/third_party/spirv-headers/src"
     REPO KhronosGroup/SPIRV-Headers
-    REF 04fd3caa1e8267e4d95c806cad901181728e1006
-    SHA512 90a60f8538b704b9c4e799d044c2e14673d6a42742d17315cd65e2ef7870fb094eb74450bf12a768a539c920d2cb9962fc83e328594ef72507f6b882915eb5ab
+    REF 127dc5fe0939f6669466a0ccef816f8b1f6c70fd
+    SHA512 9b4ac4f4845de19667ac02b14e1c2c42f5ef308d19d5d806f0944c2897168e91104809c085044c35d1527cc10b225985bc639bbafb3ada79bbff53a9f4609b4c
     HEAD_REF main
 )
 
 z_vcpkg_from_github_to_path(
     OUT_SOURCE_PATH "${SOURCE_PATH}/third_party/spirv-tools/src"
     REPO KhronosGroup/SPIRV-Tools
-    REF e265f557e3db20843c6d135d2b9eeb51ecc79d73
-    SHA512 2c06b7fc6fdf51fdb27ee5c80cc632521f53da14571f5511d34646277580c184a0b52033169437848791e28737f08e612d350f88ba230ff7eb5fc73ef439446b
+    REF ce1291d6b94ff29a7421c8bb9a67c3c2bc224f79
+    SHA512 cd3341210e3871bcfac8327b1c04aee893a1ac6db2a90b45db3d0c57f26bb3a8f6acfc1d1653a54adb5a9822e9d3e6d18819ec0cff68c78e1fa6ce4c802d0e7c
     HEAD_REF main
     PATCHES
         # Dawn sets SPIRV_WERROR to OFF when building SPIRV-Tools, but https://github.com/KhronosGroup/SPIRV-Tools/commit/337fdb6a284fe7f7e374a14271f8e20e579f3263 ignores that CMake variable and forces /WX
@@ -128,8 +128,8 @@ z_vcpkg_from_github_to_path(
 z_vcpkg_from_github_to_path(
     OUT_SOURCE_PATH "${SOURCE_PATH}/third_party/webgpu-headers/src"
     REPO webgpu-native/webgpu-headers
-    REF b5ff182caa90e53293f47939716281342c0812ba
-    SHA512 ec5a9d1afff0c55b2892e6cf4372d8065220222e5e7b7e639faf5def43d8d5e68f4d5203555449d347009c17bac20ab4975766bc12ddd3ca5c25525815086463
+    REF a1dc77409bb2b8bd80540cbf4b8db219e123e909
+    SHA512 9d0f934bf194da118912a2158c75d05a29499755acdeeb2796e21ed98eead32eba4e5beed9de8b97eed9a0eb1f28563dfdd1ca18a1d54263dcd19e32fa25bae4
     HEAD_REF main
 )
 
@@ -216,6 +216,9 @@ if (DAWN_ENABLE_METAL)
         set(DAWN_PKGCONFIG_LIBS "${DAWN_PKGCONFIG_LIBS} -framework Cocoa -framework IOKit")
     endif()
 endif()
+if (VCPKG_TARGET_IS_ANDROID)
+    set(DAWN_PKGCONFIG_LIBS "${DAWN_PKGCONFIG_LIBS} -llog -landroid")
+endif()
 
 if (EXISTS "${CURRENT_PACKAGES_DIR}/debug/lib")
     configure_file("${CMAKE_CURRENT_LIST_DIR}/unofficial_webgpu_dawn.pc.in" "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/unofficial_webgpu_dawn.pc" @ONLY)
@@ -231,5 +234,8 @@ endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${SOURCE_PATH}/third_party/spirv-tools/src/LICENSE"
+)
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")

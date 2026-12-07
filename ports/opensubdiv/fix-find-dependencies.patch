@@ -1,0 +1,24 @@
+diff --git a/opensubdiv-config.cmake.in b/opensubdiv-config.cmake.in
+index 08a005aa..caf16b70 100644
+--- a/opensubdiv-config.cmake.in
++++ b/opensubdiv-config.cmake.in
+@@ -1,5 +1,19 @@
+ @PACKAGE_INIT@
+ 
++include(CMakeFindDependencyMacro)
++if("@OPENMP_FOUND@")
++    find_dependency(OpenMP COMPONENTS CXX)
++endif()
++if("@TBB_FOUND@")
++    find_dependency(TBB CONFIG)
++endif()
++if("@CUDAToolkit_FOUND@")
++    find_dependency(CUDAToolkit)
++endif()
++if("@GLEW_FOUND@")
++    find_dependency(OpenGL)
++endif()
++
+ set_and_check(OpenSubdiv_INCLUDE_DIR "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+ set_and_check(OpenSubdiv_LIB_DIR "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@")
+ 

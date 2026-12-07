@@ -3,7 +3,7 @@ vcpkg_from_gitlab(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO cmocka/cmocka
     REF "cmocka-${VERSION}"
-    SHA512 69d60cf4c40cba56575acb9a32a38649305266179ce33bd079fe9ea8e54498e2c585adc43bdc254579beefc38209c4d0ae622f093ad7acf4946ccaf9dcbba5ee
+    SHA512 ec8e4e4152f7f41e586fcbaf3b1f451e6023ebcbb344aacd08cebe9e911d76b3f1340c964c482309f19387e170e3e1712931753d9b04cedad15333b21d588324
     HEAD_REF master
 )
 

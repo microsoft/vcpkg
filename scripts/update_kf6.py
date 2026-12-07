@@ -15,15 +15,18 @@ import time
 # ============================================================
 # CONFIGURATION - Set version, port list, and paths here
 # ============================================================
-NEW_VERSION = "6.31.0"           # <-- TARGET VERSION
+NEW_VERSION = "6.32.0"           # <-- TARGET VERSION
 
 PORT_LIST = [
     "attica",
+    "bluez-qt",
     "ecm",
     "karchive",
     "kauth",
     "kbookmarks",
     "kbreezeicons",
+    "kcalendarcore",
+    "kcmutils",
     "kcodecs",
     "kcolorscheme",
     "kcompletion",
@@ -32,17 +35,35 @@ PORT_LIST = [
     "kcoreaddons",
     "kcrash",
     "kdbusaddons",
+    "kdeclarative",
     "kf6-solid",
     "kglobalaccel",
     "kguiaddons",
     "kholidays",
     "ki18n",
+    "kiconthemes",
+    "kidletime",
+    "kio",
+    "kirigami",
     "kitemmodels",
     "kitemviews",
+    "kjobwidgets",
     "knotifications",
+    "kpackage",
     "kplotting",
+    "kquickcharts",
+    "kservice",
+    "kstatusnotifieritem",
+    "ktexttemplate",
+    "ktextwidgets",
+    "kwallet",
     "kwidgetsaddons",
     "kwindowsystem",
+    "kxmlgui",
+    "modemmanager-qt",
+    "oxygen-icons",
+    "prison",
+    "sonnet",
     "syntax-highlighting",
     "threadweaver"
 ]

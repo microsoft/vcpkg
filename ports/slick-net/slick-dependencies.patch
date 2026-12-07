@@ -1,9 +1,9 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 6d41c71..c23bbe5 100644
+index 1837a63..57d122c 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -49,8 +49,8 @@ find_package(OpenSSL CONFIG REQUIRED)
- set(SLICK_NET_STREAM_BUFFER_MULTIPLEXER_MIN_VERSION 2.2.0)
+ set(SLICK_NET_STREAM_BUFFER_MULTIPLEXER_MIN_VERSION 2.2.1)
  set(SLICK_NET_DYNAMIC_BUFFER_MIN_VERSION 1.0.2)
  
 -find_package(slick-stream-buffer-multiplexer ${SLICK_NET_STREAM_BUFFER_MULTIPLEXER_MIN_VERSION} CONFIG QUIET)
