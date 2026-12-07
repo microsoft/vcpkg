@@ -1,3 +1,11 @@
+if("udev" IN_LIST FEATURES)
+    message(STATUS
+        "${PORT}[udev] currently requires the following development packages from the system package manager.\n"
+        "These can be installed on Ubuntu systems via:\n"
+        "    sudo apt install libudev-dev"
+    )
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO jcelerier/libremidi
@@ -6,6 +14,12 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         dependent-noexcept.patch # https://developercommunity.visualstudio.com/t/MSVC-rejects-templated-callback-pointers/11182586
+        require-udev.patch
+)
+
+vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
+    INVERTED_FEATURES
+        udev LIBREMIDI_NO_UDEV
 )
 
 vcpkg_list(SET options)
@@ -18,6 +32,7 @@ endif()
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
+        ${FEATURE_OPTIONS}
         ${options}
         -DLIBREMIDI_DOWNLOAD_CPPWINRT=OFF
         -DLIBREMIDI_NO_BOOST=ON
