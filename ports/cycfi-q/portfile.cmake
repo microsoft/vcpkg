@@ -9,8 +9,8 @@ vcpkg_from_github(
 set(VCPKG_BUILD_TYPE release)
 
 file(INSTALL "${SOURCE_PATH}/q_lib/include/q" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
-file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/unofficial-q-config.cmake"
-    DESTINATION "${CURRENT_PACKAGES_DIR}/share/unofficial-q")
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/unofficial-cycfi-q-config.cmake"
+    DESTINATION "${CURRENT_PACKAGES_DIR}/share/unofficial-cycfi-q")
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")

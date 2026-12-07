@@ -2412,6 +2412,10 @@
       "baseline": "2026-09-14",
       "port-version": 0
     },
+    "cycfi-q": {
+      "baseline": "1.5.5",
+      "port-version": 0
+    },
     "cyclonedds": {
       "baseline": "0.10.5",
       "port-version": 0
@@ -8382,10 +8386,6 @@
     },
     "python3": {
       "baseline": "3.14.10",
-      "port-version": 0
-    },
-    "q": {
-      "baseline": "1.5.5",
       "port-version": 0
     },
     "qca": {

@@ -4,5 +4,5 @@ also relies on platform-specific SDKs.
 
 Q is a header-only C++20 library. CMake consumers can use:
 
-    find_package(unofficial-q CONFIG REQUIRED)
-    target_link_libraries(main PRIVATE unofficial::q::q)
+    find_package(unofficial-cycfi-q CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE unofficial::cycfi-q::libq)
