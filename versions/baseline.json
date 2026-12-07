@@ -2656,6 +2656,10 @@
       "baseline": "2.5.3",
       "port-version": 0
     },
+    "domleaf": {
+      "baseline": "0.4.5",
+      "port-version": 0
+    },
     "double-conversion": {
       "baseline": "3.4.0",
       "port-version": 0
