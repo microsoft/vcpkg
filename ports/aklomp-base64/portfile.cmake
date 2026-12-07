@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aklomp/base64
     REF "v${VERSION}"
-    SHA512 9f8ca8a6e9feb8ad98158d675ec3331e83c77401d2633de0e43b62e794682a9d63c03e1c2599981ad3cdb249e263964f6a79084dbdf2ca19a1e1eed6195a98f4
+    SHA512 9dace229244b86b2fba4441f447167aa405a18bc58d43ef0c3256d442bae05311ff4db52f047a2fdee3c89d7ee6f77cfbb911b5fbefe82e56607ee97c806677f
     HEAD_REF master
 )
 
@@ -18,6 +18,12 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/libbase64.h" "#if defined(BASE64_STATIC_DEFINE)" "#if 1")
+else()
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/libbase64.h" "#if defined(BASE64_STATIC_DEFINE)" "#if 0")
+endif()
 
 vcpkg_cmake_config_fixup(
 	PACKAGE_NAME base64

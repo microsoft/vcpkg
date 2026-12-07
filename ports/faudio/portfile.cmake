@@ -5,8 +5,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO FNA-XNA/faudio
     REF "${FAUDIO_REF}"
-    SHA512 3d1001caa1394b194e64a23ecbb859ab8a6d7f446d107b0554241df966a4123994dc6eccb78d21b89d4890aef5709db78534f5a6d775da44950ff6ebf1f6a669
+    SHA512 a78b96164d90bf15e87d84329efaaed0b5b095809096533814468b2e77163c0744e5c20642d4c1468cee8cef1583098d21b24dcddbcb9929ac87250260c1eea4
     HEAD_REF master
+    PATCHES
+        fix-static-linkage.patch
 )
 
 set(options "")

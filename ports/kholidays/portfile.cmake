@@ -2,10 +2,13 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kholidays
     REF "v${VERSION}"
-    SHA512 1547173481b496ac2fbcda060e42ae8fd806a45ac59b675897c53d66808bbf2c00a643da13e756799fe876508d4c355acb8cfc0c448acce728d6fadfb2083519
+    SHA512 0fce532be081dc2a241b36d42f865fc1a5be2702ffc2cd21c6f618d581bfffa7073582fff2bc138c2f3b00e658061cdac85a04b2ef8bfbfab080f0299507d54d
     HEAD_REF master
     PATCHES
         optional-qml.patch
+        generate-flexlexer-header.patch
+        detect-flex-types.patch
+        export-qml-modules.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure
@@ -23,33 +26,13 @@ vcpkg_check_features(
 vcpkg_find_acquire_program(FLEX)
 vcpkg_find_acquire_program(BISON)
 
-# The bundled FlexLexer.h declares LexerInput() and LexerOutput() with int parameters, like GNU flex,
-# but some flex versions (e.g. Apple's) generate them with size_t: make it match the flex in use
-file(WRITE "${CURRENT_BUILDTREES_DIR}/flex-check.l" "%option c++ noyywrap\n%%\n%%\n")
-vcpkg_execute_required_process(
-    COMMAND "${FLEX}" -o flex-check.cpp flex-check.l
-    WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
-    LOGNAME flex-check
-)
-file(READ "${CURRENT_BUILDTREES_DIR}/flex-check.cpp" flex_check)
-if(flex_check MATCHES "size_t yyFlexLexer::LexerInput")
-    vcpkg_replace_string("${SOURCE_PATH}/src/parsers/plan2/FlexLexer.h"
-        "virtual int LexerInput(char *buf, int max_size);"
-        "virtual size_t LexerInput(char *buf, size_t max_size);"
-    )
-    vcpkg_replace_string("${SOURCE_PATH}/src/parsers/plan2/FlexLexer.h"
-        "virtual void LexerOutput(const char *buf, int size);"
-        "virtual void LexerOutput(const char *buf, size_t size);"
-    )
-endif()
-
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         -DBUILD_TESTING=OFF
         -DCMAKE_DISABLE_FIND_PACKAGE_Qt6Tools=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_Qt6ToolsTools=ON
-        -DKDE_INSTALL_QMLDIR=qml
+        -DKDE_INSTALL_QMLDIR=Qt6/qml
         "-DFLEX_EXECUTABLE=${FLEX}"
         "-DBISON_EXECUTABLE=${BISON}"
         ${FEATURE_OPTIONS}
@@ -57,6 +40,15 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME kf6holidays CONFIG_PATH lib/cmake/KF6Holidays)
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND "qml" IN_LIST FEATURES AND NOT VCPKG_BUILD_TYPE)
+    # The static QML module objects are installed in the QML directory, debug/Qt6/qml for the debug build
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/kf6holidays/KF6HolidaysTargets-debug.cmake"
+        [[${_IMPORT_PREFIX}/Qt6/qml/]]
+        [[${_IMPORT_PREFIX}/debug/Qt6/qml/]]
+    )
+endif()
+
 vcpkg_copy_pdbs()
 
 file(REMOVE_RECURSE

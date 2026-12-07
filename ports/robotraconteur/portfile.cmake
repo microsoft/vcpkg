@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO robotraconteur/robotraconteur
     REF "v${VERSION}"
-    SHA512 1e402089ccc8079feff9b98012aec5863862eb4edf089c765d862505d1f3b8b51ef5fc473c96e2df0e08bccae7531e962e8cb73ed4f231ecf53bb8898401d583
+    SHA512 fe64fbbad01ab8b52b1fdc9a1b8ef29e3ef4588c76249650ffdad34c4cde958b87b9ab5f814f55a9dbaaaf1a94856eaf32d7caa3a8bd52ef45cd92fbe00705d9
     HEAD_REF master
 )
 

@@ -1,9 +1,9 @@
 {
   "name": "uni-algo",
-  "version-semver": "1.2.0",
+  "version-semver": "1.7.0",
   "description": "Unicode Algorithms Implementation",
-  "homepage": "https://github.com/uni-algo/uni-algo",
-  "license": "Unlicense OR MIT",
+  "homepage": "https://github.com/jhtrace/uni-algo",
+  "license": "(Unlicense OR MIT) AND Unicode-3.0",
   "dependencies": [
     {
       "name": "vcpkg-cmake",

@@ -1,0 +1,96 @@
+diff --git a/Foundation/CMakeLists.txt b/Foundation/CMakeLists.txt
+index 090ec6a..57b4dca 100644
+--- a/Foundation/CMakeLists.txt
++++ b/Foundation/CMakeLists.txt
+@@ -65,7 +65,8 @@ endif(POCO_UNBUNDLED)
+ 
+ add_library(Foundation ${SRCS})
+ if (POCO_UNBUNDLED)
+-	target_link_libraries(Foundation PRIVATE ZLIB::ZLIB PCRE2::8BIT utf8proc::utf8proc)
++	find_package(double-conversion CONFIG REQUIRED)
++	target_link_libraries(Foundation PRIVATE ZLIB::ZLIB PCRE2::8BIT utf8proc::utf8proc double-conversion::double-conversion)
+ 	# Only Unicode.cpp and the embedded tables need pcre2's internal headers;
+ 	# RegularExpression.cpp must see the system pcre2.h it links against.
+ 	set_source_files_properties(src/Unicode.cpp ${EMBEDDED_PCRE2_SOURCES}
+@@ -84,10 +85,10 @@ else()
+ 			"$<BUILD_LOCAL_INTERFACE:Pcre2::Pcre2>"
+ 			"$<BUILD_LOCAL_INTERFACE:Utf8Proc::Utf8Proc>"
+ 	)
++	target_link_libraries(Foundation PRIVATE "$<BUILD_LOCAL_INTERFACE:V8::DoubleConversion>")
+ 	target_compile_definitions(Foundation PUBLIC UTF8PROC_STATIC)
+ endif()
+ 
+-target_link_libraries(Foundation PRIVATE "$<BUILD_LOCAL_INTERFACE:V8::DoubleConversion>")
+ target_link_libraries(Foundation PUBLIC "$<BUILD_LOCAL_INTERFACE:Tessil::OrderedMap>")
+ 
+ # FastLogger support (requires Quill)
+diff --git a/Foundation/cmake/PocoFoundationConfig.cmake b/Foundation/cmake/PocoFoundationConfig.cmake
+index abba9cd..d430d6a 100644
+--- a/Foundation/cmake/PocoFoundationConfig.cmake
++++ b/Foundation/cmake/PocoFoundationConfig.cmake
+@@ -3,6 +3,7 @@ if(@POCO_UNBUNDLED@)
+ 	find_dependency(ZLIB)
+ 	find_dependency(PCRE2 CONFIG COMPONENTS 8BIT)
+ 	find_dependency(utf8proc CONFIG)
++	find_dependency(double-conversion CONFIG)
+ endif()
+ 
+ include("${CMAKE_CURRENT_LIST_DIR}/PocoFoundationTargets.cmake")
+diff --git a/Foundation/src/NumericString.cpp b/Foundation/src/NumericString.cpp
+index 8e9da99..0eb7af0 100644
+--- a/Foundation/src/NumericString.cpp
++++ b/Foundation/src/NumericString.cpp
+@@ -15,6 +15,9 @@
+ #include "Poco/Bugcheck.h"
+ #include "Poco/NumericString.h"
+ 
++#ifdef POCO_UNBUNDLED
++#include <double-conversion/double-conversion.h>
++#else
+ // +++ double conversion +++
+ // don't collide with standalone double_conversion library
+ #define double_conversion poco_double_conversion
+@@ -31,7 +34,10 @@
+ // --- double conversion ---
+ 
+ poco_static_assert(POCO_MAX_FLT_STRING_LEN == double_conversion::kMaxSignificantDecimalDigits);
++#endif
++
+ #include "Poco/String.h"
++#include <limits>
+ #include <memory>
+ #include <cctype>
+ 
+@@ -297,7 +303,7 @@ float strToFloat(const char* str, const char* inf, const char* nan)
+ 	int processed;
+ 	int flags = StringToDoubleConverter::ALLOW_LEADING_SPACES |
+ 		StringToDoubleConverter::ALLOW_TRAILING_SPACES;
+-	StringToDoubleConverter converter(flags, 0.0, Single::NaN(), inf, nan);
++	StringToDoubleConverter converter(flags, 0.0, std::numeric_limits<float>::quiet_NaN(), inf, nan);
+ 	float result = converter.StringToFloat(str, static_cast<int>(strlen(str)), &processed);
+ 	return result;
+ }
+@@ -309,7 +315,7 @@ double strToDouble(const char* str, const char* inf, const char* nan)
+ 	int processed;
+ 	int flags = StringToDoubleConverter::ALLOW_LEADING_SPACES |
+ 		StringToDoubleConverter::ALLOW_TRAILING_SPACES;
+-	StringToDoubleConverter converter(flags, 0.0, Double::NaN(), inf, nan);
++	StringToDoubleConverter converter(flags, 0.0, std::numeric_limits<double>::quiet_NaN(), inf, nan);
+ 	double result = converter.StringToDouble(str, static_cast<int>(strlen(str)), &processed);
+ 	return result;
+ }
+diff --git a/dependencies/CMakeLists.txt b/dependencies/CMakeLists.txt
+index 2545320..1200783 100644
+--- a/dependencies/CMakeLists.txt
++++ b/dependencies/CMakeLists.txt
+@@ -4,7 +4,9 @@ if(NOT TARGET ZLIB::ZLIB)
+ 	add_subdirectory(zlib)
+ endif()
+ add_subdirectory(pcre2)
+-add_subdirectory(v8_double_conversion)
++if(NOT POCO_UNBUNDLED)
++	add_subdirectory(v8_double_conversion)
++endif()
+ add_subdirectory(utf8proc)
+ add_subdirectory(pdjson)
+ add_subdirectory(sqlite3)

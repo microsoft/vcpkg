@@ -3,7 +3,7 @@ vcpkg_from_github(
     REPO libsdl-org/SDL_mixer
     REF "release-${VERSION}"
     HEAD_REF main
-    SHA512 f173ff0346c1645f665fc17c78021b0487fcb2742a6228663872afc0ff926c1f19e3e3c150f352020b7523bb5de924390980dd8978c4b223cde83a16048f0d2d
+    SHA512 633cfd3b799d7e0704ab1b3187c8660f9deaa9e99a1ef0fbdb377a312b24ba96642b07dd7d9c8bc8fd9fe193336356c97a0b998b224df0e46c4555555628adda
     PATCHES
         fluidsynth.diff
 )
