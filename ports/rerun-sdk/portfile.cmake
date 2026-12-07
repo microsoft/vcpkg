@@ -3,7 +3,7 @@ vcpkg_download_distfile(
     ARCHIVE
     URLS "https://github.com/rerun-io/rerun/releases/download/${VERSION}/rerun_cpp_sdk.zip"
     FILENAME "rerun_cpp_sdk_${VERSION}.zip"
-    SHA512 d09874a89c9de67ef2ad324c109b0f0c25a8ed189655a3974b49dad9a82dd374b9f299b2da78537472b42477d30f965b9d903d4c751456e3abfa7a8f39bf71a4
+    SHA512 5b00d4605faa65a6d254ecc0c9a9b6d7b825ce6702118879e350e4a238d029ae98aa6e5a456dd1d837c0b0e1b69c6c3531cb86db9eb4eb6a65b2c9d752476378
 )
 
 # Workaround: The distributed SDK contains a prebuilt rerun_c that is built in Release mode.  On Windows, this means
