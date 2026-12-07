@@ -1,7 +1,7 @@
 {
   "name": "paymos-sdk",
-  "version": "1.0.0",
-  "description": "Header-only C++17 SDK for the Paymos non-custodial stablecoin payment API",
+  "version": "1.0.2",
+  "description": "Header-only C++17 SDK for the Paymos crypto payment gateway API",
   "homepage": "https://paymos.io",
   "license": "MIT",
   "dependencies": [
