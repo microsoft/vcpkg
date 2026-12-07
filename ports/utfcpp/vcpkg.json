@@ -1,6 +1,6 @@
 {
   "name": "utfcpp",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "UTF-8 with C++ in a Portable Way",
   "homepage": "https://github.com/nemtrif/utfcpp",
   "license": "BSL-1.0",
