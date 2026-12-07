@@ -1,6 +1,6 @@
 {
   "name": "tiff",
-  "version": "4.7.2",
+  "version": "4.8.0-HEAD20261207",
   "description": "A library that supports the manipulation of TIFF image files",
   "homepage": "https://libtiff.gitlab.io/libtiff/",
   "license": "libtiff",
