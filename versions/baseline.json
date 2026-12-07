@@ -8077,7 +8077,7 @@
       "port-version": 0
     },
     "plf-hive": {
-      "baseline": "1.55.0",
+      "baseline": "1.55.51",
       "port-version": 0
     },
     "plf-indiesort": {
