@@ -1,8 +1,9 @@
 # Download the xlnt source code
 set(ARCHIVE_NAME "xlnt-${VERSION}.tar.gz")
-set(ARCHIVE_SHA512 d47748b4b64d9bc3c265d8bfe8d3280192d84a76a8dc7710b3da5554ed562e3808b611afdcf7353e4ae4e51c190e206dc778cd0d2836aa15900ce80cd93a1a33)
+set(ARCHIVE_SHA512 4c2aae2fb9c4efb6b39345a80d3da808bc9a2ef2665ac3e353ca72d1aaee9e8f93662a7f5f143bf6a13055bbd6c76fe0b3671fb367557295cd11d78df723618e)
 vcpkg_download_distfile(ARCHIVE
-    URLS "https://github.com/xlnt-community/xlnt/archive/v${VERSION}.tar.gz"
+    URLS "https://github.com/xlnt-community/xlnt/archive/ab524b4971429e0acccb675c5bf201ed85e86e4c.tar.gz"
+#    URLS "https://github.com/xlnt-community/xlnt/archive/v${VERSION}.tar.gz"
     FILENAME "${ARCHIVE_NAME}"
     SHA512 ${ARCHIVE_SHA512}
 )
