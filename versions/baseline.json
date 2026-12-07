@@ -6901,7 +6901,7 @@
       "port-version": 0
     },
     "mongo-cxx-driver": {
-      "baseline": "4.4.0",
+      "baseline": "4.6.2",
       "port-version": 0
     },
     "mongoose": {
