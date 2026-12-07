@@ -1,3 +1,5 @@
+diff --git ableton-link.orig/cmake_include/CatchConfig.cmake ableton-link/cmake_include/CatchConfig.cmake
+index 2470e18..8c994a4 100644
 --- ableton-link.orig/cmake_include/CatchConfig.cmake
 +++ ableton-link/cmake_include/CatchConfig.cmake
 @@ -1,6 +1,3 @@
@@ -10,7 +12,8 @@
 +if(LINK_BUILD_TESTS)
 +  find_package(Catch2 CONFIG REQUIRED)
 +endif()
-
+diff --git ableton-link.orig/include/ableton/test/CatchWrapper.hpp ableton-link/include/ableton/test/CatchWrapper.hpp
+index 997da91..0f1d2ed 100644
 --- ableton-link.orig/include/ableton/test/CatchWrapper.hpp
 +++ ableton-link/include/ableton/test/CatchWrapper.hpp
 @@ -35,7 +35,7 @@
@@ -22,6 +25,8 @@
  
  #if defined(_MSC_VER)
  #pragma warning(pop)
+diff --git ableton-link.orig/src/CMakeLists.txt ableton-link/src/CMakeLists.txt
+index d2a7acd..ec03b6e 100644
 --- ableton-link.orig/src/CMakeLists.txt
 +++ ableton-link/src/CMakeLists.txt
 @@ -59,14 +59,12 @@ set(link_core_test_SOURCES
