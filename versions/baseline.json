@@ -9669,7 +9669,7 @@
       "port-version": 0
     },
     "slick-net": {
-      "baseline": "4.1.1",
+      "baseline": "4.2.0",
       "port-version": 0
     },
     "slick-object-pool": {
