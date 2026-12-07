@@ -4,7 +4,7 @@
   "port-version": 2,
   "description": "A modern C++ MIDI real-time & file I/O library",
   "homepage": "https://github.com/jcelerier/libremidi",
-  "license": "BSD-2-Clause",
+  "license": "BSD-2-Clause AND MIT",
   "dependencies": [
     {
       "name": "alsa",
