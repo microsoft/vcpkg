@@ -1,0 +1,15 @@
+{
+  "name": "libfsspec",
+  "version": "0.5.0",
+  "description": "C API for the fsspec-rs filesystem registry and backends",
+  "homepage": "https://github.com/1kbgz/fsspec-rs",
+  "license": "Apache-2.0",
+  "supports": "native & (linux | osx) & !staticcrt",
+  "dependencies": [
+    {
+      "name": "libgit2",
+      "default-features": false
+    },
+    "zlib"
+  ]
+}
