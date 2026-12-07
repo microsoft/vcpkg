@@ -9053,7 +9053,7 @@
       "port-version": 0
     },
     "rerun-sdk": {
-      "baseline": "0.36.3",
+      "baseline": "0.45.0",
       "port-version": 0
     },
     "rest-rpc": {
