@@ -7624,14 +7624,6 @@
       "baseline": "4.14.0",
       "port-version": 0
     },
-    "opencv2": {
-      "baseline": "2.4.13.7",
-      "port-version": 25
-    },
-    "opencv3": {
-      "baseline": "3.4.20",
-      "port-version": 5
-    },
     "opencv4": {
       "baseline": "4.14.0",
       "port-version": 0
