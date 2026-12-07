@@ -60,6 +60,9 @@ set(ENV{LIBGIT2_NO_VENDOR} 1)
 set(ENV{AWS_LC_SYS_USE_SYSTEM} 0)
 if(dependency_linkage STREQUAL "static")
     set(ENV{PKG_CONFIG_ALL_STATIC} 1)
+    set(zlib_kind static)
+else()
+    set(zlib_kind dylib)
 endif()
 if(VCPKG_OSX_DEPLOYMENT_TARGET)
     set(ENV{MACOSX_DEPLOYMENT_TARGET} "${VCPKG_OSX_DEPLOYMENT_TARGET}")
@@ -81,8 +84,15 @@ foreach(config IN ITEMS release debug)
     if(VCPKG_TARGET_IS_LINUX)
         set(soname -- -C link-arg=-Wl,-soname,libfsspec.so)
     endif()
+    # Override libz-sys's build script: its compiler probe can otherwise fall
+    # back to vendored zlib even after pkg-config found the installed port.
+    set(zlib_override "target.${rust_host}.z")
     vcpkg_execute_required_process(
-        COMMAND "${CARGO}" rustc --frozen --package fsspec_capi --lib --target-dir "${target_dir}" ${profile} ${soname}
+        COMMAND "${CARGO}"
+                --config "${zlib_override}.rustc-link-lib=['${zlib_kind}=z']"
+                --config "${zlib_override}.rustc-link-search=['native=${CURRENT_INSTALLED_DIR}${subdir}/lib']"
+                --config "${zlib_override}.include='${CURRENT_INSTALLED_DIR}/include'"
+                rustc --frozen --package fsspec_capi --lib --target-dir "${target_dir}" ${profile} ${soname}
         WORKING_DIRECTORY "${source_path}/rust"
         LOGNAME "build-${TARGET_TRIPLET}-${config}"
     )
