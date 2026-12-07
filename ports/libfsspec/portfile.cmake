@@ -40,6 +40,13 @@ endforeach()
 # crc_fast_* from libfsspec, alongside its public fsspec_* symbols.
 vcpkg_replace_string("${vendor_dir}/object_store-0.14.2/Cargo.toml"
     "[dependencies.crc-fast]\n" "[dependencies.crc-fast]\ndefault-features = false\nfeatures = [\"std\", \"panic-handler\"]\n")
+if(EXISTS "${CURRENT_INSTALLED_DIR}/include/git2-experimental/experimental.h")
+    # libgit2[sha256] changes the ABI of git_oid and the installed library
+    # and header names. Enable the corresponding layout in the Rust bindings.
+    vcpkg_replace_string("${source_path}/rust/Cargo.toml" "\"vendored-libgit2\"" "\"unstable-sha256\"")
+    vcpkg_replace_string("${vendor_dir}/libgit2-sys-0.18.8+1.9.7/build.rs"
+        "git2/experimental.h" "git2-experimental/experimental.h")
+endif()
 file(MAKE_DIRECTORY "${source_path}/rust/.cargo")
 file(WRITE "${source_path}/rust/.cargo/config.toml" [=[
 [source.crates-io]
