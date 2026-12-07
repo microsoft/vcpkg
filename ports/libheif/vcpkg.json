@@ -1,6 +1,7 @@
 {
   "name": "libheif",
   "version": "1.23.7",
+  "port-version": 1,
   "description": "libheif is an HEIF and AVIF file format decoder and encoder.",
   "homepage": "http://www.libheif.org/",
   "license": "LGPL-3.0-only AND MIT",
@@ -16,6 +17,7 @@
     }
   ],
   "default-features": [
+    "enable-plugin-loading",
     "hevc",
     "libde265"
   ],
@@ -33,6 +35,9 @@
       "dependencies": [
         "dav1d"
       ]
+    },
+    "enable-plugin-loading": {
+      "description": "Enable loading external plugins."
     },
     "gdk-pixbuf": {
       "description": "Plugin for gdk-pixbuf",
