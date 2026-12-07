@@ -19,6 +19,7 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${options}
+        -DLIBREMIDI_DOWNLOAD_CPPWINRT=OFF
         -DLIBREMIDI_NO_BOOST=ON
         -DLIBREMIDI_NO_JACK=ON
         -DLIBREMIDI_NO_PIPEWIRE=ON
