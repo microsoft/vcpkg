@@ -1,11 +1,16 @@
+#[[
 vcpkg_from_gitlab(
     GITLAB_URL https://gitlab.com
+    REF "v${VERSION}"
+#]]
+vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
-    REPO libtiff/libtiff
-    REF #[[ "v${VERSION}" ]] af20a664eb9eea555a19ee29b836b543d24b91e9
-    SHA512 2890893451939ad156f6413f1cc05d1a07b4beb3d40180e57fe7f04d389cca6cfb44233b8379c671c2d55175d11e9b363bb595b0aa73dd6a0a6c7c6f617a56e8
+    REPO libsdl-org/libtiff # mirror, upstream unreachable for CI
+    REF 4d1598228d32db9ecfd537c2a6cec3a922c8b2d2
+    SHA512 11ef7d6871bab4e81c431f2e6ba3b757634f9d5da8503ec5385538e1b3a416e09702ffbdecfc96b1a8136c6e5b35293eb1cffe1a5c15b8ac664415eba02bd752
     HEAD_REF master
     PATCHES
+        af20e654.diff
         FindCMath.patch
         prefer-config.diff
 )
