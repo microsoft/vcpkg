@@ -2,10 +2,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/bluez-qt
     REF "v${VERSION}"
-    SHA512 8e9766fc1e23cb1b6f5db6ff78a484fe69f80a2872b98736ed4a62d6e8dc30688222c3d7751b57f540b4c89f492fc38924017c1fe5bbe298f14b704885ec97d6
+    SHA512 a75ecf1fd2d2bec6089746d4838a58df92f222405645f92720667d6ea87bc9269595c10de4b8cfaeab2eda5d9294616c0f00755b59793cc6725950c47dc6c9b2
     HEAD_REF master
     PATCHES
         fix-static-dependencies.patch
+        export-qml-modules.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure
@@ -36,6 +37,15 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME kf6bluezqt CONFIG_PATH lib/cmake/KF6BluezQt)
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND "qml" IN_LIST FEATURES AND NOT VCPKG_BUILD_TYPE)
+    # The static QML module objects are installed in the QML directory, debug/Qt6/qml for the debug build
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/kf6bluezqt/KF6BluezQtTargets-debug.cmake"
+        [[${_IMPORT_PREFIX}/Qt6/qml/]]
+        [[${_IMPORT_PREFIX}/debug/Qt6/qml/]]
+    )
+endif()
+
 vcpkg_copy_pdbs()
 
 file(REMOVE_RECURSE

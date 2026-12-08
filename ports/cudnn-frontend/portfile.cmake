@@ -4,11 +4,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO NVIDIA/cudnn-frontend
     REF "v${VERSION}"
-    SHA512 204159ad1c6bb637c6c18ec57fd77b2d4a66483ee9b021cea9b9b9724048629b6940a260ae8912109e219f064980dce93f069383f7bb250c5b006255e995b1df
+    SHA512 9906f625fc49e0df1e491e61eb8f8898b729fba80eebfc2b47ddc9fbf9fdc3a53ac769941332802dfbc8509134f0bbc9dafebc6f854b82a7d4a4d7ac38c12fc4
     HEAD_REF main
     PATCHES
         fix-dependencies.patch
-        version.patch
 )
 file(REMOVE_RECURSE "${SOURCE_PATH}/include/cudnn_frontend/thirdparty")
 

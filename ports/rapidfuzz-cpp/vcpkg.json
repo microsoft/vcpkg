@@ -1,6 +1,6 @@
 {
   "name": "rapidfuzz-cpp",
-  "version": "3.3.3",
+  "version": "3.3.5",
   "description": "Rapid fuzzy string matching library for C++ using the Levenshtein Distance.",
   "homepage": "https://github.com/maxbachmann/rapidfuzz-cpp",
   "license": "MIT",

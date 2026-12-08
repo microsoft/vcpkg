@@ -2,8 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kiconthemes
     REF "v${VERSION}"
-    SHA512 323555fca4696a12246fd42e1218c8e9445fcd4e4706433985687e4ad4337c7f01ef803f09bd3b2958effe7b69f7dd4f745828f513a12513f345a47ed372f31f
+    SHA512 b9dd314d314718ed02c144a618282e29832c81158e7f2158dbb47c1fb051fc31e9989c3d45d25cd21e9843cb9023f8ed048cf17447d4d2970114bc4ad8d96084
     HEAD_REF master
+    PATCHES
+        export-qml-modules.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure
@@ -19,7 +21,7 @@ vcpkg_check_features(
         translations   KF_SKIP_PO_PROCESSING
 )
 
-if(VCPKG_TARGET_IS_LINUX)
+if(VCPKG_TARGET_IS_LINUX OR VCPKG_TARGET_IS_BSD)
     list(APPEND FEATURE_OPTIONS -DUSE_DBUS=ON)
 else()
     list(APPEND FEATURE_OPTIONS -DUSE_DBUS=OFF)
@@ -38,6 +40,15 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME kf6iconthemes CONFIG_PATH lib/cmake/KF6IconThemes)
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND "qml" IN_LIST FEATURES AND NOT VCPKG_BUILD_TYPE)
+    # The static QML module objects are installed in the QML directory, debug/Qt6/qml for the debug build
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/kf6iconthemes/KF6IconThemesTargets-debug.cmake"
+        [[${_IMPORT_PREFIX}/Qt6/qml/]]
+        [[${_IMPORT_PREFIX}/debug/Qt6/qml/]]
+    )
+endif()
+
 vcpkg_copy_pdbs()
 
 if(NOT VCPKG_TARGET_IS_IOS)

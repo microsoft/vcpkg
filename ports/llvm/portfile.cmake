@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO llvm/llvm-project
     REF "llvmorg-${VERSION}"
-    SHA512 10cb5d9d95d7e8808ee180c6775526b731c69fac5a71342c7a99c0a02013a8e0c823e0e0482624c1eb38d4dbc16732562a9afb4cab4f7707d97fac92f5c53557
+    SHA512 c9c8f83860cfea722dc79e9c03f4a9c5cf2f24fb5f89f5ddf5c238898bbba4f1234cf1910d684e160884b87fa254b094a87ef068ed176a90c6a87a5a65909689
     HEAD_REF main
     PATCHES
         0001-fix-install-package-dir.patch
@@ -212,6 +212,17 @@ if("libcxx" IN_LIST FEATURES)
         message(FATAL_ERROR "libcxx requiries MSVC 19.14 or newer.")
     endif()
     list(APPEND LLVM_ENABLE_RUNTIMES "libcxx")
+    if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
+        # The toolchain's CMAKE_MSVC_RUNTIME_LIBRARY is a generator expression, which LLVMConfig.cmake passes verbatim
+        # to the runtimes build. libcxx picks its CRT libraries by matching that string ("Debug", "DLL$"), so it would
+        # link the static debug CRT into c++.dll. Pass the plain value of each configuration instead.
+        set(msvc_runtime_dll "")
+        if(VCPKG_CRT_LINKAGE STREQUAL "dynamic")
+            set(msvc_runtime_dll "DLL")
+        endif()
+        list(APPEND LIBCXX_OPTIONS_DEBUG "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDebug${msvc_runtime_dll}")
+        list(APPEND LIBCXX_OPTIONS_RELEASE "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded${msvc_runtime_dll}")
+    endif()
 endif()
 if("compiler-rt" IN_LIST FEATURES)
     list(APPEND LLVM_ENABLE_RUNTIMES "compiler-rt")
@@ -396,8 +407,10 @@ vcpkg_cmake_configure(
         ${COMPILER_RT_FEATURE_OPTIONS}
     OPTIONS_DEBUG
         ${MLIR_PYTHON_OPTIONS_DEBUG}
+        ${LIBCXX_OPTIONS_DEBUG}
     OPTIONS_RELEASE
         ${MLIR_PYTHON_OPTIONS_RELEASE}
+        ${LIBCXX_OPTIONS_RELEASE}
 )
 
 vcpkg_cmake_install(ADD_BIN_TO_PATH)
@@ -430,6 +443,16 @@ llvm_cmake_package_config_fixup("lld" DO_NOT_DELETE_PARENT_CONFIG_PATH)
 llvm_cmake_package_config_fixup("mlir" DO_NOT_DELETE_PARENT_CONFIG_PATH)
 llvm_cmake_package_config_fixup("polly" DO_NOT_DELETE_PARENT_CONFIG_PATH)
 llvm_cmake_package_config_fixup("llvm")
+
+if("libcxx" IN_LIST FEATURES AND VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
+    # LLVMConfig.cmake sets CMAKE_MSVC_RUNTIME_LIBRARY for find_package(LLVM) users. The plain value passed for libcxx above
+    # holds for one configuration only, and the config fixup keeps Release's, so Debug users would compile with the
+    # release CRT. Restore the per-configuration value.
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/llvm/LLVMConfig.cmake"
+        "set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded${msvc_runtime_dll})"
+        "set(CMAKE_MSVC_RUNTIME_LIBRARY \"MultiThreaded$<$<CONFIG:Debug>:Debug>${msvc_runtime_dll}\")"
+    )
+endif()
 
 vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/llvm/LICENSE.TXT"

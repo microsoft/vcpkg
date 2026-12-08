@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO osamu620/OpenHTJ2K
     REF "v${VERSION}"
-    SHA512 68927462c0603809acd5cf35e8efc647fc33cea410aec8079e74a7931a167a7752408a8a5dffb264d461c8020b11283e3a116a889f469044f0bcf2294a4666a4
+    SHA512 66b40c2de488bea25edf5b9d5f97edcffbd580fe15dcfae57df772bf4cc4869d633b8ed3d9eb3108992e1e708070dd20f1d3ba097c1a1531ad2a8c1bde621da7
     HEAD_REF main
 )
 
@@ -50,7 +50,7 @@ endif()
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
 if("tools" IN_LIST FEATURES)
-    vcpkg_copy_tools(TOOL_NAMES open_htj2k_dec open_htj2k_enc AUTO_CLEAN)
+    vcpkg_copy_tools(TOOL_NAMES open_htj2k_dec open_htj2k_enc open_htj2k_transcode AUTO_CLEAN)
 endif()
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")

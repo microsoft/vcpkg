@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aws/s2n-tls
     REF "v${VERSION}"
-    SHA512 bb9c7d994c3f888641d1e20ce64ee7fc56e435680a48777f5a7c522526faff902b527eb63cca7b01bf1386d7f13154dbc77c449e24a0bcabd1814823c62e934b
+    SHA512 9709a9cba12944a1853b79974d921c1719ec6e980da0523b17d90cc3e2b3116edb68aa61e3dd285447edcf42794a7d488c5f6b39d63422cf43a26e6c09d87987
     PATCHES
         fix-cmake-target-path.patch
         openssl.patch

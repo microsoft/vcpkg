@@ -1,6 +1,11 @@
 {
   "versions": [
     {
+      "git-tree": "bbcf4e69ce169a41b639c0102200e1e36a778c9b",
+      "version-string": "chromium_7258",
+      "port-version": 3
+    },
+    {
       "git-tree": "6eb27c13ec4328ed3d63f058a485a4e213087bda",
       "version-string": "chromium_7258",
       "port-version": 2
