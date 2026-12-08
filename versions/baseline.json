@@ -11057,8 +11057,8 @@
       "port-version": 2
     },
     "vsg": {
-      "baseline": "1.1.15",
-      "port-version": 1
+      "baseline": "1.1.18",
+      "port-version": 0
     },
     "vsgimgui": {
       "baseline": "0.7.0",
