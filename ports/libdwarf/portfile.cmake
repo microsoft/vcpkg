@@ -50,5 +50,6 @@ vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/src/bin/dwarfdump/DWARFDUMPCOPYRIGHT"
     "${SOURCE_PATH}/src/bin/dwarfdump/GPL.txt"
     "${SOURCE_PATH}/src/bin/dwarfdump/dd_getopt.h"
+    "${SOURCE_PATH}/src/bin/dwarfdump/dd_elf_naming.h"
     "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/dwarfgen COPYING"
 )
