@@ -736,6 +736,7 @@ mesa[egl,gbm,gles1,gles2,opengl]=no-separate-feature-test # Requires a gallium d
 mesa[gles1,gles2,llvmpipe,opengl,softpipe]:arm64-osx=feature-fails # These builds need an OpenGL window-system feature, and the CI image lacks X11.
 mesa[radeonsi,radv](linux)=feature-fails # radeonsi alone also lacks a window-system feature; both need libdrm >= 2.4.133, and CI has 2.4.125.
 mesa[turnip,v3dv]:arm64-linux=feature-fails # The cross linker finds x64 libdrm instead of ARM64 libdrm.
+mesa[x11]:arm64-osx=skip # The CI image lacks X11/XQuartz (xcb.pc).
 metrohash:arm64-linux=fail
 minc:arm64-linux=cascade
 minc[minc1](android)=feature-fails
