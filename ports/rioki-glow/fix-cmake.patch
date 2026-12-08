@@ -1,14 +1,7 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 2054952..fabec97 100644
+index 9e13818..fabec97 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1,5 +1,5 @@
- cmake_minimum_required(VERSION 4.2)
--project(glow VERSION 0.3.1 LANGUAGES CXX)
-+project(glow VERSION 0.3.2 LANGUAGES CXX)
- 
- set(CMAKE_CXX_STANDARD 23)
- set(CMAKE_CXX_STANDARD_REQUIRED ON)
 @@ -46,7 +46,11 @@ target_include_directories(glow PUBLIC
  )
  target_compile_definitions(glow PRIVATE GLOW_BUILD)
