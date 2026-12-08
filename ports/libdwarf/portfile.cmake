@@ -6,6 +6,7 @@ vcpkg_from_github(
     HEAD_REF main
     PATCHES
         include-dir.diff # avoid dwarf.h conflict with elfutils
+        library-linkage.diff
         dependencies.diff
         msvc-runtime.diff
         dwarfdump-conf.diff # no absolute paths

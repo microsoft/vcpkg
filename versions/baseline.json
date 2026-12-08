@@ -5118,7 +5118,7 @@
     },
     "libdwarf": {
       "baseline": "2.3.4",
-      "port-version": 0
+      "port-version": 1
     },
     "libdxfrw": {
       "baseline": "2025-09-25",
