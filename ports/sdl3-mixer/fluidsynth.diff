@@ -1,8 +1,19 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 1daae35..403f9b2 100644
+index b26ebc9..f4923ef 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -899,7 +899,7 @@ if(SDLMIXER_MIDI_FLUIDSYNTH)
+@@ -268,9 +268,7 @@ target_compile_definitions(${sdl3_mixer_target_name} PRIVATE
+ # Make sure SDL3's include directory comes first
+ target_include_directories(${sdl3_mixer_target_name} PRIVATE $<TARGET_PROPERTY:SDL3::Headers,INTERFACE_INCLUDE_DIRECTORIES>)
+ target_link_libraries(${sdl3_mixer_target_name} PUBLIC SDL3::Headers)
+-if(SDLMIXER_BUILD_SHARED_LIBS)
+-    target_link_libraries(${sdl3_mixer_target_name} PRIVATE SDL3::SDL3-shared)
+-endif()
++target_link_libraries(${sdl3_mixer_target_name} PRIVATE ${sdl3_target_name})
+ sdl_add_warning_options(${sdl3_mixer_target_name} WARNING_AS_ERROR ${SDLMIXER_WERROR})
+ if(WIN32 AND BUILD_SHARED_LIBS)
+     target_sources(${sdl3_mixer_target_name} PRIVATE
+@@ -911,7 +909,7 @@ if(SDLMIXER_MIDI_FLUIDSYNTH)
          message(STATUS "${PROJECT_NAME}: Using FluidSynth from CMake variable")
          set(SDLMIXER_MIDI_FLUIDSYNTH_ENABLED TRUE)
      else()
@@ -12,10 +23,20 @@ index 1daae35..403f9b2 100644
              set(SDLMIXER_MIDI_FLUIDSYNTH_ENABLED TRUE)
              message(STATUS "Using system FluidSynth")
 diff --git a/cmake/SDL3_mixerConfig.cmake.in b/cmake/SDL3_mixerConfig.cmake.in
-index acea4bd..2969ed3 100644
+index 815faa4..b51613d 100644
 --- a/cmake/SDL3_mixerConfig.cmake.in
 +++ b/cmake/SDL3_mixerConfig.cmake.in
-@@ -94,7 +94,7 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/SDL3_mixer-static-targets.cmake")
+@@ -8,6 +8,9 @@ set_package_properties(SDL3_mixer PROPERTIES
+     DESCRIPTION "SDL_mixer is a sample multi-channel audio mixer library"
+ )
+ 
++include(CMakeFindDependencyMacro)
++find_dependency(SDL3 CONFIG)
++
+ set(SDL3_mixer_FOUND               ON)
+ 
+ set(SDLMIXER_VENDORED              @SDLMIXER_VENDORED@)
+@@ -98,7 +101,7 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/SDL3_mixer-static-targets.cmake")
          endif()
  
          if(SDLMIXER_MIDI_FLUIDSYNTH AND NOT TARGET FluidSynth::libfluidsynth)
@@ -23,4 +44,4 @@ index acea4bd..2969ed3 100644
 +            find_dependency(FluidSynth CONFIG)
          endif()
  
-         if(SDLMIXER_VORBIS_TREMOR AND NOT TARGET tremor::tremor)
+         if(SDLMIXER_GME AND NOT TARGET gme::gme)

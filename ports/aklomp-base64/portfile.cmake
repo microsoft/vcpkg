@@ -2,10 +2,8 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aklomp/base64
     REF "v${VERSION}"
-    SHA512 577ebae6ebf385b1d1241d8927f407ded229ac2df7a05bb36f30c20f9873bfcdd07bc8d1e74ca3b10b2f74cf27113f135de0d4962bb8da270017e50e0338da27
+    SHA512 9dace229244b86b2fba4441f447167aa405a18bc58d43ef0c3256d442bae05311ff4db52f047a2fdee3c89d7ee6f77cfbb911b5fbefe82e56607ee97c806677f
     HEAD_REF master
-    PATCHES
-        version.patch
 )
 
 vcpkg_cmake_configure(

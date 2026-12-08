@@ -1,3 +1,13 @@
+cmake_minimum_required(VERSION 3.25)
+
+# The separate CMake process does not inherit the portfile's helpers.
+include("${CURRENT_HOST_INSTALLED_DIR}/share/unit-test-cmake/test-macros.cmake")
+include("${SCRIPTS}/cmake/z_vcpkg_function_arguments.cmake")
+include("${SCRIPTS}/cmake/vcpkg_list.cmake")
+include("${SCRIPTS}/cmake/vcpkg_host_path_list.cmake")
+include("${SCRIPTS}/cmake/vcpkg_backup_restore_env_vars.cmake")
+include("${CURRENT_HOST_INSTALLED_DIR}/share/vcpkg-make/vcpkg-port-config.cmake")
+
 set(VCPKG_COMBINED_C_FLAGS_Release "-O2 -DNDEBUG")
 set(VCPKG_COMBINED_CXX_FLAGS_Release "-O2 -DNDEBUG")
 set(VCPKG_COMBINED_C_FLAGS_Debug "-g -O0 -DDEBUG")
@@ -97,3 +107,69 @@ endif()
 if(NOT CXXFLAGS_Release)
     message(FATAL_ERROR "CXXFLAGS_Release not set")
 endif()
+
+block()
+    # Relative fixtures keep the tested spelling independent of spaces in parent directories.
+    set(CURRENT_INSTALLED_DIR "installed with spaces")
+    file(MAKE_DIRECTORY "${CURRENT_INSTALLED_DIR}/lib/manual-link" "${CURRENT_INSTALLED_DIR}/debug/lib/manual-link")
+    set(VCPKG_TARGET_IS_WINDOWS TRUE)
+    set(VCPKG_DETECTED_CMAKE_LIBRARY_PATH_FLAG "-LIBPATH:")
+    set(VCPKG_COMBINED_SHARED_LINKER_FLAGS_DEBUG "-debug -INCREMENTAL")
+    set(VCPKG_COMBINED_SHARED_LINKER_FLAGS_RELEASE "-release")
+
+    z_vcpkg_make_prepare_compile_flags(COMPILER_FRONTEND MSVC CONFIG DEBUG FLAGS_OUT flags_out)
+    unit_test_check_variable_equal([[]] LDFLAGS_DEBUG "-Xlinker -Xlinker -Xlinker -debug -Xlinker -Xlinker -Xlinker -INCREMENTAL")
+    z_vcpkg_make_prepare_compile_flags(COMPILER_FRONTEND MSVC CONFIG RELEASE FLAGS_OUT flags_out)
+    unit_test_check_variable_equal([[]] LDFLAGS_RELEASE "-Xlinker -Xlinker -Xlinker -release")
+
+    set(VCPKG_DETECTED_CMAKE_LIBRARY_PATH_FLAG "-L")
+    z_vcpkg_make_prepare_compile_flags(COMPILER_FRONTEND GCC CONFIG DEBUG FLAGS_OUT flags_out)
+    string(REPLACE " " "\\ " escaped_dir "${CURRENT_INSTALLED_DIR}")
+    set(expected "-L${escaped_dir}/debug/lib -L${escaped_dir}/debug/lib/manual-link -debug -INCREMENTAL")
+    unit_test_check_variable_equal([[]] LDFLAGS_DEBUG "${expected}")
+endblock()
+
+block()
+    set(CURRENT_INSTALLED_DIR "installed_no_spaces")
+    file(MAKE_DIRECTORY "${CURRENT_INSTALLED_DIR}/lib/manual-link" "${CURRENT_INSTALLED_DIR}/debug/lib/manual-link")
+    set(VCPKG_TARGET_IS_WINDOWS TRUE)
+    set(VCPKG_DETECTED_CMAKE_LIBRARY_PATH_FLAG "-LIBPATH:")
+    set(VCPKG_COMBINED_SHARED_LINKER_FLAGS_DEBUG "-LIBPATH:C:/fallback -debug")
+    set(VCPKG_COMBINED_SHARED_LINKER_FLAGS_RELEASE "-LIBPATH:C:/fallback -release")
+
+    z_vcpkg_make_prepare_compile_flags(COMPILER_FRONTEND MSVC CONFIG DEBUG FLAGS_OUT flags_out)
+    set(expected "-Xlinker -Xlinker -Xlinker -LIBPATH:${CURRENT_INSTALLED_DIR}/debug/lib -Xlinker -Xlinker -Xlinker -LIBPATH:${CURRENT_INSTALLED_DIR}/debug/lib/manual-link -Xlinker -Xlinker -Xlinker -LIBPATH:C:/fallback -Xlinker -Xlinker -Xlinker -debug")
+    unit_test_check_variable_equal([[]] LDFLAGS_DEBUG "${expected}")
+
+    z_vcpkg_make_prepare_compile_flags(COMPILER_FRONTEND MSVC CONFIG RELEASE FLAGS_OUT flags_out)
+    set(expected "-Xlinker -Xlinker -Xlinker -LIBPATH:${CURRENT_INSTALLED_DIR}/lib -Xlinker -Xlinker -Xlinker -LIBPATH:${CURRENT_INSTALLED_DIR}/lib/manual-link -Xlinker -Xlinker -Xlinker -LIBPATH:C:/fallback -Xlinker -Xlinker -Xlinker -release")
+    unit_test_check_variable_equal([[]] LDFLAGS_RELEASE "${expected}")
+endblock()
+
+block()
+    set(CURRENT_INSTALLED_DIR "installed with spaces")
+    file(MAKE_DIRECTORY "${CURRENT_INSTALLED_DIR}/lib/manual-link" "${CURRENT_INSTALLED_DIR}/debug/lib/manual-link")
+    set(VCPKG_TARGET_IS_WINDOWS FALSE)
+    set(path_suffix_DEBUG "/debug")
+    set(path_suffix_RELEASE "")
+    vcpkg_backup_env_variables(VARS INCLUDE C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIB LIBPATH LIBRARY_PATH CPPFLAGS CPPFLAGS_FOR_BUILD CFLAGS CFLAGS_FOR_BUILD CXXFLAGS RCFLAGS LDFLAGS LDFLAGS_FOR_BUILD ARFLAGS)
+
+    foreach(config IN ITEMS DEBUG RELEASE)
+        set(ENV{LIB} "")
+        set(ENV{LIBPATH} "")
+        set(ENV{LIBRARY_PATH} "")
+        z_vcpkg_make_prepare_env("${config}")
+        foreach(env_var IN ITEMS LIB LIBPATH LIBRARY_PATH)
+            cmake_path(CONVERT "$ENV{${env_var}}" TO_CMAKE_PATH_LIST actual_entries NORMALIZE)
+            set(expected_entries
+                "${CURRENT_INSTALLED_DIR}${path_suffix_${config}}/lib"
+                "${CURRENT_INSTALLED_DIR}${path_suffix_${config}}/lib/manual-link"
+            )
+            unit_test_check_variable_equal([[]] actual_entries "${expected_entries}")
+        endforeach()
+    endforeach()
+
+    vcpkg_restore_env_variables(VARS INCLUDE C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIB LIBPATH LIBRARY_PATH CPPFLAGS CPPFLAGS_FOR_BUILD CFLAGS CFLAGS_FOR_BUILD CXXFLAGS RCFLAGS LDFLAGS LDFLAGS_FOR_BUILD ARFLAGS)
+endblock()
+
+unit_test_report_result()

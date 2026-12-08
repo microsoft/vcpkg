@@ -1,5 +1,4 @@
 diff --git a/libsrc/mmapio.c b/libsrc/mmapio.c
-index 98b9ddb..8a27946 100644
 --- a/libsrc/mmapio.c
 +++ b/libsrc/mmapio.c
 @@ -44,7 +44,7 @@

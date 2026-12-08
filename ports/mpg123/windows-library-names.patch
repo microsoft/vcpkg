@@ -1,0 +1,36 @@
+diff --git a/ports/cmake/src/libmpg123/CMakeLists.txt b/ports/cmake/src/libmpg123/CMakeLists.txt
+index 47787337..2ad9c9ca 100644
+--- a/ports/cmake/src/libmpg123/CMakeLists.txt
++++ b/ports/cmake/src/libmpg123/CMakeLists.txt
+@@ -206,7 +206,6 @@ endif()
+ 
+ read_mpg123_api_version(mpg123_soversion mpg123_version)
+ set_target_properties(${TARGET} PROPERTIES OUTPUT_NAME mpg123)
+-set_target_properties(${TARGET} PROPERTIES PREFIX lib)
+ set_target_properties(${TARGET} PROPERTIES SOVERSION ${mpg123_soversion})
+ set_target_properties(${TARGET} PROPERTIES VERSION ${mpg123_version})
+ set_target_properties(${TARGET} PROPERTIES DLL_NAME_WITH_SOVERSION TRUE)
+diff --git a/ports/cmake/src/libout123/CMakeLists.txt b/ports/cmake/src/libout123/CMakeLists.txt
+index de9bc2df..5d5c9379 100644
+--- a/ports/cmake/src/libout123/CMakeLists.txt
++++ b/ports/cmake/src/libout123/CMakeLists.txt
+@@ -18,7 +18,6 @@ add_library(${TARGET}
+ 
+ read_out123_api_version(out123_soversion out123_version)
+ set_target_properties(${TARGET} PROPERTIES OUTPUT_NAME out123)
+-set_target_properties(${TARGET} PROPERTIES PREFIX lib)
+ set_target_properties(${TARGET} PROPERTIES SOVERSION ${out123_soversion})
+ set_target_properties(${TARGET} PROPERTIES VERSION ${out123_version})
+ set_target_properties(${TARGET} PROPERTIES DLL_NAME_WITH_SOVERSION TRUE)
+diff --git a/ports/cmake/src/libsyn123/CMakeLists.txt b/ports/cmake/src/libsyn123/CMakeLists.txt
+index 6eb96b99..00bb8289 100644
+--- a/ports/cmake/src/libsyn123/CMakeLists.txt
++++ b/ports/cmake/src/libsyn123/CMakeLists.txt
+@@ -15,7 +15,6 @@ add_library(${TARGET}
+ 
+ read_syn123_api_version(syn123_soversion syn123_version)
+ set_target_properties(${TARGET} PROPERTIES OUTPUT_NAME syn123)
+-set_target_properties(${TARGET} PROPERTIES PREFIX lib)
+ set_target_properties(${TARGET} PROPERTIES SOVERSION ${syn123_soversion})
+ set_target_properties(${TARGET} PROPERTIES VERSION ${syn123_version})
+ set_target_properties(${TARGET} PROPERTIES DLL_NAME_WITH_SOVERSION TRUE)

@@ -1,6 +1,6 @@
 {
   "name": "zxc",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "High-performance asymmetric lossless compression library",
   "homepage": "https://github.com/hellobertrand/zxc",
   "license": "BSD-3-Clause",
@@ -17,7 +17,8 @@
   ],
   "features": {
     "util": {
-      "description": "Build the command-line interface"
+      "description": "Build the command-line interface",
+      "supports": "!emscripten"
     }
   }
 }

@@ -3,8 +3,8 @@ set(VCPKG_BUILD_TYPE release) # header-only port
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mattreecebentley/plf_tools
-    REF 6460c9d22ba67fe39bb9203ffddc429b04fbeac1
-    SHA512 d1854419799ba336db8c4e58695d973988993a43caed797b5282747d5f1b06b8b0c00ab8228163e6915486fad64aaea19c1275a0a86cd01d7b1e49eb6b717b79
+    REF 03a08b6861ab2db491291c2deac207f38e70a2b5
+    SHA512 595ecc45e51e33ce64f6d3ebdd5a4d5617c0e1d0ce1db059e3f2226ba11f039fe612e5186559bacfc5c4941cad20bcc2f690aeede264d01a417a386408e680f1
     HEAD_REF main
 )
 

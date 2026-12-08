@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 61dee44..38c2482 100644
+index f56bd98..cf84c71 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -168,12 +168,14 @@ else()
@@ -55,7 +55,7 @@ index 61dee44..38c2482 100644
  endif()
  
  # Stall notifications eat some performance from inserts
-@@ -1309,6 +1316,8 @@ target_include_directories(${ROCKSDB_STATIC_LIB} PUBLIC
+@@ -1312,6 +1319,8 @@ target_include_directories(${ROCKSDB_STATIC_LIB} PUBLIC
    $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>)
  target_link_libraries(${ROCKSDB_STATIC_LIB} PRIVATE
    ${THIRDPARTY_LIBS} ${SYSTEM_LIBS})
@@ -64,7 +64,7 @@ index 61dee44..38c2482 100644
  
  if(ROCKSDB_BUILD_SHARED)
    add_library(${ROCKSDB_SHARED_LIB} SHARED ${SOURCES} ${BUILD_VERSION_CC})
-@@ -1387,11 +1396,31 @@ if(NOT WIN32 OR ROCKSDB_INSTALL_ON_WINDOWS)
+@@ -1390,11 +1399,31 @@ if(NOT WIN32 OR ROCKSDB_INSTALL_ON_WINDOWS)
      COMPATIBILITY SameMajorVersion
    )
  
@@ -97,7 +97,7 @@ index 61dee44..38c2482 100644
  
    install(DIRECTORY include/rocksdb COMPONENT devel DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
  
-@@ -1402,13 +1431,15 @@ if(NOT WIN32 OR ROCKSDB_INSTALL_ON_WINDOWS)
+@@ -1405,13 +1434,15 @@ if(NOT WIN32 OR ROCKSDB_INSTALL_ON_WINDOWS)
    endforeach()
  
  
