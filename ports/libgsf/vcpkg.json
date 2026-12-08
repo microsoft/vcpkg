@@ -3,7 +3,7 @@
   "version": "1.14.58",
   "description": "A library for reading and writing structured file formats, including Microsoft OLE and ZIP.",
   "homepage": "https://gitlab.gnome.org/GNOME/libgsf",
-  "license": "LGPL-2.1-or-later",
+  "license": "LGPL-2.1-only",
   "supports": "(windows | linux | osx) & !uwp & !xbox",
   "dependencies": [
     "bzip2",
