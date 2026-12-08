@@ -2,7 +2,7 @@
 set(ARCHIVE_NAME "xlnt-${VERSION}.tar.gz")
 set(ARCHIVE_SHA512 95e82a3fe05ea8494bc28264ff975b41af66ddbf972d38fe7d0dd014c51bce2055acde9d77cdf6368642ec86cfb80cbb82c05441893a647c9e4fa8c150092014)
 vcpkg_download_distfile(ARCHIVE
-    URLS "https://github.com/xlnt-community/xlnt/archive/dba5908733e501c0a1f7b5f2dadb8392450d9ca0.tar.gz"
+    URLS "https://github.com/xlnt-community/xlnt/archive/5e9031609de48ebc5bcecd14828216b4928d0eb4.tar.gz"
 #    URLS "https://github.com/xlnt-community/xlnt/archive/v${VERSION}.tar.gz"
     FILENAME "${ARCHIVE_NAME}"
     SHA512 ${ARCHIVE_SHA512}
@@ -46,7 +46,6 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/man")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")
-file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 
 vcpkg_copy_pdbs()
 
