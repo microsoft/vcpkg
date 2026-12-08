@@ -2505,7 +2505,7 @@
       "port-version": 4
     },
     "dbus": {
-      "baseline": "1.16.4",
+      "baseline": "1.16.6",
       "port-version": 0
     },
     "dbus-cxx": {
