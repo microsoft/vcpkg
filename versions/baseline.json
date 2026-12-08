@@ -2198,7 +2198,7 @@
     },
     "cpptrace": {
       "baseline": "1.0.4",
-      "port-version": 2
+      "port-version": 3
     },
     "cppunit": {
       "baseline": "1.15.1",
