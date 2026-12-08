@@ -95,7 +95,7 @@ index 5e86b402425..edb16f6391e 100644
  #elif defined(_MSC_VER)
      unsigned long r;
 +    #if defined(AERON_CPU_X86)
-+    aeron_bit_scan_reverse64_x86(&r, value);
++        aeron_bit_scan_reverse64_x86(&r, value);
 +    #else
      _BitScanReverse64(&r, (__int64)value);
 +    #endif
@@ -195,7 +195,7 @@ index ae240c43415..874c33f4060 100644
  
      #if defined(_M_X64)
          #define AERON_CPU_X64 1
-+       #elif defined(_M_IX86)
++    #elif defined(_M_IX86)
 +        #define AERON_CPU_X86 1
      #elif defined(_M_ARM64)
          #define AERON_CPU_ARM 1
