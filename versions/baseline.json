@@ -5117,7 +5117,7 @@
       "port-version": 0
     },
     "libdwarf": {
-      "baseline": "2.3.3",
+      "baseline": "2.3.4",
       "port-version": 0
     },
     "libdxfrw": {
