@@ -1,8 +1,8 @@
 {
   "name": "libxkbcommon",
-  "version": "1.13.2",
+  "version": "1.13.3",
   "description": "keymap handling library for toolkits and window systems",
-  "homepage": "https://xkbcommon.org/",
+  "homepage": "https://xkbcommon.org",
   "license": null,
   "dependencies": [
     "getopt",
