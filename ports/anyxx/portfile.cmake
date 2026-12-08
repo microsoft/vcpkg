@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO bitfactory-software/anyxx
     REF "${VERSION}"
-    SHA512 437bbc4f4be70384cb9f1b34e3d2b8633e755ecb385df21541a935218a5ec0d265575b9b2dcd28847b5bc645529732872c16a00cfcd06cdef67e4f0d58f436c8
+    SHA512 1f0f62fa8f9fe9384ba4c42d07c8ddb4caad57dbfbaced63a65aba1f5436206a90c202516ac578180ed57d825c71fb2a86a8ac27238edd6dfc0bcabee1894161
     HEAD_REF master
 )
 
