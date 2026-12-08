@@ -1,7 +1,22 @@
 diff --git a/lib/CMakeLists.txt b/lib/CMakeLists.txt
-index 6edfa0c2..c76d894d 100755
+index 6edfa0c2..e67bea8c 100755
 --- a/lib/CMakeLists.txt
 +++ b/lib/CMakeLists.txt
+@@ -347,12 +347,8 @@ endif()
+ ###############################################################################
+ # Cycfi Infra
+ 
+-# Artist's own infra, so both use one copy. A parent project that already
+-# added infra keeps its own.
+-if (NOT TARGET cycfi::infra)
+-   add_subdirectory(artist/lib/infra infra)
+-endif()
+-target_link_libraries(elements PUBLIC cycfi::infra)
++find_package(unofficial-cycfi-infra CONFIG REQUIRED)
++target_link_libraries(elements PUBLIC unofficial::cycfi-infra::cycfi-infra)
+ 
+ ###############################################################################
+ # Fontconfig + Freetype, for the GTK host only. The Win32 host uses
 @@ -452,26 +452,13 @@ endif()
  ###############################################################################
  # Asio headers

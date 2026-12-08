@@ -2874,7 +2874,7 @@
     },
     "elements": {
       "baseline": "1.0.2",
-      "port-version": 2
+      "port-version": 3
     },
     "elfio": {
       "baseline": "3.12",

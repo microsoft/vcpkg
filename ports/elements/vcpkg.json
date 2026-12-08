@@ -1,7 +1,7 @@
 {
   "name": "elements",
   "version": "1.0.2",
-  "port-version": 2,
+  "port-version": 3,
   "description": "Elements is a lightweight, fine-grained, resolution independent, modular GUI library.",
   "homepage": "https://cycfi.github.io/elements",
   "license": "MIT",
