@@ -87,7 +87,7 @@ index 9ee435a..dbae3fa 100755
 -  if(Deflate_VERSION_STRING VERSION_GREATER_EQUAL "1.9")
 -    tiff_link_dependency(LINK Deflate::Deflate CMAKE Deflate
 +  if(1)
-+    tiff_link_dependency(LINK Deflate::Deflate CMAKE deflate CONFIG
++    tiff_link_dependency(LINK Deflate::Deflate CMAKE libdeflate CONFIG
                           PKGCONFIG libdeflate)
    else()
      tiff_link_dependency(LINK Deflate::Deflate CMAKE Deflate
