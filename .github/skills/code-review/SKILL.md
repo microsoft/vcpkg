@@ -1,11 +1,11 @@
 ---
 name: code-review
-description: Review microsoft/vcpkg pull requests in GitHub Copilot code review. Check port correctness, packaging, dependencies, licenses, and consumer integration; validate examples.
+description: Review microsoft/vcpkg pull requests in GitHub Copilot code review. Check port correctness, packaging, dependencies, licenses, and consumer integration; validate examples. Don't use this skill if you're already using the review-vcpkg-pr, review-vcpkg-prs-today, or fix-reviewed-vcpkg-pr skills, or following review-vcpkg-pr-guide.md.
 ---
 
 # vcpkg code review
 
-Use this skill for the pull request already being reviewed by Copilot. Infer the PR, base and head revisions, and changed files from the review context. The code review button provides no skill arguments: do not ask the user for a time budget.
+Use this skill for the pull request already being reviewed by Copilot. Infer the PR, base and head revisions, and changed files from the review context. The code review button provides no skill arguments; do not pause to ask the user for inputs, clarification, or a time budget.
 
 This is the in-band counterpart of `review-vcpkg-pr`, not its maintainer workflow. Do not invoke that skill or import its report, fix-handoff, patch-generation, subagent, or stop requirements. Return findings through the host's normal review output, not a local `report.md`. Do not edit the submitted files, commit, push, or submit a separate review through an API.
 
@@ -38,7 +38,7 @@ Verify consistent application of the [maintainer guide](https://raw.githubuserco
     - `WITH_*`, `ENABLE_*`, `USE_*`, `BUILD_*`
     - Meson `feature` or `dependency(...)`
     - Autotools `--with-*` / `--enable-*`
-11. No vendored third-party code is used during the build. List any well-known third-party libraries found in extracted sources.
+11. No vendored third-party code is used during the build. Report vendored third-party libraries only when they are built, linked, installed, or not clearly disabled; do not comment merely because an unused bundled directory exists in upstream sources.
 12. The versioning scheme in vcpkg.json matches the packaged content.
 13. The license declaration in vcpkg.json matches the content installed by installing a port. Note that content in sources may be skipped in settings in portfile.cmake. If a feature in vcpkg.json installs additional content under a different license, then the feature should have a separate license declared. Treat `"license": null` as an intentional declaration that no SPDX expression is available; inspect the copyright file and installed content instead. Never duplicate license content for an explicitly declared vcpkg dependency, even if statically linked: each port installs their own copyright file. For content shipped by the reviewed port, pass upstream files containing the notices directly to `vcpkg_install_copyright(FILE_LIST ...)`; if the only notice is in headers, use one representative header rather than extracting the notice. Never add or fetch a copy of license text absent from the packaged upstream sources. Use `vcpkg_install_copyright(COMMENT ...)` alongside the upstream file list to identify the affected content and direct readers to an authoritative source for the missing text, as in [libunibreak](../../../ports/libunibreak/portfile.cmake) and [tdlib](../../../ports/tdlib/portfile.cmake).
 14. The generated "usage text" is brief and accurate. Custom usage files are only used if not substantially identical to generated usage, which can be checked with `vcpkg print-usage <port> [--generated]`.
@@ -48,9 +48,9 @@ Verify consistent application of the [maintainer guide](https://raw.githubuserco
 18. Non-patch files in the port directory have LF line endings. Patch files are normally LF-only; CRLF is acceptable in hunk lines that patch CRLF content, as produced by `git diff --output` (ignoring differences in the `index` extended header).
 19. Anything else in the changeset that conflicts with the maintainer guide.
 
-Do not consider "dead branches" skipped by `if(FALSE)` or similar. For every issue, state whether it exists in the current version.
+Do not consider "dead branches" skipped by `if(FALSE)` or similar. For updates to existing ports, state whether each issue was introduced by this PR or already exists in the base version.
 
-Search online to assess provenance. Highlight unusual portfile techniques and seek similar or alternative examples in other vcpkg ports.
+Search online to assess provenance when web tools are available. Look up similar vcpkg ports to check whether an unusual portfile technique is actually a defect rather than an established vcpkg pattern.
 
 ## Review procedure
 
@@ -63,7 +63,7 @@ Search online to assess provenance. Highlight unusual portfile techniques and se
 
 ## Example validation
 
-Validate on the host when it can run the needed checks. Only for Linux or Android validation the host cannot perform, follow [the review environment probe](../shared/review-environment.md) within the available tools and time.
+When shell, compiler, and network tools are available, validate on the host for a supported triplet it can build and run. If the host cannot validate the required platform (for example, Linux-only or Android-only ports on a Windows host) or lacks build or network access, report the limitation in the review summary rather than treating it as a PR defect.
 
 Use an environment-owned, isolated scratch workspace at the reviewed head for mutable validation, with a short path on Windows. Do not switch branches or clean the provided checkout. Reuse an installation only when its provenance matches the reviewed port revision, features, and triplet; do not test an unrelated system installation.
 

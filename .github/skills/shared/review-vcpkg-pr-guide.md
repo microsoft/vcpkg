@@ -104,7 +104,7 @@ For `approve-with-notes` or `request-changes`, have a `general-purpose` subagent
 
 Use web and repository tooling as needed. In the report, prefer concrete evidence and cite relevant files, checklist items, commands, and build or integration results.
 
-Follow the [review execution rules](review-environment.md#review-execution), respecting any opt-out passed by the coordinator. Building ports and compiling and executing consumer examples are required to validate catalog readiness. Protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
+Building ports and compiling and executing consumer examples are required to validate catalog readiness, respecting any opt-out passed by the invoking skill or coordinator. Protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
 
 For Linux or Android validation the host cannot perform, follow [the review environment probe](review-environment.md#linux-and-android-probe).
 
