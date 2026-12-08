@@ -3,8 +3,8 @@ set(VCPKG_BUILD_TYPE release) # header-only port
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mattreecebentley/plf_indiesort
-    REF 23d3fb6e1f738d9ec6e05bd9e20a8d1f55df9eed
-    SHA512 42f468cbe948fee697f01e1547baed899cc55024ab28cc793dab0530c36faa08ca48011395c70d06e8d03c8e766dcaf87fee36cd2c611c8eb19f678cb917dd7b
+    REF 7b95107a100a1ce5329459da8f16d5ef934f4162
+    SHA512 cedba54216ba4e379ede3ba205cb8a1d48e758219a188704bc3aa89f6adabdc3cb35ee7319d8f7bc8a9e12d97422f1716e2f01c83c91b5ffe5c10d4d4724d015
     HEAD_REF master
 )
 
