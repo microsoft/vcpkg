@@ -1,7 +1,3 @@
-if (VCPKG_TARGET_IS_WINDOWS)
-    vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
-endif()
-
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aeron-io/aeron
@@ -12,6 +8,8 @@ vcpkg_from_github(
         patches/add-libuuid-vcpkg-support.patch
         patches/fix-static-crt-linkage.patch
         patches/fix-library-linkage.patch
+        patches/fix-atomic-operations.patch
+        patches/fix-platform-detection.patch
 )
 
 # Set archive option based on feature

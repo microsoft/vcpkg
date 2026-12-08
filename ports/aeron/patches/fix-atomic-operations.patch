@@ -1,0 +1,202 @@
+diff --git a/aeron-client/src/main/c/concurrent/aeron_atomic.h b/aeron-client/src/main/c/concurrent/aeron_atomic.h
+index cbbf4540499..c05b5971f38 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_atomic.h
++++ b/aeron-client/src/main/c/concurrent/aeron_atomic.h
+@@ -58,7 +58,7 @@ while (false)
+ 
+ #endif
+ 
+-#if !defined(AERON_CPU_X64) && !defined(AERON_CPU_ARM) && !defined(AERON_CPU_PPC64)
++#if !defined(AERON_CPU_X64) && !defined(AERON_CPU_X86) && !defined(AERON_CPU_ARM) && !defined(AERON_CPU_PPC64)
+     #error Unsupported CPU type!
+ #endif
+ 
+diff --git a/aeron-client/src/main/c/util/aeron_bitutil.h b/aeron-client/src/main/c/util/aeron_bitutil.h
+index 5e86b402425..edb16f6391e 100644
+--- a/aeron-client/src/main/c/util/aeron_bitutil.h
++++ b/aeron-client/src/main/c/util/aeron_bitutil.h
+@@ -26,8 +26,58 @@
+ #include <intrin.h>
+ #pragma intrinsic(_BitScanForward)
+ #pragma intrinsic(_BitScanReverse)
++#if defined(AERON_CPU_X64) || defined(AERON_CPU_ARM)
+ #pragma intrinsic(_BitScanForward64)
+ #pragma intrinsic(_BitScanReverse64)
++#endif
++#endif
++
++#if defined(_MSC_VER) && defined(AERON_CPU_X86)
++
++inline unsigned char aeron_bit_scan_forward64_x86(unsigned long *index, uint64_t value)
++{
++    uint32_t low = (uint32_t)value;
++
++    if (0 != low)
++    {
++        return _BitScanForward(index, (unsigned long)low);
++    }
++
++    uint32_t high = (uint32_t)(value >> 32u);
++
++    if (0 != high)
++    {
++        unsigned long high_index;
++        _BitScanForward(&high_index, (unsigned long)high);
++        *index = high_index + 32u;
++        return 1;
++    }
++
++    return 0;
++}
++
++inline unsigned char aeron_bit_scan_reverse64_x86(unsigned long *index, uint64_t value)
++{
++    uint32_t high = (uint32_t)(value >> 32u);
++
++    if (0 != high)
++    {
++        unsigned long high_index;
++        _BitScanReverse(&high_index, (unsigned long)high);
++        *index = high_index + 32u;
++        return 1;
++    }
++
++    uint32_t low = (uint32_t)value;
++
++    if (0 != low)
++    {
++        return _BitScanReverse(index, (unsigned long)low);
++    }
++
++    return 0;
++}
++
+ #endif
+ 
+ #define AERON_CACHE_LINE_LENGTH (64u)
+@@ -91,8 +141,14 @@ inline int aeron_number_of_trailing_zeroes_u64(uint64_t value)
+     return __builtin_ctzll(value);
+ #elif defined(_MSC_VER)
+     unsigned long r;
++
++    #if defined(AERON_CPU_X86)
++    aeron_bit_scan_forward64_x86(&r, value);
++    #else
+     _BitScanForward64(&r, (__int64)value);
+-    return (int)r;
++    #endif
++
++       return (int)r;
+ #else
+     int lower_tzc = aeron_number_of_trailing_zeroes((int32_t) (value & UINT64_C(0xFFFFFFFF)));
+     if (32 != lower_tzc)
+@@ -147,7 +203,11 @@ inline int aeron_number_of_leading_zeroes_u64(uint64_t value)
+     return __builtin_clzll(value);
+ #elif defined(_MSC_VER)
+     unsigned long r;
++    #if defined(AERON_CPU_X86)
++    aeron_bit_scan_reverse64_x86(&r, value);
++    #else
+     _BitScanReverse64(&r, (__int64)value);
++    #endif
+     return 63 - (int)r;
+ #else
+     int upper_lzc = aeron_number_of_leading_zeroes((int32_t) ((value >> 32u) & UINT64_C(0xFFFFFFFF)));
+diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h b/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
+index 99d98895b4d..a121d9e5fe3 100644
+--- a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
++++ b/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
+@@ -24,7 +24,7 @@
+     #include "concurrent/atomic/Atomic64_gcc_cpp11.h"
+ #elif defined(AERON_COMPILER_GCC) && defined(AERON_CPU_PPC64)
+     #include "concurrent/atomic/Atomic64_gcc_cpp11.h"
+-#elif defined(AERON_COMPILER_MSVC) && defined(AERON_CPU_X64)
++#elif defined(AERON_COMPILER_MSVC) && (defined(AERON_CPU_X64) || defined(AERON_CPU_X86))
+     #include "concurrent/atomic/Atomic64_msvc.h"
+ #elif defined(AERON_COMPILER_MSVC) && defined(AERON_CPU_ARM)
+     #include "concurrent/atomic/Atomic64_msvc.h"
+diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
+index 4873c6fcf20..c22692d9d86 100644
+--- a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
++++ b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
+@@ -91,17 +91,42 @@ inline void putInt64Ordered(volatile std::int64_t *address, std::int64_t value)
+ 
+ inline void putInt64Atomic(volatile std::int64_t *address, std::int64_t value)
+ {
+-    _InterlockedExchange64(address, value);
++    std::int64_t expected = *address;
++
++    while (_InterlockedCompareExchange64(address, value, expected) != expected)
++    {
++        expected = *address;
++    }
+ }
+ 
+ inline void putInt64Volatile(volatile std::int64_t *address, std::int64_t value)
+ {
+-    _InterlockedExchange64(address, value);
++    std::int64_t expected = *address;
++
++    while (_InterlockedCompareExchange64(address, value, expected) != expected)
++    {
++        expected = *address;
++    }
+ }
+ 
+ inline std::int64_t getAndAddInt64(volatile std::int64_t *address, std::int64_t value)
+ {
+-    return _InterlockedExchangeAdd64(address, value);
++    std::int64_t expected = *address;
++
++    for (;;)
++    {
++        std::int64_t desired = expected + value;
++
++        std::int64_t original =
++            _InterlockedCompareExchange64(address, desired, expected);
++
++        if (original == expected)
++        {
++            return original;
++        }
++
++        expected = original;
++    }
+ }
+ 
+ inline std::int32_t getAndAddInt32(volatile std::int32_t *address, std::int32_t value)
+@@ -116,7 +141,20 @@ inline std::int32_t xchg(volatile std::int32_t *address, std::int32_t value)
+ 
+ inline std::int64_t xchg(volatile std::int64_t *address, std::int64_t value)
+ {
+-    return _InterlockedExchange64(address, value);
++    std::int64_t expected = *address;
++
++    for (;;)
++    {
++        std::int64_t original =
++            _InterlockedCompareExchange64(address, value, expected);
++
++        if (original == expected)
++        {
++            return original;
++        }
++
++        expected = original;
++    }
+ }
+ 
+ inline std::int32_t cmpxchg(volatile std::int32_t *address, std::int32_t expected, std::int32_t desired)
+diff --git a/aeron-client/src/main/cpp_wrapper/util/Platform.h b/aeron-client/src/main/cpp_wrapper/util/Platform.h
+index ae240c43415..874c33f4060 100644
+--- a/aeron-client/src/main/cpp_wrapper/util/Platform.h
++++ b/aeron-client/src/main/cpp_wrapper/util/Platform.h
+@@ -26,6 +26,8 @@
+ 
+     #if defined(_M_X64)
+         #define AERON_CPU_X64 1
++       #elif defined(_M_IX86)
++        #define AERON_CPU_X86 1
+     #elif defined(_M_ARM64)
+         #define AERON_CPU_ARM 1
+     #else
