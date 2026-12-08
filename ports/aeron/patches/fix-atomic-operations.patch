@@ -150,7 +150,7 @@ index 4873c6fcf20..c22692d9d86 100644
 +
 +    for (;;)
 +    {
-+        std::int64_t desired = expected + value;
++        std::int64_t desired = static_cast<std::int64_t>(static_cast<std::uint64_t>(expected) + static_cast<std::uint64_t>(value));
 +
 +        std::int64_t original =
 +            _InterlockedCompareExchange64(address, desired, expected);
