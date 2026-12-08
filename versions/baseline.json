@@ -5750,7 +5750,7 @@
     },
     "libremidi": {
       "baseline": "5.4.3",
-      "port-version": 1
+      "port-version": 2
     },
     "libressl": {
       "baseline": "4.4.1",
