@@ -20,7 +20,7 @@ index ef2ed8684722..000000000000 100644
  do \
  { \
 +#if defined(AERON_CPU_X86)
-+    dst = (typeof(dst))_InterlockedCompareExchange64( \
++    dst = _InterlockedCompareExchange64( \
 +        (long long volatile *)&(src), (long long)0, (long long)0); \
 +#else
      dst = src; \
@@ -176,31 +176,8 @@ index 4873c6fcf20..c22692d9d86 100644
 +#endif
  }
  
- inline std::int64_t getAndAddInt64(volatile std::int64_t *address, std::int64_t value)
- {
--    return _InterlockedExchangeAdd64(address, value);
-+#if defined(AERON_CPU_X86)
-+    return _InterlockedExchangeAdd64(address, value);
-+#else
-+    return _InterlockedExchangeAdd64(address, value);
-+#endif
- }
- 
- inline std::int32_t getAndAddInt32(volatile std::int32_t *address, std::int32_t value)
-@@ -116,7 +124,11 @@ inline std::int32_t xchg(volatile std::int32_t *address, std::int32_t value)
- 
- inline std::int64_t xchg(volatile std::int64_t *address, std::int64_t value)
- {
--    return _InterlockedExchange64(address, value);
-+#if defined(AERON_CPU_X86)
-+    return _InterlockedExchange64(address, value);
-+#else
-+    return _InterlockedExchange64(address, value);
-+#endif
- }
- 
  diff --git a/aeron-client/src/main/cpp_wrapper/util/Platform.h b/aeron-client/src/main/cpp_wrapper/util/Platform.h
-index ae240c43415..874c33f4060 100644
+index ae240c43415..874c33f4060 10064
 --- a/aeron-client/src/main/cpp_wrapper/util/Platform.h
 +++ b/aeron-client/src/main/cpp_wrapper/util/Platform.h
 @@ -26,6 +26,8 @@
