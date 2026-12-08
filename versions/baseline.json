@@ -8077,7 +8077,7 @@
       "port-version": 0
     },
     "plf-list": {
-      "baseline": "7.6.36",
+      "baseline": "7.6.54",
       "port-version": 0
     },
     "plf-nanotimer": {
