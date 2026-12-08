@@ -1,6 +1,6 @@
 {
   "name": "rioki-glow",
-  "version-semver": "0.3.1",
+  "version-semver": "0.3.2",
   "description": "OpenGL Object Wrapper",
   "homepage": "https://github.com/rioki/glow",
   "license": "MIT",
