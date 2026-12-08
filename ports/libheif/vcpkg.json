@@ -17,7 +17,6 @@
     }
   ],
   "default-features": [
-    "enable-plugin-loading",
     "hevc",
     "libde265"
   ],
