@@ -1,5 +1,5 @@
 diff --git a/aeron-client/src/main/c/concurrent/aeron_atomic.h b/aeron-client/src/main/c/concurrent/aeron_atomic.h
-index cbbf4540499..c05b5971f38 100644
+index cbbf4540499..c05b5971f38 100646
 --- a/aeron-client/src/main/c/concurrent/aeron_atomic.h
 +++ b/aeron-client/src/main/c/concurrent/aeron_atomic.h
 @@ -58,7 +58,7 @@ while (false)
@@ -11,8 +11,8 @@ index cbbf4540499..c05b5971f38 100644
      #error Unsupported CPU type!
  #endif
  
-diff --git a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
-index ef2ed8684722..000000000000 100644
+ diff --git a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
+index ef2ed8684722..000000000000 100646
 --- a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
 +++ b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
 @@ -46,3 +46,39 @@
@@ -55,8 +55,20 @@ index ef2ed8684722..000000000000 100644
 +
  #if defined(AERON_CPU_ARM)
  
-diff --git a/aeron-client/src/main/c/util/aeron_bitutil.h b/aeron-client/src/main/c/util/aeron_bitutil.h
-index 5e86b402425..edb16f6391e 100644
+ diff --git a/aeron-client/src/main/c/util/aeron_platform.h b/aeron-client/src/main/c/util/aeron_platform.h
+index ec9ee486433..42ac632bc24 100646
+--- a/aeron-client/src/main/c/util/aeron_platform.h
++++ b/aeron-client/src/main/c/util/aeron_platform.h
+@@ -26,5 +26,7 @@
+     #if defined(_M_X64)
+         #define AERON_CPU_X64 1
++    #elif defined(_M_IX86)
++        #define AERON_CPU_X86 1
+     #elif defined(_M_ARM64)
+         #define AERON_CPU_ARM 1
+     #else
+ diff --git a/aeron-client/src/main/c/util/aeron_bitutil.h b/aeron-client/src/main/c/util/aeron_bitutil.h
+index 5e86b402425..edb16f6391e 100646
 --- a/aeron-client/src/main/c/util/aeron_bitutil.h
 +++ b/aeron-client/src/main/c/util/aeron_bitutil.h
 @@ -26,8 +26,58 @@
@@ -147,7 +159,7 @@ index 5e86b402425..edb16f6391e 100644
  #else
      int upper_lzc = aeron_number_of_leading_zeroes((int32_t) ((value >> 32u) & UINT64_C(0xFFFFFFFF)));
 diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h b/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
-index 99d98895b4d..a121d9e5fe3 100644
+index 99d98895b4d..a121d9e5fe3 100646
 --- a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
 +++ b/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
 @@ -24,7 +24,7 @@
@@ -160,10 +172,10 @@ index 99d98895b4d..a121d9e5fe3 100644
  #elif defined(AERON_COMPILER_MSVC) && defined(AERON_CPU_ARM)
      #include "concurrent/atomic/Atomic64_msvc.h"
 diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
-index 4873c6fcf20..c22692d9d86 100644
+index 4873c6fcf20..c22692d9d86 100646
 --- a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
 +++ b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
-@@ -78,17 +78,25 @@ inline void putInt32Volatile(volatile std::int32_t *address, std::int32_t value)
+@@ -78,13 +78,21 @@ inline void putInt32Volatile(volatile std::int32_t *address, std::int32_t value)
  
  inline std::int64_t getInt64Volatile(volatile std::int64_t *source)
  {
@@ -189,11 +201,10 @@ index 4873c6fcf20..c22692d9d86 100644
  }
 
 diff --git a/aeron-client/src/main/cpp_wrapper/util/Platform.h b/aeron-client/src/main/cpp_wrapper/util/Platform.h
-index ae240c43415..874c33f4060 100644
+index ae240c43415..874c33f4060 100646
 --- a/aeron-client/src/main/cpp_wrapper/util/Platform.h
 +++ b/aeron-client/src/main/cpp_wrapper/util/Platform.h
-@@ -26,6 +26,8 @@
- 
+@@ -26,5 +26,7 @@
      #if defined(_M_X64)
          #define AERON_CPU_X64 1
 +    #elif defined(_M_IX86)
