@@ -92,6 +92,8 @@ For `approve-with-notes` or `request-changes`, have a `general-purpose` subagent
 - Be technical and impersonal; use GitHub-flavored markdown and disclose AI assistance.
 - Focus only on issues, without repeating passing points or the verdict.
 - Separate all blocking and non-blocking issues; omit empty categories. Concisely describe each problem and required outcome, linking guidance where possible. Prescribe an implementation only when uniquely required.
+- Put each issue, with its required outcome, in its own fenced code block of quoted Markdown so a maintainer can paste any single block into a GitHub comment. Tag the fence `markdown` and make it longer than any fence inside it (normally four backticks). Start every line inside with `> `, using a bare `>` on blank lines so the quote stays continuous. Keep category headings outside the blocks.
+- Immediately before each issue's block, outside it, link to where the maintainer should post it, labeled with the target path and line. Prefer the line most relevant to the issue, such as where the problem occurs or where the required change belongs, in any file the PR changes, including unchanged lines outside the displayed diff hunks. Link it in the PR's Files changed view as `https://github.com/microsoft/vcpkg/pull/{{PR_NUMBER}}/files#diff-<hash>R<line>`, where `<hash>` is the lowercase hex SHA-256 of the repository-relative file path and `<line>` is the line number at the reviewed head (`L<line>` for a removed line). Files the PR does not change have no such anchor; if no line of a changed file fits, omit the `R<line>` suffix to target a changed file, or link to `https://github.com/microsoft/vcpkg/pull/{{PR_NUMBER}}` for a general comment.
 - Describe problems, not checklist numbers; contributors do not care to reference this checklist.
 - Optional trivial-fix examples may follow the complete feedback; distinguish them from required outcomes and do not imply that their implementation is mandatory.
 - Do not refer to locally created files. Use GitHub permalinks when possible in citations (SHA, not tag/branch), with the link name as the relative path into the project.
@@ -100,7 +102,7 @@ For `approve-with-notes` or `request-changes`, have a `general-purpose` subagent
 
 Use web and repository tooling as needed. In the report, prefer concrete evidence and cite relevant files, checklist items, commands, and build or integration results.
 
-Follow the [review execution check](review-environment.md#review-execution), using the coordinator's decision when provided. Building ports and compiling and executing consumer examples are required to validate catalog readiness. Protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
+Follow the [review execution rules](review-environment.md#review-execution), respecting any opt-out passed by the coordinator. Building ports and compiling and executing consumer examples are required to validate catalog readiness. Protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
 
 For Linux or Android validation the host cannot perform, follow [the review environment probe](review-environment.md#linux-and-android-probe).
 
