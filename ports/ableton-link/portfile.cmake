@@ -46,7 +46,7 @@ vcpkg_cmake_configure(
         -DLINK_BUILD_TESTS=${NEED_CATCH2}
         ${FEATURE_OPTIONS}
     MAYBE_UNUSED_VARIABLES
-        LINK_BUILD_TOOLS_WITH_AUDIO
+        LINK_BUILD_TOOLS_WITH_AUDIO # Used only by the tools with audio IO backend.
 )
 
 # Helper function to build and install helper executables
@@ -54,9 +54,11 @@ function(install_test_executable FEATURE_NAME TARGET_NAME)
     if(${FEATURE_NAME} IN_LIST FEATURES)
         vcpkg_cmake_build(TARGET ${TARGET_NAME})
         file(INSTALL "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/bin/${TARGET_NAME}${VCPKG_TARGET_EXECUTABLE_SUFFIX}"
+             TYPE PROGRAM
              DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}")
         if(NOT VCPKG_BUILD_TYPE)
             file(INSTALL "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-dbg/bin/${TARGET_NAME}${VCPKG_TARGET_EXECUTABLE_SUFFIX}"
+                 TYPE PROGRAM
                  DESTINATION "${CURRENT_PACKAGES_DIR}/debug/tools/${PORT}")
         endif()
     endif()
@@ -79,3 +81,4 @@ file(INSTALL "${SOURCE_PATH}/AbletonLinkConfig.cmake" DESTINATION "${CURRENT_PAC
 file(INSTALL "${SOURCE_PATH}/cmake_include/" DESTINATION "${CURRENT_PACKAGES_DIR}/share/abletonlink/cmake_include/")
 file(INSTALL "${SOURCE_PATH}/include/" DESTINATION "${CURRENT_PACKAGES_DIR}/include" PATTERN "CMakeLists.txt" EXCLUDE)
 file(INSTALL "${SOURCE_PATH}/LICENSE.md" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
