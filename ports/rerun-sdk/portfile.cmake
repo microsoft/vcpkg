@@ -3,7 +3,7 @@ vcpkg_download_distfile(
     ARCHIVE
     URLS "https://github.com/rerun-io/rerun/releases/download/${VERSION}/rerun_cpp_sdk.zip"
     FILENAME "rerun_cpp_sdk_${VERSION}.zip"
-    SHA512 d09874a89c9de67ef2ad324c109b0f0c25a8ed189655a3974b49dad9a82dd374b9f299b2da78537472b42477d30f965b9d903d4c751456e3abfa7a8f39bf71a4
+    SHA512 5b00d4605faa65a6d254ecc0c9a9b6d7b825ce6702118879e350e4a238d029ae98aa6e5a456dd1d837c0b0e1b69c6c3531cb86db9eb4eb6a65b2c9d752476378
 )
 
 # Workaround: The distributed SDK contains a prebuilt rerun_c that is built in Release mode.  On Windows, this means
@@ -51,20 +51,13 @@ vcpkg_replace_string(
 # third-party libraries since they provide no functional benefit.
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/include/rerun/third_party")
 
-# rerun_c is prebuilt and statically links a large Rust dependency tree, so those licenses have to be acknowledged.
-# Provide instructions for how to obtain these licenses per the vcpkg maintainer guide.
-string(CONCAT RERUN_LICENSE_COMMENT
-    "The prebuilt rerun_c static library contains statically linked Rust dependencies.  Their licenses and "
-    "corresponding copyright notices can be obtained by checking out the matching Rerun release at "
-    "https://github.com/rerun-io/rerun/tree/${VERSION} and running `cargo-about` against "
-    "`crates/top/rerun_c/Cargo.toml`."
-)
-
+# rerun_c is prebuilt and statically links a large Rust dependency tree, whose licenses upstream ships in
+# THIRD_PARTY_NOTICES.md.
 vcpkg_install_copyright(
-    COMMENT "${RERUN_LICENSE_COMMENT}"
     FILE_LIST
         "${SOURCE_PATH}/LICENSE-MIT"
         "${SOURCE_PATH}/LICENSE-APACHE"
+        "${SOURCE_PATH}/THIRD_PARTY_NOTICES.md"
 )
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
