@@ -1,3 +1,8 @@
+# These 32-bit architectures have no built-in manifest platform identifier.
+if("vulkan" IN_LIST FEATURES AND VCPKG_TARGET_ARCHITECTURE MATCHES "^(armv7k|arm64_32|riscv32|loongarch32)$")
+    message(FATAL_ERROR "ggml[vulkan] requires a 64-bit target.")
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ggml-org/ggml
@@ -9,7 +14,6 @@ vcpkg_from_github(
         pkgconfig.diff
         relax-link-options.diff
         vulkan-shaders-gen.diff
-        vulkan-shader-length.diff
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
