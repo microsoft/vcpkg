@@ -55,10 +55,11 @@ index ef2ed8684722..000000000000 100644
  #define AERON_GET_ACQUIRE(dst, src) \
  do \
  { \
-@@ -42,6 +78,7 @@ do \
+@@ -42,6 +78,8 @@ do \
  } \
- while (false) \
-+#endif
+- while (false) \
++ while (false)
+ #endif
  
  #if defined(AERON_CPU_ARM)
  #define AERON_GET_AND_ADD_INT64(original, current, value) \
@@ -151,7 +152,7 @@ index ef2ed8684722..000000000000 100644
      int upper_lzc = aeron_number_of_leading_zeroes((int32_t) ((value >> 32u) & UINT64_C(0xFFFFFFFF)));
 
 diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h b/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
-index 99d98895b4d..a121d9e5fe3 100644
+index 99d98895b4d..a121d9e5fe3 10064
 --- a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
 +++ b/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
 @@ -24,7 +24,7 @@
@@ -165,7 +166,7 @@ index 99d98895b4d..a121d9e5fe3 100644
      #include "concurrent/atomic/Atomic64_msvc.h"
 
 diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
-index 4873c6fcf20..c22692d9d86 100644
+index 4873c6fcf20..c22692d9d86 10064
 --- a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
 +++ b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
 @@ -78,17 +78,25 @@ inline void putInt32Volatile(volatile std::int32_t *address, std::int32_t value)
@@ -194,7 +195,7 @@ index 4873c6fcf20..c22692d9d86 100644
  }
  
  diff --git a/aeron-client/src/main/cpp_wrapper/util/Platform.h b/aeron-client/src/main/cpp_wrapper/util/Platform.h
-index ae240c43415..874c33f4060 100644
+index ae240c43415..874c33f4060 10064
 --- a/aeron-client/src/main/cpp_wrapper/util/Platform.h
 +++ b/aeron-client/src/main/cpp_wrapper/util/Platform.h
 @@ -26,6 +26,8 @@
