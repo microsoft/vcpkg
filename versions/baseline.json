@@ -9564,6 +9564,10 @@
       "baseline": "1.7.3",
       "port-version": 0
     },
+    "signalsmith-linear": {
+      "baseline": "0.6.6",
+      "port-version": 0
+    },
     "signalsmith-stretch": {
       "baseline": "1.1.0",
       "port-version": 0
