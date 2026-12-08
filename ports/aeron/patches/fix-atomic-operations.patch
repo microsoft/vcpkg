@@ -15,37 +15,54 @@ diff --git a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h b/aeron-cl
 index ef2ed8684722..000000000000 100644
 --- a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
 +++ b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
-@@ -32,12 +32,24 @@
+@@ -29,6 +29,42 @@
+ #define AERON_MEMORY_BARRIER() _ReadWriteBarrier()
+ #endif
+ 
++#if defined(AERON_CPU_X86)
++#define AERON_GET_ACQUIRE(dst, src) \
++do \
++{ \
++    if (sizeof(src) == sizeof(int64_t)) \
++    { \
++        dst = _InterlockedCompareExchange64( \
++            (long long volatile *)&(src), (long long)0, (long long)0); \
++    } \
++    else \
++    { \
++        dst = src; \
++        AERON_MEMORY_BARRIER(); \
++    } \
++} \
++while (false)
++
++#define AERON_SET_RELEASE(dst, src) \
++do \
++{ \
++    if (sizeof(dst) == sizeof(int64_t)) \
++    { \
++        _InterlockedExchange64((long long volatile *)&(dst), (long long)(src)); \
++    } \
++    else \
++    { \
++        AERON_MEMORY_BARRIER(); \
++        dst = src; \
++    } \
++} \
++while (false)
++
++#else
  #define AERON_GET_ACQUIRE(dst, src) \
  do \
  { \
-+#if defined(AERON_CPU_X86)
-+    dst = _InterlockedCompareExchange64( \
-+        (long long volatile *)&(src), (long long)0, (long long)0); \
-+#else
-     dst = src; \
-     AERON_MEMORY_BARRIER(); \
-+#endif
+@@ -42,6 +78,7 @@ do \
  } \
  while (false) \
++#endif
  
- #define AERON_SET_RELEASE(dst, src) \
- do \
- { \
-+#if defined(AERON_CPU_X86)
-+    _InterlockedExchange64((long long volatile *)&(dst), (long long)(src)); \
-+#else
-     AERON_MEMORY_BARRIER(); \
-     dst = src; \
-+#endif
- } \
- while (false) \
-
-diff --git a/aeron-client/src/main/c/util/aeron_bitutil.h b/aeron-client/src/main/c/util/aeron_bitutil.h
-index 5e86b402425..edb16f6391e 100644
---- a/aeron-client/src/main/c/util/aeron_bitutil.h
-+++ b/aeron-client/src/main/c/util/aeron_bitutil.h
-@@ -26,8 +26,58 @@
+ #if defined(AERON_CPU_ARM)
+ #define AERON_GET_AND_ADD_INT64(original, current, value) \
+@@ -58,8 +95,58 @@
  #include <intrin.h>
  #pragma intrinsic(_BitScanForward)
  #pragma intrinsic(_BitScanReverse)
@@ -104,7 +121,7 @@ index 5e86b402425..edb16f6391e 100644
  #endif
  
  #define AERON_CACHE_LINE_LENGTH (64u)
-@@ -91,8 +141,14 @@ inline int aeron_number_of_trailing_zeroes_u64(uint64_t value)
+@@ -91,8 +178,14 @@ inline int aeron_number_of_trailing_zeroes_u64(uint64_t value)
      return __builtin_ctzll(value);
  #elif defined(_MSC_VER)
      unsigned long r;
@@ -120,7 +137,7 @@ index 5e86b402425..edb16f6391e 100644
  #else
      int lower_tzc = aeron_number_of_trailing_zeroes((int32_t) (value & UINT64_C(0xFFFFFFFF)));
      if (32 != lower_tzc)
-@@ -147,7 +203,11 @@ inline int aeron_number_of_leading_zeroes_u64(uint64_t value)
+@@ -147,7 +240,11 @@ inline int aeron_number_of_leading_zeroes_u64(uint64_t value)
      return __builtin_clzll(value);
  #elif defined(_MSC_VER)
      unsigned long r;
@@ -177,7 +194,7 @@ index 4873c6fcf20..c22692d9d86 100644
  }
  
  diff --git a/aeron-client/src/main/cpp_wrapper/util/Platform.h b/aeron-client/src/main/cpp_wrapper/util/Platform.h
-index ae240c43415..874c33f4060 10064
+index ae240c43415..874c33f4060 100644
 --- a/aeron-client/src/main/cpp_wrapper/util/Platform.h
 +++ b/aeron-client/src/main/cpp_wrapper/util/Platform.h
 @@ -26,6 +26,8 @@
