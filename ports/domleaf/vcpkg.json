@@ -3,6 +3,6 @@
   "version-semver": "0.4.5",
   "description": "Domleaf Windows desktop C++ SDK (Release, dynamic MSVC CRT)",
   "homepage": "https://github.com/Rckov/Domleaf",
-  "license": "MIT",
+  "license": null,
   "supports": "windows & x64 & !uwp & !mingw & !static & !staticcrt & !xbox"
 }
