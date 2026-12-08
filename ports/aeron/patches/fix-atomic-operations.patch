@@ -55,7 +55,7 @@ index ef2ed8684722..000000000000 100644
  #define AERON_GET_ACQUIRE(dst, src) \
  do \
  { \
-@@ -42,6 +78,7 @@ do \
+@@ -42,6 +78,6 @@ do \
  } \
 - while (false) \
 + while (false)
