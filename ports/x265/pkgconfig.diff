@@ -1,19 +1,21 @@
 diff --git a/source/CMakeLists.txt b/source/CMakeLists.txt
-index eaa5c6f..8a9ec44 100644
+index c9c484b..9fba35d 100644
 --- a/source/CMakeLists.txt
 +++ b/source/CMakeLists.txt
-@@ -811,6 +811,9 @@ else()
- endif()
- if(NOT MSVC)
+@@ -1123,6 +1123,11 @@ if(ENABLE_MULTILIB)
+ elseif(NOT MSVC)
      set_target_properties(x265-static PROPERTIES OUTPUT_NAME x265)
-+    set(X265_LIB x265)
-+else()
-+    set(X265_LIB x265-static)
  endif()
- if(EXTRA_LIB)
-     target_link_libraries(x265-static ${EXTRA_LIB})
-@@ -906,8 +909,10 @@ if(ENABLE_SHARED)
-     endif(SVTHEVC_FOUND)
++if(MSVC)
++    set(X265_LIB x265-static)
++else()
++    set(X265_LIB x265)
++endif()
+ # In the normal multilib configuration the merged archive already has the
+ # EXTRA_LIB members. Do not also propagate the original archives to every
+ # consumer: linking both copies is redundant and can break MSVC debug links.
+@@ -1396,8 +1401,10 @@ if(ENABLE_SHARED)
+     endif()
      if(MSVC)
          set_target_properties(x265-shared PROPERTIES OUTPUT_NAME libx265)
 +        set(X265_LIB libx265)
@@ -23,7 +25,7 @@ index eaa5c6f..8a9ec44 100644
      endif()
      if(UNIX)
          set_target_properties(x265-shared PROPERTIES VERSION ${X265_BUILD})
-@@ -944,7 +949,11 @@ endif()
+@@ -1434,7 +1441,11 @@ endif()
  
  if(X265_LATEST_TAG OR NOT GIT_FOUND)
      # convert lists of link libraries into -lstdc++ -lm etc..
@@ -32,7 +34,7 @@ index eaa5c6f..8a9ec44 100644
 +        if(LIB IN_LIST CMAKE_C_IMPLICIT_LINK_LIBRARIES)
 +            continue()
 +        endif()
-         if(IS_ABSOLUTE ${LIB} AND EXISTS ${LIB})
+         if(LIB MATCHES "^-" OR (IS_ABSOLUTE "${LIB}" AND EXISTS "${LIB}"))
              list(APPEND PLIBLIST "${LIB}")
          else()
 diff --git a/source/x265.pc.in b/source/x265.pc.in
