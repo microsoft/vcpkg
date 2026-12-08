@@ -6,6 +6,8 @@ vcpkg_from_github(
 	REF "${VERSION}"
 	SHA512 c2c0f903a90f596f38279ebd07823237326b13da4db32be37852df4da4e01142769f1bc821de28ea2c4465527877370c3ae62362eca248482f2c67db62857004
 	HEAD_REF main
+	PATCHES
+		fix-standalone-approx-header.patch # https://github.com/Signalsmith-Audio/linear/pull/7
 )
 
 # Install the real headers instead of the include/ forwarders, preserving platform includes.
