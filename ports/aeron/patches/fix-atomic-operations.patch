@@ -11,6 +11,36 @@ index cbbf4540499..c05b5971f38 100644
      #error Unsupported CPU type!
  #endif
  
+diff --git a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
+index ef2ed8684722..000000000000 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
++++ b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
+@@ -32,12 +32,24 @@
+ #define AERON_GET_ACQUIRE(dst, src) \
+ do \
+ { \
++#if defined(AERON_CPU_X86)
++    dst = (typeof(dst))_InterlockedCompareExchange64( \
++        (long long volatile *)&(src), (long long)0, (long long)0); \
++#else
+     dst = src; \
+     AERON_MEMORY_BARRIER(); \
++#endif
+ } \
+ while (false) \
+ 
+ #define AERON_SET_RELEASE(dst, src) \
+ do \
+ { \
++#if defined(AERON_CPU_X86)
++    _InterlockedExchange64((long long volatile *)&(dst), (long long)(src)); \
++#else
+     AERON_MEMORY_BARRIER(); \
+     dst = src; \
++#endif
+ } \
+ while (false) \
+
 diff --git a/aeron-client/src/main/c/util/aeron_bitutil.h b/aeron-client/src/main/c/util/aeron_bitutil.h
 index 5e86b402425..edb16f6391e 100644
 --- a/aeron-client/src/main/c/util/aeron_bitutil.h
@@ -86,7 +116,7 @@ index 5e86b402425..edb16f6391e 100644
 -    return (int)r;
 +    #endif
 +
-+       return (int)r;
++    return (int)r;
  #else
      int lower_tzc = aeron_number_of_trailing_zeroes((int32_t) (value & UINT64_C(0xFFFFFFFF)));
      if (32 != lower_tzc)
@@ -102,6 +132,7 @@ index 5e86b402425..edb16f6391e 100644
      return 63 - (int)r;
  #else
      int upper_lzc = aeron_number_of_leading_zeroes((int32_t) ((value >> 32u) & UINT64_C(0xFFFFFFFF)));
+
 diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h b/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
 index 99d98895b4d..a121d9e5fe3 100644
 --- a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
@@ -115,79 +146,60 @@ index 99d98895b4d..a121d9e5fe3 100644
      #include "concurrent/atomic/Atomic64_msvc.h"
  #elif defined(AERON_COMPILER_MSVC) && defined(AERON_CPU_ARM)
      #include "concurrent/atomic/Atomic64_msvc.h"
+
 diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
 index 4873c6fcf20..c22692d9d86 100644
 --- a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
 +++ b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
-@@ -91,17 +91,42 @@ inline void putInt64Ordered(volatile std::int64_t *address, std::int64_t value)
+@@ -78,17 +78,25 @@ inline void putInt32Volatile(volatile std::int32_t *address, std::int32_t value)
  
- inline void putInt64Atomic(volatile std::int64_t *address, std::int64_t value)
+ inline std::int64_t getInt64Volatile(volatile std::int64_t *source)
  {
--    _InterlockedExchange64(address, value);
-+    std::int64_t expected = *address;
-+
-+    while (_InterlockedCompareExchange64(address, value, expected) != expected)
-+    {
-+        expected = *address;
-+    }
++#if defined(AERON_CPU_X86)
++    return _InterlockedCompareExchange64(
++        reinterpret_cast<volatile long long *>(source), 0, 0);
++#else
+     std::int64_t sequence = *reinterpret_cast<volatile std::int64_t *>(source);
+     acquire();
+ 
+     return sequence;
++#endif
  }
  
- inline void putInt64Volatile(volatile std::int64_t *address, std::int64_t value)
+ inline void putInt64Ordered(volatile std::int64_t *address, std::int64_t value)
  {
--    _InterlockedExchange64(address, value);
-+    std::int64_t expected = *address;
-+
-+    while (_InterlockedCompareExchange64(address, value, expected) != expected)
-+    {
-+        expected = *address;
-+    }
++#if defined(AERON_CPU_X86)
++    _InterlockedExchange64(reinterpret_cast<volatile long long *>(address), value);
++#else
+     release();
+     *reinterpret_cast<volatile std::int64_t *>(address) = value;
++#endif
  }
  
  inline std::int64_t getAndAddInt64(volatile std::int64_t *address, std::int64_t value)
  {
 -    return _InterlockedExchangeAdd64(address, value);
-+    std::int64_t expected = *address;
-+
-+    for (;;)
-+    {
-+        std::int64_t desired = static_cast<std::int64_t>(static_cast<std::uint64_t>(expected) + static_cast<std::uint64_t>(value));
-+
-+        std::int64_t original =
-+            _InterlockedCompareExchange64(address, desired, expected);
-+
-+        if (original == expected)
-+        {
-+            return original;
-+        }
-+
-+        expected = original;
-+    }
++#if defined(AERON_CPU_X86)
++    return _InterlockedExchangeAdd64(address, value);
++#else
++    return _InterlockedExchangeAdd64(address, value);
++#endif
  }
  
  inline std::int32_t getAndAddInt32(volatile std::int32_t *address, std::int32_t value)
-@@ -116,7 +141,20 @@ inline std::int32_t xchg(volatile std::int32_t *address, std::int32_t value)
+@@ -116,7 +124,11 @@ inline std::int32_t xchg(volatile std::int32_t *address, std::int32_t value)
  
  inline std::int64_t xchg(volatile std::int64_t *address, std::int64_t value)
  {
 -    return _InterlockedExchange64(address, value);
-+    std::int64_t expected = *address;
-+
-+    for (;;)
-+    {
-+        std::int64_t original =
-+            _InterlockedCompareExchange64(address, value, expected);
-+
-+        if (original == expected)
-+        {
-+            return original;
-+        }
-+
-+        expected = original;
-+    }
++#if defined(AERON_CPU_X86)
++    return _InterlockedExchange64(address, value);
++#else
++    return _InterlockedExchange64(address, value);
++#endif
  }
  
- inline std::int32_t cmpxchg(volatile std::int32_t *address, std::int32_t expected, std::int32_t desired)
-diff --git a/aeron-client/src/main/cpp_wrapper/util/Platform.h b/aeron-client/src/main/cpp_wrapper/util/Platform.h
+ diff --git a/aeron-client/src/main/cpp_wrapper/util/Platform.h b/aeron-client/src/main/cpp_wrapper/util/Platform.h
 index ae240c43415..874c33f4060 100644
 --- a/aeron-client/src/main/cpp_wrapper/util/Platform.h
 +++ b/aeron-client/src/main/cpp_wrapper/util/Platform.h
