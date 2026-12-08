@@ -1,5 +1,5 @@
 diff --git a/Makefile.am b/Makefile.am
-index 952c827..9dd34f3 100644
+index 952c827..5a5e5e5 100644
 --- a/Makefile.am
 +++ b/Makefile.am
 @@ -7,7 +7,7 @@ if WITH_WIN32
@@ -313,18 +313,6 @@ index 6ca015c..27378a2 100644
  	if (0 == fseeko (stdio->file, loffset, stdio_whence))
  		return TRUE;
  #else
-diff --git a/gsf/gsf-zip-impl.h b/gsf/gsf-zip-impl.h
-index 2007857..79c586c 100644
---- a/gsf/gsf-zip-impl.h
-+++ b/gsf/gsf-zip-impl.h
-@@ -25,6 +25,7 @@
- #define GSF_ZIP_IMPL_H
- 
- #include <gsf/gsf-outfile-zip.h> /* for GsfZipCompressionMethod */
-+#include <zlib.h>
- 
- G_BEGIN_DECLS
- 
 diff --git a/libgsf-1.pc.in b/libgsf-1.pc.in
 index dcc6595..a10c97c 100644
 --- a/libgsf-1.pc.in
