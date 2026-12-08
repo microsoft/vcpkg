@@ -9969,7 +9969,7 @@
       "port-version": 0
     },
     "sqlite3": {
-      "baseline": "3.54.1",
+      "baseline": "3.55.0",
       "port-version": 0
     },
     "sqlitecpp": {
