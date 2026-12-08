@@ -25,4 +25,9 @@ vcpkg_copy_pdbs()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE"
+        "${SOURCE_PATH}/NOTICE"
+    COMMENT "The compiled Unicode data tables are licensed under Unicode-3.0. The upstream release does not include the full notice; see https://www.unicode.org/license.txt."
+)
