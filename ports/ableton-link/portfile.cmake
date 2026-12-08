@@ -46,7 +46,7 @@ vcpkg_cmake_configure(
         -DLINK_BUILD_TESTS=${NEED_CATCH2}
         ${FEATURE_OPTIONS}
     MAYBE_UNUSED_VARIABLES
-        LINK_BUILD_TOOLS_WITH_AUDIO # Used only by the PortAudio backend.
+        LINK_BUILD_TOOLS_WITH_AUDIO # Used only by the tools with audio IO backend.
 )
 
 # Helper function to build and install helper executables
