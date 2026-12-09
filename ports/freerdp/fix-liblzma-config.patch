@@ -1,0 +1,27 @@
+diff --git a/client/FreeRDP-ClientConfig.cmake.in b/client/FreeRDP-ClientConfig.cmake.in
+index f5018048c..affe57f32 100644
+--- a/client/FreeRDP-ClientConfig.cmake.in
++++ b/client/FreeRDP-ClientConfig.cmake.in
+@@ -1,6 +1,9 @@
+ include(CMakeFindDependencyMacro)
+ find_dependency(WinPR @FREERDP_VERSION@)
+ find_dependency(FreeRDP @FREERDP_VERSION@)
++if(NOT "@BUILD_SHARED_LIBS@" AND "@WITH_FFMPEG@")
++    find_dependency(liblzma CONFIG)
++endif()
+ @FREERDP_CLIENT_CMAKE_FIND_DEPENDENCIES@
+ if("@WITH_SMARTCARD_EMULATE@")
+ 	find_dependency(ZLIB)
+diff --git a/libfreerdp/FreeRDPConfig.cmake.in b/libfreerdp/FreeRDPConfig.cmake.in
+index 17b7e8efb..c391207a9 100644
+--- a/libfreerdp/FreeRDPConfig.cmake.in
++++ b/libfreerdp/FreeRDPConfig.cmake.in
+@@ -1,5 +1,8 @@
+ include(CMakeFindDependencyMacro)
+ find_dependency(WinPR @FREERDP_VERSION@)
++if(NOT "@BUILD_SHARED_LIBS@" AND "@WITH_FFMPEG@")
++    find_dependency(liblzma CONFIG)
++endif()
+ @FREERDP_CMAKE_FIND_DEPENDENCIES@
+ 
+ @PACKAGE_INIT@
