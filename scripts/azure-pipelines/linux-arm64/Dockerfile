@@ -90,7 +90,8 @@ apt-get install --no-install-recommends -y \
     python3-venv \
     gnupg \
     tar \
-    python3-pip
+    python3-pip \
+    libfl-dev
 
 case "$DEBIAN_ARCHITECTURE" in
     amd64)

@@ -11,7 +11,7 @@ NONINTERACTIVE=1 /bin/bash "$HOME/Downloads/install-homebrew.sh"
 rm "$HOME/Downloads/install-homebrew.sh"
 (echo; echo 'eval "$(/opt/homebrew/bin/brew shellenv)"') >> "$HOME/.zprofile"
 eval "$(/opt/homebrew/bin/brew shellenv)"
-brew install autoconf-archive autoconf automake azcopy azure-cli bison cmake gettext gfortran gnu-sed gperf libtool meson nasm ninja pkg-config powershell
+brew install autoconf-archive autoconf automake azcopy azure-cli bison cmake gettext gfortran gnu-sed gperf libtool meson nasm ninja pkg-config powershell flex
 mkdir "$HOME/Data"
 # NOTE: update this URI when publishing a VM update
 curl -fsSL -o "$HOME/Downloads/azure-agent.tar.gz" https://download.agent.dev.azure.com/agent/5.280.0/vsts-agent-osx-arm64-5.280.0.tar.gz

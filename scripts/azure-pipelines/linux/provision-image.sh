@@ -90,7 +90,7 @@ APT_PACKAGES="$APT_PACKAGES \
 ## vcpkg_find_acquire_program
 APT_PACKAGES="$APT_PACKAGES \
   bison libbison-dev \
-  flex \
+  flex libfl-dev \
   gperf \
   nasm \
   ninja-build \
