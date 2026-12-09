@@ -7,8 +7,7 @@ vcpkg_from_github(
     PATCHES
         dependencies.patch
         android-cpu-features.patch
-        ffmpeg.patch
-        fix-liblzma-config.patch
+        ffmpeg.diff
         fix-aom-target.patch
         fix-cjson-config.patch
         fix-windows-pkgconfig.patch

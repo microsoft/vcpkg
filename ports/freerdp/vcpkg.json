@@ -47,8 +47,7 @@
             "swresample",
             "swscale"
           ]
-        },
-        "liblzma"
+        }
       ]
     },
     "server": {

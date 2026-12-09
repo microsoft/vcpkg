@@ -1,0 +1,23 @@
+diff --git a/cmake/FindFFmpeg.cmake b/cmake/FindFFmpeg.cmake
+index 02f0e9a09..4da86855c 100644
+--- a/cmake/FindFFmpeg.cmake
++++ b/cmake/FindFFmpeg.cmake
+@@ -86,7 +86,11 @@ endmacro()
+ # include directories.
+ #
+ macro(find_component _component _pkgconfig _library _header)
+-  if(NOT WIN32)
++  find_package(PkgConfig)
++  pkg_check_modules(PC_${_component} QUIET ${_pkgconfig})
++  set(${_component}_INCLUDE_DIRS "${PC_${_component}_INCLUDE_DIRS}" CACHE STRING "")
++  set(${_component}_LIBRARIES "${PC_${_component}_LINK_LIBRARIES}" CACHE STRING "")
++  if(0)
+     # use pkg-config to get the directories and then use these values
+     # in the FIND_PATH() and FIND_LIBRARY() calls
+     find_package(PkgConfig)
+@@ -207,3 +211,5 @@ list(INSERT _FFmpeg_REQUIRED_VARS 0 _FFmpeg_FOUND_LIBRARIES)
+ 
+ # Give a nice error message if some of the required vars are missing.
+ find_package_handle_standard_args(FFmpeg REQUIRED_VARS ${_FFmpeg_REQUIRED_VARS} HANDLE_COMPONENTS)
++
++set(z_vcpkg_using_vcpkg_find_ffmpeg ON)
