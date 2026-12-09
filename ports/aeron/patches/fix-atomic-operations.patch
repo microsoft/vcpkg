@@ -12,7 +12,7 @@ index cbbf454..c05b597 100644
  #endif
  
 diff --git a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
-index ef2ed86..ef3179a 100644
+index ef2ed86..9dd8e99 100644
 --- a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
 +++ b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
 @@ -19,6 +19,7 @@
@@ -23,12 +23,24 @@ index ef2ed86..ef3179a 100644
  #include <winsock2.h>
  #include <windows.h>
  #include <intrin.h>
-@@ -45,6 +46,53 @@ do \
+@@ -45,6 +46,56 @@ do \
  } \
  while (false) \
  
 +#if defined(AERON_CPU_X86)
-+/* Plain 64-bit loads and stores are not atomic on 32-bit x86, so use cmpxchg8b for them. */
++/*
++ * Plain 64-bit loads and stores are not atomic on 32-bit x86. Use single-copy atomic 64-bit accesses, as MSVC's
++ * std::atomic does. Loads must not write, e.g. with cmpxchg8b, because CnC and loss report files can be mapped
++ * read-only.
++ */
++#if defined(__clang__)
++#define AERON_X86_LOAD_INT64(src) __atomic_load_n((src), __ATOMIC_RELAXED)
++#define AERON_X86_STORE_INT64(dst, value) __atomic_store_n((dst), (value), __ATOMIC_RELAXED)
++#else
++#define AERON_X86_LOAD_INT64(src) __iso_volatile_load64(src)
++#define AERON_X86_STORE_INT64(dst, value) __iso_volatile_store64((dst), (value))
++#endif
++
 +#undef AERON_GET_ACQUIRE
 +#undef AERON_SET_RELEASE
 +
@@ -37,36 +49,27 @@ index ef2ed86..ef3179a 100644
 +{ \
 +    if (sizeof(src) == sizeof(int64_t)) \
 +    { \
-+        long long aeron_get_acquire_value_ = _InterlockedCompareExchange64( \
-+            (long long volatile *)&(src), 0LL, 0LL); \
++        long long aeron_get_acquire_value_ = AERON_X86_LOAD_INT64((const volatile long long *)&(src)); \
 +        memcpy((void *)&(dst), &aeron_get_acquire_value_, sizeof(dst)); \
 +    } \
 +    else \
 +    { \
 +        dst = src; \
-+        AERON_MEMORY_BARRIER(); \
 +    } \
++    AERON_MEMORY_BARRIER(); \
 +} \
 +while (false) \
 +
 +#define AERON_SET_RELEASE(dst, src) \
 +do \
 +{ \
++    AERON_MEMORY_BARRIER(); \
 +    if (sizeof(dst) == sizeof(int64_t)) \
 +    { \
-+        long long volatile *aeron_set_release_dst_ = (long long volatile *)&(dst); \
-+        long long aeron_set_release_value_ = (long long)(src); \
-+        long long aeron_set_release_old_; \
-+        do \
-+        { \
-+            aeron_set_release_old_ = *aeron_set_release_dst_; \
-+        } \
-+        while (_InterlockedCompareExchange64( \
-+            aeron_set_release_dst_, aeron_set_release_value_, aeron_set_release_old_) != aeron_set_release_old_); \
++        AERON_X86_STORE_INT64((volatile long long *)&(dst), (long long)(src)); \
 +    } \
 +    else \
 +    { \
-+        AERON_MEMORY_BARRIER(); \
 +        dst = src; \
 +    } \
 +} \
@@ -125,18 +128,32 @@ index 99d9889..a121d9e 100644
  #elif defined(AERON_COMPILER_MSVC) && defined(AERON_CPU_ARM)
      #include "concurrent/atomic/Atomic64_msvc.h"
 diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
-index 4873c6f..158b7ac 100644
+index 4873c6f..3ee0685 100644
 --- a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
 +++ b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
-@@ -75,33 +75,86 @@ inline void putInt32Volatile(volatile std::int32_t *address, std::int32_t value)
+@@ -75,9 +75,62 @@ inline void putInt32Volatile(volatile std::int32_t *address, std::int32_t value)
      _InterlockedExchange(reinterpret_cast<volatile long *>(address), value);
  }
  
 +#if defined(AERON_CPU_X86)
-+// 32-bit x86 has no 64-bit exchange/add intrinsics and plain 64-bit loads/stores are not atomic.
++// Plain 64-bit loads and stores are not atomic on 32-bit x86, and there are no 64-bit exchange/add intrinsics.
++// Loads must not write, e.g. with cmpxchg8b, because CnC and loss report files can be mapped read-only.
 +inline std::int64_t x86Load64(volatile std::int64_t *source)
 +{
-+    return _InterlockedCompareExchange64(reinterpret_cast<volatile long long *>(source), 0, 0);
++#if defined(__clang__)
++    return __atomic_load_n(source, __ATOMIC_RELAXED);
++#else
++    return __iso_volatile_load64(reinterpret_cast<volatile long long *>(source));
++#endif
++}
++
++inline void x86Store64(volatile std::int64_t *address, std::int64_t value)
++{
++#if defined(__clang__)
++    __atomic_store_n(address, value, __ATOMIC_RELAXED);
++#else
++    __iso_volatile_store64(reinterpret_cast<volatile long long *>(address), value);
++#endif
 +}
 +
 +inline std::int64_t x86Exchange64(volatile std::int64_t *address, std::int64_t value)
@@ -144,7 +161,7 @@ index 4873c6f..158b7ac 100644
 +    std::int64_t original;
 +    do
 +    {
-+        original = *address;
++        original = x86Load64(address);
 +    }
 +    while (_InterlockedCompareExchange64(reinterpret_cast<volatile long long *>(address), value, original) != original);
 +
@@ -156,10 +173,12 @@ index 4873c6f..158b7ac 100644
 +    std::int64_t original;
 +    do
 +    {
-+        original = *address;
++        original = x86Load64(address);
 +    }
 +    while (_InterlockedCompareExchange64(
-+        reinterpret_cast<volatile long long *>(address), original + value, original) != original);
++        reinterpret_cast<volatile long long *>(address),
++        static_cast<std::int64_t>(static_cast<std::uint64_t>(original) + static_cast<std::uint64_t>(value)),
++        original) != original);
 +
 +    return original;
 +}
@@ -168,21 +187,20 @@ index 4873c6f..158b7ac 100644
  inline std::int64_t getInt64Volatile(volatile std::int64_t *source)
  {
 +#if defined(AERON_CPU_X86)
-+    return x86Load64(source);
++    std::int64_t sequence = x86Load64(source);
 +#else
      std::int64_t sequence = *reinterpret_cast<volatile std::int64_t *>(source);
++#endif
      acquire();
  
      return sequence;
-+#endif
- }
- 
+@@ -86,22 +139,38 @@ inline std::int64_t getInt64Volatile(volatile std::int64_t *source)
  inline void putInt64Ordered(volatile std::int64_t *address, std::int64_t value)
  {
-+#if defined(AERON_CPU_X86)
-+    x86Exchange64(address, value);
-+#else
      release();
++#if defined(AERON_CPU_X86)
++    x86Store64(address, value);
++#else
      *reinterpret_cast<volatile std::int64_t *>(address) = value;
 +#endif
  }
@@ -215,7 +233,7 @@ index 4873c6f..158b7ac 100644
  }
  
  inline std::int32_t getAndAddInt32(volatile std::int32_t *address, std::int32_t value)
-@@ -116,7 +169,11 @@ inline std::int32_t xchg(volatile std::int32_t *address, std::int32_t value)
+@@ -116,7 +185,11 @@ inline std::int32_t xchg(volatile std::int32_t *address, std::int32_t value)
  
  inline std::int64_t xchg(volatile std::int64_t *address, std::int64_t value)
  {

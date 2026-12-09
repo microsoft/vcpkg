@@ -10,6 +10,7 @@ vcpkg_from_github(
         patches/fix-library-linkage.patch
         patches/fix-atomic-operations.patch
         patches/fix-platform-detection.patch
+        patches/enable-x86-large-address-aware.patch
 )
 
 # Set archive option based on feature
@@ -68,3 +69,4 @@ file(REMOVE_RECURSE
 )
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
