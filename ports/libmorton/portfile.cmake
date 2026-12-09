@@ -4,6 +4,8 @@ vcpkg_from_github(
     REF "v${VERSION}"
     SHA512 3bc377216f36bb523820dd982b716055bfaeac0d1199b133b428b58a2f852ef46942659d139e9b98a2fca7df3b5143dabdba4f0a479b2601f19b6acbfb98aecc
     HEAD_REF main
+    PATCHES
+        fix-project-version.patch
 )
 
 vcpkg_cmake_configure(
