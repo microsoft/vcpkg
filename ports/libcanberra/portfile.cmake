@@ -24,11 +24,9 @@ vcpkg_extract_source_archive(SOURCE_PATH
 vcpkg_libltdl_get_vars(LIBLTDL)
 set(ENV{LIBTOOLIZE} "${LIBLTDL_LIBTOOLIZE}")
 
-foreach(backend in oss pulse)
-    if("${backend}" IN_LIST FEATURES)
-        message(STATUS "Backend '${backend}' requires system libraries")
-    endif()
-endforeach()
+if("oss" IN_LIST FEATURES)
+    message(STATUS "Backend 'oss' requires system libraries")
+endif()
 
 vcpkg_list(SET OPTIONS)
 foreach(feature IN ITEMS alsa gstreamer gtk3 null oss pulse)

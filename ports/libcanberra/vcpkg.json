@@ -65,7 +65,10 @@
       "description": "Enable optional OSS support"
     },
     "pulse": {
-      "description": "Enable optional PulseAudio support"
+      "description": "Enable optional PulseAudio support",
+      "dependencies": [
+        "pulseaudio"
+      ]
     }
   }
 }
