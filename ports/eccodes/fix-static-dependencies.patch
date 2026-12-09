@@ -1,8 +1,8 @@
 diff --git a/eccodes-import.cmake.in b/eccodes-import.cmake.in
-index d51cba1..1e72769 100644
+index d51cba18f29b8c95688d092c3fc5963c00c216a8..48099ce6f0d969a9aad5dd72eb4869dca758e75f 100644
 --- a/eccodes-import.cmake.in
 +++ b/eccodes-import.cmake.in
-@@ -1,5 +1,14 @@
+@@ -1,5 +1,17 @@
  include(CMakeFindDependencyMacro)
  find_dependency(tl-expected CONFIG)
 +if(@HAVE_PNG@)
@@ -10,6 +10,9 @@ index d51cba1..1e72769 100644
 +endif()
 +if(@libaec_FOUND@)
 +    find_dependency(libaec CONFIG)
++endif()
++if(NOT @BUILD_SHARED_LIBS@ AND @HAVE_ECCODES_THREADS@)
++    find_dependency(Threads)
 +endif()
 +if(NOT @BUILD_SHARED_LIBS@ AND @HAVE_ECCODES_OMP_THREADS@)
 +    find_dependency(OpenMP COMPONENTS CXX)
