@@ -1,5 +1,5 @@
 diff --git a/cmake/FindFFmpeg.cmake b/cmake/FindFFmpeg.cmake
-index 02f0e9a09..4da86855c 100644
+index 0e5f7be..af23774 100644
 --- a/cmake/FindFFmpeg.cmake
 +++ b/cmake/FindFFmpeg.cmake
 @@ -86,7 +86,11 @@ endmacro()
@@ -8,7 +8,7 @@ index 02f0e9a09..4da86855c 100644
  macro(find_component _component _pkgconfig _library _header)
 -  if(NOT WIN32)
 +  find_package(PkgConfig)
-+  pkg_check_modules(PC_${_component} QUIET ${_pkgconfig})
++  pkg_check_modules(PC_${_component}  ${_pkgconfig})
 +  set(${_component}_INCLUDE_DIRS "${PC_${_component}_INCLUDE_DIRS}" CACHE STRING "")
 +  set(${_component}_LIBRARIES "${PC_${_component}_LINK_LIBRARIES}" CACHE STRING "")
 +  if(0)
