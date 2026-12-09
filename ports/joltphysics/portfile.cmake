@@ -6,6 +6,7 @@ vcpkg_from_github(
     HEAD_REF master
 )
 
+string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "dynamic" USE_JOLT_DYNAMIC)
 string(COMPARE EQUAL "${VCPKG_CRT_LINKAGE}" "static" USE_STATIC_CRT)
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -21,6 +22,7 @@ include("${cmake_vars_file}")
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}/Build"
     OPTIONS
+        -DBUILD_SHARED_LIBS=${USE_JOLT_DYNAMIC}
         -DTARGET_UNIT_TESTS=OFF
         -DTARGET_HELLO_WORLD=OFF
         -DTARGET_PERFORMANCE_TEST=OFF
