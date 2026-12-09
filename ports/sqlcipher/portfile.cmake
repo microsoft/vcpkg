@@ -2,80 +2,100 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO sqlcipher/sqlcipher
     REF "v${VERSION}"
-    SHA512 023b2fc7248fe38b758ef93dd8436677ff0f5d08b1061e7eab0adb9e38ad92d523e0ab69016ee69bd35c1fd53c10f61e99b01f7a2987a1f1d492e1f7216a0a9c
+    SHA512 e86d32884b4cb9bd6098dd0937ae09b8f8ed180efd632e0895286104a19cba981ae9320e94360820a4008f72d8c00753eaa5f4776a8723e2bc7292fa4f2d8f63
     HEAD_REF master
 )
 
-# Don't use vcpkg_build_nmake, because it doesn't handle nmake targets correctly.
-find_program(NMAKE nmake REQUIRED)
-
-# Find tclsh Executable needed for Amalgamation of SQLite
-file(GLOB TCLSH_CMD
-    ${CURRENT_INSTALLED_DIR}/tools/tcl/bin/tclsh*${VCPKG_HOST_EXECUTABLE_SUFFIX}
-)
-file(TO_NATIVE_PATH "${TCLSH_CMD}" TCLSH_CMD)
-
-# Determine TCL version (e.g. [path]tclsh90sx.exe -> 90)
-string(REGEX REPLACE ^.*tclsh "" TCLVERSION ${TCLSH_CMD})
-string(REGEX REPLACE [A-Za-z]*${VCPKG_HOST_EXECUTABLE_SUFFIX}$ "" TCLVERSION ${TCLVERSION})
-
-list(APPEND NMAKE_OPTIONS
-    TCLSH_CMD="${TCLSH_CMD}"
-    TCLVERSION=${TCLVERSION}
-    EXT_FEATURE_FLAGS=-DSQLITE_TEMP_STORE=2\ -DSQLITE_HAS_CODEC
-)
-
-set(ENV{INCLUDE} "${CURRENT_INSTALLED_DIR}/include;$ENV{INCLUDE}")
-
-# Creating amalgamation files
-message(STATUS "Pre-building ${TARGET_TRIPLET}")
-vcpkg_execute_required_process(
-    COMMAND ${NMAKE} -f Makefile.msc /A /NOLOGO clean sqlite3.c
-    ${NMAKE_OPTIONS}
-    WORKING_DIRECTORY "${SOURCE_PATH}"
-    LOGNAME pre-build-${TARGET_TRIPLET}
-)
-message(STATUS "Pre-building ${TARGET_TRIPLET} done")
-
-# The rest of the build process with the CMakeLists.txt is merely a copy of sqlite3
-
-file(COPY ${CMAKE_CURRENT_LIST_DIR}/CMakeLists.txt DESTINATION "${SOURCE_PATH}")
-
-vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
+vcpkg_check_features(OUT_FEATURE_OPTIONS feature_options
     FEATURES
+        fts5 WITH_FTS5
         geopoly WITH_GEOPOLY
         json1 WITH_JSON1
-        fts5 WITH_FTS5
-    INVERTED_FEATURES
-        tool SQLITE3_SKIP_TOOLS
+        tool SQLCIPHER_BUILD_TOOL
 )
+
+# Generate the amalgamation with host tools. The target library itself is
+# built with the vcpkg CMake toolchain below.
+set(generator_flags "-DSQLITE_HAS_CODEC -DSQLITE_TEMP_STORE=2 -DSQLITE_ENABLE_RTREE")
+if("fts5" IN_LIST FEATURES)
+    string(APPEND generator_flags " -DSQLITE_ENABLE_FTS5")
+endif()
+if("geopoly" IN_LIST FEATURES)
+    string(APPEND generator_flags " -DSQLITE_ENABLE_GEOPOLY")
+endif()
+set(generator_targets sqlite3.c)
+if("tool" IN_LIST FEATURES)
+    list(APPEND generator_targets shell.c)
+endif()
+
+if(CMAKE_HOST_WIN32)
+    # The current upstream Makefile.msc builds its own Jim Tcl interpreter.
+    find_program(NMAKE nmake REQUIRED)
+    vcpkg_execute_required_process(
+        COMMAND "${NMAKE}" /NOLOGO /A /F Makefile.msc
+            "EXT_FEATURE_FLAGS=${generator_flags}"
+            ${generator_targets}
+        WORKING_DIRECTORY "${SOURCE_PATH}"
+        LOGNAME generate-amalgamation-${TARGET_TRIPLET}
+    )
+else()
+    find_program(MAKE NAMES gmake make REQUIRED)
+    set(generator_dir "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-amalgamation")
+    file(REMOVE_RECURSE "${generator_dir}")
+    file(MAKE_DIRECTORY "${generator_dir}")
+
+    # Only host-side code generators run here. Do not use target compiler
+    # flags or link against target OpenSSL during this configure step.
+    vcpkg_execute_required_process(
+        COMMAND "${CMAKE_COMMAND}" -E env
+            "CC=cc" "CFLAGS=" "CPPFLAGS=" "LDFLAGS=" "LIBS="
+            sh "${SOURCE_PATH}/configure"
+            --disable-tcl --disable-readline --disable-editline --disable-zlib
+            --with-tempstore=yes
+        WORKING_DIRECTORY "${generator_dir}"
+        LOGNAME configure-amalgamation-${TARGET_TRIPLET}
+    )
+    vcpkg_execute_required_process(
+        COMMAND "${MAKE}" "OPTS=${generator_flags}" ${generator_targets}
+        WORKING_DIRECTORY "${generator_dir}"
+        LOGNAME generate-amalgamation-${TARGET_TRIPLET}
+    )
+    file(COPY "${generator_dir}/sqlite3.c" "${generator_dir}/sqlite3.h"
+        "${generator_dir}/sqlite3ext.h" DESTINATION "${SOURCE_PATH}")
+    if("tool" IN_LIST FEATURES)
+        file(COPY "${generator_dir}/shell.c" DESTINATION "${SOURCE_PATH}")
+    endif()
+endif()
+
+file(COPY "${CMAKE_CURRENT_LIST_DIR}/CMakeLists.txt"
+    "${CMAKE_CURRENT_LIST_DIR}/sqlcipher.pc.in" DESTINATION "${SOURCE_PATH}")
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        ${FEATURE_OPTIONS}
-        -DSQLCIPHER_VERSION=${VERSION}
+        ${feature_options}
+        "-DSQLCIPHER_VERSION=${VERSION}"
     OPTIONS_DEBUG
-        -DSQLITE3_SKIP_TOOLS=ON
+        -DSQLCIPHER_BUILD_TOOL=OFF
 )
-
 vcpkg_cmake_install()
-vcpkg_cmake_config_fixup(PACKAGE_NAME ${PORT} CONFIG_PATH share/${PORT})
+vcpkg_cmake_config_fixup(PACKAGE_NAME sqlcipher CONFIG_PATH share/sqlcipher)
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
+configure_file("${CMAKE_CURRENT_LIST_DIR}/sqlcipher-config.in.cmake"
+    "${CURRENT_PACKAGES_DIR}/share/${PORT}/sqlcipher-config.cmake" @ONLY)
 
-if(NOT SQLITE3_SKIP_TOOLS AND EXISTS "${CURRENT_PACKAGES_DIR}/tools/${PORT}/sqlcipher-bin${VCPKG_HOST_EXECUTABLE_SUFFIX}")
-    file(RENAME "${CURRENT_PACKAGES_DIR}/tools/${PORT}/sqlcipher-bin${VCPKG_HOST_EXECUTABLE_SUFFIX}" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/sqlcipher${VCPKG_HOST_EXECUTABLE_SUFFIX}")
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
+if("tool" IN_LIST FEATURES)
+    if(VCPKG_TARGET_IS_WINDOWS)
+        set(executable_suffix ".exe")
+    else()
+        set(executable_suffix "")
+    endif()
+    file(RENAME "${CURRENT_PACKAGES_DIR}/tools/${PORT}/sqlcipher-bin${executable_suffix}"
+        "${CURRENT_PACKAGES_DIR}/tools/${PORT}/sqlcipher${executable_suffix}")
+    vcpkg_copy_tool_dependencies("${CURRENT_PACKAGES_DIR}/tools/${PORT}")
 endif()
 
-configure_file(
-    "${CMAKE_CURRENT_LIST_DIR}/sqlcipher-config.in.cmake"
-    "${CURRENT_PACKAGES_DIR}/share/${PORT}/sqlcipher-config.cmake"
-    @ONLY
-)
-
-file(INSTALL "${SOURCE_PATH}/LICENSE.md" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
-
 vcpkg_copy_pdbs()
-vcpkg_copy_tool_dependencies("${CURRENT_PACKAGES_DIR}/tools/${PORT}")
 vcpkg_fixup_pkgconfig()
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")
