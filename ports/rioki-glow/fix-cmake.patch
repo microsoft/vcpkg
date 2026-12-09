@@ -1,0 +1,59 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9e13818..fabec97 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -46,7 +46,11 @@ target_include_directories(glow PUBLIC
+ )
+ target_compile_definitions(glow PRIVATE GLOW_BUILD)
+ target_link_libraries(glow PUBLIC glm::glm PRIVATE glad::glad)
+-set_target_properties(glow PROPERTIES PUBLIC_HEADER "${GLOW_HEADERS}")
++set_target_properties(glow PROPERTIES
++    PUBLIC_HEADER "${GLOW_HEADERS}"
++    OUTPUT_NAME rioki_glow
++    EXPORT_NAME rioki_glow
++)
+ 
+ # glow test
+ if(BUILD_TESTING)
+@@ -104,20 +108,21 @@ install(
+ )
+ 
+ include(CMakePackageConfigHelpers)
+-write_basic_package_version_file("${PROJECT_BINARY_DIR}/glowConfigVersion.cmake"
++write_basic_package_version_file("${PROJECT_BINARY_DIR}/rioki_glowConfigVersion.cmake"
+                                  COMPATIBILITY SameMajorVersion)
+ 
+ configure_package_config_file(${PROJECT_SOURCE_DIR}/glowConfig.cmake.in
+-                                glowConfig.cmake
+-                                INSTALL_DESTINATION share/glow)
++                                rioki_glowConfig.cmake
++                                INSTALL_DESTINATION share/rioki_glow)
+ 
+ install(FILES
+-        "${PROJECT_BINARY_DIR}/glowConfig.cmake"
+-        "${PROJECT_BINARY_DIR}/glowConfigVersion.cmake"
+-        DESTINATION share/glow
++        "${PROJECT_BINARY_DIR}/rioki_glowConfig.cmake"
++        "${PROJECT_BINARY_DIR}/rioki_glowConfigVersion.cmake"
++        DESTINATION share/rioki_glow
+ )
+ 
+ install(EXPORT glowTargets
+-        NAMESPACE glow::
+-        DESTINATION share/glow
++        FILE rioki_glowTargets.cmake
++        NAMESPACE rioki_glow::
++        DESTINATION share/rioki_glow
+ )
+diff --git a/glowConfig.cmake.in b/glowConfig.cmake.in
+index 1242d2b..90b2dc1 100644
+--- a/glowConfig.cmake.in
++++ b/glowConfig.cmake.in
+@@ -7,5 +7,5 @@ if(NOT @BUILD_SHARED_LIBS@)
+     find_dependency(glad CONFIG)
+ endif()
+ 
+-include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@Targets.cmake")
+-check_required_components("@PROJECT_NAME@")
++include("${CMAKE_CURRENT_LIST_DIR}/rioki_glowTargets.cmake")
++check_required_components("rioki_glow")
