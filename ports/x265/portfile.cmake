@@ -60,6 +60,16 @@ if("multilib" IN_LIST FEATURES)
         "-DVCPKG_MANIFEST_INSTALL=OFF"
         "-D_VCPKG_INSTALLED_DIR=${_VCPKG_INSTALLED_DIR}"
     )
+    # vcpkg passes the Apple SDK and the deployment target on the configure
+    # command line instead of through the toolchain file, and upstream only
+    # forwards CMAKE_OSX_ARCHITECTURES. Without these the bit-depth sub-builds
+    # would use the default SDK, e.g. device objects for an iOS simulator
+    # triplet, and the merged archive could not be linked.
+    foreach(_apple_var IN ITEMS OSX_SYSROOT OSX_DEPLOYMENT_TARGET)
+        if(DEFINED VCPKG_${_apple_var})
+            list(APPEND _multilib_args "-DCMAKE_${_apple_var}=${VCPKG_${_apple_var}}")
+        endif()
+    endforeach()
     if(NOT VCPKG_TARGET_ARCHITECTURE MATCHES ";")
         # A list value would end up as two arguments of the nested configure
         list(APPEND _multilib_args "-DVCPKG_TARGET_ARCHITECTURE=${VCPKG_TARGET_ARCHITECTURE}")
