@@ -15,7 +15,6 @@ file(REMOVE_RECURSE ${external_sources})
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         application F3D_BUILD_APPLICATION
-        application F3D_WINDOWS_BUILD_CONSOLE_APPLICATION
         application F3D_USE_EXTERNAL_CXXOPTS        # avoid REQUIRED
         application F3D_USE_EXTERNAL_DMON           # avoid REQUIRED
         application F3D_USE_EXTERNAL_NLOHMANN_JSON  # avoid REQUIRED
@@ -33,10 +32,10 @@ vcpkg_cmake_configure(
         ${FEATURE_OPTIONS}
         -DF3D_MACOS_BUNDLE=OFF
         -DF3D_USE_EXTERNAL_IMGUI=ON
+        -DF3D_WINDOWS_BUILD_CONSOLE_APPLICATION=OFF  # needs work
         -DF3D_WINDOWS_BUILD_SHELL_THUMBNAILS_EXTENSION=OFF
     OPTIONS_DEBUG
         -DF3D_BUILD_APPLICATION=OFF
-        -DF3D_WINDOWS_BUILD_CONSOLE_APPLICATION=OFF
 )
 
 vcpkg_cmake_install()
