@@ -5117,7 +5117,7 @@
       "port-version": 0
     },
     "libdwarf": {
-      "baseline": "2.3.3",
+      "baseline": "2.3.4",
       "port-version": 0
     },
     "libdxfrw": {
@@ -9113,8 +9113,8 @@
       "port-version": 0
     },
     "rioki-glow": {
-      "baseline": "0.2.1",
-      "port-version": 1
+      "baseline": "0.3.2",
+      "port-version": 0
     },
     "ripper37-libbase": {
       "baseline": "1.1.2",
@@ -9541,7 +9541,7 @@
       "port-version": 0
     },
     "sheenbidi": {
-      "baseline": "3.0.0",
+      "baseline": "3.1.0",
       "port-version": 0
     },
     "shiftmedia-libgcrypt": {
@@ -9562,6 +9562,10 @@
     },
     "signalsmith-dsp": {
       "baseline": "1.7.3",
+      "port-version": 0
+    },
+    "signalsmith-linear": {
+      "baseline": "0.6.6",
       "port-version": 0
     },
     "signalsmith-stretch": {
@@ -9961,7 +9965,7 @@
       "port-version": 0
     },
     "sqlite3": {
-      "baseline": "3.54.1",
+      "baseline": "3.55.0",
       "port-version": 0
     },
     "sqlitecpp": {
@@ -11450,7 +11454,7 @@
     },
     "xmlsec": {
       "baseline": "1.3.13",
-      "port-version": 0
+      "port-version": 1
     },
     "xnnpack": {
       "baseline": "2024-08-20",
