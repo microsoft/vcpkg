@@ -50,7 +50,7 @@ else()
         COMMAND "${CMAKE_COMMAND}" -E env
             "CC=cc" "CFLAGS=" "CPPFLAGS=" "LDFLAGS=" "LIBS="
             sh "${SOURCE_PATH}/configure"
-            --disable-tcl --disable-readline --disable-editline --disable-zlib
+            --disable-tcl --disable-readline --disable-editline
             --with-tempstore=yes
         WORKING_DIRECTORY "${generator_dir}"
         LOGNAME configure-amalgamation-${TARGET_TRIPLET}

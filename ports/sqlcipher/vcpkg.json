@@ -6,7 +6,10 @@
   "license": null,
   "supports": "(windows & !uwp) | linux | osx",
   "dependencies": [
-    "openssl",
+    {
+      "name": "openssl",
+      "version>=": "3.0.2"
+    },
     {
       "name": "vcpkg-cmake",
       "host": true
