@@ -10917,7 +10917,7 @@
       "port-version": 0
     },
     "vcpkg-make": {
-      "baseline": "2026-11-27",
+      "baseline": "2026-12-07",
       "port-version": 0
     },
     "vcpkg-msbuild": {
