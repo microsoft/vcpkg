@@ -8,6 +8,7 @@ vcpkg_from_github(
         export-qml-modules.patch
         fix-static-library.patch
         compile-only-libnm.patch
+        exclude-test-only-target.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure
