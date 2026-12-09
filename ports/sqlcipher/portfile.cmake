@@ -29,10 +29,22 @@ if("tool" IN_LIST FEATURES)
 endif()
 
 if(CMAKE_HOST_WIN32)
-    # The current upstream Makefile.msc builds its own Jim Tcl interpreter.
+    # Makefile.msc builds and runs native code generators, including jimsh0.
     find_program(NMAKE nmake REQUIRED)
+    string(TOLOWER "${NMAKE}" nmake_path)
+    set(generator_command "${NMAKE}")
+    if(nmake_path MATCHES "/host(x86|x64|arm64)/(x86|x64|arm64|arm)/nmake\\.exe$")
+        set(host_arch "${CMAKE_MATCH_1}")
+        set(compiler_arch "${CMAKE_MATCH_2}")
+        if(NOT host_arch STREQUAL compiler_arch)
+            # Switch to the host MSVC environment only in the child process.
+            # The target environment is preserved for vcpkg_cmake_configure.
+            set(generator_command "$ENV{ComSpec}" /d /c call
+                "${CMAKE_CURRENT_LIST_DIR}/generate-amalgamation.bat" "${host_arch}")
+        endif()
+    endif()
     vcpkg_execute_required_process(
-        COMMAND "${NMAKE}" /NOLOGO /A /F Makefile.msc
+        COMMAND ${generator_command} /NOLOGO /A /F Makefile.msc
             "EXT_FEATURE_FLAGS=${generator_flags}"
             ${generator_targets}
         WORKING_DIRECTORY "${SOURCE_PATH}"
