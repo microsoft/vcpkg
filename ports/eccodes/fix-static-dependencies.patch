@@ -1,5 +1,5 @@
 diff --git a/eccodes-import.cmake.in b/eccodes-import.cmake.in
-index d51cba18f29b8c95688d092c3fc5963c00c216a8..48099ce6f0d969a9aad5dd72eb4869dca758e75f 100644
+index d51cba1..48099ce 100644
 --- a/eccodes-import.cmake.in
 +++ b/eccodes-import.cmake.in
 @@ -1,5 +1,17 @@
