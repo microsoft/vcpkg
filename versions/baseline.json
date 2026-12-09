@@ -4073,7 +4073,7 @@
       "port-version": 0
     },
     "inflatelib": {
-      "baseline": "0.3.0",
+      "baseline": "1.0.0",
       "port-version": 0
     },
     "influxdb-cxx": {
