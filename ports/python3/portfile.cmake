@@ -296,8 +296,16 @@ else()
         DEFAULT_OPTIONS_EXCLUDE "^--(disable|enable)-static"
         OPTIONS
             ${OPTIONS}
+            "--with-dbmliborder="
+            ac_cv_header_db_h=no
+            ac_cv_header_gdbm_dash_ndbm_h=no
+            ac_cv_header_gdbm_h=no
+            ac_cv_header_gdbm_slash_ndbm_h=no
+            ac_cv_header_ndbm_h=no
             py_cv_module__curses=n/a
             py_cv_module__curses_panel=n/a
+            py_cv_module__dbm=n/a
+            py_cv_module__gdbm=n/a
             py_cv_module__tkinter=n/a
         OPTIONS_DEBUG
             "--with-pydebug"
@@ -325,6 +333,17 @@ else()
     file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/tools/${PORT}/bin")
     file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug")
 
+    if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND VCPKG_TARGET_IS_LINUX)
+        foreach(pc_file IN ITEMS
+            "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/python-${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}-embed.pc"
+            "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/python-${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}d-embed.pc"
+        )
+            if(EXISTS "${pc_file}")
+                vcpkg_replace_string("${pc_file}" "Libs.private:" "Libs.private: -Wl,--export-dynamic")
+            endif()
+        endforeach()
+    endif()
+
     vcpkg_fixup_pkgconfig()
 
     # Perform some post-build checks on modules
@@ -348,10 +367,12 @@ else()
     endif()
 endif()
 
-vcpkg_install_copyright(FILE_LIST
-    "${SOURCE_PATH}/LICENSE"
-    "${SOURCE_PATH}/Modules/_hacl/Hacl_Hash_SHA2.h"
-    "${SOURCE_PATH}/Modules/_hacl/include/krml/internal/target.h"
+vcpkg_install_copyright(
+    COMMENT "The bundled ensurepip pip wheel retains its own third-party license notices inside the wheel archive."
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE"
+        "${SOURCE_PATH}/Modules/_hacl/Hacl_Hash_SHA2.h"
+        "${SOURCE_PATH}/Modules/_hacl/include/krml/internal/target.h"
 )
 
 file(READ "${CMAKE_CURRENT_LIST_DIR}/usage" usage)
@@ -363,6 +384,9 @@ if(VCPKG_TARGET_IS_WINDOWS)
     endif()
 else()
     file(READ "${CMAKE_CURRENT_LIST_DIR}/usage.unix" usage_extra)
+    if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND VCPKG_TARGET_IS_LINUX)
+        string(APPEND usage_extra "\nWhen embedding static Python on Linux without CMake or pkg-config, link executables with -Wl,--export-dynamic so native extensions can resolve Python symbols.\n")
+    endif()
 endif()
 string(REPLACE "@PYTHON_VERSION_MINOR@" "${PYTHON_VERSION_MINOR}" usage_extra "${usage_extra}")
 file(WRITE "${CURRENT_PACKAGES_DIR}/share/${PORT}/usage" "${usage}\n${usage_extra}")

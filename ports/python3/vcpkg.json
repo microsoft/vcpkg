@@ -3,7 +3,7 @@
   "version": "3.14.11",
   "description": "The Python programming language",
   "homepage": "https://github.com/python/cpython",
-  "license": "Python-2.0 AND MIT",
+  "license": "Python-2.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND MPL-2.0",
   "supports": "!uwp & !mingw",
   "dependencies": [
     {
