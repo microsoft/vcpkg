@@ -25,6 +25,11 @@ vcpkg_check_features(
 vcpkg_find_acquire_program(FLEX)
 vcpkg_find_acquire_program(BISON)
 
+if(CMAKE_HOST_WIN32)
+    cmake_path(GET FLEX PARENT_PATH flex_include_dir)
+    list(APPEND FEATURE_OPTIONS "-DFLEX_INCLUDE_DIR:PATH=${flex_include_dir}")
+endif()
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
