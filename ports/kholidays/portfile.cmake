@@ -6,8 +6,7 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         optional-qml.patch
-        generate-flexlexer-header.patch
-        detect-flex-types.patch
+        kholidays-6.32.0-flex_fixes-1.patch
         export-qml-modules.patch
 )
 

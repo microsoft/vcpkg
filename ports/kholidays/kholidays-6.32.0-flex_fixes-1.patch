@@ -1,0 +1,311 @@
+Submitted By:            Bruce Dubbs <bdubbs@linuxfromscratch.org>
+Date:                    2026-12-02
+Initial Package Version: 6.32.0
+Upstream Status:         Applied
+Origin:                  Upstream, commit 8e27acb4f35ba2bf5b2e1f486157935979023d41
+Description:             Removes the bundled copy of FlexLexer.h and uses the
+                         one installed by flex instead. Starting with
+                         flex-2.7.12, a generated C++ scanner refuses to
+                         compile unless FlexLexer.h comes from the same flex
+                         version.
+
+diff --git a/.krazy b/.krazy
+index e4b5f11..bbc0e91 100644
+--- a/.krazy
++++ b/.krazy
+@@ -1,3 +1 @@
+ EXTRA camelcase,qenums,tipsandthis
+-
+-SKIP FlexLexer
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ae27b9e..dc02e16 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -100,6 +100,12 @@ set_package_properties(
+         PURPOSE
+             "Required to generate the plan2 parser"
+ )
++if(FLEX_FOUND AND NOT FLEX_INCLUDE_DIRS)
++    message(
++        FATAL_ERROR
++        "FlexLexer.h of the flex installation was not found. Install the flex development files (e.g. libfl-dev) or set FLEX_INCLUDE_DIR."
++    )
++endif()
+ find_package(BISON 3.3.2 REQUIRED)
+ set_package_properties(
+     BISON
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 6092d2b..3c10c26 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -30,7 +30,6 @@ target_sources(
+         lunarphase.h
+         parsers/holidayparserdriver.cpp
+         parsers/holidayparserdriver_p.h
+-        parsers/plan2/FlexLexer.h
+         parsers/plan2/holidayparserdriverplan.cpp
+         parsers/plan2/holidayparserdriverplan_p.h
+         parsers/plan2/holidayscannerplan_p.h
+@@ -90,6 +89,7 @@ ecm_generate_export_header(KF6Holidays
+ target_include_directories(KF6Holidays INTERFACE "$<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR_KF}/KHolidays>")
+ target_include_directories(KF6Holidays PUBLIC "$<BUILD_INTERFACE:${KHolidays_SOURCE_DIR}/src/parsers/plan2>")
+ target_include_directories(KF6Holidays PRIVATE "${CMAKE_BINARY_DIR}/src")
++target_include_directories(KF6Holidays SYSTEM PRIVATE ${FLEX_INCLUDE_DIRS})
+ 
+ target_link_libraries(KF6Holidays PUBLIC Qt6::Core)
+ 
+diff --git a/src/parsers/plan2/FlexLexer.h b/src/parsers/plan2/FlexLexer.h
+deleted file mode 100644
+index 87c5125..0000000
+--- a/src/parsers/plan2/FlexLexer.h
++++ /dev/null
+@@ -1,213 +0,0 @@
+-// -*-C++-*-
+-// FlexLexer.h -- define interfaces for lexical analyzer classes generated
+-// by flex
+-
+-// SPDX-FileCopyrightText: 1993 The Regents of the University of California. All rights reserved.
+-// SPDX-FileContributor: This code is derived from software contributed to Berkeley by Kent Williams and Tom Epperly.
+-//
+-// SPDX-License-Identifier: BSD-2-Clause
+-
+-// This file defines FlexLexer, an abstract class which specifies the
+-// external interface provided to flex C++ lexer objects, and yyFlexLexer,
+-// which defines a particular lexer class.
+-//
+-// If you want to create multiple lexer classes, you use the -P flag
+-// to rename each yyFlexLexer to some other xxFlexLexer.  You then
+-// include <FlexLexer.h> in your other sources once per lexer class:
+-//
+-//  #undef yyFlexLexer
+-//  #define yyFlexLexer xxFlexLexer
+-//  #include <FlexLexer.h>
+-//
+-//  #undef yyFlexLexer
+-//  #define yyFlexLexer zzFlexLexer
+-//  #include <FlexLexer.h>
+-//  ...
+-
+-#ifndef __FLEX_LEXER_H
+-// Never included before - need to define base class.
+-#define __FLEX_LEXER_H
+-
+-#include <iostream>
+-
+-extern "C++" {
+-
+-struct yy_buffer_state;
+-typedef int yy_state_type;
+-
+-class FlexLexer
+-{
+-public:
+-    virtual ~FlexLexer()
+-    {
+-    }
+-
+-    const char *YYText() const
+-    {
+-        return yytext;
+-    }
+-    int YYLeng() const
+-    {
+-        return yyleng;
+-    }
+-
+-    virtual void yy_switch_to_buffer(yy_buffer_state *new_buffer) = 0;
+-    virtual yy_buffer_state *yy_create_buffer(std::istream *s, int size) = 0;
+-    virtual yy_buffer_state *yy_create_buffer(std::istream &s, int size) = 0;
+-    virtual void yy_delete_buffer(yy_buffer_state *b) = 0;
+-    virtual void yyrestart(std::istream *s) = 0;
+-    virtual void yyrestart(std::istream &s) = 0;
+-
+-    virtual int yylex() = 0;
+-
+-    // Call yylex with new input/output sources.
+-    int yylex(std::istream &new_in, std::ostream &new_out)
+-    {
+-        switch_streams(new_in, new_out);
+-        return yylex();
+-    }
+-
+-    int yylex(std::istream *new_in, std::ostream *new_out = nullptr)
+-    {
+-        switch_streams(new_in, new_out);
+-        return yylex();
+-    }
+-
+-    // Switch to new input/output streams.  A nil stream pointer
+-    // indicates "keep the current one".
+-    virtual void switch_streams(std::istream *new_in, std::ostream *new_out) = 0;
+-    virtual void switch_streams(std::istream &new_in, std::ostream &new_out) = 0;
+-
+-    int lineno() const
+-    {
+-        return yylineno;
+-    }
+-
+-    int debug() const
+-    {
+-        return yy_flex_debug;
+-    }
+-    void set_debug(int flag)
+-    {
+-        yy_flex_debug = flag;
+-    }
+-
+-protected:
+-    char *yytext;
+-    int yyleng;
+-    int yylineno; // only maintained if you use %option yylineno
+-    int yy_flex_debug; // only has effect with -d or "%option debug"
+-};
+-}
+-#endif // FLEXLEXER_H
+-
+-#if defined(yyFlexLexer) || !defined(yyFlexLexerOnce)
+-// Either this is the first time through (yyFlexLexerOnce not defined),
+-// or this is a repeated include to define a different flavor of
+-// yyFlexLexer, as discussed in the flex manual.
+-#define yyFlexLexerOnce
+-
+-extern "C++" {
+-
+-class yyFlexLexer : public FlexLexer
+-{
+-public:
+-    // arg_yyin and arg_yyout default to the cin and cout, but we
+-    // only make that assignment when initializing in yylex().
+-    yyFlexLexer(std::istream &arg_yyin, std::ostream &arg_yyout);
+-    yyFlexLexer(std::istream *arg_yyin = nullptr, std::ostream *arg_yyout = nullptr);
+-
+-private:
+-    void ctor_common();
+-
+-public:
+-    ~yyFlexLexer() override;
+-
+-    void yy_switch_to_buffer(yy_buffer_state *new_buffer) override;
+-    yy_buffer_state *yy_create_buffer(std::istream *s, int size) override;
+-    yy_buffer_state *yy_create_buffer(std::istream &s, int size) override;
+-    void yy_delete_buffer(yy_buffer_state *b) override;
+-    void yyrestart(std::istream *s) override;
+-    void yyrestart(std::istream &s) override;
+-
+-    void yypush_buffer_state(yy_buffer_state *new_buffer);
+-    void yypop_buffer_state();
+-
+-    int yylex() override;
+-    void switch_streams(std::istream &new_in, std::ostream &new_out) override;
+-    void switch_streams(std::istream *new_in = nullptr, std::ostream *new_out = nullptr) override;
+-    virtual int yywrap();
+-
+-protected:
+-    virtual int LexerInput(char *buf, int max_size);
+-    virtual void LexerOutput(const char *buf, int size);
+-    virtual void LexerError(const char *msg);
+-
+-    void yyunput(int c, char *buf_ptr);
+-    int yyinput();
+-
+-    void yy_load_buffer_state();
+-    void yy_init_buffer(yy_buffer_state *b, std::istream &s);
+-    void yy_flush_buffer(yy_buffer_state *b);
+-
+-    int yy_start_stack_ptr;
+-    int yy_start_stack_depth;
+-    int *yy_start_stack;
+-
+-    void yy_push_state(int new_state);
+-    void yy_pop_state();
+-    int yy_top_state();
+-
+-    yy_state_type yy_get_previous_state();
+-    yy_state_type yy_try_NUL_trans(yy_state_type current_state);
+-    int yy_get_next_buffer();
+-
+-    std::istream yyin; // input source for default LexerInput
+-    std::ostream yyout; // output sink for default LexerOutput
+-
+-    // yy_hold_char holds the character lost when yytext is formed.
+-    char yy_hold_char;
+-
+-    // Number of characters read into yy_ch_buf.
+-    int yy_n_chars;
+-
+-    // Points to current character in buffer.
+-    char *yy_c_buf_p;
+-
+-    int yy_init; // whether we need to initialize
+-    int yy_start; // start state number
+-
+-    // Flag which is used to allow yywrap()'s to do buffer switches
+-    // instead of setting up a fresh yyin.  A bit of a hack ...
+-    int yy_did_buffer_switch_on_eof;
+-
+-    size_t yy_buffer_stack_top; /**< index of top of stack. */
+-    size_t yy_buffer_stack_max; /**< capacity of stack. */
+-    yy_buffer_state **yy_buffer_stack; /**< Stack as an array. */
+-    void yyensure_buffer_stack(void);
+-
+-    // The following are not always needed, but may be depending
+-    // on use of certain flex features (like REJECT or yymore()).
+-
+-    yy_state_type yy_last_accepting_state;
+-    char *yy_last_accepting_cpos;
+-
+-    yy_state_type *yy_state_buf;
+-    yy_state_type *yy_state_ptr;
+-    size_t yy_state_buf_max;
+-
+-    char *yy_full_match;
+-    int *yy_full_state;
+-    int yy_full_lp;
+-
+-    int yy_lp;
+-    int yy_looking_for_trail_begin;
+-
+-    int yy_more_flag;
+-    int yy_more_len;
+-    int yy_more_offset;
+-    int yy_prev_more_offset;
+-};
+-}
+-
+-#endif // yyFlexLexer || ! yyFlexLexerOnce
+diff --git a/src/parsers/plan2/holidayparserplan.ypp b/src/parsers/plan2/holidayparserplan.ypp
+index be4f944..ea4e4a1 100644
+--- a/src/parsers/plan2/holidayparserplan.ypp
++++ b/src/parsers/plan2/holidayparserplan.ypp
+@@ -93,13 +93,17 @@
+ #pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+ #endif
+ 
++/* bison's api.prefix renames yylex to KHolidayslex via a macro. Drop it before
++ * including FlexLexer.h, otherwise FlexLexer::yylex() would be declared under
++ * a different name here than in the generated scanner. */
++#undef yylex
++
+ #include "holidayparserdriverplan_p.h"
+ #include "holidayscannerplan_p.h"
+ 
+ /* this "connects" the bison parser in the driver to the flex scanner class
+  * object. it defines the yylex() function call to pull the next token from the
+  * current lexer object of the driver context. */
+-#undef yylex
+ #define yylex driver.m_scanner->lex
+ 
+ %}
+diff --git a/src/parsers/plan2/holidayscannerplan_p.h b/src/parsers/plan2/holidayscannerplan_p.h
+index bbe94e2..d83433b 100644
+--- a/src/parsers/plan2/holidayscannerplan_p.h
++++ b/src/parsers/plan2/holidayscannerplan_p.h
+@@ -21,7 +21,7 @@
+ 
+ #ifndef __FLEX_LEXER_H
+ #define yyFlexLexer HolidayScannerFlexLexer
+-#include "FlexLexer.h"
++#include <FlexLexer.h>
+ #undef yyFlexLexer
+ #endif
+ 
