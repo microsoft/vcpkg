@@ -1,0 +1,4 @@
+The package ableton-link provides CMake targets:
+
+    find_package(AbletonLink CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE Ableton::Link)
