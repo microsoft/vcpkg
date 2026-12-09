@@ -9437,7 +9437,7 @@
       "port-version": 1
     },
     "sdl3pp": {
-      "baseline": "0.11.5",
+      "baseline": "0.12.0",
       "port-version": 0
     },
     "seacas": {
