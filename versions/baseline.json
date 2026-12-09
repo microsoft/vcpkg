@@ -181,7 +181,7 @@
       "port-version": 2
     },
     "anyxx": {
-      "baseline": "0.7.0",
+      "baseline": "0.8.4",
       "port-version": 0
     },
     "aom": {
@@ -3481,7 +3481,7 @@
       "port-version": 0
     },
     "ggml": {
-      "baseline": "1.0.0",
+      "baseline": "1.2.0",
       "port-version": 0
     },
     "ghc-filesystem": {
@@ -4081,7 +4081,7 @@
       "port-version": 0
     },
     "inflatelib": {
-      "baseline": "0.3.0",
+      "baseline": "1.0.0",
       "port-version": 0
     },
     "influxdb-cxx": {
@@ -6345,7 +6345,7 @@
       "port-version": 0
     },
     "llama-cpp": {
-      "baseline": "1.0.0",
+      "baseline": "1.1.1",
       "port-version": 0
     },
     "llfio": {
