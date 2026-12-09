@@ -4698,7 +4698,7 @@
     },
     "knotifications": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "komihash": {
       "baseline": "5.34",
