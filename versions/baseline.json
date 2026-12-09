@@ -5045,7 +5045,7 @@
       "port-version": 0
     },
     "libczi": {
-      "baseline": "0.73.0",
+      "baseline": "0.73.3",
       "port-version": 0
     },
     "libdaemon": {
