@@ -62,7 +62,8 @@
       "description": "Enable optional null output"
     },
     "oss": {
-      "description": "Enable optional OSS support"
+      "description": "Enable optional OSS support",
+      "supports": "linux | bsd"
     },
     "pulse": {
       "description": "Enable optional PulseAudio support",
