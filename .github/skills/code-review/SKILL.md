@@ -1,13 +1,13 @@
 ---
 name: code-review
-description: Review microsoft/vcpkg pull requests in GitHub Copilot code review. Check port correctness, packaging, dependencies, licenses, and consumer integration; validate examples. Don't use this skill if you're already using the review-vcpkg-pr, review-vcpkg-prs-today, or fix-reviewed-vcpkg-pr skills, or following review-vcpkg-pr-guide.md.
+description: Review microsoft/vcpkg pull requests in GitHub Copilot code review. Check port correctness, packaging, dependencies, licenses, and consumer integration; validate examples. Don't use this skill if you're already using the review-vcpkg-prs-today or fix-reviewed-vcpkg-pr skills.
 ---
 
 # vcpkg code review
 
 Use this skill for the pull request already being reviewed by Copilot. Infer the PR, base and head revisions, and changed files from the review context. The code review button provides no skill arguments; do not pause to ask the user for inputs, clarification, or a time budget.
 
-This is the in-band counterpart of `review-vcpkg-pr`, not its maintainer workflow. Do not invoke that skill or import its report, fix-handoff, patch-generation, subagent, or stop requirements. Return findings through the host's normal review output, not a local `report.md`. Do not edit the submitted files, commit, push, or submit a separate review through an API.
+This is the single pr in-band counterpart of `review-vcpkg-prs-today`, not its maintainer workflow. Do not invoke that skill or import its report, fix-handoff, patch-generation, subagent, or stop requirements. Return findings through the host's normal review output, not a local `report.md`. Do not edit the submitted files, commit, push, or submit a separate review through an API.
 
 ## Review criteria
 
