@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO SlickQuant/alpaca-cpp
     REF "v${VERSION}"
-    SHA512 00f2de49758e3ed4c9b438462d2051ab47e6af00ce719aa77dfae8c692b029df0abf6434b0d4471da2a6f70068400d6de6a14ebcbfb12bc570b085f9a2868026
+    SHA512 a72f5e2cc311ee8ab8595bb4de4f3080eea27162cf909b717b3648fe83757364f06ad276624bb9478d3b23a1007c2902e0c74b83c6018d5a8ba22f66e318769c
     HEAD_REF main
     PATCHES
         use-vcpkg-dependencies.patch

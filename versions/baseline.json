@@ -9701,7 +9701,7 @@
       "port-version": 0
     },
     "slickquant-alpaca-cpp": {
-      "baseline": "0.3.1",
+      "baseline": "0.3.2",
       "port-version": 0
     },
     "slickquant-hyperliquid-cpp": {
