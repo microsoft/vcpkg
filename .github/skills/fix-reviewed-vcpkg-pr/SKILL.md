@@ -1,11 +1,8 @@
 ---
 name: fix-reviewed-vcpkg-pr
 description: >-
-  Address findings in an existing report produced by review-vcpkg-pr or
-  review-vcpkg-prs-today, then push fixes for the user to submit to the
-  contributor. Use only for follow-up fixes to those reviews, including
-  batches. Do not use for generic bug fixes, issue resolution, or PRs
-  without an existing review report. Never open a PR.
+  Address findings in an existing report produced by review-vcpkg-prs-today, then push fixes for the user to submit
+  to the contributor.
 disable-model-invocation: true
 ---
 
@@ -15,7 +12,7 @@ Make the requested fixes on the contributor's PR head, validate and push them to
 
 ## Prerequisite
 
-Before modifying anything for a PR, locate and read its existing report from `review-vcpkg-pr` or `review-vcpkg-prs-today`. If it cannot be found, ask for its location and do not proceed for that PR. Do not substitute a fresh review for this prerequisite.
+Before modifying anything for a PR, locate and read its existing report from `review-vcpkg-prs-today`. If it cannot be found, ask for its location and do not proceed for that PR. Do not substitute a fresh review for this prerequisite.
 
 ## Inputs
 

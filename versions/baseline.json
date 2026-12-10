@@ -61,7 +61,7 @@
       "port-version": 0
     },
     "aeron": {
-      "baseline": "1.54.3",
+      "baseline": "1.54.4",
       "port-version": 0
     },
     "air-ctl": {
@@ -1565,7 +1565,7 @@
       "port-version": 3
     },
     "bungee": {
-      "baseline": "2.4.39",
+      "baseline": "2.4.43",
       "port-version": 0
     },
     "bustache": {
@@ -1965,7 +1965,7 @@
       "port-version": 1
     },
     "coinbase-advanced-cpp": {
-      "baseline": "2.1.1",
+      "baseline": "2.2.0",
       "port-version": 0
     },
     "coinutils": {
@@ -2337,7 +2337,7 @@
       "port-version": 17
     },
     "cudnn-frontend": {
-      "baseline": "1.34.0",
+      "baseline": "1.35.0",
       "port-version": 0
     },
     "cunit": {
@@ -5298,7 +5298,7 @@
     },
     "libheif": {
       "baseline": "1.23.7",
-      "port-version": 0
+      "port-version": 1
     },
     "libhsplasma": {
       "baseline": "2025-11-04",
@@ -6017,7 +6017,7 @@
       "port-version": 3
     },
     "libupnp": {
-      "baseline": "22.3.0",
+      "baseline": "22.4.0",
       "port-version": 0
     },
     "liburcu": {
@@ -6089,8 +6089,8 @@
       "port-version": 1
     },
     "libvpx": {
-      "baseline": "1.16.0",
-      "port-version": 3
+      "baseline": "1.17.0",
+      "port-version": 0
     },
     "libwandio": {
       "baseline": "4.2.7-1",
@@ -6557,7 +6557,7 @@
       "port-version": 1
     },
     "manifold": {
-      "baseline": "3.5.5",
+      "baseline": "4.0.0",
       "port-version": 0
     },
     "mapbox-geojson-cpp": {
@@ -9701,7 +9701,7 @@
       "port-version": 0
     },
     "slickquant-alpaca-cpp": {
-      "baseline": "0.3.1",
+      "baseline": "0.3.2",
       "port-version": 0
     },
     "slickquant-hyperliquid-cpp": {

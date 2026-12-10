@@ -19,6 +19,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
         aom         VCPKG_LOCK_FIND_PACKAGE_AOM
         dav1d       WITH_DAV1D
         dav1d       VCPKG_LOCK_FIND_PACKAGE_DAV1D
+        enable-plugin-loading ENABLE_PLUGIN_LOADING
         gdk-pixbuf  WITH_GDK_PIXBUF
         hevc        WITH_X265
         hevc        VCPKG_LOCK_FIND_PACKAGE_X265
@@ -102,6 +103,9 @@ vcpkg_fixup_pkgconfig()
 set(config_dependencies "include(CMakeFindDependencyMacro)\n")
 if ("aom" IN_LIST FEATURES)
     string(APPEND config_dependencies "find_dependency(AOM CONFIG)\n")
+endif()
+if ("openjpeg" IN_LIST FEATURES AND NOT "enable-plugin-loading" IN_LIST FEATURES)
+    string(APPEND config_dependencies "find_dependency(OpenJPEG CONFIG)\n")
 endif()
 if (WITH_VVDEC)
     string(APPEND config_dependencies "find_dependency(vvdec CONFIG)\n")
