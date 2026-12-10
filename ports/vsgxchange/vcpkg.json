@@ -1,10 +1,11 @@
 {
   "name": "vsgxchange",
-  "version": "1.1.13",
+  "version": "1.1.15",
   "description": "Utility library for converting 3rd party images, models and fonts formats to/from VulkanSceneGraph.",
   "homepage": "https://github.com/vsg-dev/vsgXchange",
   "license": "MIT",
   "dependencies": [
+    "stb",
     {
       "name": "vcpkg-cmake",
       "host": true
@@ -13,7 +14,10 @@
       "name": "vcpkg-cmake-config",
       "host": true
     },
-    "vsg"
+    {
+      "name": "vsg",
+      "version>=": "1.1.18"
+    }
   ],
   "features": {
     "assimp": {
@@ -57,6 +61,15 @@
           "features": [
             "vulkan"
           ]
+        }
+      ]
+    },
+    "meshoptimizer": {
+      "description": "Enable mesh optimization with meshoptimizer",
+      "dependencies": [
+        {
+          "name": "meshoptimizer",
+          "version>=": "1.2"
         }
       ]
     },
