@@ -3,7 +3,7 @@
   "version": "1.5.5",
   "description": "Header-only C++20 audio DSP library by Cycfi",
   "homepage": "https://cycfi.github.io/q/",
-  "license": "MIT",
+  "license": "MIT AND BSD-3-Clause",
   "dependencies": [
     "cycfi-infra"
   ]
