@@ -5269,7 +5269,7 @@
       "port-version": 1
     },
     "libgsf": {
-      "baseline": "1.14.58",
+      "baseline": "1.14.61",
       "port-version": 0
     },
     "libgta": {
