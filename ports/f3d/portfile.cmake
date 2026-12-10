@@ -7,6 +7,7 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         fix-install.patch
+        fix-win32-build.diff
 )
 file(GLOB external_sources "${SOURCE_PATH}/external/*")
 list(REMOVE_ITEM external_sources "${SOURCE_PATH}/external/CMakeLists.txt")
@@ -15,6 +16,7 @@ file(REMOVE_RECURSE ${external_sources})
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         application F3D_BUILD_APPLICATION
+        application F3D_WINDOWS_BUILD_CONSOLE_APPLICATION
         application F3D_USE_EXTERNAL_CXXOPTS        # avoid REQUIRED
         application F3D_USE_EXTERNAL_DMON           # avoid REQUIRED
         application F3D_USE_EXTERNAL_NLOHMANN_JSON  # avoid REQUIRED
@@ -32,18 +34,23 @@ vcpkg_cmake_configure(
         ${FEATURE_OPTIONS}
         -DF3D_MACOS_BUNDLE=OFF
         -DF3D_USE_EXTERNAL_IMGUI=ON
-        -DF3D_WINDOWS_BUILD_CONSOLE_APPLICATION=OFF  # needs work
         -DF3D_WINDOWS_BUILD_SHELL_THUMBNAILS_EXTENSION=OFF
     OPTIONS_DEBUG
         -DF3D_BUILD_APPLICATION=OFF
+        -DF3D_WINDOWS_BUILD_CONSOLE_APPLICATION=OFF
 )
 
 vcpkg_cmake_install()
 vcpkg_copy_pdbs()
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/f3d)
 
+# If the application feature is enabled, install it as a tool
 if("application" IN_LIST FEATURES)
-    vcpkg_copy_tools(TOOL_NAMES f3d AUTO_CLEAN)
+    set(tools f3d)
+    if(VCPKG_TARGET_IS_WINDOWS)
+        list(APPEND tools f3d-console)
+    endif()
+    vcpkg_copy_tools(TOOL_NAMES ${tools} AUTO_CLEAN)
 endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
