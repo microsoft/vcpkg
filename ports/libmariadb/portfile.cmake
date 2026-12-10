@@ -10,7 +10,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mariadb-corporation/mariadb-connector-c
     REF "v${VERSION}"
-    SHA512 47d6fa55a9d562c11fdf9783972d0f745236e8d671db90cf132fa6d9cf9c4761f6ac03b14cd7eefb97d339603b903e19409b5bce56a1b5463e4c2479fb3b096f
+    SHA512 439666e668d92149ec9a2d885304dc6c388798ce7180ffbf5b735a431837b12b9e139c8966a2f5df3b9d64bfe1173e58c25b030dd49ad410ea7ad961e00acc07
     HEAD_REF 3.4
     PATCHES
         compiler-flags.diff
