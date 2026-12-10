@@ -1,13 +1,13 @@
 diff --git a/thirdparty/dependencies.cmake b/thirdparty/dependencies.cmake
-index 5e1073d802..6e3faaa3e1 100644
+index 6838f8f573..17d9a3d880 100644
 --- a/thirdparty/dependencies.cmake
 +++ b/thirdparty/dependencies.cmake
-@@ -376,7 +376,7 @@ if(ENABLE_OV_PADDLE_FRONTEND OR ENABLE_OV_ONNX_FRONTEND OR ENABLE_OV_TF_FRONTEND
-         # try to find newer version first (major is changed)
-         # see https://protobuf.dev/support/version-support/ and
-         # https://github.com/protocolbuffers/protobuf/commit/d61f75ff6db36b4f9c0765f131f8edc2f86310fa
--        find_package(Protobuf 5.26.0 QUIET CONFIG)
-+        find_package(Protobuf QUIET CONFIG)
-         if(NOT Protobuf_FOUND)
-             find_package(Protobuf 5.26.0 QUIET CONFIG)
+@@ -391,7 +391,7 @@ if(ENABLE_OV_PADDLE_FRONTEND OR ENABLE_OV_ONNX_FRONTEND OR ENABLE_OV_TF_FRONTEND
+         find_package(Protobuf REQUIRED CONFIG)
+         # protobuf release number is the minor component: release 26 is 5.26, release 33 is 6.33.
+         # it cannot be checked by find_package, whose version argument requires an exact major match
+-        if(Protobuf_VERSION_MINOR VERSION_LESS 26)
++        if(0)
+             message(FATAL_ERROR "Protobuf 26 (5.26) or newer is required, but ${Protobuf_VERSION} is found")
          endif()
+         # exported into OpenVINOConfig.cmake for static build
