@@ -54,7 +54,7 @@
     },
     "header-compression": {
       "description": "Support for HEIF header compression",
-      "license": "LGPL-3.0-only",
+      "license": "LGPL-3.0-or-later",
       "dependencies": [
         "brotli",
         "zlib"
@@ -69,7 +69,7 @@
     },
     "iso23001-17": {
       "description": "Support for ISO23001-17 (uncompressed) codec",
-      "license": "LGPL-3.0-only",
+      "license": "LGPL-3.0-or-later",
       "dependencies": [
         "brotli",
         "zlib"
