@@ -16,4 +16,7 @@ file(INSTALL "${SOURCE_PATH}/include/infra" DESTINATION "${CURRENT_PACKAGES_DIR}
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/unofficial-cycfi-infra-config.cmake"
     DESTINATION "${CURRENT_PACKAGES_DIR}/share/unofficial-cycfi-infra")
 
-vcpkg_install_copyright(FILE_LIST "${CMAKE_CURRENT_LIST_DIR}/copyright")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/include/infra/string_view.hpp"
+    "${SOURCE_PATH}/include/infra/utf8_utils.hpp"
+)
