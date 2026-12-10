@@ -131,9 +131,9 @@ if(ENABLE_INTEL_NPU)
     if(VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
         vcpkg_download_distfile(
             NPU_PLUGIN_COMPILER_ARCHIVE
-            URLS "https://storage.openvinotoolkit.org/dependencies/thirdparty/windows/npu_compiler/npu_compiler_vcl_windows_2026-8_5_0-c044760.zip"
-            FILENAME "npu_compiler_vcl_windows_2026-8_5_0-c044760.zip"
-            SHA512 62128e5d901218fd40669109fbba79d8f6353e76103da2ec702b0198785a100321df31e5f49ff25a20bd02c51c748564f3a9ceb90488f34ad016c34d6ce4dc97
+            URLS "https://storage.openvinotoolkit.org/dependencies/thirdparty/windows/npu_compiler/npu_compiler_vcl_windows_2026-8_5_0-a6ffbea.zip"
+            FILENAME "npu_compiler_vcl_windows_2026-8_5_0-a6ffbea.zip"
+            SHA512 92b1bb0cb750ec016cc563b7d6beea8cf84251d78a6418aa09089f06bcd0517b05a835bd39bef531a4e2b1974dc6d535583a9395f7639445227a5160b8d64096
         )
         vcpkg_extract_archive(
             ARCHIVE "${NPU_PLUGIN_COMPILER_ARCHIVE}"
@@ -194,6 +194,24 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup()
+
+if(EXISTS "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/openvino.pc")
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/openvino.pc" "-ltbb" "-ltbb_debug")
+endif()
+vcpkg_fixup_pkgconfig()
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    vcpkg_replace_string(
+        "${CURRENT_PACKAGES_DIR}/include/openvino/core/visibility.hpp"
+        "#ifndef OPENVINO_EXTERN_C"
+        "#ifndef OPENVINO_STATIC_LIBRARY\n#    define OPENVINO_STATIC_LIBRARY\n#endif\n\n#ifndef OPENVINO_EXTERN_C"
+    )
+    vcpkg_replace_string(
+        "${CURRENT_PACKAGES_DIR}/include/openvino/c/ov_common.h"
+        "#if defined(OPENVINO_STATIC_LIBRARY)"
+        "#ifndef OPENVINO_STATIC_LIBRARY\n#    define OPENVINO_STATIC_LIBRARY\n#endif\n\n#if defined(OPENVINO_STATIC_LIBRARY)"
+    )
+endif()
 
 if(ENABLE_INTEL_NPU AND VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
     file(GLOB_RECURSE openvino_built_dlls "${CURRENT_PACKAGES_DIR}/*.dll")
