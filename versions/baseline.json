@@ -1565,7 +1565,7 @@
       "port-version": 3
     },
     "bungee": {
-      "baseline": "2.4.39",
+      "baseline": "2.4.43",
       "port-version": 0
     },
     "bustache": {
