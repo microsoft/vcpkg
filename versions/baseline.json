@@ -6598,7 +6598,7 @@
     },
     "mariadb-connector-cpp": {
       "baseline": "1.1.5",
-      "port-version": 0
+      "port-version": 1
     },
     "marisa-trie": {
       "baseline": "0.3.1",
