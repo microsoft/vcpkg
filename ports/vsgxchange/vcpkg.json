@@ -5,6 +5,7 @@
   "homepage": "https://github.com/vsg-dev/vsgXchange",
   "license": "MIT",
   "dependencies": [
+    "stb",
     {
       "name": "vcpkg-cmake",
       "host": true

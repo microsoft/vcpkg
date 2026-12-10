@@ -6,6 +6,12 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         find-meshoptimizer.patch
+        unbundle-stb-and-isolate-symbols.patch
+)
+
+file(REMOVE
+    "${SOURCE_PATH}/src/stbi/stb_image.h"
+    "${SOURCE_PATH}/src/stbi/stb_image_write.h"
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -45,4 +51,9 @@ vcpkg_clean_executables_in_bin(FILE_NAMES vsgconvd)
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE.md"
+        "${SOURCE_PATH}/src/dds/tinyddsloader.h"
+    COMMENT "vsgXchange bundles tinyddsloader (src/dds/tinyddsloader.h), which is Copyright (c) 2019 benikabocha and distributed under the MIT License (https://opensource.org/licenses/MIT). The bundled header does not include the full license text."
+)
