@@ -4,7 +4,7 @@
   "port-version": 2,
   "description": "Video game music file emulation/playback library",
   "homepage": "https://github.com/libgme/game-music-emu",
-  "license": "LGPL-2.1-or-later OR GPL-2.0-or-later",
+  "license": "LGPL-2.1-or-later",
   "dependencies": [
     {
       "name": "vcpkg-cmake",

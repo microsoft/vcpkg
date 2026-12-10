@@ -12,6 +12,11 @@ vcpkg_from_github(
 # This file is generated during the CMake build
 file(REMOVE "${SOURCE_PATH}/gme/gme_types.h")
 
+vcpkg_replace_string("${SOURCE_PATH}/gme/libgme.pc.in"
+    "https://bitbucket.org/mpyne/game-music-emu/wiki/Home"
+    "https://github.com/libgme/game-music-emu"
+)
+
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         ay      USE_GME_AY
@@ -59,9 +64,8 @@ vcpkg_fixup_pkgconfig()
 
 vcpkg_copy_pdbs()
 
-file(REMOVE_RECURSE 
+file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
 )
 
-file(GLOB LICENSE_FILES "${SOURCE_PATH}/license*")
-vcpkg_install_copyright(FILE_LIST ${LICENSE_FILES})
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/license.txt" "${SOURCE_PATH}/readme.txt")
