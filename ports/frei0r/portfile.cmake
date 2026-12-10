@@ -27,6 +27,7 @@ vcpkg_check_features(
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
+        "-DFREI0R_VERSION=${VERSION}"
         -DBUILD_TESTING=OFF
         -DWITHOUT_GAVL=ON
         ${FEATURE_OPTIONS}
@@ -39,8 +40,16 @@ vcpkg_fixup_pkgconfig()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
+set(copyright_files
+    "${SOURCE_PATH}/COPYING"
+    "${SOURCE_PATH}/src/filter/3dperspective/3dperspective.c"
+    "${SOURCE_PATH}/src/filter/kaleid0sc0pe/sse_mathfun.h"
+)
+if("opengl" IN_LIST FEATURES)
+    list(APPEND copyright_files "${SOURCE_PATH}/src/filter/shadert0y/readme")
+endif()
+
 vcpkg_install_copyright(
-    FILE_LIST
-        "${SOURCE_PATH}/COPYING"
-        "${SOURCE_PATH}/src/filter/3dperspective/3dperspective.c"
+    FILE_LIST ${copyright_files}
+    COMMENT "The upstream release includes the GPL-2.0 text in COPYING, while individual plugins are licensed under GPL-2.0-or-later, GPL-3.0-or-later, LGPL-2.1-or-later, LGPL-3.0-or-later, Zlib (in kaleid0sc0pe), and (when the opengl feature is enabled) GPL-2.0-only (shadert0y). The full GPL-3.0, LGPL-2.1, and LGPL-3.0 license texts are not included in the upstream release and can be obtained from https://www.gnu.org/licenses/gpl-3.0.txt, https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt, and https://www.gnu.org/licenses/lgpl-3.0.txt."
 )
