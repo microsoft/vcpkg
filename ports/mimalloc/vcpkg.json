@@ -16,14 +16,6 @@
     }
   ],
   "features": {
-    "override": {
-      "description": "Override the standard malloc interface (i.e. define entry points for 'malloc', 'free', etc)",
-      "supports": "!windows | !static"
-    },
-    "override-cxx": {
-      "description": "Also override the C++ new/delete operators with MI_OVERRIDE (disable if the program defines its own)",
-      "supports": "!windows | !static"
-    },
     "secure": {
       "description": "Use full security mitigations (like guard pages, allocation randomization, double-free mitigation, and free-list corruption detection)"
     }
