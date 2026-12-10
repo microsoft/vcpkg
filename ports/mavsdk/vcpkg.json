@@ -1,0 +1,33 @@
+{
+  "name": "mavsdk",
+  "version": "4.4.0",
+  "description": "C++ library with a high-level API to drones, cameras and ground systems that speak MAVLink.",
+  "homepage": "https://mavsdk.mavlink.io/",
+  "license": "BSD-3-Clause",
+  "dependencies": [
+    "asio",
+    "fmt",
+    "julianoes-libmavlike",
+    "liblzma",
+    "mavlink",
+    "mavlink-libevents",
+    "nlohmann-json",
+    "tinyxml2",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "curl": {
+      "description": "Download component metadata and camera definitions over HTTP.",
+      "dependencies": [
+        "curl"
+      ]
+    }
+  }
+}
