@@ -133,6 +133,10 @@ foreach(package IN LISTS packages)
     replace_package_string("${package}")
 endforeach()
 
+file(REMOVE
+    "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/upb.pc"
+    "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/upb.pc"
+)
 
 vcpkg_fixup_pkgconfig()
 
