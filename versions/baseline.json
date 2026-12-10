@@ -8286,7 +8286,7 @@
     },
     "protobuf-c": {
       "baseline": "1.5.2",
-      "port-version": 0
+      "port-version": 1
     },
     "protopuf": {
       "baseline": "3.1.0",
