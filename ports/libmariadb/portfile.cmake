@@ -96,4 +96,16 @@ endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING.LIB")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING.LIB"
+        "${SOURCE_PATH}/libmariadb/ma_dtoa.c"
+        "${SOURCE_PATH}/libmariadb/ma_password.c"
+        "${SOURCE_PATH}/libmariadb/mariadb_stmt.c"
+    COMMENT [=[
+The upstream archive includes PHP license notices but not the full license texts.
+For the mysqlnd-derived scramble code in ma_password.c, see https://www.php.net/license/3_0.txt.
+The PHP 3.01 notice in mariadb_stmt.c also applies to the mysqlnd-derived code in
+ma_charset.c, ma_loaddata.c, and ma_stmt_codec.c. See https://www.php.net/license/3_01.txt.
+]=]
+)
