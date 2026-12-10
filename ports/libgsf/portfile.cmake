@@ -34,6 +34,10 @@ if(VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
         "extern int libgsf_"
         "extern __declspec(dllimport) int libgsf_"
     )
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/libgsf-1/gsf/gsf-opendoc-utils.h"
+        "extern GsfXMLInNS gsf_ooo_ns[];"
+        "extern __declspec(dllimport) GsfXMLInNS gsf_ooo_ns[];"
+    )
 endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
