@@ -1,10 +1,10 @@
 {
   "name": "libvpx",
-  "version": "1.16.0",
-  "port-version": 3,
+  "version": "1.17.0",
   "description": "The reference software implementation for the video coding formats VP8 and VP9.",
   "homepage": "https://github.com/webmproject/libvpx",
   "license": "BSD-3-Clause AND ISC",
+  "supports": "!arm64ec & !(ios & !arm)",
   "dependencies": [
     {
       "name": "vcpkg-cmake-get-vars",
@@ -19,9 +19,6 @@
   "features": {
     "highbitdepth": {
       "description": "use VP9 high bit depth (10/12) profiles"
-    },
-    "realtime": {
-      "description": "enable this option while building for real-time encoding"
     }
   }
 }
