@@ -2,3 +2,8 @@ manifold provides CMake targets:
 
   find_package(manifold CONFIG REQUIRED)
   target_link_libraries(main PRIVATE manifold::manifold)
+
+manifold provides pkg-config modules:
+
+  # Geometry library for topological robustness
+  manifold
