@@ -3830,7 +3830,7 @@
     },
     "hdf5": {
       "baseline": "2.3.0",
-      "port-version": 0
+      "port-version": 1
     },
     "hdr-histogram": {
       "baseline": "0.12.1",
