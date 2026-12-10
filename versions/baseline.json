@@ -2202,7 +2202,7 @@
     },
     "cpptrace": {
       "baseline": "1.0.4",
-      "port-version": 2
+      "port-version": 3
     },
     "cppunit": {
       "baseline": "1.15.1",
@@ -5122,7 +5122,7 @@
     },
     "libdwarf": {
       "baseline": "2.3.4",
-      "port-version": 0
+      "port-version": 1
     },
     "libdxfrw": {
       "baseline": "2025-09-25",
