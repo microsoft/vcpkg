@@ -1,0 +1,46 @@
+aeron provides CMake targets:
+
+    find_package(aeron CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE aeron::aeron)
+
+For the C++ wrapper, also link aeron::aeron_client_wrapper.
+
+x86-windows and mixed x86/x64 deployments:
+
+x86 and x64 processes can share a media driver, CnC file, and streams when all
+of them use the same Aeron version and the same aeron.dir. The shared-memory
+and UDP formats do not depend on pointer size.
+
+The x86 limit is address space. Each process maps every log buffer it uses as
+one contiguous view of 3 x term length + 4 KiB. A media driver maps every log it
+hosts, and a client maps the logs of its own publications and images. The
+publication URI or the publishing driver chooses the term length, and receiving
+drivers and subscribers use the sender's term length. The defaults are 16 MiB
+for UDP terms and 64 MiB for IPC terms.
+
+To stay safe when x86 and x64 processes interoperate:
+
+  - Prefer an x64 media driver.
+  - Cap term-length for every stream that an x86 process publishes, receives,
+    or hosts with the URI term-length parameter, aeron.term.buffer.length, or
+    aeron.ipc.term.buffer.length. 1 GiB terms are not supported in x86.
+  - Keep the total log size mapped by each x86 process well below 2 GiB, or
+    well below 4 GiB when the executable is large-address-aware on 64-bit
+    Windows.
+  - Close a subscription or publication whose log mapping fails with
+    "MapViewOfFileEx failed". Otherwise a failed x86 subscriber can hold
+    back the publisher.
+  - Access shared 64-bit counters with Aeron's acquire, release, or atomic
+    functions. Plain dereferences, *_plain functions, getWeak, and setWeak are
+    not atomic in x86 processes.
+
+The packaged aeronmd and aeronmd_s executables are large-address-aware. To let
+your own x86 executable use addresses above 2 GiB on 64-bit Windows:
+
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+        target_link_options(main PRIVATE /LARGEADDRESSAWARE)
+    endif()
+
+This applies to the whole process, including Aeron loaded from a DLL, so all
+code in the process must support such addresses. It does not enlarge the largest
+contiguous mapping or provide more address space on 32-bit Windows.
