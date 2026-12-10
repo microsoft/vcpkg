@@ -4,8 +4,6 @@ vcpkg_from_github(
     REF "v${VERSION}"
     SHA512 9dedab0a2a6e84b62302006c639edc6788636c88e7dcc19450bae51623073288789d15f951cbe559a3e2e4e06f189a09267c383040bc6813c0c3b2eb9425e42f
     HEAD_REF dev3
-    PATCHES
-        pkgconfig-cxx.diff
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
