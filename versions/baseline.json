@@ -8936,6 +8936,10 @@
       "baseline": "1.9",
       "port-version": 5
     },
+    "raw-pdb": {
+      "baseline": "2026-06-24",
+      "port-version": 0
+    },
     "raygui": {
       "baseline": "4.0",
       "port-version": 0
