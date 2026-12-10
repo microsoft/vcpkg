@@ -5129,7 +5129,7 @@
       "port-version": 0
     },
     "libe57format": {
-      "baseline": "3.4.1",
+      "baseline": "3.5.0",
       "port-version": 0
     },
     "libebur128": {
