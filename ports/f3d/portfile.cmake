@@ -39,19 +39,12 @@ vcpkg_cmake_configure(
 )
 
 vcpkg_cmake_install()
-
+vcpkg_copy_pdbs()
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/f3d)
 
-# If the application feature is enabled, install it as a tool
 if("application" IN_LIST FEATURES)
-    set(tools f3d)
-    if(VCPKG_TARGET_IS_WINDOWS)
-        list(APPEND tools f3d-console)
-    endif()
-    vcpkg_copy_tools(TOOL_NAMES ${tools} AUTO_CLEAN)
+    vcpkg_copy_tools(TOOL_NAMES f3d AUTO_CLEAN)
 endif()
-
-vcpkg_copy_pdbs()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
