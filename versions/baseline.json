@@ -5445,7 +5445,7 @@
       "port-version": 0
     },
     "libmariadb": {
-      "baseline": "3.4.11",
+      "baseline": "3.4.12",
       "port-version": 0
     },
     "libmatio-cpp": {

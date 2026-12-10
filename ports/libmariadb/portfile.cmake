@@ -10,7 +10,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mariadb-corporation/mariadb-connector-c
     REF "v${VERSION}"
-    SHA512 47d6fa55a9d562c11fdf9783972d0f745236e8d671db90cf132fa6d9cf9c4761f6ac03b14cd7eefb97d339603b903e19409b5bce56a1b5463e4c2479fb3b096f
+    SHA512 439666e668d92149ec9a2d885304dc6c388798ce7180ffbf5b735a431837b12b9e139c8966a2f5df3b9d64bfe1173e58c25b030dd49ad410ea7ad961e00acc07
     HEAD_REF 3.4
     PATCHES
         compiler-flags.diff
@@ -96,4 +96,16 @@ endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING.LIB")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING.LIB"
+        "${SOURCE_PATH}/libmariadb/ma_dtoa.c"
+        "${SOURCE_PATH}/libmariadb/ma_password.c"
+        "${SOURCE_PATH}/libmariadb/mariadb_stmt.c"
+    COMMENT [=[
+The upstream archive includes PHP license notices but not the full license texts.
+For the mysqlnd-derived scramble code in ma_password.c, see https://www.php.net/license/3_0.txt.
+The PHP 3.01 notice in mariadb_stmt.c also applies to the mysqlnd-derived code in
+ma_charset.c, ma_loaddata.c, and ma_stmt_codec.c. See https://www.php.net/license/3_01.txt.
+]=]
+)
