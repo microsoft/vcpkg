@@ -2409,8 +2409,8 @@
       "port-version": 1
     },
     "cycfi-infra": {
-      "baseline": "2026-09-14",
-      "port-version": 1
+      "baseline": "2026-10-09",
+      "port-version": 0
     },
     "cycfi-q": {
       "baseline": "1.5.5",
