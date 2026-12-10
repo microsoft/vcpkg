@@ -20,6 +20,8 @@ vcpkg_make_configure(
     OPTIONS
         --disable-gtk-doc
         --disable-introspection
+        # Upstream's catalog lookup is not relocatable.
+        --disable-nls
         --disable-schemas-install
         --disable-scrollkeeper
         --without-gdk-pixbuf
