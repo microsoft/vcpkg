@@ -1,10 +1,13 @@
 diff --git a/Misc/python-embed.pc.in b/Misc/python-embed.pc.in
-index 2be9df8..92142df 100644
+index 2be9df8..c9cb9c2 100644
 --- a/Misc/python-embed.pc.in
 +++ b/Misc/python-embed.pc.in
-@@ -10,4 +10,4 @@ Requires:
+@@ -8,6 +8,6 @@ Name: Python
+ Description: Embed Python into an application
+ Requires:
  Version: @VERSION@
- Libs.private: @LIBS@
+-Libs.private: @LIBS@
++Libs.private: @LIBS@ @LIBM@
  Libs: -L${libdir} -lpython@VERSION@@ABIFLAGS@
 -Cflags: -I${includedir}/python@VERSION@@ABIFLAGS@
 +Cflags: -I${includedir}/python@VERSION@
