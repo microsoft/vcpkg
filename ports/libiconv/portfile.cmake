@@ -44,6 +44,27 @@ vcpkg_replace_string("${SOURCE_PATH}/windows/libiconv.rc" "PACKAGE_VERSION_STRIN
 vcpkg_replace_string("${SOURCE_PATH}/lib/Makefile.in" "cvtres -out:" "cvtres -machine:${VCPKG_TARGET_ARCHITECTURE} -out:")
 vcpkg_replace_string("${SOURCE_PATH}/src/Makefile.in" "cvtres -out:" "cvtres -machine:${VCPKG_TARGET_ARCHITECTURE} -out:")
 
+if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW AND CURRENT_INSTALLED_DIR MATCHES " ")
+    vcpkg_replace_string("${SOURCE_PATH}/Makefile.in"
+        "	cd install-tests && $(MAKE) all
+"
+        "	cd install-tests && $(MAKE) all
+
+vcpkg-iconv:
+	cd src && $(MAKE) vcpkg-iconv.exe
+"
+    )
+    vcpkg_replace_string("${SOURCE_PATH}/src/Makefile.in"
+        "# During \"make install\", we can build the final iconv executable.
+"
+        "vcpkg-iconv.exe : iconv.@OBJEXT@ ../lib/libiconv.la $(OBJECTS_RES_@WOE32@)
+	$(LIBTOOL_LINK) $(CC) $(LDFLAGS) $(CFLAGS) $(iconv_LDFLAGS) iconv.@OBJEXT@ ../srclib/libicrt.a @LTLIBINTL@ ../lib/libiconv.la $(OBJECTS_RES_@WOE32@) -o iconv$(EXEEXT)
+
+# During \"make install\", we can build the final iconv executable.
+"
+    )
+endif()
+
 vcpkg_list(SET OPTIONS)
 if (NOT VCPKG_TARGET_IS_ANDROID)
     vcpkg_list(APPEND OPTIONS --enable-relocatable)
@@ -57,7 +78,68 @@ vcpkg_make_configure(
         --disable-nls
         ${OPTIONS}
 )
-vcpkg_make_install()
+
+if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW AND CURRENT_INSTALLED_DIR MATCHES " ")
+    # GNU libtool cannot reliably install this project into a path containing spaces.
+    vcpkg_make_install(TARGETS all vcpkg-iconv)
+
+    foreach(config IN ITEMS RELEASE DEBUG)
+        if(config STREQUAL "DEBUG" AND VCPKG_BUILD_TYPE)
+            continue()
+        endif()
+
+        if(config STREQUAL "DEBUG")
+            set(build_dir "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-dbg")
+            set(package_dir "${CURRENT_PACKAGES_DIR}/debug")
+            set(tool_dir "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug/bin")
+        else()
+            set(build_dir "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel")
+            set(package_dir "${CURRENT_PACKAGES_DIR}")
+            set(tool_dir "${CURRENT_PACKAGES_DIR}/tools/${PORT}/bin")
+        endif()
+
+        file(INSTALL
+            "${build_dir}/lib/.libs/iconv.lib"
+            "${build_dir}/libcharset/lib/.libs/charset.lib"
+            DESTINATION "${package_dir}/lib"
+        )
+        if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
+            set(iconv_exe "${build_dir}/src/.libs/iconv.exe")
+        else()
+            set(iconv_exe "${build_dir}/src/iconv.exe")
+        endif()
+        file(INSTALL "${iconv_exe}" DESTINATION "${tool_dir}")
+        if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
+            file(INSTALL
+                "${build_dir}/lib/.libs/iconv-2.dll"
+                "${build_dir}/libcharset/lib/.libs/charset-1.dll"
+                DESTINATION "${package_dir}/bin"
+            )
+            file(INSTALL
+                "${build_dir}/lib/.libs/iconv-2.dll"
+                DESTINATION "${tool_dir}"
+            )
+        endif()
+    endforeach()
+
+    file(INSTALL
+        "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/include/iconv.h.inst"
+        DESTINATION "${CURRENT_PACKAGES_DIR}/include"
+        RENAME iconv.h
+    )
+    file(INSTALL
+        "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/libcharset/include/libcharset.h.inst"
+        DESTINATION "${CURRENT_PACKAGES_DIR}/include"
+        RENAME libcharset.h
+    )
+    file(INSTALL
+        "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/libcharset/include/localcharset.h.inst"
+        DESTINATION "${CURRENT_PACKAGES_DIR}/include"
+        RENAME localcharset.h
+    )
+else()
+    vcpkg_make_install()
+endif()
 
 vcpkg_copy_pdbs()
 vcpkg_copy_tool_dependencies("${CURRENT_PACKAGES_DIR}/tools/${PORT}/bin")
