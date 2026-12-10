@@ -33,17 +33,16 @@ if("server" IN_LIST FEATURES OR "mcp" IN_LIST FEATURES)
     set(SNT_HTTPLIB_OPTION -DSNT_HTTPLIB_INCLUDE_DIR=${CURRENT_INSTALLED_DIR}/include)
 endif()
 
-vcpkg_find_acquire_program(PKGCONFIG)
+if("viewer" IN_LIST FEATURES AND NOT VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_OSX AND NOT VCPKG_TARGET_IS_IOS)
+    vcpkg_find_acquire_program(PKGCONFIG)
+    set(SNT_PKGCONFIG_OPTION "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}")
+endif()
+
 vcpkg_find_acquire_program(PYTHON3)
 
 vcpkg_cmake_configure(
     SOURCE_PATH ${SOURCE_PATH}
-    MAYBE_UNUSED_VARIABLES
-        PKG_CONFIG_EXECUTABLE
-        Python3_EXECUTABLE
     OPTIONS
-        "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
-        "-DPython3_EXECUTABLE=${PYTHON3}"
         -DENABLE_UNIT_TESTS=OFF
         -DENABLE_BINDING_PYTHON=OFF
 
@@ -64,6 +63,8 @@ vcpkg_cmake_configure(
         -DENABLE_EXEC_EXAMPLES=OFF
         -DENABLE_EXEC_BENCHMARKS=OFF
     OPTIONS_RELEASE
+        "-DPython3_EXECUTABLE=${PYTHON3}"
+        ${SNT_PKGCONFIG_OPTION}
         ${SNT_HTTPLIB_OPTION}
     OPTIONS_DEBUG
         -DENABLE_EXEC_APPS=OFF
@@ -90,8 +91,12 @@ file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/share"
 )
 
-file(INSTALL
-    "${SOURCE_PATH}/LICENSE"
-    DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}"
-    RENAME copyright
+set(COPYRIGHT_FILES "${SOURCE_PATH}/LICENSE")
+if("report" IN_LIST FEATURES)
+    list(APPEND COPYRIGHT_FILES "${BRIEFPP_SOURCE_PATH}/LICENSE")
+endif()
+
+vcpkg_install_copyright(
+    FILE_LIST ${COPYRIGHT_FILES}
+    COMMENT "SciNumTools3 (and Brief++, when the report feature is enabled) are licensed under the MIT License. The MAT module also includes ionization energy data derived from NIST Standard Reference Database 78 (Atomic Spectra Database v5.12, https://dx.doi.org/10.18434/T4W30F), which is copyrighted by the U.S. Department of Commerce on behalf of the United States; see https://www.nist.gov/pml/atomic-spectra-database and https://www.nist.gov/open/license for terms."
 )
