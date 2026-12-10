@@ -12,7 +12,7 @@ index 952c827..5a5e5e5 100644
  EXTRA_DIST = BUGS HACKING	\
  	msvc/dumpdef.pl
 diff --git a/configure.ac b/configure.ac
-index 05fcec5..c66a99d 100644
+index e00465e..95ec580 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -250,7 +250,11 @@ AC_MSG_CHECKING([whether struct timeval is available])
@@ -28,7 +28,7 @@ index 05fcec5..c66a99d 100644
  			[[struct timeval tv;]])],
  		struct_timeval_works=yes,
  		struct_timeval_works=no)
-@@ -325,7 +329,10 @@ LIBS=$SAVE_LIBS
+@@ -324,7 +328,10 @@ LIBS=$SAVE_LIBS
  AC_MSG_CHECKING([whether macro S_ISREG is available])
  AC_COMPILE_IFELSE([AC_LANG_PROGRAM(
  [[#include <sys/types.h>
@@ -40,7 +40,7 @@ index 05fcec5..c66a99d 100644
  [[S_ISREG(S_IFMT);]])],
  	[macro_s_isreg=yes],
  	[AH_TEMPLATE([S_ISREG], [Define S_ISREG if stat.h doesn't])
-@@ -361,98 +368,17 @@ GTK_DOC_CHECK([1.12])
+@@ -360,98 +367,17 @@ GTK_DOC_CHECK([1.12])
  AM_CONDITIONAL(GTK_DOC_INSTALLED, $gtk_doc_installed)
  
  dnl ***********************************************************************************
@@ -188,7 +188,7 @@ index 121015e..f80b746 100644
  if WITH_WIN32
    libgsf_1_la_LDFLAGS += -no-undefined
 diff --git a/gsf/gsf-input-stdio.c b/gsf/gsf-input-stdio.c
-index b74b933..8f3a2ef 100644
+index 465c6ad..aa2df5c 100644
 --- a/gsf/gsf-input-stdio.c
 +++ b/gsf/gsf-input-stdio.c
 @@ -34,6 +34,26 @@
@@ -242,7 +242,7 @@ index b74b933..8f3a2ef 100644
  	input = (GsfInputStdio *)g_object_new (GSF_INPUT_STDIO_TYPE, NULL);
  	input->file = file;
  	input->filename = g_strdup (filename);
-@@ -172,18 +191,16 @@ GsfInput *
+@@ -172,13 +191,13 @@ GsfInput *
  gsf_input_stdio_new_FILE (char const *filename, FILE *file, gboolean keep_open)
  {
  	GsfInputStdio *stdio;
@@ -255,7 +255,11 @@ index b74b933..8f3a2ef 100644
  
 -	if (fstat (fileno (file), &st) < 0 || !S_ISREG (st.st_mode)) {
 +	if (!gsf_input_stdio_stat (file, &st, &size)) {
- 		return make_local_copy (file, filename, NULL);
+ 		GsfInput *copy = make_local_copy (file, filename, NULL);
+ 		/* make_local_copy only reads the stream; we own @file and
+ 		 * must not leak it.  */
+@@ -186,8 +205,6 @@ gsf_input_stdio_new_FILE (char const *filename, FILE *file, gboolean keep_open)
+ 		return copy;
  	}
  
 -	size = st.st_size;
@@ -263,7 +267,7 @@ index b74b933..8f3a2ef 100644
  	stdio = g_object_new (GSF_INPUT_STDIO_TYPE, NULL);
  	stdio->file = file;
  	stdio->keep_open = keep_open;
-@@ -257,7 +274,9 @@ gsf_input_stdio_seek (GsfInput *input, gsf_off_t offset, GSeekType whence)
+@@ -261,7 +278,9 @@ gsf_input_stdio_seek (GsfInput *input, gsf_off_t offset, GSeekType whence)
  	GsfInputStdio const *stdio = GSF_INPUT_STDIO (input);
  	int stdio_whence = SEEK_SET;
  
@@ -274,7 +278,7 @@ index b74b933..8f3a2ef 100644
  	long loffset;
  #else
  	off_t loffset;
-@@ -284,7 +303,10 @@ gsf_input_stdio_seek (GsfInput *input, gsf_off_t offset, GSeekType whence)
+@@ -288,7 +307,10 @@ gsf_input_stdio_seek (GsfInput *input, gsf_off_t offset, GSeekType whence)
  	}
  
  	errno = 0;
@@ -287,10 +291,10 @@ index b74b933..8f3a2ef 100644
  		return FALSE;
  #else
 diff --git a/gsf/gsf-output-stdio.c b/gsf/gsf-output-stdio.c
-index 6ca015c..27378a2 100644
+index b18e502..3ace681 100644
 --- a/gsf/gsf-output-stdio.c
 +++ b/gsf/gsf-output-stdio.c
-@@ -326,7 +326,9 @@ gsf_output_stdio_seek (GsfOutput *output, gsf_off_t offset, GSeekType whence)
+@@ -334,7 +334,9 @@ gsf_output_stdio_seek (GsfOutput *output, gsf_off_t offset, GSeekType whence)
  	GsfOutputStdio const *stdio = GSF_OUTPUT_STDIO (output);
  	int stdio_whence = 0;	/* make compiler shut up */
  
@@ -301,7 +305,7 @@ index 6ca015c..27378a2 100644
  	long loffset;
  #else
  	off_t loffset;
-@@ -353,7 +355,10 @@ gsf_output_stdio_seek (GsfOutput *output, gsf_off_t offset, GSeekType whence)
+@@ -361,7 +363,10 @@ gsf_output_stdio_seek (GsfOutput *output, gsf_off_t offset, GSeekType whence)
  	}
  
  	errno = 0;

@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS "https://download.gnome.org/sources/libgsf/1.14/libgsf-${VERSION}.tar.xz"
     FILENAME "libgsf-${VERSION}.tar.xz"
-    SHA512 baebe93fc27c379af19757968ff788c4bcbd0e052a2ddc506794563dce28a0e8bcd24564987689e2e1bf727457d4f36144e3d139310b31c5c9d3aef5cf2f3623
+    SHA512 cd055f4d55c775ef95555bf603181dd9ea97bba55f9258130a23ed5e69b84efb9479c96f49d9b2151aa8adb5717093d7e1243288805da674bbef4498e665dd8a
 )
 
 vcpkg_extract_source_archive(
