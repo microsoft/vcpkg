@@ -61,6 +61,7 @@ PORT_LIST = [
     "kwindowsystem",
     "kxmlgui",
     "modemmanager-qt",
+    "networkmanager-qt",
     "oxygen-icons",
     "prison",
     "sonnet",
