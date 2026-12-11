@@ -1,0 +1,44 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1111111..2222222 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -283,8 +283,7 @@
+ endif()
+ 
+ # dmlc-core
+-set(DMLC_FORCE_SHARED_CRT ${FORCE_SHARED_CRT})
+-add_subdirectory(${xgboost_SOURCE_DIR}/dmlc-core)
++find_package(dmlc CONFIG REQUIRED)
+ 
+ if(MSVC)
+   if(TARGET dmlc_unit_tests)
+@@ -297,7 +296,7 @@
+ 
+ # core xgboost
+ add_subdirectory(${xgboost_SOURCE_DIR}/src)
+-target_link_libraries(objxgboost PUBLIC dmlc)
++target_link_libraries(objxgboost PUBLIC dmlc::dmlc)
+ 
+ # Link -lstdc++fs for GCC 8.x
+ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS "9.0")
+@@ -376,7 +375,7 @@
+ #-- End CLI for xgboost
+ 
+ # Common setup for all targets
+-foreach(target xgboost objxgboost dmlc)
++foreach(target xgboost objxgboost)
+   xgboost_target_properties(${target})
+   xgboost_target_link_libraries(${target})
+   xgboost_target_defs(${target})
+@@ -438,9 +437,9 @@
+ # https://github.com/dmlc/xgboost/issues/6085
+ if(BUILD_STATIC_LIB)
+   if(BUILD_DEPRECATED_CLI)
+-    set(INSTALL_TARGETS xgboost runxgboost objxgboost dmlc)
++    set(INSTALL_TARGETS xgboost runxgboost objxgboost)
+   else()
+-    set(INSTALL_TARGETS xgboost objxgboost dmlc)
++    set(INSTALL_TARGETS xgboost objxgboost)
+   endif()
+ else()
+   if(BUILD_DEPRECATED_CLI)
