@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 0c9f896..f07c284 100644
+index 0c9f896..502d417 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -4,17 +4,6 @@ project(mavlink)
@@ -20,7 +20,7 @@ index 0c9f896..f07c284 100644
  if (NOT MAVLINK_DIALECT)
      set(MAVLINK_DIALECT common)
  endif()
-@@ -43,8 +32,6 @@ if (MAVLINK_ENABLE_CXX)
+@@ -43,10 +32,9 @@ if (MAVLINK_ENABLE_CXX)
  endif()
  
  add_custom_command(OUTPUT ${EXAMPLE_HEADER}
@@ -28,4 +28,7 @@ index 0c9f896..f07c284 100644
 -        -m pip install -r pymavlink/requirements.txt --upgrade -t ${CMAKE_CURRENT_BINARY_DIR}/pip-dependencies/
          COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/pip-dependencies/" ${Python_EXECUTABLE}
          -m pymavlink.tools.mavgen
++        --no-validate
          --lang=C
+         --wire-protocol=${MAVLINK_VERSION}
+         --output ${CMAKE_CURRENT_BINARY_DIR}/include/mavlink/

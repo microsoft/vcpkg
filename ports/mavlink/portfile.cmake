@@ -33,11 +33,15 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/MAVLink)
 
-# Regenerate each dialect after "all", in the order of upstream's scripts/update_c_library.sh,
-# so that every dialect's mavlink.h can be included on its own.
-foreach(dialect IN ITEMS test storm32 ardupilotmega csAirLink uAvionix cubepilot icarous loweheiser paparazzi ASLUAV python_array_test development common standard minimal)
+# Generating a dialect also rewrites the dialects it includes, each shared enum merged into one
+# of their headers. Regenerate each dialect after "all" and before the dialects it includes, so
+# that every dialect's mavlink.h can be included on its own.
+foreach(dialect IN ITEMS
+    test storm32 ardupilotmega csAirLink uAvionix cubepilot icarous loweheiser paparazzi ASLUAV
+    python_array_test AVSSUAS marsh stemstudios development common standard minimal
+)
     vcpkg_execute_required_process(
-        COMMAND "${PYTHON3}" -m pymavlink.tools.mavgen --lang=C --wire-protocol=2.0
+        COMMAND "${PYTHON3}" -m pymavlink.tools.mavgen --no-validate --lang=C --wire-protocol=2.0
             --output "${CURRENT_PACKAGES_DIR}/include/mavlink" "message_definitions/v1.0/${dialect}.xml"
         WORKING_DIRECTORY "${SOURCE_PATH}"
         LOGNAME "mavgen-${dialect}-${TARGET_TRIPLET}"
@@ -48,4 +52,16 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib")
 
 file(INSTALL "${SOURCE_PATH}/message_definitions/v1.0" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}/message_definitions")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+file(READ "${CURRENT_PACKAGES_DIR}/include/mavlink/mavlink_sha256.h" sha256_notice)
+string(REGEX MATCH " [*] Copyright.*" sha256_notice "${sha256_notice}")
+string(REGEX REPLACE "[*]/.*" "" sha256_notice "${sha256_notice}")
+if(NOT sha256_notice)
+    message(FATAL_ERROR "Could not find the copyright notice in mavlink_sha256.h")
+endif()
+file(WRITE "${CURRENT_BUILDTREES_DIR}/mavlink_sha256.h" "${sha256_notice}")
+
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/COPYING"
+    "${SOURCE_PATH}/pymavlink/COPYING"
+    "${CURRENT_BUILDTREES_DIR}/mavlink_sha256.h"
+)
