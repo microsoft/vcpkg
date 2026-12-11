@@ -4296,6 +4296,10 @@
       "baseline": "8.0.7",
       "port-version": 1
     },
+    "julianoes-libmavlike": {
+      "baseline": "2026-09-28",
+      "port-version": 0
+    },
     "jwsung91-unilink": {
       "baseline": "0.9.0",
       "port-version": 0
