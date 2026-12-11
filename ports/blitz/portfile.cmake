@@ -1,9 +1,16 @@
+set(PATCHES fix-build.patch)
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    list(APPEND PATCHES static-lib.patch)
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO blitzpp/blitz
     REF f24a250a43dff88c31ad92916da828b7ea9a98b7
     SHA512 82a175b8912bd80f9b22fae57acc116f7e0f594662ce4ca4d294e97a0174b233d9f2e71238d8771112fdd998314ef52b6f9193292bee560095c95d803b04372c
     HEAD_REF main
+    PATCHES
+        ${PATCHES}
 )
 
 vcpkg_find_acquire_program(PYTHON3)
@@ -15,6 +22,7 @@ vcpkg_cmake_configure(
     OPTIONS
         -DBUILD_DOC=OFF
         -DBUILD_TESTING=OFF
+        -DBZ_HAVE_LIBPAPI=OFF
 )
 
 vcpkg_cmake_install()
@@ -28,6 +36,10 @@ endif()
 vcpkg_copy_pdbs()
 
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake)
+file(REMOVE
+    "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/blitz-static.pc"
+    "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/blitz-static.pc"
+)
 vcpkg_fixup_pkgconfig()
 
 vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/blitz/matbops.h" "${SOURCE_PATH}" "" IGNORE_UNCHANGED)
@@ -35,4 +47,9 @@ vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/blitz/matuops.h" "${SOURCE
 vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/blitz/mathfunc.h" "${SOURCE_PATH}" "" IGNORE_UNCHANGED)
 vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/blitz/promote-old.h" "${SOURCE_PATH}" "" IGNORE_UNCHANGED)
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${SOURCE_PATH}/COPYRIGHT"
+    "${SOURCE_PATH}/COPYING"
+    "${SOURCE_PATH}/COPYING.LESSER"
+)

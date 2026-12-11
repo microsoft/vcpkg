@@ -3,6 +3,7 @@
   "version-date": "2024-04-01",
   "description": "Blitz++ is a C++ template class library that provides high-performance multidimensional array containers for scientific computing.",
   "homepage": "https://github.com/blitzpp/blitz",
+  "license": "Artistic-2.0 OR BSD-3-Clause OR LGPL-3.0-or-later",
   "supports": "!(arm | arm64 | uwp | android)",
   "dependencies": [
     {
