@@ -1,57 +1,12 @@
 diff --git a/include/infra/utf8_utils.hpp b/include/infra/utf8_utils.hpp
-index 2107841..3c5d100 100644
+index 2107841..18dfa08 100644
 --- a/include/infra/utf8_utils.hpp
 +++ b/include/infra/utf8_utils.hpp
 @@ -9,6 +9,7 @@
  #include <string>
  #include <string_view>
  #include <cctype>
-+#include <cstdint>
++#include <stdint.h>
  
  namespace cycfi
  {
-@@ -150,9 +151,9 @@ namespace cycfi
-       utf8_reject = 12
-    };
- 
--   inline char32_t decode_utf8(char32_t& state, char32_t& codepoint, uint8_t byte)
-+   inline char32_t decode_utf8(char32_t& state, char32_t& codepoint, std::uint8_t byte)
-    {
--      static constexpr uint8_t utf8d[] =
-+      static constexpr std::uint8_t utf8d[] =
-       {
-          // The first part of the table maps bytes to character classes that
-          // to reduce the size of the transition table and create bitmasks.
-@@ -191,10 +192,10 @@ namespace cycfi
-    ////////////////////////////////////////////////////////////////////////////
-    struct utf8_mask
-    {
--      static uint8_t const first    = 128;   // 1000000
--      static uint8_t const second   = 64;    // 0100000
--      static uint8_t const third    = 32;    // 0010000
--      static uint8_t const fourth   = 16;    // 0001000
-+      static std::uint8_t const first    = 128;   // 1000000
-+      static std::uint8_t const second   = 64;    // 0100000
-+      static std::uint8_t const third    = 32;    // 0010000
-+      static std::uint8_t const fourth   = 16;    // 0001000
-    };
- 
-    inline char const* next_utf8(char const* utf8, char const* last)
-@@ -236,7 +237,7 @@ namespace cycfi
-    {
-       char32_t state = 0;
-       char32_t cp;
--      while (decode_utf8(state, cp, uint8_t(*utf8)))
-+      while (decode_utf8(state, cp, std::uint8_t(*utf8)))
-          utf8++;
-       ++utf8; // one past the last byte
-       return cp;
-@@ -259,7 +260,7 @@ namespace cycfi
-          char32_t state = utf8_accept;
-          while (i != last)
-          {
--            state = decode_utf8(state, cp, uint8_t(*i++));
-+            state = decode_utf8(state, cp, std::uint8_t(*i++));
-             if (state == utf8_accept)
-                return true;
-             if (state == utf8_reject)
