@@ -1,26 +1,26 @@
 # vcpkg PR review rules
 
-A database of review rules for pull requests to [microsoft/vcpkg](https://github.com/microsoft/vcpkg). Each rule has a stable ID, a category, a severity, a scope, a concrete check, and its sources: vcpkg documentation and/or links to reviewer comments on closed microsoft/vcpkg pull requests where maintainers applied the rule.
+A database of review rules for pull requests to [microsoft/vcpkg](https://github.com/microsoft/vcpkg). Each rule describes a violation and has an ID, a category, an impact severity, a scope, a concrete check, and its sources: vcpkg documentation and/or links to reviewer comments on microsoft/vcpkg pull requests where maintainers raised the problem.
 
-The rules complement [review-vcpkg-pr-guide.md](review-vcpkg-pr-guide.md). When the guide and a rule disagree, the guide wins. For example, version updates are not blocked by unrelated pre-existing defects.
+The rules complement [review-vcpkg-pr-guide.md](review-vcpkg-pr-guide.md). This database is a superset of the review guide, and the review guide builds on the whole [maintainer guide](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide). Every maintainer-guide section that states a requirement on a change is covered by at least one rule; sections that only describe pull request process, such as draft PRs or closing inactive PRs, are covered by the review guide's instruction to read the whole maintainer guide. When the guide and a rule disagree, the guide wins.
 
 ## Applying the rules
 
 1. Classify the change: new port, port update (new upstream version or packaging fix), version database, CI baseline, scripts/tooling, or helper port. Then select every rule whose **Scope** matches. Rules with scope `all` apply to every port change.
 2. Evaluate each selected rule against the evidence the review can obtain. Evidence includes the diff, the complete port directory, upstream sources at the packaged revision, CI logs, and the installed package. Don't treat an unverified rule as passing.
-3. Flag each violation with the rule ID, the affected file and line, the evidence, and whether the PR introduced the problem or it already existed.
-4. Map violations to verdicts as follows:
-   - A **blocking** violation that the PR introduces leads to `request-changes`.
-   - A pre-existing **blocking** violation, or any **non-blocking** violation, leads to `approve-with-notes` unless the guide says otherwise.
-   - **Advisory** rules are suggestions. Mention them only when they are cheap to fix or clearly helpful.
-5. Rule IDs belong in maintainer-facing findings. Contributor-facing feedback describes the problem and links the documentation instead of citing rule IDs.
-6. Don't apply a rule to dead branches that are skipped by `if(FALSE)` or similar.
+3. Flag each violation with the rule ID, the affected file and line, the evidence, its impact, and whether the PR introduced the problem or it already existed. The review guide decides from impact and origin whether a violation blocks the PR.
+4. Rule IDs belong in maintainer-facing findings. Contributor-facing feedback describes the problem and links the documentation instead of citing rule IDs.
+5. Don't apply a rule to dead branches that are skipped by `if(FALSE)` or similar.
 
 **Severity**
 
-- `blocking`: Maintainers withhold the merge until the problem is fixed.
-- `non-blocking`: Maintainers normally request a fix but accept the PR with notes, especially when the problem already existed.
-- `advisory`: A suggestion or nit.
+Severity describes the impact of a violation, using the review guide's classes. It doesn't say whether the violation blocks the PR.
+
+- `security`: creates or hides a security risk, such as unverified or mutable downloads, build-time downloads, known vulnerabilities, programs that modify the user's system, or exposed credentials.
+- `legal`: a licensing, copyright, or redistribution problem.
+- `high`: breaks users or the registry, such as failed builds or installs, unusable or wrongly linked packages, file conflicts, or machine-dependent results.
+- `medium`: degrades correctness, completeness, or maintainability without breaking typical use.
+- `low`: a style, consistency, or convenience problem.
 
 **Scope**
 
@@ -35,2210 +35,1897 @@ The rules complement [review-vcpkg-pr-guide.md](review-vcpkg-pr-guide.md). When 
 **Sources**
 
 - Documentation links point to [learn.microsoft.com/vcpkg](https://learn.microsoft.com/vcpkg) or to files in this repository.
-- `PRs:` links point to the reviewer comments where maintainers applied the rule.
+- `PRs:` links point to reviewer comments where maintainers raised the problem.
 - Rules that list only PR links are established reviewer practice that isn't documented elsewhere.
 
 ## Maintaining this database
 
-- IDs have the form `<CATEGORY>-<NNN>` and are never renumbered or reused. Give a new rule the next free number in its category, even if that places it out of order.
-- To retire a rule, keep its heading, append `(retired)`, and replace its body with the reason for retirement and the rule that replaces it, if any.
+- IDs have the form `<CATEGORY>-<NNN>` and are numbered consecutively within each category. Give a new rule the next number in its category.
+- To remove a rule, delete its entry, renumber the later rules of its category so there are no gaps, and update every reference to a changed ID.
+- Write each rule as a violation: the title names what is wrong, **Rule** says what constitutes the violation and why it matters, and **Check** says how a reviewer detects it.
+- Don't add rules that only restate what GitHub checks, CI, or post-build validation already enforce, or that describe pull request process rather than a problem in the change. Don't state in a rule whether it blocks.
 - Back each new rule with documentation or with at least one link to a reviewer comment on a microsoft/vcpkg pull request.
 
 ## Categories
 
 | Prefix | Category | Rules |
 |---|---|---|
-| `PR` | [Pull request scope and process](#pr-pull-request-scope-and-process) | 23 |
-| `NEW` | [New port acceptance](#new-new-port-acceptance) | 17 |
+| `PR` | [Pull request scope and process](#pr-pull-request-scope-and-process) | 9 |
+| `NEW` | [New port acceptance](#new-new-port-acceptance) | 15 |
 | `VER` | [Versioning and version database](#ver-versioning-and-version-database) | 16 |
-| `MAN` | [Manifest (vcpkg.json)](#man-manifest-vcpkgjson) | 12 |
-| `SRC` | [Source acquisition](#src-source-acquisition) | 12 |
+| `MAN` | [Manifest (vcpkg.json)](#man-manifest-vcpkgjson) | 7 |
+| `SRC` | [Source acquisition](#src-source-acquisition) | 11 |
 | `PAT` | [Patches](#pat-patches) | 23 |
-| `PF` | [Portfile authoring](#pf-portfile-authoring) | 24 |
-| `DEP` | [Dependencies and features](#dep-dependencies-and-features) | 30 |
+| `PF` | [Portfile authoring](#pf-portfile-authoring) | 22 |
+| `DEP` | [Dependencies and features](#dep-dependencies-and-features) | 26 |
 | `BLD` | [Build configuration and build systems](#bld-build-configuration-and-build-systems) | 27 |
-| `LAY` | [Installed layout and post-build checks](#lay-installed-layout-and-post-build-checks) | 22 |
-| `INT` | [Consumer integration (CMake and pkg-config)](#int-consumer-integration-cmake-and-pkg-config) | 34 |
-| `USE` | [Usage text](#use-usage-text) | 8 |
-| `LIC` | [License and copyright](#lic-license-and-copyright) | 8 |
-| `PLT` | [Platform and triplet support](#plt-platform-and-triplet-support) | 11 |
-| `CI` | [CI, baselines, and testing](#ci-ci-baselines-and-testing) | 16 |
+| `LAY` | [Installed layout and post-build checks](#lay-installed-layout-and-post-build-checks) | 20 |
+| `INT` | [Consumer integration (CMake and pkg-config)](#int-consumer-integration-cmake-and-pkg-config) | 30 |
+| `USE` | [Usage text](#use-usage-text) | 6 |
+| `LIC` | [License and copyright](#lic-license-and-copyright) | 7 |
+| `PLT` | [Platform and triplet support](#plt-platform-and-triplet-support) | 7 |
+| `CI` | [CI, baselines, and testing](#ci-ci-baselines-and-testing) | 12 |
 | `SCR` | [Scripts, tooling, triplets, and helper ports](#scr-scripts-tooling-triplets-and-helper-ports) | 23 |
 
-Total: 306 rules.
+Total: 261 rules.
 
 ## PR: Pull request scope and process
 
-### PR-001: Get PR checks passing before requesting review
+### PR-001: New-port checklist missing, substituted, or contradicted by the port
 
-- **Rule:** A PR is reviewable only when its checks, including the Microsoft CLA, pass or the contributor explains a failure as unrelated (for example, it also fails on master) or asks for help. Authors must investigate and fix the failures their change causes; maintainers draft red PRs and treat a red build alone as reason to request changes.
-- **Check:** Failing checks or a pending license/cla status on a non-draft PR, whether the same failure occurs on master or in the CI baseline, and maintainer comments such as "Drafting due to build failures."
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Close inactive PRs](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#close-inactive-prs); [Maintainer guide: Use GitHub draft PRs](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#use-github-draft-prs); PRs: [#44653](https://github.com/microsoft/vcpkg/pull/44653#issuecomment-3530389188), [#52689](https://github.com/microsoft/vcpkg/pull/52689#pullrequestreview-4622003238)
-
-### PR-002: Block updates only on regressions the PR introduces
-
-- **Rule:** Classify each finding, including AI-assisted ones, as introduced or pre-existing by checking it against the baseline version. Updates are blocked only by regressions or a package left unusable; pre-existing defects (vendoring, license gaps, broken CMake or pkg-config metadata, failures on unaffected platforms), upstream bugs the port faithfully packages, and modernization of untouched code become non-blocking follow-ups or upstream reports instead of holding the update hostage. New ports meet the full standard.
-- **Check:** For each finding, build or inspect the previous port version and upstream release, label the finding "introduced" or "pre-existing" in the review, and request changes only for introduced problems.
-- **Severity:** non-blocking · **Scope:** port-update
-- **Sources:** PRs: [#54313](https://github.com/microsoft/vcpkg/pull/54313#pullrequestreview-5422293587), [#52864](https://github.com/microsoft/vcpkg/pull/52864#discussion_r3625368016)
-
-### PR-003: Fix or rebut every blocking AI-review finding
-
-- **Rule:** Maintainers post curated AI-assisted findings because they catch problems build-only CI misses, such as uncontrolled dependencies, license gaps, and broken consumers. Contributors must fix each finding marked blocking or identified as a regression or new-port problem, or rebut it with concrete technical evidence; objecting that a bot wrote it resolves nothing. Items labeled pre-existing or "for next time" are optional on updates.
-- **Check:** Reviews quoting "AI found", "GPT ... reports", or numbered findings (F1, F2) marked blocking; confirm each has a matching commit or an evidence-based reply before merge.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: AI-identified bugs in new ports](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ai-identified-bugs-in-new-ports); PRs: [#52762](https://github.com/microsoft/vcpkg/pull/52762#issuecomment-4900061907), [#52924](https://github.com/microsoft/vcpkg/pull/52924#pullrequestreview-4709426527)
-
-### PR-004: Complete the new-port checklist truthfully
-
-- **Rule:** New-port PRs must uncomment and complete the new-port checklist from the PR template, not the update checklist or a self-made list. Every tick must be verifiable: a working Repology link, a search-results screenshot, or a genuine Owner-Repo name, plus controlled optional dependencies and license and version scheme matching upstream. Reviewers verify each tick, and a false one is a credibility problem that blocks merge until corrected.
-- **Check:** Open `repology.org/project/<name>/versions` and search the web for the name; compare ticked license, versioning, dependency-control, copyright, and usage claims with the port files.
-- **Severity:** blocking · **Scope:** new-port
+- **Rule:** The violation is a new-port PR without the completed new-port checklist from the PR template: the checklist is missing or left commented out, replaced by the update checklist or a self-made list, or has a tick the port contradicts, such as a naming tick without a working Repology link, a search-results screenshot, or a genuine Owner-Repo name. The checklist records the contributor's own verification of the new-port requirements; a missing or false one shifts that work to reviewers and undermines trust in the other claims.
+- **Check:** Find the uncommented new-port checklist in the PR body and verify each tick through its covering rule instead of trusting it: maturity NEW-001; port name NEW-002; optional dependencies controlled DEP-001; versioning scheme VER-005; license declaration LIC-001; copyright file LIC-002 and LIC-003; authoritative source SRC-002; usage text accurate USE-001, brief USE-004, and no redundant usage file USE-003; version database VER-002 and VER-003.
+- **Severity:** low · **Scope:** new-port
 - **Sources:** [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#51110](https://github.com/microsoft/vcpkg/pull/51110#pullrequestreview-4102793453), [#52310](https://github.com/microsoft/vcpkg/pull/52310#pullrequestreview-4472695426)
 
-### PR-005: Demonstrate the problem a fix solves and how
+### PR-002: Fix without a demonstrated problem or mechanism
 
-- **Rule:** Fix and scripts PRs must show the concrete failure (triplet, commands, logs, or a reproducible example) on current master and explain the root cause, why the change fixes it, and why CI doesn't already fail. Maintainers won't merge what they can't verify, so claims and new knobs also need evidence or a concrete use case. Workarounds for unexplained behavior aren't merged; use an overlay port until the cause is understood.
-- **Check:** The description lacks error output, repro steps, or root-cause analysis; the reviewer can't reproduce the failure on master; or the change patches a consumer for a dependency's bug or adds unexplained flags such as `-fPIC`.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a fix or scripts PR that doesn't demonstrate the problem or how the change solves it: no concrete failure (triplet, commands, logs, or a reproducible example) on current master, no root cause, no explanation of why the change fixes it or why CI doesn't already fail, claims or new knobs without evidence or a concrete use case, or unexplained flags (e.g., `-fPIC`) or workarounds. An unverified fix can hide the real cause, and a workaround for unexplained behavior can't be maintained or safely removed; it can live in an overlay port until the cause is understood.
+- **Check:** The description lacks error output, repro steps, or root-cause analysis; the failure doesn't reproduce on current master; the diff adds flags, options, or workarounds the description doesn't explain; or the change patches a consumer for a dependency's bug (PAT-021).
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#52127](https://github.com/microsoft/vcpkg/pull/52127#issuecomment-4653580439), [#45763](https://github.com/microsoft/vcpkg/pull/45763#issuecomment-2923605696)
 
-### PR-006: Resolve merge conflicts and regenerate version entries
+### PR-003: Obviously AI-generated churn the author doesn't understand
 
-- **Rule:** Keep the PR free of merge conflicts with master; a conflicted PR is not reviewable and can't be built or merged. Conflicts usually involve `versions/baseline.json` or per-port version files, so after resolving them rerun `vcpkg x-add-version` for the touched ports and commit the result; the push also triggers the fresh CI build reviewers need.
-- **Check:** GitHub reports "This branch has conflicts", typically in `versions/baseline.json`, `versions/<x>-/<port>.json`, or files under `ports/<port>/`.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Close inactive PRs](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#close-inactive-prs); PRs: [#54777](https://github.com/microsoft/vcpkg/pull/54777#pullrequestreview-5742167634), [#41864](https://github.com/microsoft/vcpkg/pull/41864#issuecomment-2550485371)
-
-### PR-007: Close duplicates and consolidate overlapping open PRs
-
-- **Rule:** Before opening a PR, search open PRs for the same port, version, or touched files. Duplicates are closed in favor of the earlier or more complete PR, or a maintainer rollup, because parallel PRs split review and waste CI; a fix that only makes sense with another in-flight change belongs in that PR as commits, and authors of overlapping work should consolidate instead of competing.
-- **Check:** Other open PRs with the same `[port]` title and version or the same touched files, and maintainer comments such as "Duplicate of #N" or "Closing in favor of #N".
-- **Severity:** blocking · **Scope:** all
-- **Sources:** PRs: [#53885](https://github.com/microsoft/vcpkg/pull/53885#issuecomment-5641214946), [#51792](https://github.com/microsoft/vcpkg/pull/51792#issuecomment-4459340808)
-
-### PR-008: Understand, explain, and accurately describe every change
-
-- **Rule:** The contributor, not an AI tool, is accountable for every line and must explain why each change exists and answer every reviewer question, because maintainers inherit the code; relaying feedback to an LLM and pasting its output back isn't acceptable. The title must say what the PR does (e.g., `[foo] new port`, not "fix foo"), and the description must state the problem and user impact in the contributor's own words.
-- **Check:** Unexplained or guessed portfile operations (deleted directories, toggled options), unanswered review threads, long generated descriptions without a concrete problem, or a title that hides a new port, removal, or multi-port change.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is an obviously AI-generated PR with a lot of churn whose author shows no clear understanding of what the changes do: guessed portfile operations (deleted directories, toggled options) the author can't justify, reviewer feedback relayed to an LLM and its output pasted back, or reviewer questions the author can't answer. Maintainers inherit the code, and changes nobody can explain can't be verified or maintained.
+- **Check:** Large diffs of unexplained or guessed portfile operations (deleted directories, toggled options); long generated descriptions without a concrete problem; review threads left unanswered or answered with generated text that doesn't address the question.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#52310](https://github.com/microsoft/vcpkg/pull/52310#discussion_r3400131572), [#55096](https://github.com/microsoft/vcpkg/pull/55096#issuecomment-6997392791)
 
-### PR-009: Escalate policy questions; violating ports aren't precedent
+### PR-004: Changes unrelated to the titled change bundled into the PR
 
-- **Rule:** Existing ports that violate policy, whether merged in error or grandfathered, don't justify repeating the pattern; prior acceptance isn't an exception. Exceptions and new policy (new ecosystems, triplets, deindexing, vendoring or naming exceptions, contested feature designs) are decided in vcpkg team review, and conventions binding other contributors are proposed as vcpkg-docs PRs rather than debated in someone else's port PR, keeping decisions consistent.
-- **Check:** Justifications such as "port X already does this", requests for policy exceptions or new categories, and port-PR threads debating general conventions.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); PRs: [#34009](https://github.com/microsoft/vcpkg/pull/34009#issuecomment-1760315969), [#25847](https://github.com/microsoft/vcpkg/pull/25847#pullrequestreview-2104003043)
-
-### PR-010: Use draft status and mark ready after responding
-
-- **Rule:** Open work-in-progress PRs, including transitional designs, as drafts and mark them ready once CI passes. Maintainers convert PRs awaiting contributor action (requested changes, failures, pending upstream or team decisions) to draft and don't review drafts; after addressing or answering all feedback, or declining suggestions labeled optional, the contributor clicks "Ready for review", the only signal available because contributors can't change labels.
-- **Check:** Drafts whose feedback was addressed but that weren't marked ready, and ready PRs that still have failing checks or unresolved requested changes.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Use GitHub draft PRs](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#use-github-draft-prs); PRs: [#43180](https://github.com/microsoft/vcpkg/pull/43180#issuecomment-2603520938), [#38928](https://github.com/microsoft/vcpkg/pull/38928#issuecomment-2455476502)
-
-### PR-011: Make one coherent change per PR, usually one port
-
-- **Rule:** A PR should change a single port plus only the downstream fixes the change requires. Put new dependency ports, updates of related ports, new features bundled into a version update, and scripts, triplet, or CI-image changes in separate PRs; tiny tightly coupled additions may be combined when the PR explains the coupling. Smaller PRs review faster, get CI results sooner, and keep a contested part from blocking the rest.
-- **Check:** Count `ports/<name>/` directories and `scripts/` or `triplets/` files in the diff; for each beyond the titled port, ask whether the titled change requires it.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a PR that bundles changes unrelated to its titled change, such as updates of ports the change doesn't require or new features bundled into a version update. A coherent PR may include dependency ports the change requires (unless another open PR already provides them; then it declares "Depends on #N" per PR-008), fixes for dependents the change breaks, port families that must move atomically (`boost-*`, `qt*`, `kf*`), and tiny, tightly coupled additions whose coupling the PR explains. Smaller PRs review faster, get CI results sooner, and keep a contested part from delaying the rest.
+- **Check:** List the `ports/<name>/` directories in the diff; for each beyond the titled port, check whether the titled change requires it (a dependency it needs, a dependent it breaks, a family member) and whether another open PR already provides it; flag new features bundled into a version update.
+- **Severity:** low · **Scope:** all
 - **Sources:** [Maintainer guide: Make separate pull requests per port](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#make-separate-pull-requests-per-port); PRs: [#37727](https://github.com/microsoft/vcpkg/pull/37727#pullrequestreview-1992337351), [#54067](https://github.com/microsoft/vcpkg/pull/54067#pullrequestreview-5301503082)
 
-### PR-012: Allow maintainer edits and merge maintainer-supplied fixes
+### PR-005: Whitespace, line-ending, or formatting churn in the diff
 
-- **Rule:** Open PRs from a personal fork with "Allow edits by maintainers" enabled and no branch rules blocking pushes (organization forks can't grant this), so maintainers can push small fixes such as whitespace or version-database updates directly. When maintainers instead supply fixes as a PR against the contributor's fork, a branch, or a patch, merge them promptly or explain why not; they are often the last blocker.
-- **Check:** Maintainer comments reporting denied pushes (e.g., GH013) or linking unmerged fix PRs (`github.com/<contributor>/vcpkg/pull/<n>`), branches, or patches.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** PRs: [#52294](https://github.com/microsoft/vcpkg/pull/52294#pullrequestreview-4481485238), [#54536](https://github.com/microsoft/vcpkg/pull/54536#pullrequestreview-5606795789)
+- **Rule:** The violation is churn in lines or files the PR doesn't functionally modify, including portfiles, CMake templates, and `versions/*.json`: whitespace, line-ending, indentation, or trailing-newline changes, gratuitous renames, or reformatting; files converted from LF to CRLF; `* text=auto` added to `.gitattributes` as a workaround; or added lines that leave a file without a final newline or with doubled blank lines. The CRLF and trailing-whitespace fixes the PR workflow requires in non-patch files of touched ports (it reports pre-existing problems too) and normalizing an edited usage file to the standard template (USE-005) aren't churn. Churn hides the real change from reviewers.
+- **Check:** A changed file whose `git diff -w` is empty; hunks that only reindent, rename, or rewrap unchanged code; whole-file LF-to-CRLF conversions; `* text=auto` in `.gitattributes`; `\ No newline at end of file` or consecutive blank lines in added text. Fixes for the workflow's "Incorrect whitespace" errors are required, not churn. Line endings inside patch files follow PAT-016.
+- **Severity:** low · **Scope:** all
+- **Sources:** [Maintainer guide: Avoid unrelated cosmetic changes](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-trivial-changes-in-untouched-files); [untrustedPR workflow](https://github.com/microsoft/vcpkg/blob/master/.github/workflows/untrustedPR.yml); PRs: [#53842](https://github.com/microsoft/vcpkg/pull/53842#pullrequestreview-5164063589), [#35047](https://github.com/microsoft/vcpkg/pull/35047#pullrequestreview-1726628679), [#50045](https://github.com/microsoft/vcpkg/pull/50045#discussion_r2818720299)
 
-### PR-013: Remove whitespace and line-ending churn from the diff
+### PR-006: Cosmetic-only port edits or no-effect port-version bumps
 
-- **Rule:** Don't change whitespace, CRLF/LF line endings, trailing newlines, or indentation in lines and files the PR doesn't functionally modify, including portfiles, CMake templates, and `versions/*.json`; revert such hunks. Lines added to non-patch files use LF endings without trailing whitespace, and files end with a newline. Churn hides the real change from reviewers and trips the repository's format checks.
-- **Check:** A changed file whose `git diff -w` is empty, whole-file diffs from line-ending conversion, trailing spaces, or `\ No newline at end of file`.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Avoid unrelated cosmetic changes](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-trivial-changes-in-untouched-files); PRs: [#53842](https://github.com/microsoft/vcpkg/pull/53842#pullrequestreview-5164063589), [#35047](https://github.com/microsoft/vcpkg/pull/35047#pullrequestreview-1726628679)
-
-### PR-014: Avoid cosmetic-only or no-effect changes to ports
-
-- **Rule:** Don't reformat, rename variables, fix typos, or update `$schema` URLs in ports the PR doesn't otherwise change, and don't touch ports without an upstream change or functional fix. A port-version bump must change what the port produces or fix a real correctness, compatibility, reliability, or reproducibility problem; such fixes aren't cosmetic even if installed files stay the same. Cosmetic changes rebuild ports and dependents for no benefit.
-- **Check:** Hunks in otherwise untouched ports that only change formatting or naming, or PRs whose only change is comments, usage wording, description text, or formatting plus a port-version bump.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a cosmetic-only change to a port the PR has no functional reason to modify (reformatting, renamed variables, typo fixes, updated `$schema` URLs), or a `"port-version"` bump that changes nothing a user gets: no upstream change, no change to what the port produces, and no fix for a real correctness, compatibility, reliability, or reproducibility problem. Such fixes aren't cosmetic even if the installed files stay the same. Cosmetic changes rebuild the port and its dependents for no benefit.
+- **Check:** Hunks in otherwise untouched ports that only change formatting, naming, comments, or `$schema`; PRs whose only change is comments, usage or description rewording, or formatting plus a port-version bump.
+- **Severity:** low · **Scope:** all
 - **Sources:** [Maintainer guide: Avoid unrelated cosmetic changes](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-trivial-changes-in-untouched-files); PRs: [#51646](https://github.com/microsoft/vcpkg/pull/51646#pullrequestreview-4276961765), [#44449](https://github.com/microsoft/vcpkg/pull/44449#issuecomment-2732174606)
 
-### PR-015: Change central or expensive ports only with justification
+### PR-007: Deliberate existing behavior reverted without addressing its rationale
 
-- **Rule:** Changes to widely depended-on ports (vcpkg-cmake, vcpkg-make, curl, libiconv, qtbase) or very expensive ones (qtwebengine) invalidate everyone's binary caches and trigger large rebuilds. Make them only for a functional need backed by a linked issue, a reproduction, and a look at how upstream and other distributions handle the problem; never incidentally or cosmetically, and update expensive ports in their own PR.
-- **Check:** Diffs touching `ports/vcpkg-*` or other high-fan-in or long-build ports with comment, whitespace, or unexplained port-version changes, or justified only by one downstream application's build.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Avoid unrelated cosmetic changes](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-trivial-changes-in-untouched-files); PRs: [#52260](https://github.com/microsoft/vcpkg/pull/52260#discussion_r3477919840), [#51898](https://github.com/microsoft/vcpkg/pull/51898#issuecomment-4568720929)
-
-### PR-016: Check history before reverting deliberate behavior
-
-- **Rule:** Before removing or reverting non-obvious existing behavior, such as an option like `-DBUILD_TOOLS=OFF`, a wrapper, naming, a disabled component, or an earlier bugfix, find the PR that introduced it with git blame and address its rationale in the description. Refine the logic so the original scenario keeps working instead of reverting blindly, which causes bug ping-pong.
-- **Check:** The diff deletes or inverts code that an earlier PR added on purpose without referencing that PR, or the description admits the original reason is unknown.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a PR that removes or reverts non-obvious existing behavior, such as an option like `-DBUILD_TOOLS=OFF`, a wrapper, naming, a disabled component, or an earlier bugfix, without finding the PR that introduced it (git blame) and addressing its rationale in the description, or that reverts it blindly instead of refining the logic so the original scenario keeps working. Blind reverts reintroduce the problem the earlier change fixed and cause bug ping-pong.
+- **Check:** The diff deletes or inverts code that an earlier PR added on purpose without referencing that PR, or the description admits the original reason is unknown; `git blame` the removed lines and read the introducing PR.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#34466](https://github.com/microsoft/vcpkg/pull/34466#discussion_r1362648080), [#46709](https://github.com/microsoft/vcpkg/pull/46709#issuecomment-3152776112)
 
-### PR-017: Keep iterating in the same PR instead of reopening
+### PR-008: Other PRs' changes copied in, or workarounds kept after a prerequisite merged
 
-- **Rule:** After review starts, push further changes, force-pushing if needed, to the existing PR rather than closing it and opening a new one with the same content. Reopening loses review context, makes it hard to confirm earlier feedback was resolved consistently, sends the change to the back of the queue, and wastes CI. If resubmitting is unavoidable, link the earlier PR and apply its feedback.
-- **Check:** A new PR for the same port from the same author shortly after a closed one with unresolved review threads, or a resubmission that reintroduces issues already pointed out.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** PRs: [#52429](https://github.com/microsoft/vcpkg/pull/52429#pullrequestreview-4512283673), [#30058](https://github.com/microsoft/vcpkg/pull/30058#issuecomment-1470938756)
-
-### PR-018: Declare prerequisite PRs and build on them after merge
-
-- **Rule:** Branch each PR from current master without commits from the contributor's other PR branches. If a PR needs another open PR, say "Depends on #N" instead of copying its changes, because a dependent change can't be validated or merged first; maintainers label it `depends:different-pr`. Once the prerequisite lands, merge master and drop workarounds, such as patches, that it made unnecessary.
-- **Check:** Commits or ports copied from another open PR, the `depends:different-pr` label, or patches duplicating a change that has since merged.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a PR that copies commits or changes from another open PR instead of declaring "Depends on #N", a branch that carries commits from the contributor's other PR branches instead of starting from current master, or workarounds such as patches kept after the prerequisite merged. A required dependency update goes in the same PR (PR-004, VER-010) unless another open PR already provides it; then the PR declares the dependency. Copied changes drift from the version under review, and the dependent change can't merge before its prerequisite anyway; leftover workarounds duplicate what master now provides.
+- **Check:** Commits or port changes matching another open PR's; branch history containing the contributor's other PR commits; for a PR whose prerequisite ("Depends on #N" or the `depends:different-pr` label) has merged, patches or workarounds duplicating the merged change.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#51358](https://github.com/microsoft/vcpkg/pull/51358#pullrequestreview-4173291038), [#37119](https://github.com/microsoft/vcpkg/pull/37119#issuecomment-2033008689)
 
-### PR-019: Verify AI-generated findings before reporting them
+### PR-009: Merge or rebase silently dropped, reverted, or corrupted the PR's changes
 
-- **Rule:** Treat AI review output as leads, not verdicts, because much of it can be wrong: confirm each finding by source tracing, reproduction, or baseline comparison before posting, drop wrong or irrelevant items, and say which were confirmed. Evaluate contributor rebuttals backed by upstream evidence instead of dismissing them, and when confirmed bugs go upstream, respect upstream contribution policies, such as bans on AI-generated patches.
-- **Check:** Review comments relaying AI output without confirmation or with irrelevant items, and contributor counter-evidence, such as a top-level LICENSE file, left unevaluated.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** [Maintainer guide: AI-identified bugs in new ports](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ai-identified-bugs-in-new-ports); PRs: [#51531](https://github.com/microsoft/vcpkg/pull/51531#pullrequestreview-4224869614), [#52719](https://github.com/microsoft/vcpkg/pull/52719#pullrequestreview-4667770063)
-
-### PR-020: Close PRs waiting on the contributor for 60 days
-
-- **Rule:** A PR waiting more than 60 days for contributor action (unexplained failing checks, unanswered requested changes, or merge conflicts) may be closed as stale to keep the review queue actionable. The countdown doesn't run while the PR awaits build-lab verification or maintainer review, and a substantive response resets it. Closing is now automated; to continue, the contributor opens a new PR.
-- **Check:** Compare the latest maintainer request or failing run with the contributor's last substantive reply or commit, and look for unanswered "Is there any new progress?" pings.
-- **Severity:** advisory · **Scope:** all
-- **Sources:** [Maintainer guide: Close inactive PRs](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#close-inactive-prs); PRs: [#52688](https://github.com/microsoft/vcpkg/pull/52688#issuecomment-6839293303), [#50061](https://github.com/microsoft/vcpkg/pull/50061#issuecomment-4712227301)
-
-### PR-021: Avoid pushes that only restart CI
-
-- **Rule:** Don't rebase, force-push, or merge master just to refresh a branch: CI tests a merge commit with master and PRs are squash-merged, so such pushes only restart expensive builds, which for world-rebuild PRs discards days of build-lab work. Let a CI run finish before pushing again, and don't push rapid iterations of scripts/ PRs while the design is under discussion.
-- **Check:** Repeated "Merge branch 'master'" commits or force-pushes without content changes, or pushes that cancel in-progress CI runs.
-- **Severity:** advisory · **Scope:** all
-- **Sources:** PRs: [#54969](https://github.com/microsoft/vcpkg/pull/54969#issuecomment-6807552864), [#54630](https://github.com/microsoft/vcpkg/pull/54630#discussion_r4369846414)
-
-### PR-022: Apply info:reviewed only to PRs ready for maintainers
-
-- **Rule:** Triage reviewers apply the `info:reviewed` label once a PR passes the PR review checklist and needs nothing more from the contributor, handing it to vcpkg maintainers for final review and merge. Don't apply it while requested changes or failing checks remain, and remove it when new blocking problems appear, such as upstream merging a different fix than the one backported.
-- **Check:** The PR's labels versus outstanding requested changes, failing checks, or newly found blocking issues.
-- **Severity:** advisory · **Scope:** all
-- **Sources:** [PR review checklist: Overview](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#overview); PRs: [#44454](https://github.com/microsoft/vcpkg/pull/44454#pullrequestreview-2692565650), [#41819](https://github.com/microsoft/vcpkg/pull/41819#issuecomment-2443038272)
-
-### PR-023: Keep the update checklist and link fixed issues
-
-- **Rule:** Port-update PRs uncomment and complete the update checklist from the PR template: maintainer-guide compliance, updated SHA512s, re-evaluated `supports`, fixed CI baseline entries removed, all patches applying, and the version database regenerated with exactly one new version per file. Any PR that fixes issues lists each as `Fixes #NNN` so it closes on merge.
-- **Check:** The PR body lacks the matching checklist, leaves items unchecked without explanation, or ticks items the diff contradicts, such as stale SHA512s or baseline entries.
-- **Severity:** advisory · **Scope:** all
-- **Sources:** [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md)
+- **Rule:** The violation is a PR that, after a merge from master, a rebase, or a conflict resolution, no longer contains changes it previously had or carries corrupted ones: lost portfile lines, a patch listed in `PATCHES` that is missing or a patch file no longer listed, reverted fixes, or hunks mangled by conflict markers. The PR silently stops doing what its description and earlier review say.
+- **Check:** Compare the net diff with the previously reviewed diff and the description; cross-check `PATCHES` entries with the patch files in the port directory; inspect "Merge branch 'master'" commits for reverted PR lines; search changed files for leftover `<<<<<<<` or `>>>>>>>` markers.
+- **Severity:** medium · **Scope:** all
+- **Sources:** PRs: [#5600](https://github.com/microsoft/vcpkg/pull/5600#discussion_r263984297), [#5698](https://github.com/microsoft/vcpkg/pull/5698#issuecomment-477777796), [#12229](https://github.com/microsoft/vcpkg/pull/12229#issuecomment-670393211), [#53326](https://github.com/microsoft/vcpkg/pull/53326#issuecomment-5252691507)
 
 ## NEW: New port acceptance
 
-### NEW-001: Reject immature projects; suggest overlays or custom registries
+### NEW-001: Packaged project too immature for the curated registry
 
-- **Rule:** A new port's component needs a release at least six months old, six months of active public development, official membership in a project meeting that bar, or equivalent demonstrated maturity. Private development time, code quality, CI coverage, or filling a registry gap don't substitute. Close immature submissions with a pointer to overlay ports or a custom registry, because every curated port carries ongoing maintenance cost.
+- **Rule:** The violation is a new port whose packaged project has no release at least six months old and no six months of active public development, isn't an official component of a project meeting that bar, and shows no equivalent maturity. Private development time, code quality, CI coverage, or filling a registry gap don't substitute. Every curated port carries ongoing maintenance cost; immature projects belong in overlay ports or a custom registry.
 - **Check:** Compare upstream's repository creation, first public commit, and first release dates with the PR date; scrutinize "Some other reason" checklist claims, bursts of same-day releases, stub-heavy code, frequent renames, and absence from search results.
-- **Severity:** blocking · **Scope:** new-port
+- **Severity:** medium · **Scope:** new-port
 - **Sources:** [Maintainer guide: Packaged components should be mature](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#packaged-projects-should-be-mature); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#55108](https://github.com/microsoft/vcpkg/pull/55108#issuecomment-6958420978), [#53328](https://github.com/microsoft/vcpkg/pull/53328#pullrequestreview-4901564826)
 
-### NEW-002: Use Repology or search-associated names, else owner-repo form
+### NEW-002: Port name ambiguous or not strongly associated with the project
 
-- **Rule:** A new port's name must lead to its component: use its Repology or distro package name, or a name strongly associated with it in web searches, and otherwise `<github-owner>-<repo>`. The test is "strongly associated", not "currently unused", and upstream's own name shouldn't be reinvented (cpprealm for realm-cpp). Only the port name is constrained, not library, header, or CMake names, because a published name can never be reassigned.
-- **Check:** Look up repology.org/project/<name> and search "<name>" and "<name> C++"; compare hits with the upstream owner/repository and existing ports, and verify the PR template's naming checkbox (with its search screenshot) instead of trusting it.
-- **Severity:** blocking · **Scope:** new-port
-- **Sources:** [Maintainer guide: Use distinctive port names](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#check-names-against-other-repositories); [PR review checklist c000009](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000009); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#37471](https://github.com/microsoft/vcpkg/pull/37471#issuecomment-2016244451), [#50013](https://github.com/microsoft/vcpkg/pull/50013#issuecomment-3917022150)
+- **Rule:** The violation is a new port whose name doesn't lead to its project: not its Repology or distro package name, not strongly associated with it in web searches, and not `<github-owner>-<repo>`. Typical cases: short or common-word names, or names whose stem collides with other projects after stripping cpp, free, lib, open, and numerals (these affixes never disambiguate), without an owner prefix; suite or brand prefixes (boost-, bext-, google-) on projects that aren't official members; reinventions of upstream's own name (cpprealm for realm-cpp). The test is "strongly associated", not merely unused; unprefixed exceptions need evidence such as the same name in curated distros or a Repology collision only with a long-dead project. Only the port name is constrained, not library, header, or CMake names; a published name can never be reassigned.
+- **Check:** Look up `repology.org/project/<name>/versions` and search the web for "<name>" and "<name> C++"; compare hits with the upstream owner/repository and existing ports. Reduce the name to its stem and repeat; reject `cpp-<stem>`, `lib<stem>`, or `<stem>6` as disambiguation, and for `<suite>-*` names confirm the repository belongs to the suite's official organization. Without a strong association, expect `<github-owner>-<repo>`. Verify the PR template's naming checkbox and search screenshot instead of trusting them.
+- **Severity:** medium · **Scope:** new-port
+- **Sources:** [Maintainer guide: Example: Ambiguous port name](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#example-ambiguous-port-name); [Maintainer guide: Use distinctive port names](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#check-names-against-other-repositories); [PR review checklist c000009](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000009); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#51596](https://github.com/microsoft/vcpkg/pull/51596#discussion_r3210714772), [#45125](https://github.com/microsoft/vcpkg/pull/45125#pullrequestreview-2792638249), [#37471](https://github.com/microsoft/vcpkg/pull/37471#issuecomment-2016244451), [#50013](https://github.com/microsoft/vcpkg/pull/50013#issuecomment-3917022150)
 
-### NEW-003: Prefix short, generic, or affix-only names with the owner
+### NEW-003: New port for an inactive or unreachable upstream
 
-- **Rule:** Short or common-word names, and names whose stem collides with other projects after stripping cpp, free, lib, open, and numerals, need an owner or organization prefix; those affixes never disambiguate. Suite or brand prefixes (boost-, bext-, google-) are reserved for official members. Unprefixed exceptions need evidence, such as the same name in curated distros or a Repology collision only with a long-dead project.
-- **Check:** Reduce the name to its stem and search Repology and the web for it; reject `cpp-<stem>`, `lib<stem>`, or `<stem>6` as disambiguation, and for `<suite>-*` names confirm the repository belongs to the suite's official organization.
-- **Severity:** blocking · **Scope:** new-port
-- **Sources:** [Maintainer guide: Example: Ambiguous port name](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#example-ambiguous-port-name); [Maintainer guide: Use distinctive port names](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#check-names-against-other-repositories); PRs: [#51596](https://github.com/microsoft/vcpkg/pull/51596#discussion_r3210714772), [#45125](https://github.com/microsoft/vcpkg/pull/45125#pullrequestreview-2792638249)
-
-### NEW-004: Reject ports that can't install alongside existing ports
-
-- **Rule:** Every curated port must install and link alongside all others, since CI tests the registry as one combination: no files owned by another port, no vendored copies or forks exporting another port's symbols, and no probing for other ports except through declared dependencies. Conflicts are resolved in favor of the already indexed port; exceptions are official successors, ports without platform overlap, and grandfathered ports with significant users.
-- **Check:** Search existing ports for the same homepage or similar names; compare installed include/, lib/, share/, and CMake package/target names, watch for FILE_CONFLICTS or "already installed" errors, and inspect exports (dumpbin /exports, nm) for third-party symbols.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); [Maintainer guide: Unique port attribution rule](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#unique-port-attribution-rule); PRs: [#49666](https://github.com/microsoft/vcpkg/pull/49666#issuecomment-4060263732), [#54250](https://github.com/microsoft/vcpkg/pull/54250#issuecomment-5966599320)
-
-### NEW-005: Reject ports for abandoned or unreachable upstreams
-
-- **Rule:** Don't add ports for inactive components: abandoned or archived projects, repositories not accepting contributions, unresponsive or unreachable maintainers, long-unfixed CVEs, or no meaningful changes for a long time. vcpkg must be able to take problems and patches upstream rather than become the de facto maintainer. Foundational, stable components such as zlib are the exception.
-- **Check:** Check upstream for archived or abandoned notices, last meaningful commit and release dates, open CVEs, a working issue tracker or PR venue, and responses to the contributor's upstream reports.
-- **Severity:** blocking · **Scope:** new-port
+- **Rule:** The violation is a new port for an inactive component: declared abandoned, an archived repository or one not accepting contributions, unresponsive or unreachable maintainers, long-unfixed CVEs, or no meaningful changes for a long time. Foundational, stable components such as zlib are exempt. vcpkg must be able to take problems and patches upstream; otherwise it becomes the component's de facto maintainer.
+- **Check:** Inspect upstream for archived or abandoned notices, last meaningful commit and release dates, open CVEs, a working issue tracker or PR venue, and responses to the contributor's upstream reports.
+- **Severity:** medium · **Scope:** new-port
 - **Sources:** [Maintainer guide: Packaged components should be stable and actively maintained](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#packaged-projects-should-be-stable-and-actively-maintained); PRs: [#53208](https://github.com/microsoft/vcpkg/pull/53208#issuecomment-5199022877), [#52281](https://github.com/microsoft/vcpkg/pull/52281#discussion_r3400054989)
 
-### NEW-006: Require CI testing on at least one official triplet
+### NEW-004: Port not built and tested in CI on any official triplet
 
-- **Rule:** Every port must build and be tested in CI on at least one official triplet; helper and tool ports need a smoke test. Ports needing SDKs, toolchains, or interactive installs that CI lacks aren't accepted until CI provisioning is extended; adding such a requirement to an existing port is a regression. Keep needs like CUDA or proprietary compilers behind optional features so default builds work on a typical developer workstation.
-- **Check:** Flag "supports" or ci.baseline.txt entries leaving no official triplet tested, all-skipped CI results, portfile errors demanding manually installed SDKs or compilers, and new dependencies of existing ports that CI can't build.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port that CI doesn't build and test on at least one official triplet: `"supports"` or ci.baseline.txt entries exclude every official triplet, a helper or tool port has no smoke test, or the port needs SDKs, toolchains, or interactive installs that CI lacks. Adding such a requirement to an existing port, or putting needs like CUDA or proprietary compilers in the default build instead of behind optional features, is also a violation. An untested port breaks unnoticed, and a default build that needs special SDKs or compilers fails on a typical developer workstation.
+- **Check:** Flag `"supports"` or ci.baseline.txt entries leaving no official triplet tested (for an existing port, a deindexing trigger under NEW-015), all-skipped CI results, portfile errors demanding manually installed SDKs or compilers, default features that need CUDA or proprietary compilers, and new dependencies of existing ports that CI can't build.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Ports must be tested in at least one official triplet](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-be-tested-in-at-least-one-official-triplet); [PR review checklist c000006](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000006); PRs: [#54264](https://github.com/microsoft/vcpkg/pull/54264#issuecomment-6026412752), [#33304](https://github.com/microsoft/vcpkg/pull/33304#issuecomment-1709251141)
 
-### NEW-007: Package the official upstream project, not a fork
+### NEW-005: Fork packaged instead of the original project
 
-- **Rule:** A port named after a project must fetch that project's official upstream. Forks are acceptable only as recognized successors, when the original is unavailable and there is substantial community interest, or, rarely, when they demonstrably track a live upstream including security fixes; unless a fork has completely superseded the original, it needs its own name and a description saying so. Carry small fork changes as patches on upstream sources instead.
-- **Check:** Compare the vcpkg_from_* REPO/URL owner with the official repository, homepage, and Repology entry; check how far a fork lags upstream (including security fixes), whether its versioning diverges, and how small its diff to upstream is.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port that packages a fork instead of the original project, unless the fork is a recognized successor, the original is unavailable and the fork has substantial community interest, or, rarely, the fork demonstrably tracks a live upstream including its security fixes. A fork packaged for small changes that could be carried as patches on upstream sources, or an accepted fork, other than a complete successor, whose `"description"` doesn't say it's a fork, is also a violation; the fork's name follows NEW-008. Forks can lag upstream fixes, including security fixes, and diverge in versioning from the project users know.
+- **Check:** Determine whether the fetched repository is a fork (GitHub's "forked from" note, the homepage, Repology); check whether it is a recognized successor, how far it lags upstream (including security fixes), whether its versioning diverges, and how small its diff to upstream is.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [PR review checklist c000008](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000008); PRs: [#33246](https://github.com/microsoft/vcpkg/pull/33246#issuecomment-1710785895), [#18029](https://github.com/microsoft/vcpkg/pull/18029#discussion_r822167313)
 
-### NEW-008: Build from source; reject prebuilts exposing curated dependencies
+### NEW-006: Prebuilt binaries that expose curated dependencies or ignore the triplet
 
-- **Rule:** Binary-only ports are strongly discouraged and are rejected when the binaries bundle or require dependencies provided by curated ports and expose them to consumers' link domain (libraries, headers, CMake or pkg-config files), which locks the dependency graph and risks ODR, ABI, and security problems. Prebuilts ignoring the triplet's toolchain, linkage, or CRT are rejected too; isolated host-only tools, self-contained link domains, and data-only packages are tolerated.
+- **Rule:** The violation is a port installing prebuilt binaries instead of building from source when the binaries bundle or require dependencies that curated ports provide and expose them to consumers' link domain (libraries, headers, CMake or pkg-config files), or when they ignore the triplet's toolchain, linkage, or CRT. Such binaries lock the dependency graph to the versions upstream built with and risk ODR, ABI, and security problems. Isolated host-only tools, self-contained link domains, and data-only packages are tolerated, though building from source is strongly preferred.
 - **Check:** Look for portfiles downloading zip/nupkg/tarballs of .dll/.lib/.so instead of sources; inspect `dumpbin /dependents` or `ldd`, installed headers, and config files for vcpkg-provided libraries, and compare the binaries' linkage and CRT with the triplet.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Installing prebuilt binaries](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#installing-prebuilt-binaries); PRs: [#54684](https://github.com/microsoft/vcpkg/pull/54684#pullrequestreview-5808765304), [#40587](https://github.com/microsoft/vcpkg/pull/40587#issuecomment-2305476038)
 
-### NEW-009: Update existing ports instead of adding versioned or variant copies
+### NEW-007: Versioned or variant copy of an existing port
 
-- **Rule:** Don't add major-version, legacy, backend, or build-variant copies of an existing port; update the existing port, since older versions stay reachable through versioning and overrides. A version-suffixed port is acceptable only when upstream maintains both lines for side-by-side use with distinct library, header, and CMake names; lockstep add-ons become main-port features. Backports of older release lines are accepted only from the component's author.
-- **Check:** Flag new ports named like an existing port plus a version or backend suffix (openssl-1, <name>2, onnxruntime-cuda12) or fetching the same repository; check upstream's support policy for the old line and whether names would collide.
-- **Severity:** blocking · **Scope:** new-port
+- **Rule:** The violation is a new major-version, legacy, backend, or build-variant copy of an existing port (e.g., `onnxruntime-cuda12`) instead of an update of the existing port, whose older versions stay reachable for users who need them (VER-013). A version-suffixed port is acceptable only when upstream maintains both lines for side-by-side use with distinct library, header, and CMake names. Lockstep add-ons packaged as separate ports instead of main-port features, and backports of older release lines not submitted by the component's author, are also violations. Copies duplicate maintenance and usually collide with the original's names.
+- **Check:** Flag new ports named like an existing port plus a version or backend suffix (`openssl-1`, `<name>2`, `onnxruntime-cuda12`) or fetching the same repository; check upstream's support policy for the old line and whether library, header, or CMake names would collide.
+- **Severity:** medium · **Scope:** new-port
 - **Sources:** [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); PRs: [#50690](https://github.com/microsoft/vcpkg/pull/50690#issuecomment-4207977542), [#38275](https://github.com/microsoft/vcpkg/pull/38275#issuecomment-2097019324)
 
-### NEW-010: Add conflicting successors or forks only as replacements
+### NEW-008: Conflicting successor added beside the original, or port name repointed to a fork
 
-- **Rule:** A fork or successor that conflicts with an existing port may enter only as its official replacement: the same PR removes the old port, migrates its dependents, and leaves an empty forwarding port if consumers need one. Repoint an existing port name to a fork or new owner only when that project has clearly and completely superseded the original; otherwise add a separate `<owner>-<repo>` port.
+- **Rule:** The violation is a fork or successor that conflicts with an existing port and enters without officially replacing it: the same PR doesn't remove the old port, migrate its dependents, or leave an empty forwarding port that consumers need. Repointing an existing port name to a fork or new owner that hasn't clearly and completely superseded the original, instead of adding a separate `<owner>-<repo>` port, is also a violation. Conflicting ports can't be installed together, and a repointed name silently switches users to a different project.
 - **Check:** For overlapping new ports, confirm the old upstream is abandoned or officially succeeded, the old port is deleted in the same PR, and its dependents are migrated; flag updates that switch REPO or homepage to another owner.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); PRs: [#46990](https://github.com/microsoft/vcpkg/pull/46990#issuecomment-3250656168), [#26301](https://github.com/microsoft/vcpkg/pull/26301#issuecomment-1397676179)
 
-### NEW-011: Package libraries, not applications or standalone tools
+### NEW-009: Application or standalone tool packaged as a port
 
-- **Rule:** The curated registry is for C/C++ libraries; vcpkg isn't an application or tool deployment system and doesn't compete with apt, pip, or npm. Tool-only ports are accepted when the tool must match a registry library (protoc with protobuf); generic build tools come from vcpkg_find_acquire_program or the system. Reject application or server ports, pip or npm wrappers, custom-patched tool forks, and ports that sidestep compliance rules.
+- **Rule:** The violation is a new port for an application or server, a pip or npm wrapper, a custom-patched tool fork, a generic build tool (these come from `vcpkg_find_acquire_program` or the system), or a port that sidesteps compliance rules. Tool-only ports are acceptable when the tool must match a registry library (protoc with protobuf). The curated registry is for C/C++ libraries, not application or tool deployment, and doesn't compete with apt, pip, or npm; such ports add maintenance without serving C/C++ consumers.
 - **Check:** Flag new ports that install only executables or Python packages, shell out to npm or pip, wrap general-purpose build tools, or are justified by build speed or avoiding compliance warnings; ask how C/C++ consumers would use them.
-- **Severity:** blocking · **Scope:** new-port
+- **Severity:** medium · **Scope:** new-port
 - **Sources:** [Installation layout: tools/<port>](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-tools); PRs: [#40880](https://github.com/microsoft/vcpkg/pull/40880#issuecomment-2339549175), [#42480](https://github.com/microsoft/vcpkg/pull/42480#issuecomment-2516174643)
 
-### NEW-012: Report AI-identified bugs in new ports upstream
+### NEW-010: Unreported upstream bug found during a new port's review
 
-- **Rule:** When AI code review finds a bug in a new port's upstream code, the contributor must report it upstream, using the security process if it may be exploitable, even if the port doesn't patch that code. Upstream's "not a bug" verdict is final, and a fixed release or upstream-approved patch is accepted; without an upstream response within 30 days, the submission is closed.
-- **Check:** Look for AI review findings on the PR without a linked upstream issue, security report, or fix, and compare the report date with the 30-day window.
-- **Severity:** blocking · **Scope:** new-port
+- **Rule:** The violation is an upstream bug found during the review of a new port (e.g., by AI-assisted review) that isn't reported upstream, through the project's security process if it may be exploitable, even when the port doesn't patch that code. Upstream's "not a bug" verdict is final; a fixed release or an upstream-approved patch resolves the finding; without an upstream response within 30 days of the report, the submission is closed. Bugs in upstream code found while reviewing updates are not violations. The registry aims not to ship known exploitable code, and maintainers can't audit every component themselves.
+- **Check:** Findings about upstream code in the PR's reviews, including AI-assisted ones, without a linked upstream issue, security report, or fix; compare the report date with the 30-day window and read upstream's response.
+- **Severity:** security · **Scope:** new-port
 - **Sources:** [Maintainer guide: AI-identified bugs in new ports](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ai-identified-bugs-in-new-ports); PRs: [#54545](https://github.com/microsoft/vcpkg/pull/54545#issuecomment-6330855274), [#53948](https://github.com/microsoft/vcpkg/pull/53948#issuecomment-5739593130)
 
-### NEW-013: Never invoke programs that modify the user's system
+### NEW-011: Port runs programs that modify the user's system
 
-- **Rule:** Ports must not run `sudo`, `apt`, `brew`, `npm install`, system-wide `pip install`, or similar programs that modify the user's machine; use vcpkg ports or vcpkg-acquired tools, or tell the user what to install. vcpkg's contract is to leave the user's system untouched, and CI machines can't be reset after a PR installs something on them.
-- **Check:** Grep portfile.cmake and the scripts it runs for `execute_process` or `vcpkg_execute_*` calls to `sudo`, `apt`, `brew`, `pip install`, `npm install`, or other package managers; PRs adding such installs to CI provisioning.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port, or a script its portfile runs, that invokes `sudo`, `apt`, `brew`, `npm install`, system-wide `pip install`, or similar programs that modify the user's machine, instead of using vcpkg ports or vcpkg-acquired tools or telling the user what to install. vcpkg's contract is to leave the user's system untouched, and CI machines can't be reset after a port installs something on them.
+- **Check:** Grep portfile.cmake and the scripts it runs for `execute_process` or `vcpkg_execute_*` calls to `sudo`, `apt`, `brew`, `pip install`, `npm install`, or other package managers.
+- **Severity:** security · **Scope:** all
 - **Sources:** [PR review checklist c000011](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000011)
 
-### NEW-014: Keep established port names stable
+### NEW-012: Established port renamed or its name repurposed
 
-- **Rule:** Don't rename established ports, even to free a name or make it more accurate, because renames break existing users. When a rename is unavoidable, do it at most once in any 12-month period and move the ports/ directory, the manifest "name", and the versions database entries together.
+- **Rule:** The violation is a PR that renames an established port, even to free a name or make it more accurate, or repurposes an existing port name for another project. An unavoidable rename is also a violation when the port was already renamed within the last 12 months, or when the ports/ directory, the manifest "name", and the versions database entries don't move together. Renames break existing users, who depend on the old name.
 - **Check:** Flag PRs that delete one port directory and add another for the same project or repurpose an existing name; check the port's rename history and that versions/ files exist for the new name.
-- **Severity:** blocking · **Scope:** port-update
+- **Severity:** high · **Scope:** port-update
 - **Sources:** [Maintainer guide: Limit port renames](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#limit-port-renames); PRs: [#35032](https://github.com/microsoft/vcpkg/pull/35032#issuecomment-1839816922), [#22442](https://github.com/microsoft/vcpkg/pull/22442#issuecomment-1008611412)
 
-### NEW-015: Show a minimal consumer when usage isn't obvious
+### NEW-013: Non-obvious new port without a demonstrated minimal consumer
 
-- **Rule:** When it isn't obvious how a new port is consumed (plugins, resource or source drops, SDKs bound to an external runtime, several related ports at once), the contributor must show the shortest working consumer: a vcpkg.json, CMakeLists.txt, and source file, or an end-to-end deployment story. Maintainers judge practical usability and registry integrity, not the library's domain merits.
-- **Check:** New ports whose installed files aren't an ordinary library or header set, or whose integration is undocumented; request a minimal consumer (for example, in a gist) and verify it builds against the installed port.
-- **Severity:** blocking · **Scope:** new-port
-- **Sources:** PRs: [#26768](https://github.com/microsoft/vcpkg/pull/26768#issuecomment-1292584895), [#43566](https://github.com/microsoft/vcpkg/pull/43566#discussion_r1962266946)
+- **Rule:** The violation is a new port whose consumption isn't obvious and whose contributor hasn't shown the shortest working consumer (a vcpkg.json, CMakeLists.txt, and source file) or an end-to-end deployment story. Examples are plugins, resource or source drops, SDKs bound to an external runtime, several related ports at once, and ports exporting C++20 modules that every consumer compiles (e.g., an `EXCLUDE_FROM_ALL` module library target), where the story explains how dependent ports and diamond dependencies consume them, whether each consumer builds its own copy, and how duplicates are resolved. Without it, the port's practical usability and its effect on registry integrity can't be verified; maintainers assess those, not the library's domain merits.
+- **Check:** New ports whose installed files aren't an ordinary library or header set, or whose integration is undocumented; installed module interface units or module targets compiled inside consumers (ask what happens when two libraries in one dependency graph both import the module). Request a minimal consumer (for example, in a gist) and verify it builds against the installed port.
+- **Severity:** medium · **Scope:** new-port
+- **Sources:** PRs: [#26768](https://github.com/microsoft/vcpkg/pull/26768#issuecomment-1292584895), [#43566](https://github.com/microsoft/vcpkg/pull/43566#discussion_r1962266946), [#45995](https://github.com/microsoft/vcpkg/pull/45995#issuecomment-2989281064)
 
-### NEW-016: Don't add meta-ports or repackage vendor SDK components
+### NEW-014: Meta-port over independent libraries or repackaged vendor SDK component
 
-- **Rule:** Don't add aggregate meta-ports over independently released libraries (such as an x11 port for all libx*); they fit only when upstream ships one hermetic release, as boost and Qt do, and a concrete need is shown. Consume components a vendor ships inside its SDK installer (NVTX in the CUDA toolkit) from that SDK instead of repackaging them as ports.
+- **Rule:** The violation is a new aggregate meta-port over independently released libraries (such as an x11 port for all `libx*`) unless upstream ships them as one hermetic release, as boost and Qt do, and a concrete need is shown; or a port that repackages a component a vendor ships inside its SDK installer (NVTX in the CUDA toolkit) instead of consuming it from that SDK. Meta-ports add maintenance without adding content, and repackaged SDK components duplicate what the SDK already provides.
 - **Check:** New ports whose vcpkg.json only lists dependencies on independently released libraries, or whose headers and libraries ship in an SDK (CUDA, etc.) that related ports already require.
-- **Severity:** blocking · **Scope:** new-port
+- **Severity:** medium · **Scope:** new-port
 - **Sources:** PRs: [#22642](https://github.com/microsoft/vcpkg/pull/22642#issuecomment-1212357714), [#46800](https://github.com/microsoft/vcpkg/pull/46800#issuecomment-3169469749)
 
-### NEW-017: Deindex unmaintained ports instead of patching around them
+### NEW-015: Unmaintained port kept alive with patches or CI skips instead of deindexed
 
-- **Rule:** Don't keep unmaintained ports alive with accumulating product-code patches; vcpkg isn't a maintainer of last resort, though small compatibility fixes may still be taken with a warning. When such a port blocks dependency updates, carries unfixed CVEs, or no longer builds anywhere, deindex it after handling its consumers instead of hiding failures with CI skips. Ports of discontinued projects stay while still usable.
-- **Check:** Look for archived upstreams with high port-version counts, patches touching product code, ports blocking updates of dependencies such as ffmpeg or boost, and ports failing or skipped on every CI triplet.
-- **Severity:** non-blocking · **Scope:** port-update
-- **Sources:** [Maintainer guide: Packaged components should be stable and actively maintained](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#packaged-projects-should-be-stable-and-actively-maintained); [Maintainer guide: Ports must be tested in at least one official triplet](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-be-tested-in-at-least-one-official-triplet); PRs: [#51307](https://github.com/microsoft/vcpkg/pull/51307#pullrequestreview-4149833182), [#47117](https://github.com/microsoft/vcpkg/pull/47117#discussion_r2320122764)
+- **Rule:** The violation is an unmaintained port kept alive with accumulating product-code patches (patch limits: PAT-011) or with CI skips hiding its failures, instead of being deindexed after its consumers are handled. Triggers include holding back dependency updates (effectively dead dependents holding back an important update), unfixed CVEs, and failing or being skipped on every official CI triplet. For broad upstream API removals, affected upstreams get notice and 30 days before consumers are patched or deindexed; porting many consumers to a new API via patches can amount to feature development, so waiting for upstream may be preferable. Small compatibility fixes may still be taken with a warning, and ports of discontinued projects stay while still usable. vcpkg isn't a maintainer of last resort.
+- **Check:** Archived upstreams with high port-version counts; patches touching product code; ports holding back updates of dependencies such as ffmpeg or boost; ports failing or skipped on every official CI triplet, including ci.baseline or `"supports"` changes that leave a port untested everywhere; upstream activity or end-of-life status of failing dependents; PR descriptions listing failing dependents, and whether they plan a fix or deindexing.
+- **Severity:** medium · **Scope:** port-update
+- **Sources:** [Maintainer guide: Packaged components should be stable and actively maintained](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#packaged-projects-should-be-stable-and-actively-maintained); [Maintainer guide: Ports must be tested in at least one official triplet](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-be-tested-in-at-least-one-official-triplet); [Maintainer guide: Notify upstream owners for upstream-relevant patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#notify-upstream-owners-for-upstream-relevant-patches); PRs: [#51307](https://github.com/microsoft/vcpkg/pull/51307#pullrequestreview-4149833182), [#47117](https://github.com/microsoft/vcpkg/pull/47117#discussion_r2320122764), [#42678](https://github.com/microsoft/vcpkg/pull/42678#issuecomment-2596234463)
 
 ## VER: Versioning and version database
 
-### VER-001: Give every modified port one new version per PR
+### VER-001: Incorrect "port-version" for the PR's change
 
-- **Rule:** Any change under `ports/<name>/` (portfile, patches, usage, `vcpkg.json`, even comments) needs one new version of that port per PR, not per commit: increment `"port-version"` when the upstream version is unchanged; otherwise change the version and reset `"port-version"` by removing it. New ports omit `"port-version"`, and changes confined to `scripts/` need no bump. Each version maps to one immutable git tree that users and binary caches rely on.
-- **Check:** Port files changed while the version and `"port-version"` match master; a changed version that keeps a non-zero `"port-version"`; `"port-version"` raised by more than one or non-zero in a new port; CI `checked-in files for <port> have changed but the version was not updated`.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a `"port-version"` that doesn't match the PR's change: raised by more than one while the upstream version is unchanged (for example, once per commit, although PRs are squash-merged), kept non-zero after the version changed instead of being reset by removing it, present in a new port, or bumped for a change confined to `scripts/`, which needs none. Each version maps to one immutable git tree that users and binary caches rely on, so skipped, stale, or needless port-versions leave a misleading version history.
+- **Check:** Compare each changed `vcpkg.json` with master: `"port-version"` more than one above master's for the same version; a changed version that keeps a non-zero `"port-version"`; any `"port-version"` in a new port; ports whose only change is a `"port-version"` bump while the PR's functional change is under `scripts/`.
+- **Severity:** low · **Scope:** all
 - **Sources:** [Maintainer guide: Update the port-version field](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#update-the-port-version-field-in-the-manifest-file-of-any-modified-ports); [Versioning reference: port-version](https://learn.microsoft.com/vcpkg/users/versioning#port-version); [PR review checklist: c000002](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000002); PRs: [#44449](https://github.com/microsoft/vcpkg/pull/44449#issuecomment-2732174606), [#34909](https://github.com/microsoft/vcpkg/pull/34909#issuecomment-1899539314)
 
-### VER-002: Generate and refresh versions/ entries with x-add-version
+### VER-002: versions/ entries not generated by x-add-version for the final port
 
-- **Rule:** Record each modified port in `versions/baseline.json` and `versions/<x>-/<port>.json` by running `vcpkg x-add-version <port>` (or `--all`) on the final, committed port directory without stray untracked files; never hand-edit or hand-merge these files. After any later review change rerun it with `--overwrite-version`; after merge conflicts take master's `versions/`, bump above any version master published meanwhile, and regenerate, because CI verifies every recorded git-tree against the port.
-- **Check:** Port changes without matching `versions/` updates; a new port missing either file; hand-edited git-trees or JSON; CI errors "git tree ... does not match the port directory" or "local port with the same version has a different SHA" (compare with `git rev-parse HEAD:ports/<port>`).
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Update the version files](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#update-the-version-files-in-versions-of-any-modified-ports); [x-add-version: --overwrite-version](https://learn.microsoft.com/vcpkg/commands/add-version#--overwrite-version); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#51237](https://github.com/microsoft/vcpkg/pull/51237#pullrequestreview-4367532908), [#37157](https://github.com/microsoft/vcpkg/pull/37157#pullrequestreview-1926177645)
+- **Rule:** The violation is a modified port whose `versions/baseline.json` or `versions/<x>-/<port>.json` entry is missing or wasn't produced by `vcpkg x-add-version <port>` (or `--all`) on the final, committed port directory without stray untracked files: hand-edited or hand-merged files, entries not refreshed with `--overwrite-version` after later review changes, or, after merge conflicts, entries not regenerated from master's `versions/` with a version above any version master published meanwhile. Such entries record git trees that don't match the port after the squash merge, so installs that resolve through the version database fail or get other contents.
+- **Check:** Port changes without matching `versions/` updates; a new port missing either file; hand-edited git-trees or JSON; after conflict resolution, a `"port-version"` lower than master's or not bumped above a version master published meanwhile, or existing entries edited or overwritten. Compare git-trees with `git rev-parse HEAD:ports/<port>`. Evidence: the PR workflow's version database diff, CI "Validate version files" errors "git tree ... does not match the port directory", and x-add-version's "checked-in files for <port> have changed but the version was not updated".
+- **Severity:** high · **Scope:** all
+- **Sources:** [Maintainer guide: Update the version files](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#update-the-version-files-in-versions-of-any-modified-ports); [x-add-version: --overwrite-version](https://learn.microsoft.com/vcpkg/commands/add-version#--overwrite-version); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#51237](https://github.com/microsoft/vcpkg/pull/51237#pullrequestreview-4367532908), [#37157](https://github.com/microsoft/vcpkg/pull/37157#pullrequestreview-1926177645), [#24563](https://github.com/microsoft/vcpkg/pull/24563#discussion_r866228503), [#33124](https://github.com/microsoft/vcpkg/pull/33124#issuecomment-1693791760)
 
-### VER-003: Add exactly one entry per port; never alter published ones
+### VER-003: Wrong number of new version entries, or published entries altered
 
-- **Rule:** Each modified `versions/<x>-/<port>.json` gains exactly one new entry describing the PR's final state; PRs are squash-merged, so intermediate versions would never exist. Entries already on master are immutable: never change their version or git-tree, delete them, insert versions vcpkg never published, or touch entries of ports the PR doesn't modify; fix a published mistake with a new `"port-version"`.
-- **Check:** A versions-file diff that adds more than one object or edits or removes existing ones; a baseline `"port-version"` more than one above master's; `baseline.json` or `versions/` hunks for ports unchanged under `ports/`.
-- **Severity:** blocking · **Scope:** versions
+- **Rule:** The violation is a modified `versions/<x>-/<port>.json` that doesn't gain exactly one new entry describing the PR's final state (PRs are squash-merged, so intermediate versions would never exist), a change to entries already on master (a changed version or git-tree, deleted entries, or inserted versions vcpkg never published), or `baseline.json` or `versions/` changes for ports the PR doesn't modify. Published entries are immutable; a published mistake is corrected with a new `"port-version"`. Extra entries reference git trees that aren't on master after the squash merge, and altered or deleted entries change or break what users' baselines and overrides install.
+- **Check:** A versions-file diff that adds more than one object or edits or removes existing ones; `baseline.json` or `versions/` hunks for ports unchanged under `ports/`. Evidence: the PR workflow's "PRs must add only one version, and must not modify any published versions." or its version database diff dropping extra entries and restoring published ones.
+- **Severity:** high · **Scope:** versions
 - **Sources:** [Maintainer guide: Update the version files](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#update-the-version-files-in-versions-of-any-modified-ports); [Registries: Adding a new version](https://learn.microsoft.com/vcpkg/concepts/registries#git-add-version); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#48922](https://github.com/microsoft/vcpkg/pull/48922#discussion_r2628616654), [#49397](https://github.com/microsoft/vcpkg/pull/49397#pullrequestreview-3748120825)
 
-### VER-004: Declare exactly the upstream release the port builds
+### VER-004: Declared version that doesn't match the upstream content built
 
-- **Rule:** The declared version must be the upstream release the port downloads and builds on every triplet: REF or URL at that release's tag, the release's changed components actually built, and a number upstream published (not 0.0.1 for release 0.06). Moving REF/SHA512 to other upstream content requires a new version, not just a `"port-version"` bump, because users and constraints rely on version X meaning upstream's X.
-- **Check:** Compare the version with REF, tags, release URLs, and any per-platform REF/URL/SHA512 branches; flag REF moved past the tag with only `"port-version"` bumped, versions absent upstream, and installed ConfigVersion or `.pc` versions that reveal a different release.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Follow common conventions for the version field](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#follow-common-conventions-for-the-version-field); [Versioning reference: port-version](https://learn.microsoft.com/vcpkg/users/versioning#port-version); PRs: [#53209](https://github.com/microsoft/vcpkg/pull/53209#pullrequestreview-4858429395), [#41420](https://github.com/microsoft/vcpkg/pull/41420#issuecomment-2400694824)
+- **Rule:** The violation is a declared version that isn't exactly the upstream release the port builds on every triplet: REF or URL not at that release's tag, the release's changed components not built, a number upstream never published (0.0.1 for release 0.06), or changed content under an unchanged version, such as REF or SHA512 moved with only a `"port-version"` bump, a host or archive-type switch with differing content, or a new SHA512 accepted without diffing old and new sources. For a re-tagged release, or a tag sharing a branch's name, REF is pinned to the release's full commit with the comment SRC-010 requires, and upstream is asked to publish new tags. Users and constraints rely on version X meaning upstream's X; an uninvestigated hash change can hide tampered sources.
+- **Check:** Compare the version with REF, tags, release URLs, and any per-platform REF/URL/SHA512 branches. Flag REF moved past the tag with only `"port-version"` bumped, versions absent upstream, diffs that change only SHA512 or URLS/REPO, CI "unexpected hash" errors for tag archives, branches named like release tags, and installed ConfigVersion or `.pc` versions that reveal a different release; diff the extracted old and new archives. When sources changed, install from source with binary caching disabled (`--binarysource=clear`) on representative triplets so a cache hit can't hide the changed download.
+- **Severity:** security · **Scope:** all
+- **Sources:** [Maintainer guide: Follow common conventions for the version field](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#follow-common-conventions-for-the-version-field); [Versioning reference: port-version](https://learn.microsoft.com/vcpkg/users/versioning#port-version); [vcpkg_from_github: REF](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_from_github#ref); [PR review checklist c000005](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000005); PRs: [#53209](https://github.com/microsoft/vcpkg/pull/53209#pullrequestreview-4858429395), [#41420](https://github.com/microsoft/vcpkg/pull/41420#issuecomment-2400694824), [#54674](https://github.com/microsoft/vcpkg/pull/54674#discussion_r4385732898), [#35898](https://github.com/microsoft/vcpkg/pull/35898#issuecomment-1911529113)
 
-### VER-005: Follow the component's own versioning and keep the scheme
+### VER-005: Version numbered other than the component's releases, or its scheme switched
 
-- **Rule:** Number the port the way the packaged component itself releases, using the matching scheme, not by a specification it implements, an SDK that bundles it, or a separate build repository; repology shows how other distributions number it. On updates keep the existing scheme unless upstream's convention changed (moving off `"version-string"` to an orderable scheme is welcome): vcpkg never compares across schemes, so a switch breaks users' `version>=` constraints and baselines.
-- **Check:** `vcpkg.json` diffs that rename the version key (e.g., `"version"` to `"version-date"` or `"version-string"`) or change the numbering basis; compare with upstream tags and `https://repology.org/project/<name>/versions`.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port numbered other than the way the packaged component itself releases, for example by a specification it implements, an SDK that bundles it, or a separate build repository, or an update that changes the version scheme or numbering basis although upstream's convention didn't change. vcpkg never compares versions across schemes, so a switch breaks users' `version>=` constraints and baselines. Moving off `"version-string"` to an orderable scheme is welcome, not a violation.
+- **Check:** `vcpkg.json` diffs that rename the version key (e.g., `"version"` to `"version-date"` or `"version-string"`) or change the numbering basis; compare with upstream tags and `https://repology.org/project/<name>/versions`, which shows how other distributions number the component.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Follow common conventions for the version field](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#follow-common-conventions-for-the-version-field); [Versioning troubleshooting: Version scheme conflict](https://learn.microsoft.com/vcpkg/users/versioning-troubleshooting#version-scheme-conflict); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#49228](https://github.com/microsoft/vcpkg/pull/49228#discussion_r2670086426), [#36111](https://github.com/microsoft/vcpkg/pull/36111#issuecomment-1888495007)
 
-### VER-006: Use "version" for numeric releases, never "version-string"
+### VER-006: Numeric release declared with "version-string"
 
-- **Rule:** Declare dot-separated numeric releases (2.14, 0.168.7) with `"version"`, dropping leading zeros (25.05.01 becomes 25.5.1, with the padded form rebuilt from `${VERSION}` where tags or URLs need it). `"version-string"` can't be ordered, so `version>=` degrades to an exact match and forces users into overrides; reserve it for versions no orderable scheme can express (e.g., 0.1.2c).
-- **Check:** `"version-string"` values matching `^\d+(\.\d+)*$` or with zero-padded numeric parts; the x-add-version message `Use the version scheme "version" instead of "version-string"`.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a dot-separated numeric release (2.14, 0.168.7, or zero-padded 25.05.01) declared with `"version-string"` instead of `"version"` with leading zeros dropped (25.05.01 becomes 25.5.1) and the padded form rebuilt from `${VERSION}` where tags or URLs need it. `"version-string"` can't be ordered, so `version>=` degrades to an exact match and forces users into overrides; it is reserved for versions no orderable scheme can express (e.g., 0.1.2c).
+- **Check:** `"version-string"` values matching `^\d+(\.\d+)*$` or with zero-padded numeric parts; the x-add-version message `Use the version scheme "version" instead of "version-string"`, which the PR workflow reports only as a warning.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Versioning reference: Version schemes](https://learn.microsoft.com/vcpkg/users/versioning#version-schemes); [Versioning reference: version](https://learn.microsoft.com/vcpkg/users/versioning#version); PRs: [#37563](https://github.com/microsoft/vcpkg/pull/37563#issuecomment-2026170317), [#49228](https://github.com/microsoft/vcpkg/pull/49228#discussion_r2659519635)
 
-### VER-007: Use "version-date" only for projects without releases
+### VER-007: Invented numbers or date strings for a project without releases
 
-- **Rule:** Live-at-HEAD projects without versioned releases use `"version-date"` with the YYYY-MM-DD date of the packaged commit, not invented numbers such as 0.0.0 or dates in `"version-string"`. Once upstream tags a release, package it with `"version"` and REF set to that tag. `"version-date"` is the scheme meant for unreleased projects, and invented numbers mislead users.
-- **Check:** `"version": "0.0.0"` or numbers absent from upstream tags combined with a commit-hash REF; `"version-string"` holding a date; `"version-date"` on a project whose packaged commit is a tagged release.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a live-at-HEAD project without versioned releases declared with anything but `"version-date"` holding the YYYY-MM-DD date of the packaged commit, such as invented numbers like 0.0.0 or a date in `"version-string"`. `"version-date"` is the scheme meant for unreleased projects, and invented numbers mislead users.
+- **Check:** `"version": "0.0.0"` or numbers absent from upstream tags combined with a commit-hash REF; `"version-string"` holding a date; a `"version-date"` that differs from the packaged commit's date.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Versioning reference: version-date](https://learn.microsoft.com/vcpkg/users/versioning#version-date); [vcpkg.json: version](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#version); PRs: [#29714](https://github.com/microsoft/vcpkg/pull/29714#discussion_r1111538627), [#43036](https://github.com/microsoft/vcpkg/pull/43036#issuecomment-2628812626)
 
-### VER-008: Package upstream releases, not unreleased commits
+### VER-008: Unreleased upstream commits packaged instead of a release
 
-- **Rule:** Package upstream's tagged releases. Don't move REF to newer commits or switch to `"version-date"` (or `vcpkg_from_git`) to pick up unreleased changes, which may not be production ready and have broken users. Backport required fixes, including the contributor's own merged upstream fixes, as patches (preferably downloaded from the upstream commit), don't import unreleased interface changes such as new CMake namespaces, and ask upstream to tag a release; exceptions need fixes every user needs and, ideally, upstream agreement.
-- **Check:** REF changed from a tag to a commit SHA, or `"version"` switched to `"version-date"`, while upstream publishes tags; justifications like "need latest master"; repology showing other distributions on the last release.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port that packages unreleased changes while upstream publishes tagged releases: REF moved to newer commits, or a switch to `"version-date"` (or `vcpkg_from_git`), to pick up unreleased changes, which may not be production ready and have broken users. Required fixes, including the contributor's own merged upstream fixes, belong in backported patches (preferably downloaded from the upstream commit), not in imported unreleased interface changes such as new CMake namespaces, together with a request that upstream tag a release. Exceptions need fixes every user needs and, ideally, upstream agreement.
+- **Check:** REF set to a commit SHA that no release tag points to, or `"version"` switched to `"version-date"`, while upstream publishes tags; justifications like "need latest master"; repology showing other distributions on the last release. A REF pinned to a release's own commit with the comment SRC-010 requires is not a violation.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Follow common conventions for the version field](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#follow-common-conventions-for-the-version-field); PRs: [#38161](https://github.com/microsoft/vcpkg/pull/38161#issuecomment-2166826988), [#34523](https://github.com/microsoft/vcpkg/pull/34523#issuecomment-1767241153)
 
-### VER-009: Make each new version sort above published ones
+### VER-009: New version that doesn't sort above published ones
 
-- **Rule:** A new version must sort above every published version of the port, because baselines and `version>=` assume monotonic order. Watch upstream renumbering (e.g., 2017-9 to 2.2.0) and suffixes: "-" marks a pre-release, so 3.2-6e300997 sorts before 3.2 and semver ranks 2.0.0-rc9 above 2.0.0-rc13, while "+build" metadata and commit hashes give no ordering. Maintainer-approved snapshots use a pre-release of the next version (e.g., 3.4.1-0.20250425).
+- **Rule:** The violation is a new version that doesn't sort above every published version of the port under its scheme's ordering, for example after upstream renumbering (2017-9 to 2.2.0) or because of suffixes: "-" marks a pre-release, so 3.2-6e300997 sorts before 3.2 and semver ranks 2.0.0-rc9 above 2.0.0-rc13, while "+build" metadata and commit hashes give no ordering. Maintainer-approved snapshots use a pre-release of the next version (e.g., 3.4.1-0.20250425). Baselines and `version>=` assume monotonic order, so a lower-sorting version makes resolution select the wrong release.
 - **Check:** Compare old and new strings with the scheme's ordering rules; flag decreases, a "-" suffix on an already-published base version, "+" metadata, and hex commit IDs in version strings.
-- **Severity:** blocking · **Scope:** port-update
+- **Severity:** high · **Scope:** port-update
 - **Sources:** [Versioning reference: Version schemes](https://learn.microsoft.com/vcpkg/users/versioning#version-schemes); PRs: [#37563](https://github.com/microsoft/vcpkg/pull/37563#discussion_r1536452701), [#30196](https://github.com/microsoft/vcpkg/pull/30196#discussion_r1187983895)
 
-### VER-010: Build against baseline versions; never pin dependency versions
+### VER-010: Dependency versions the change needs pinned, vendored, or left un-updated
 
-- **Rule:** Curated ports must build with the dependency versions in the current baseline: `"overrides"`, baselines, and `vcpkg-configuration.json` pins work only in top-level projects, and upper bounds don't exist. If an update needs a newer dependency or breaks dependents, update or patch those ports in the same PR, moving coupled families (protobuf/grpc, spirv-headers/spirv-tools) together to upstream-compatible versions; never pin or fall back to vendored copies.
-- **Check:** Upstream minimum versions vs `versions/baseline.json`; configure logs rejecting the vcpkg package or using a bundled copy; `"overrides"` or pinning proposals in port manifests or PR text; patches forcing mismatched family versions; CI regressions in dependents.
-- **Severity:** blocking · **Scope:** port-update
-- **Sources:** [Maintainer guide: Version constraints in ports](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#version-constraints-in-ports); [Maintainer guide: Make separate pull requests per port](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#make-separate-pull-requests-per-port); [vcpkg.json: overrides](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#overrides); PRs: [#46176](https://github.com/microsoft/vcpkg/pull/46176#issuecomment-3009769625), [#54052](https://github.com/microsoft/vcpkg/pull/54052#pullrequestreview-5297935553)
+- **Rule:** The violation is a change that needs dependency versions the current baseline doesn't provide, such as new APIs or companion ports that must match (volk and vulkan-headers, protobuf and grpc, spirv-headers and spirv-tools, Qt or Boost module sets), while the PR pins them (`"overrides"`, baselines, or `vcpkg-configuration.json`, which work only in top-level projects, or upper bounds, which don't exist), vendors or falls back to a bundled newer copy, or leaves them un-updated. Required updates, moving coupled families together to upstream-compatible versions, go in the same PR unless another open PR already provides them ("Depends on #N", PR-008). Claims that a bundled newer version is required need concrete evidence. vcpkg builds one baseline graph, so incompatible pairs fail everywhere. Broken dependents are CI-001's.
+- **Check:** Compare upstream minimum dependency versions with `versions/baseline.json`; look for configure logs rejecting the vcpkg package or using a bundled copy, CI compile errors on all triplets about missing dependency functions or types, `"overrides"` or pinning proposals in port manifests or PR text, patches forcing mismatched family versions, and SDK components updated while paired headers or core ports stay older.
+- **Severity:** high · **Scope:** port-update
+- **Sources:** [Maintainer guide: Version constraints in ports](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#version-constraints-in-ports); [Maintainer guide: Make separate pull requests per port](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#make-separate-pull-requests-per-port); [vcpkg.json: overrides](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#overrides); PRs: [#46176](https://github.com/microsoft/vcpkg/pull/46176#issuecomment-3009769625), [#54052](https://github.com/microsoft/vcpkg/pull/54052#pullrequestreview-5297935553), [#54708](https://github.com/microsoft/vcpkg/pull/54708#pullrequestreview-5705597191)
 
-### VER-011: Reference only versions that exist in the version database
+### VER-011: "version>=" value other than the first suitable published version
 
-- **Rule:** Every `version>=` must name, in the dependency's scheme, a version recorded in `versions/<x>-/<dep>.json`, normally the first suitable version vcpkg actually published rather than an upstream release vcpkg never shipped; add prerequisite dependency updates first or in the same PR. vcpkg can only interpret versions that exist in the database.
-- **Check:** CI errors that a `version>=` constraint names a version which does not exist in the version database; compare each constraint with the dependency's versions file.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a `version>=` value that doesn't exactly match the first entry in the dependency's `versions/<x>-/<dep>.json` that satisfies the requirement, for example a later version than upstream needs or an earlier one that doesn't satisfy it. The exact match determines the scheme and the scheme determines what `>=` means; vcpkg interprets only versions recorded in the database. A required dependency update goes in the same PR unless another open PR already provides it ("Depends on #N", PR-008), and the constraint then names the version that update records.
+- **Check:** Compare each constraint with the dependency's versions file and with the version a same-PR or prerequisite-PR update records. `vcpkg x-ci-verify-versions` (CI's "Validate version files" step) reports values missing from the database: "All versions must exist in the version database to be interpreted by vcpkg."
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Versioning troubleshooting: Non-existent version](https://learn.microsoft.com/vcpkg/users/versioning-troubleshooting#non-existent-version); PRs: [#54492](https://github.com/microsoft/vcpkg/pull/54492#issuecomment-6321513903), [#54534](https://github.com/microsoft/vcpkg/pull/54534#issuecomment-6330883539)
 
-### VER-012: Keep version history when removing or renaming ports
+### VER-012: Removed or renamed port with stale CI entries, a needless stub, or no old-name pointer
 
-- **Rule:** When deindexing or renaming a port, delete `ports/<name>`, its `versions/baseline.json` entry, and its `scripts/ci.baseline.txt` and `ci.feature.baseline.txt` entries, but keep `versions/<x>-/<name>.json` so users can still reach old versions through overrides. For renames, update every dependent and mention the old name in the new port's description; keep a stub that depends on the new port only when a transition period is needed.
-- **Check:** Deleted `versions/*/<name>.json` files; baseline or CI-baseline entries left for a deleted port; dependents still naming the old port; stub ports kept without dependents or a transition need.
-- **Severity:** blocking · **Scope:** versions
+- **Rule:** The violation is a deindexed or renamed port whose `scripts/ci.baseline.txt` or `scripts/ci.feature.baseline.txt` entries remain, a rename whose new port's description doesn't mention the old name, or a stub depending on the new port that no dependents or transition period need. Without the old name in the description, `vcpkg search <old-name>` doesn't find the replacement, and leftover entries and stubs mislead maintainers. Dependents still naming the old port are CI-001's.
+- **Check:** For each deleted `ports/<name>`, grep both CI baseline files for `<name>`; check that a renamed port's `"description"` mentions the old name; flag stub ports that only depend on the new port without dependents or a stated transition need.
+- **Severity:** low · **Scope:** versions
 - **Sources:** [Registries concepts](https://learn.microsoft.com/vcpkg/concepts/registries); PRs: [#38346](https://github.com/microsoft/vcpkg/pull/38346#issuecomment-2078276157), [#22012](https://github.com/microsoft/vcpkg/pull/22012#issuecomment-1317377730)
 
-### VER-013: Follow the release series upstream designates as current
+### VER-013: Port moved off upstream's current release series or held back for dropped platforms
 
-- **Rule:** A port follows the release series upstream designates as current, not preview or development series. Update it to new majors even when they drop platforms or break APIs, adjusting `"supports"` and dependents, rather than holding it back or maintaining backports for dropped platforms; vcpkg promises no source compatibility across updates, and users who need an older version pin it with overrides or overlay ports.
-- **Check:** Updates moving a port to a preview or development series; PRs refusing an upstream major, or keeping old versions alive, only to preserve platforms upstream dropped.
-- **Severity:** blocking · **Scope:** port-update
+- **Rule:** The violation is a port update that moves to a preview or development series instead of the release series upstream designates as current, or a PR that refuses the current major, or keeps an older line alive with backports, only to preserve platforms upstream dropped or APIs it broke, instead of updating and adjusting `"supports"` and dependents. vcpkg promises no source compatibility across updates: users who need an older version pin it with overrides or overlay ports, and legacy or versioned copies of the port are NEW-007's. A newer upstream release existing is not by itself a violation.
+- **Check:** Updates moving a port to a preview or development series; PRs refusing an upstream major, or keeping old versions alive, only to preserve platforms upstream dropped or APIs it broke.
+- **Severity:** medium · **Scope:** port-update
 - **Sources:** PRs: [#34316](https://github.com/microsoft/vcpkg/pull/34316#issuecomment-1756531786), [#32432](https://github.com/microsoft/vcpkg/pull/32432#issuecomment-1636472330)
 
-### VER-014: Avoid "version>=" in ports without a hard requirement
+### VER-014: "version>=" without a hard upstream requirement
 
-- **Rule:** Add `version>=` to a port's dependencies only when upstream's build hard-requires that minimum (e.g., `find_package(xchange 1.3 REQUIRED)`) or the ports form a suite whose versions must match (Boost, Qt), never for parity. Constraints are minimums only, CI tests only the latest versions, and they hinder the ports' independent evolution.
+- **Rule:** The violation is a `version>=` in a port's dependencies that neither upstream's build hard-requires (e.g., `find_package(xchange 1.3 REQUIRED)`) nor a suite whose versions must match (Boost, Qt) needs, such as one added for parity. Constraints are minimums only, CI tests only the latest versions, and unneeded constraints hinder the ports' independent evolution.
 - **Check:** New `version>=` entries in `ports/*/vcpkg.json`; ask for the upstream requirement that justifies each one.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Version constraints in ports](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#version-constraints-in-ports); PRs: [#49463](https://github.com/microsoft/vcpkg/pull/49463#discussion_r2700026667), [#39886](https://github.com/microsoft/vcpkg/pull/39886#discussion_r1694225128)
 
-### VER-015: Use "version-semver" only when upstream promises SemVer
+### VER-015: "version-semver" without an upstream SemVer commitment
 
-- **Rule:** Declare `"version-semver"` only when upstream documents that it follows Semantic Versioning; otherwise use `"version"`, which also accepts semver-like strings. The semver scheme asserts strict SemVer precedence and compatibility that the project may not honor.
+- **Rule:** The violation is a `"version-semver"` declaration for a project whose upstream doesn't document that it follows Semantic Versioning; `"version"` also accepts semver-like strings. The semver scheme asserts strict SemVer precedence and compatibility that the project may not honor.
 - **Check:** New or changed `"version-semver"` in `vcpkg.json`; look for an explicit SemVer statement in upstream's README or documentation.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Versioning reference: version-semver](https://learn.microsoft.com/vcpkg/users/versioning#version-semver); PRs: [#28668](https://github.com/microsoft/vcpkg/pull/28668#pullrequestreview-1278364505), [#29027](https://github.com/microsoft/vcpkg/pull/29027#discussion_r1073188502)
 
-### VER-016: Don't add version database entries for test ports
+### VER-016: Version database entries for test ports
 
-- **Rule:** Test ports under `scripts/test_ports` are overlay ports outside the registry. They get no `versions/` entries or `baseline.json` keys and need no `x-add-version` run.
-- **Check:** New `versions/` files or `baseline.json` keys for ports that live under `scripts/test_ports` (for example `vcpkg-ci-*` ports).
-- **Severity:** non-blocking · **Scope:** versions
+- **Rule:** The violation is a `versions/<x>-/<port>.json` file or `versions/baseline.json` key for a port that lives under `scripts/test_ports` (for example `vcpkg-ci-*` ports). Test ports are overlay ports outside the registry and need no `x-add-version` run; entries for them put CI-only ports into the version database that users' baselines resolve through.
+- **Check:** New `versions/` files or `baseline.json` keys for ports under `scripts/test_ports`. Evidence: the PR workflow's version database diff removing them, because it regenerates `versions/` only for ports under `ports/`.
+- **Severity:** medium · **Scope:** versions
 - **Sources:** PRs: [#39285](https://github.com/microsoft/vcpkg/pull/39285#issuecomment-2167708488)
 
 ## MAN: Manifest (vcpkg.json)
 
-### MAN-001: Use a valid vcpkg.json in ports/<name>, never CONTROL
+### MAN-001: Missing, misnamed, or malformed vcpkg.json, or an added CONTROL file
 
-- **Rule:** Each port lives in ports/<name>/ with portfile.cmake and a valid JSON manifest named exactly vcpkg.json. New ports must not use CONTROL files, and significantly modified ports should be converted with `vcpkg format-manifest`. A misplaced, misnamed, or malformed manifest means CI never builds or validates the port.
-- **Check:** Confirm ports/<name>/vcpkg.json exists and parses, no CONTROL file is added, no files sit in nested or wrong folders, and CI logs show the port was actually built.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port directory `ports/<name>/` without a valid JSON manifest named exactly `vcpkg.json` beside its `portfile.cmake` (missing, misnamed, malformed, or placed in a nested or wrong folder), or a CONTROL file added to a port. vcpkg can't load a port whose manifest is missing, misplaced, or malformed, or that has both `vcpkg.json` and CONTROL, so the port is unusable and CI may never build or validate it. CONTROL is the legacy format that new ports must not use.
+- **Check:** Confirm `ports/<name>/vcpkg.json` exists and parses, no CONTROL file is added, and no port files sit in nested or wrong folders (e.g., `ports/vcpkg.json`); check that CI logs show the port was actually built. Evidence: "<port> port manifest missing (no vcpkg.json or CONTROL file)", "Found both a manifest and CONTROL files; please rename one or the other", and the PR workflow's manifest formatting diff, whose `format-manifest --convert-control` converts CONTROL files.
+- **Severity:** high · **Scope:** all
 - **Sources:** [PR review checklist c000013](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000013); [Maintainer guide: Manifests](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#manifests); PRs: [#30742](https://github.com/microsoft/vcpkg/pull/30742#issuecomment-1509593715), [#51232](https://github.com/microsoft/vcpkg/pull/51232#issuecomment-4286416066)
 
-### MAN-002: Format every changed manifest with vcpkg format-manifest
+### MAN-002: Platform expression with unknown terms or listing every platform
 
-- **Rule:** Every added or modified vcpkg.json, including scripts/test_ports manifests, must match `vcpkg format-manifest` output, and edited CI baseline files must match `vcpkg format-feature-baseline`. The PR workflow fails otherwise and publishes a format diff you can apply with `git apply`; formatted manifests keep diffs canonical.
-- **Check:** CI formatting failures ("The formatting of the files in the repo were not what we expected") or key order and indentation differing from `vcpkg format-manifest` output.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Manifests](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#manifests); [untrustedPR workflow](https://github.com/microsoft/vcpkg/blob/master/.github/workflows/untrustedPR.yml); PRs: [#45395](https://github.com/microsoft/vcpkg/pull/45395#discussion_r2076335863), [#29714](https://github.com/microsoft/vcpkg/pull/29714#discussion_r1111538627)
-
-### MAN-003: Mark build-time tool and helper dependencies as host
-
-- **Rule:** Dependencies whose tools or scripts run during the build (vcpkg-cmake, vcpkg-cmake-config, vcpkg-tool-* ports, generators such as gperf or ragel) must use `"host": true`, even when platform-qualified, and each vcpkg helper the portfile calls needs its providing port declared. Exception: helper ports depend on other helper ports without host. Without host, cross-compiling builds these tools for a target where they can't run.
-- **Check:** Flag tool or helper ports in "dependencies" without `"host": true`, helper calls such as vcpkg_cmake_configure without the matching helper dependency, and "Exec format error" or unsupported-triplet failures in cross-compiling CI jobs.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [vcpkg.json reference: host](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#dependency-host); [Authoring script ports](https://learn.microsoft.com/vcpkg/maintainers/authoring-script-ports#how-do-they-work); [Maintainer guide: Avoid deprecated helper functions](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-deprecated-helper-functions); PRs: [#55005](https://github.com/microsoft/vcpkg/pull/55005#pullrequestreview-5867883796), [#49463](https://github.com/microsoft/vcpkg/pull/49463#discussion_r2700026667)
-
-### MAN-004: Describe the port and every feature in English
-
-- **Rule:** Every port needs a non-empty English "description" of one to a few sentences, preferably upstream's own summary (automatic translations are fine), and every feature needs a description because the schema requires one. Never delete an existing description; descriptions drive `vcpkg search` and listings.
-- **Check:** New ports or features with a missing, empty, placeholder, or non-English "description", and diff hunks that delete one.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [PR review checklist c000003](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000003); [vcpkg.json reference: feature description](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#feature-description); PRs: [#42480](https://github.com/microsoft/vcpkg/pull/42480#discussion_r1870923797), [#35032](https://github.com/microsoft/vcpkg/pull/35032#discussion_r1416847467)
-
-### MAN-005: Declare license as a valid SPDX expression or null
-
-- **Rule:** New ports must declare "license" as an SPDX 3.19 expression matching upstream's grant (no DocumentRefs or free text), or null when no SPDX expression fits and users must read the installed copyright file; reviewers also request it when touching ports that lack one. License metadata feeds SBOMs and users' compliance decisions.
-- **Check:** vcpkg.json without "license" (the PR workflow warns), values that aren't valid SPDX expressions, or a value contradicting upstream LICENSE/COPYING files.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [vcpkg.json reference: license](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#license); [untrustedPR workflow](https://github.com/microsoft/vcpkg/blob/master/.github/workflows/untrustedPR.yml); PRs: [#28032](https://github.com/microsoft/vcpkg/pull/28032#discussion_r1033088067), [#26506](https://github.com/microsoft/vcpkg/pull/26506#issuecomment-1226696130)
-
-### MAN-006: Use lowercase letters, digits, and hyphens in port names
-
-- **Rule:** A port's "name" must contain only lowercase ASCII letters, digits, and hyphens, must not start or end with a hyphen, and must equal its ports/<name> directory (clipper2, not Clipper2), because vcpkg parses it as an identifier and users type it.
-- **Check:** Port directory or "name" with uppercase letters, underscores, dots, or leading/trailing hyphens, or a "name" that differs from the directory.
-- **Severity:** blocking · **Scope:** new-port
-- **Sources:** [vcpkg.json reference: name](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#name); PRs: [#29303](https://github.com/microsoft/vcpkg/pull/29303#discussion_r1091553758)
-
-### MAN-007: Write supports and platform with valid identifiers only
-
-- **Rule:** "supports" and dependency or feature "platform" values must be platform expressions over vcpkg's identifiers (windows, linux, osx, uwp, mingw, android, static, staticcrt, x64, arm, native, ...) combined with !, &, |, and parentheses. Triplet names, capitalized OS names, and invented terms such as spirv are invalid; omit the field when the port or dependency applies everywhere.
-- **Check:** Values such as Linux, x64-linux, x64-windows-static, or unknown words in "supports" or "platform", and expressions enumerating every platform instead of omitting the field.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a `"supports"` or `"platform"` expression that uses terms other than vcpkg's platform identifiers (windows, linux, osx, uwp, mingw, android, static, staticcrt, x64, arm, native, ...) combined with `!`, `&`, `|`, and parentheses, such as an invented term like spirv, or that enumerates every platform instead of omitting the field for a port or dependency that applies everywhere. vcpkg evaluates an unknown term as false with only a warning, so the expression silently means something else.
+- **Check:** Terms in `"supports"` or `"platform"` that aren't vcpkg identifiers, and the warning `Unrecognized identifer name <term>. Add to override list in triplet file.` in install or CI logs; expressions that list every platform instead of omitting the field.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg.json reference: Platform expression](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#platform-expression); PRs: [#25142](https://github.com/microsoft/vcpkg/pull/25142#issuecomment-1151674990), [#28828](https://github.com/microsoft/vcpkg/pull/28828#discussion_r1065431469)
 
-### MAN-008: Platform-qualify default features that don't build everywhere
+### MAN-003: Default feature not platform-qualified where it doesn't build
 
-- **Rule:** A default feature that can't build on every platform the port supports must appear in "default-features" as an object with a "platform" qualifier (e.g., {"name": "pe", "platform": "windows"}) and must actually work wherever it is enabled by default. Don't add the obsolete "platform-default-features" pseudo-feature workaround; unqualified defaults make the port uninstallable and untestable on those platforms.
-- **Check:** Plain-string "default-features" entries naming features that have their own "supports" or platform-limited dependencies, features named platform-default-features, and ci.feature.baseline.txt entries marking a default feature as failing.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a default feature that can't build on every platform the port supports but appears in `"default-features"` without a `"platform"` qualifier (e.g., `{"name": "pe", "platform": "windows"}`), a default feature that doesn't work wherever it is enabled by default, or the obsolete "platform-default-features" pseudo-feature workaround. Unqualified defaults make the port uninstallable and untestable on those platforms.
+- **Check:** Plain-string `"default-features"` entries naming features that have their own `"supports"` or platform-limited dependencies, features named platform-default-features, and ci.feature.baseline.txt entries marking a default feature as failing.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg.json reference: default-features](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#default-features); PRs: [#53727](https://github.com/microsoft/vcpkg/pull/53727#issuecomment-5607882912), [#28862](https://github.com/microsoft/vcpkg/pull/28862#discussion_r1069059126)
 
-### MAN-009: Depend on ports with default-features false and explicit features
+### MAN-004: Dependency on a port with default features without "default-features": false
 
-- **Rule:** Port dependencies on ports that define default features should use `"default-features": false` and list every feature actually needed, because a plain dependency means dep[default] and forces those defaults on all consumers. The port must still build with only the listed features; a missing required feature blocks merge.
-- **Check:** Dependencies written as plain strings, or objects with "features" but no `"default-features": false`, on ports that declare default features (gtk3, libjpeg-turbo, qtbase); compare required components (`find_package` COMPONENTS, Qt modules) with the declared features and build with those dependencies at [core] plus the listed features.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a dependency, on a port that defines default features, written without `"default-features": false` and a list of every feature actually needed, or one that omits a needed feature and so builds only while the dependency's defaults are enabled. A plain dependency means dep[default] and forces those defaults on all consumers.
+- **Check:** Dependencies written as plain strings, or objects with `"features"` but no `"default-features": false`, on ports that declare default features (gtk3, libjpeg-turbo, qtbase); compare required components (`find_package` COMPONENTS, Qt modules) with the declared features and build with those dependencies at [core] plus the listed features.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg.json reference: dependency default-features](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#dependency-default-features); [vcpkg.json reference: default-features](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#default-features); PRs: [#49620](https://github.com/microsoft/vcpkg/pull/49620#issuecomment-3801337103), [#52561](https://github.com/microsoft/vcpkg/pull/52561#pullrequestreview-5594506771)
 
-### MAN-010: Point homepage at the current official upstream location
+### MAN-005: Missing, non-https, stale, or unrelated homepage
 
-- **Rule:** Every port should have a "homepage" URI (at least the source repository) pointing over https to the project's current official location, consistent with where the portfile downloads sources and never copied from another port. Update it when upstream moves (for example, to Codeberg) and never delete an existing homepage.
-- **Check:** Missing "homepage"; http:// links or archived/moved pages; a homepage unrelated to the vcpkg_from_* REPO/URL; homepage or description identical to a sibling port's; hunks removing "homepage".
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a port without a `"homepage"` URI (at least the source repository), including a deleted existing one, or a homepage that doesn't point over https to the project's current official location consistent with where the portfile downloads sources: one copied from another port, an http:// link, or a page not updated after upstream moved (for example, to Codeberg). The homepage is how users find the upstream project behind the port.
+- **Check:** Missing `"homepage"`; http:// links or archived or moved pages; a homepage unrelated to the `vcpkg_from_*` REPO/URL; homepage or description identical to a sibling port's; hunks removing `"homepage"`.
+- **Severity:** low · **Scope:** all
 - **Sources:** [vcpkg.json reference: homepage](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#homepage); PRs: [#55151](https://github.com/microsoft/vcpkg/pull/55151#issuecomment-6996586642), [#51956](https://github.com/microsoft/vcpkg/pull/51956#discussion_r3307443713)
 
-### MAN-011: Keep port and feature descriptions short and precise
+### MAN-006: Missing, non-English, verbose, or imprecise port or feature description
 
-- **Rule:** Port descriptions should be one or a few sentences that read well in a terminal, without marketing text; details belong in "homepage" or "documentation". Feature descriptions must state exactly what the feature does ("Use SDL3 backend.") and must not understate API-changing effects.
-- **Check:** Multi-paragraph or promotional descriptions, and vague or misleading feature descriptions such as "Enable wide character support" for a switch that replaces the char API.
-- **Severity:** advisory · **Scope:** all
-- **Sources:** [PR review checklist c000003](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000003); PRs: [#36909](https://github.com/microsoft/vcpkg/pull/36909#discussion_r1503832474), [#22975](https://github.com/microsoft/vcpkg/pull/22975#discussion_r800497404)
+- **Rule:** The violation is a port without a non-empty English `"description"` of one or a few sentences, a feature whose description is empty or a placeholder, a deleted existing description, marketing text or detail that belongs in `"homepage"` or `"documentation"`, or a feature description that doesn't state exactly what the feature does ("Use SDL3 backend.") or understates API-changing effects. Upstream's own summary is preferred, and automatic translations are fine. Descriptions drive `vcpkg search` and listings, which show them in a terminal.
+- **Check:** New ports or features with a missing, empty, placeholder, or non-English `"description"`; hunks that delete one; multi-paragraph or promotional descriptions; vague or misleading feature descriptions such as "Enable wide character support" for a switch that replaces the char API.
+- **Severity:** medium · **Scope:** all
+- **Sources:** [PR review checklist c000003](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000003); [vcpkg.json reference: feature description](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#feature-description); PRs: [#36909](https://github.com/microsoft/vcpkg/pull/36909#discussion_r1503832474), [#22975](https://github.com/microsoft/vcpkg/pull/22975#discussion_r800497404), [#42480](https://github.com/microsoft/vcpkg/pull/42480#discussion_r1870923797)
 
-### MAN-012: Keep supports expressions minimal and non-redundant
+### MAN-007: Redundant or non-minimal supports expression
 
-- **Rule:** Don't repeat port-level "supports" exclusions in feature-level "supports", and don't spell out subsets: windows already covers uwp, xbox, and mingw, so write "!windows", or "!windows | mingw" when only MSVC-style Windows is unsupported, instead of "!windows & !uwp & !xbox". Redundant terms make expressions harder to review and maintain.
-- **Check:** Feature "supports" terms duplicating top-level exclusions, and !uwp or !xbox next to !windows.
-- **Severity:** advisory · **Scope:** all
+- **Rule:** The violation is a feature-level `"supports"` that repeats port-level exclusions, or an expression that spells out subsets: windows already covers uwp, xbox, and mingw, so "!windows & !uwp & !xbox" is written "!windows", or "!windows | mingw" when only MSVC-style Windows is unsupported. Redundant terms make expressions harder to review and maintain.
+- **Check:** Feature `"supports"` terms duplicating top-level exclusions, and !uwp or !xbox next to !windows.
+- **Severity:** low · **Scope:** all
 - **Sources:** [vcpkg.json reference: Platform expression](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#platform-expression); PRs: [#51301](https://github.com/microsoft/vcpkg/pull/51301#discussion_r3171518947), [#33246](https://github.com/microsoft/vcpkg/pull/33246#issuecomment-1706367521)
 
 ## SRC: Source acquisition
 
-### SRC-001: Acquire everything in the portfile; forbid build-time downloads
+### SRC-001: Build-time download left enabled in upstream's build
 
-- **Rule:** All sources, assets, and extra archives must be acquired in portfile.cmake through vcpkg's hash-checked download helpers, with dependencies taken from ports. Upstream configure or build steps that fetch content (FetchContent, CPM, ExternalProject, git clone, file(DOWNLOAD), NuGet restore, npm, cargo, "latest release" queries) must be disabled or patched out, and dropping such a patch is a regression. Hidden downloads bypass asset caching, offline builds, and reproducibility.
-- **Check:** Grep upstream build files and patches for FetchContent_Declare, CPMAddPackage, ExternalProject_Add, file(DOWNLOAD, git clone, and nuget restore; look for downloads or "could not find git for clone" in configure/build logs and for deleted download-suppressing patches.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is an upstream configure or build step that fetches content and isn't disabled or patched out: FetchContent, CPM, ExternalProject, git clone, `file(DOWNLOAD)`, NuGet restore, npm, cargo, or "latest release" queries. Dropping an existing patch that suppresses such a fetch is also a violation. Build-time downloads bypass vcpkg's hash verification and asset caching, fail offline, and make results irreproducible.
+- **Check:** Grep upstream build files and patches for `FetchContent_Declare`, `CPMAddPackage`, `ExternalProject_Add`, `file(DOWNLOAD`, `git clone` or `git submodule update`, and `nuget restore`; look for downloads or "could not find git for clone" in configure and build logs, and for deleted download-suppressing patches.
+- **Severity:** security · **Scope:** all
 - **Sources:** [Troubleshoot: FetchContent dependency is not found](https://learn.microsoft.com/vcpkg/troubleshoot/build-failures#fetchcontent-dependency-is-not-found-during-build-process); [vcpkg_download_distfile](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_download_distfile); PRs: [#51368](https://github.com/microsoft/vcpkg/pull/51368#pullrequestreview-4194939426), [#38368](https://github.com/microsoft/vcpkg/pull/38368#discussion_r1764370390)
 
-### SRC-002: Download from the official upstream location, not mirrors
+### SRC-002: Sources downloaded from an unofficial location
 
-- **Rule:** Fetch sources from the project's authoritative location (its official repository, release site, or an upstream-designated mirror) and follow upstream moves. Unofficial mirrors (github.com/mirror), third-party rehosts, servers not meant for mass automated downloads (snapshot.debian.org), and login- or registration-walled downloads are rejected; vcpkg doesn't rehost content, and a SHA512 prevents tampering but grants no redistribution rights.
-- **Check:** Compare REPO/URLS hosts with the homepage's official download links; flag personal *-Mirror repositories, "thirdparty" path segments, organizations upstream doesn't own, distro snapshot hosts, and URLs that require login or EULA acceptance.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a source download from anywhere other than the project's authoritative location (its official repository, release site, or an upstream-designated mirror), including a location upstream has moved away from: unofficial mirrors (github.com/mirror), third-party rehosts, servers not meant for mass automated downloads (snapshot.debian.org), and login- or registration-walled downloads. vcpkg doesn't rehost content, and a SHA512 prevents later tampering but neither establishes provenance nor grants redistribution rights.
+- **Check:** Compare REPO and URLS hosts with the homepage's official download links and the project's Repology entry; flag personal `*-Mirror` repositories, "thirdparty" path segments, organizations upstream doesn't own, distro snapshot hosts, archived repositories that point to a new home, and URLs that require login or EULA acceptance.
+- **Severity:** security · **Scope:** all
 - **Sources:** [PR review checklist c000008](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000008); PRs: [#25953](https://github.com/microsoft/vcpkg/pull/25953#issuecomment-1195753982), [#38161](https://github.com/microsoft/vcpkg/pull/38161#issuecomment-2073137818)
 
-### SRC-003: Pin REF and every URL to immutable content
+### SRC-003: REF or download URL not pinned to immutable content
 
-- **Rule:** REF must be a tag or full commit that exists in REPO and matches upstream's tag names, never a branch; every other download (patches, licenses, data) needs a URL pinned to a tag, commit, or release whose bytes never change. Avoid "latest" links, on-the-fly archives or diffs, FTP when HTTPS exists, package-manager self-updates, and VCPKG_USE_HEAD_VERSION, because an unedited port must rebuild identically.
-- **Check:** Flag REF master/main/develop, URLS containing /refs/heads/, /master/, /main/, /HEAD/, latest, or ftp://, and VCPKG_USE_HEAD_VERSION in portfiles; open https://github.com/<REPO>/tree/<REF> or watch for 404 download errors to confirm REF exists.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a REF that isn't one of upstream's tags or a full commit in REPO, such as a branch, or another download (patches, licenses, data) whose URL isn't pinned to a tag, commit, or release with unchanging bytes: "latest" links, on-the-fly archives or diffs, FTP where HTTPS exists, package-manager self-updates, or `VCPKG_USE_HEAD_VERSION` in a portfile. An unedited port must rebuild identically; mutable content later fails the SHA512 check or, where no hash applies, changes what users build.
+- **Check:** Flag REF `master`, `main`, or `develop`; URLS containing `/refs/heads/`, `/master/`, `/main/`, `/HEAD/`, `latest`, or `ftp://`; `VCPKG_USE_HEAD_VERSION` in portfiles. Open `https://github.com/<REPO>/tree/<REF>` to confirm REF exists in REPO; a 404 download error, or a banner saying the commit may belong to a fork outside of the repository, means it doesn't.
+- **Severity:** security · **Scope:** all
 - **Sources:** [vcpkg_from_github: REF](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_from_github#ref); [PR review checklist c000005](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000005); PRs: [#47310](https://github.com/microsoft/vcpkg/pull/47310#discussion_r2345900441), [#52994](https://github.com/microsoft/vcpkg/pull/52994#pullrequestreview-4748204379)
 
-### SRC-004: Update SHA512 with every download change
+### SRC-004: Download changed without updating its SHA512
 
-- **Rule:** Whenever a version, REF, or URL change alters downloaded content, update the matching SHA512 in the same change (set it to 0 and copy the hash from the error). Asset caches are keyed on SHA512, so a stale hash fails fresh builds or makes CI quietly test the old source.
-- **Check:** Diffs that change "version", REF, or URLS but leave SHA512 untouched; "Expected hash ... Actual hash" or all-zero SHA512 failures; CI logs that still build the old source tree.
-- **Severity:** blocking · **Scope:** port-update
+- **Rule:** The violation is a version, REF, or URL change that alters downloaded content without updating the matching SHA512 in the same change. Asset caches are keyed on SHA512, so a stale hash fails fresh builds or makes CI quietly build and test the old source.
+- **Check:** Diffs that change `"version"`, REF, or URLS but leave SHA512 untouched; "Expected hash ... Actual hash" or all-zero SHA512 failures; CI logs that still build the old source tree. The correct hash comes from setting SHA512 to 0 and copying the actual hash from the error.
+- **Severity:** high · **Scope:** port-update
 - **Sources:** [vcpkg_from_github: SHA512](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_from_github#sha512); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#53603](https://github.com/microsoft/vcpkg/pull/53603#issuecomment-5456453004), [#42983](https://github.com/microsoft/vcpkg/pull/42983#issuecomment-3423324672)
 
-### SRC-005: Use vcpkg download helpers, never file(DOWNLOAD)
+### SRC-005: Download outside vcpkg's hash-checked helpers
 
-- **Rule:** Every download in a portfile, helper script, or installed CMake file must use vcpkg_from_* or vcpkg_download_distfile with a SHA512, never CMake's file(DOWNLOAD), environment-variable or local source paths, or hand-written download and unpack steps. Extract additional archives with vcpkg_extract_source_archive(<out-var> ARCHIVE ... PATCHES ...). Only these helpers provide asset caching and hash verification.
-- **Check:** Grep portfile.cmake, vcpkg-port-config.cmake, and installed config files for file(DOWNLOAD, $ENV{...} source paths, custom tar/unzip or file(ARCHIVE_EXTRACT steps, and vcpkg_extract_source_archive_ex or calls without ARCHIVE.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [vcpkg_download_distfile](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_download_distfile); [vcpkg_extract_source_archive](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_extract_source_archive); PRs: [#47310](https://github.com/microsoft/vcpkg/pull/47310#pullrequestreview-3214704030), [#40587](https://github.com/microsoft/vcpkg/pull/40587#discussion_r1732436883)
+- **Rule:** The violation is a download in a portfile or helper script that doesn't use `vcpkg_from_*` or `vcpkg_download_distfile` with a SHA512: CMake's `file(DOWNLOAD)`, sources taken from environment variables or local paths, or hand-written download steps. Only these helpers provide asset caching and hash verification, so other downloads are unverified and can't be served from an asset cache. Extracting additional archives is PF-008's.
+- **Check:** Grep `portfile.cmake` and helper scripts such as `vcpkg-port-config.cmake` for `file(DOWNLOAD`, `SKIP_SHA512`, `$ENV{...}` or local source paths, and download commands run through `execute_process`.
+- **Severity:** security · **Scope:** all
+- **Sources:** [vcpkg_download_distfile](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_download_distfile); PRs: [#47310](https://github.com/microsoft/vcpkg/pull/47310#pullrequestreview-3214704030), [#40587](https://github.com/microsoft/vcpkg/pull/40587#discussion_r1732436883)
 
-### SRC-006: Investigate SHA512 changes that keep the same version
+### SRC-006: Abbreviated commit REF or uppercase hexadecimal digits
 
-- **Rule:** If a download's SHA512 changes while the version doesn't, diff the old and new sources before accepting it. When upstream re-tagged a release or a branch shares the tag's name, pin REF to the release's full commit and ask upstream to publish new tags instead of mutating them; when switching hosts or archive types, differing content must be handled as a version update.
-- **Check:** Diffs that change only SHA512, or URLS/REPO without a version change; CI "unexpected hash" errors for tag archives; branches named like release tags; differences between the extracted old and new archives.
-- **Severity:** blocking · **Scope:** port-update
-- **Sources:** [vcpkg_from_github: REF](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_from_github#ref); [PR review checklist c000005](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000005); PRs: [#54674](https://github.com/microsoft/vcpkg/pull/54674#discussion_r4385732898), [#46667](https://github.com/microsoft/vcpkg/pull/46667#discussion_r2241695057)
-
-### SRC-007: Use full, lowercase hex for commit REFs and hashes
-
-- **Rule:** A commit REF must be the full 40-character commit ID, never an abbreviated hash, and SHA512 values and hexadecimal REFs must be lowercase. REF must identify one stable commit unambiguously, and tooling built on vcpkg may compare hex strings case-sensitively.
-- **Check:** REF values of 7–39 hex characters and uppercase hex digits in SHA512 or REF arguments of vcpkg_from_* and vcpkg_download_distfile calls.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a commit REF that isn't the full 40-character commit ID (an abbreviated hash), or a SHA512 value or hexadecimal REF containing uppercase digits. An abbreviated hash may stop identifying one stable commit unambiguously, and tooling built on vcpkg may compare hex strings case-sensitively.
+- **Check:** REF values of 7–39 hex characters, and uppercase hex digits in SHA512 or REF arguments of `vcpkg_from_*` and `vcpkg_download_distfile` calls.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Use lowercase for hexadecimal digits strings](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#use-lowercase-for-hexadecimal-digits-strings); [vcpkg_from_github: REF](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_from_github#ref); PRs: [#38535](https://github.com/microsoft/vcpkg/pull/38535#discussion_r1598744620)
 
-### SRC-008: Prefer forge helpers with HEAD_REF over vcpkg_from_git
+### SRC-007: Forge source fetched without its vcpkg_from_* helper or HEAD_REF
 
-- **Rule:** For sources on GitHub, GitLab, or Bitbucket, use the matching vcpkg_from_* helper with REF, SHA512, and HEAD_REF rather than vcpkg_from_git or vcpkg_download_distfile of the forge archive. Archive downloads are SHA512-verified and asset-cacheable while vcpkg_from_git output can't be asset cached, and HEAD_REF keeps --head builds working.
-- **Check:** vcpkg_from_git with github.com or gitlab URLs; vcpkg_download_distfile of github.com/<owner>/<repo>/archive/... plus manual extraction; vcpkg_from_github, vcpkg_from_gitlab, or vcpkg_from_bitbucket calls without HEAD_REF.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a source on GitHub, GitLab, or Bitbucket fetched with `vcpkg_from_git` or with `vcpkg_download_distfile` of the forge archive instead of the matching `vcpkg_from_*` helper with REF, SHA512, and HEAD_REF, or a `vcpkg_from_github`, `vcpkg_from_gitlab`, or `vcpkg_from_bitbucket` call without HEAD_REF. Archive downloads are SHA512-verified and asset-cacheable while `vcpkg_from_git` output can't be asset cached, and HEAD_REF keeps `--head` builds working.
+- **Check:** `vcpkg_from_git` with github.com or GitLab URLs; `vcpkg_download_distfile` of `github.com/<owner>/<repo>/archive/...` plus manual extraction; `vcpkg_from_github`, `vcpkg_from_gitlab`, or `vcpkg_from_bitbucket` calls without HEAD_REF.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg_from_git](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_from_git); [vcpkg_from_github: HEAD_REF](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_from_github#head_ref); PRs: [#53603](https://github.com/microsoft/vcpkg/pull/53603#issuecomment-5456453004), [#38161](https://github.com/microsoft/vcpkg/pull/38161#issuecomment-2073137818)
 
-### SRC-009: Give downloaded files port-specific FILENAMEs
+### SRC-008: Downloaded file with a generic FILENAME
 
-- **Rule:** vcpkg_download_distfile FILENAME values must be attributable to the port and ideally its version (e.g., <port>-LICENSE, not LICENSE or v1.0.tar.gz), because all ports share one downloads directory and generic names collide.
-- **Check:** FILENAME values such as LICENSE, COPYING, generic patch names, or bare version archives that lack the port name.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a `vcpkg_download_distfile` FILENAME that isn't attributable to the port and ideally its version, such as `LICENSE` or `v1.0.tar.gz` instead of `<port>-LICENSE`. All ports share one downloads directory, so generic names collide.
+- **Check:** FILENAME values such as `LICENSE`, `COPYING`, generic patch names, or bare version archives that lack the port name.
+- **Severity:** low · **Scope:** all
 - **Sources:** [vcpkg_download_distfile: FILENAME](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_download_distfile#filename); PRs: [#47310](https://github.com/microsoft/vcpkg/pull/47310#discussion_r2361529179)
 
-### SRC-010: Prefer official release tarballs that ship generated files
+### SRC-009: Forge tag archive used although upstream's release tarball ships the generated files
 
-- **Rule:** When upstream publishes official release tarballs containing generated files (configure scripts, generated sources), prefer them over forge tag archives that need autoreconf or other generators at build time. Tarballs and tag archives can differ in content, and not every project publishes tarballs.
+- **Rule:** The violation is a port that downloads a forge tag archive and regenerates files at build time (autoreconf or other generators, plus the tool dependencies they need) although upstream publishes official release tarballs containing those generated files, such as configure scripts or generated sources. Tarballs and tag archives can differ in content, so the port may not build what upstream released. Projects that publish no tarballs are not affected.
 - **Check:** Portfiles that run autoreconf or code generators, or add tool dependencies, only because the GitHub snapshot lacks files that upstream's dist tarball includes.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#45785](https://github.com/microsoft/vcpkg/pull/45785#issuecomment-2968342906), [#22201](https://github.com/microsoft/vcpkg/pull/22201#discussion_r869908992)
 
-### SRC-011: Derive REF and download URLs from ${VERSION}
+### SRC-010: Version hard-coded instead of derived from ${VERSION}, or REF deviating without a comment
 
-- **Rule:** Use the manifest's ${VERSION} in REF (e.g., "v${VERSION}"), URLs, and FILENAME instead of literal versions or duplicate variables, deriving other tag formats from it, so updates touch only the version and SHA512. If REF must temporarily deviate (e.g., a prerelease with needed fixes), comment why and when to restore it; upstream-generated Azure SDK ports are an accepted exception.
-- **Check:** Literal version numbers in REF, URLS, or FILENAME; set(<NAME>_VERSION ...) duplicating vcpkg.json; REF literals that don't match the manifest version and lack an explaining comment.
-- **Severity:** advisory · **Scope:** all
+- **Rule:** The violation is version data not derived from the manifest's `${VERSION}`: literal versions or duplicate version variables in REF, URLs, FILENAME, or embedded version strings, or per-update tables and hand-edited files repeating them, instead of `REF "v${VERSION}"` and other formats derived from it. Each copy is one more place an update must touch besides the version and SHA512. A REF that deviates from the version without a comment saying why and when to restore it is also a violation, for example a prerelease with needed fixes or the commit of a re-tagged release (VER-004). Upstream-generated Azure SDK ports are an accepted exception.
+- **Check:** Literal version numbers in REF, URLS, or FILENAME, and port files containing the literal current version; `set(<NAME>_VERSION ...)` duplicating `vcpkg.json`; REF literals that don't match the manifest version and lack an explaining comment.
+- **Severity:** low · **Scope:** all
 - **Sources:** [Update an existing port: Update the source reference](https://learn.microsoft.com/vcpkg/produce/update-package-version#update-the-source-reference); [Get started with packaging](https://learn.microsoft.com/vcpkg/get_started/get-started-packaging); [PR review checklist c000005](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000005); PRs: [#41150](https://github.com/microsoft/vcpkg/pull/41150#issuecomment-2384697944), [#27593](https://github.com/microsoft/vcpkg/pull/27593#discussion_r1012555130)
 
-### SRC-012: Build every feature from the port's pinned sources
+### SRC-011: Feature built from sources other than the port's pinned revision
 
-- **Rule:** Every feature must build from the same pinned `REF` and `SHA512` as the port. A feature must not fetch sources without a `REF` (which forces `--head`) or pin a different, older revision, because selecting a feature must never move users to other code.
-- **Check:** Feature-conditional `vcpkg_from_*` calls with their own `REF` or no `REF`; the error "Package does not specify REF. It must be built using --head."; feature sources older than the port's version.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a feature that doesn't build from the port's pinned REF and SHA512: it fetches sources without a REF, which forces `--head`, or pins a different, older revision. Selecting the feature then fails without `--head` or moves users to other code.
+- **Check:** Feature-conditional `vcpkg_from_*` calls with their own REF or no REF; the error "Package does not specify REF. It must be built using --head."; feature sources older than the port's version.
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#27731](https://github.com/microsoft/vcpkg/pull/27731#issuecomment-1311165494), [#29046](https://github.com/microsoft/vcpkg/pull/29046#issuecomment-1406931721)
 
 ## PAT: Patches
 
-### PAT-001: Report upstream-relevant patches upstream and link them
+### PAT-001: Upstream-relevant patch not submitted upstream or not linked
 
-- **Rule:** Any patch that could be useful upstream (bug, compiler, platform, build-system, or export fixes) must be reported upstream as a PR, issue, or mailing-list post, linked in the PR and ideally beside its PATCHES entry, and carried until an upstream release contains it. Purely vcpkg-specific changes such as devendoring, install layout, or dependency wiring need no notification. Upstream owners are the final arbiters, and upstreamed fixes can later be dropped.
-- **Check:** For each added or changed patch, classify hunks as generally useful or vcpkg-only and look for an upstream PR, issue, or commit link in the PR body or portfile. If it is missing, ask "Has this been submitted upstream?".
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a patch that could be useful upstream (bug, compiler, platform, build-system, or export fixes) but wasn't reported upstream as a PR, issue, or mailing-list post, or a patch whose upstream submission or origin (PR, issue, or commit) isn't linked both in the PR and in a comment beside its PATCHES entry. Purely vcpkg-specific changes such as devendoring, install layout, or dependency wiring need no notification. Upstream owners are the final arbiters of their code: an unreported fix never gets their review, and without the link nobody can tell when an upstream release contains the fix and the patch can be dropped.
+- **Check:** For each added or changed patch, classify hunks as generally useful or vcpkg-only, and look for an upstream PR, issue, or commit link in the PR description and next to the PATCHES entry in portfile.cmake. If it is missing, ask "Has this been submitted upstream?".
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Upstream notification and waiting periods](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#notify-upstream-owners-for-upstream-relevant-patches); [PR review checklist: c000007](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000007); PRs: [#47117](https://github.com/microsoft/vcpkg/pull/47117#discussion_r2309530245), [#54610](https://github.com/microsoft/vcpkg/pull/54610#issuecomment-6373693245)
 
-### PAT-002: Wait for upstream acceptance before product-code patches
+### PAT-002: Product-code fix patched in without upstream acceptance or the 30-day wait
 
-- **Rule:** Product-code or behavior patches not merged upstream land only after upstream was notified and either accepted them or let about 30 days pass without objection, in new ports too. High-confidence changes skip the wait: backports of merged commits, missing `#include`s, small obvious fixes, build-system-only packaging fixes, and disabling tests or examples. An explicit upstream "no" means vcpkg doesn't ship the change (users can overlay), because upstream owners are the final arbiters.
-- **Check:** Classify hunks as build-system vs product logic (.c/.cpp/.h); product hunks need an upstream merge or a 30+-day-old unrejected submission. Read linked upstream threads for explicit rejections; a bug-tracker acknowledgement is not acceptance of the patch.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a product-code bug fix that upstream hasn't merged, shipped as a patch before upstream was notified and either accepted it or let about 30 days pass without objection (in new ports too), or shipped after upstream explicitly rejected it; users can carry a rejected change in an overlay port. High-confidence changes don't need the wait: backports of merged upstream commits, missing `#include`s, small obvious fixes such as initializing an uninitialized variable, build-system-only packaging fixes, and disabling tests or examples. Behavior changes follow PAT-003. Upstream owners are the final arbiters; a fix they haven't reviewed may be wrong or diverge from their own fix.
+- **Check:** Classify hunks as build-system or product logic (.c/.cpp/.h); product-logic hunks need an upstream merge or a submission at least 30 days old without objection. Read linked upstream threads for explicit rejections; a bug-tracker acknowledgement isn't acceptance of the patch.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Upstream notification and waiting periods](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#notify-upstream-owners-for-upstream-relevant-patches); [Maintainer guide: Patching](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#patching); PRs: [#52281](https://github.com/microsoft/vcpkg/pull/52281#discussion_r3400054989), [#49167](https://github.com/microsoft/vcpkg/pull/49167#issuecomment-3702866530)
 
-### PAT-003: Don't implement features or change upstream behavior in patches
+### PAT-003: Patch adds features or changes upstream behavior without upstream endorsement
 
-- **Rule:** Patches and port-supplied build scripts exist for compatibility with compilers, platforms, libraries, and vcpkg's layout; they must not add functionality, APIs, options, bindings, or claimed language-standard support, nor change upstream defaults, public APIs, or dependency structure (including removing major dependencies upstream doesn't make optional) unless upstream endorses it. Wiring an option that already exists in product code into the build is fine. Such changes belong upstream; vcpkg is a packager, not the owner.
-- **Check:** Patches adding source files, functions, options, or APIs without an upstream counterpart; hunks altering public headers, defaults, or dependency requirements. Be wary of patches presented as improvements or justified by "upstream won't take it".
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a patch or port-supplied build script that adds functionality, APIs, options, bindings, or claimed language-standard support, or changes upstream defaults, public APIs, or dependency structure (including removing a major dependency upstream doesn't make optional), without upstream endorsement. Silence, such as an unanswered upstream PR or 30 days without objection, isn't endorsement. Wiring an option that already exists in product code into the build isn't a violation. Patches exist for compatibility with compilers, platforms, libraries, and vcpkg's layout; vcpkg is a packager, not the owner, and such changes make its package behave differently from upstream's.
+- **Check:** Patches adding source files, functions, options, or APIs without an upstream counterpart; hunks altering public headers, defaults, or dependency requirements; linked upstream threads that show no endorsement. Be wary of patches presented as improvements or justified by "upstream won't take it".
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Do not implement features in patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-implement-features-in-patches); [PR review checklist: c000007](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000007); [CONTRIBUTING: New package guidelines](https://github.com/microsoft/vcpkg/blob/master/CONTRIBUTING.md); PRs: [#27317](https://github.com/microsoft/vcpkg/pull/27317#discussion_r1002353357), [#44939](https://github.com/microsoft/vcpkg/pull/44939#pullrequestreview-2777054148)
 
-### PAT-004: Keep total patch volume minimal; update instead of patching
+### PAT-004: Large patch for a problem a newer upstream release already fixes
 
-- **Rule:** vcpkg patches are the minimum change that unblocks users: reviewers judge total patch size (splitting into more files doesn't help) and reject large patch sets that can't be maintained across updates or risk license entanglement. Prefer targeted fixes over rewrites, and don't patch an outdated version when updating to a newer release would fix the issue; an upstream author should publish a release instead.
-- **Check:** Diffstat of ports/<port>/*.patch and its growth per update; patches rewriting whole files or find modules; fixes already present in a newer upstream release.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a large or growing patch set for a problem that a newer upstream release already fixes, carried instead of updating the port to that release. Size is judged in total; splitting a patch into more files doesn't make it smaller. The mere existence of a newer release isn't a violation. vcpkg prefers updating ports over patching outdated versions, because large patch sets must be maintained across updates and risk license entanglement with the vcpkg repository.
+- **Check:** Diffstat of `ports/<port>/*.patch` and its growth per update; patches rewriting whole files or find modules; newer upstream releases or changelogs that already contain the patched fix.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Minimize patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#minimize-patches); [Maintainer guide: Patching](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#patching); PRs: [#42475](https://github.com/microsoft/vcpkg/pull/42475#issuecomment-2532852299), [#49864](https://github.com/microsoft/vcpkg/pull/49864#issuecomment-3874987421)
 
-### PAT-005: Justify every patch and record its provenance
+### PAT-005: Patch without a demonstrated need or stated purpose
 
-- **Rule:** Every patch must be needed to build or package the port and have a stated purpose: explain it in the PR, add a short comment beside its PATCHES entry linking the upstream PR, issue, or commit it comes from or was submitted as, and comment hunks whose context isn't obvious. Patches whose need can't be demonstrated are dropped, because updaters must know what each one fixes and when it can go.
-- **Check:** New PATCHES entries without rationale or upstream link in the PR or portfile; "nice to have" hunks; warning-suppression patches that don't name the warnings or errors they address.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a patch that isn't needed to build or package the port, including "nice to have" hunks, or a patch without a stated purpose: no explanation in the PR or portfile, hunks whose non-obvious context is left unexplained, or a patch silencing individual warnings that doesn't name the warnings or errors it addresses. Disabling warnings-as-errors is a sufficient purpose by itself (BLD-020). Updaters must know what each patch fixes and when it can go, so patches whose need can't be demonstrated are dropped.
+- **Check:** New PATCHES entries without a rationale in the PR or portfile; hunks with non-obvious context and no explanation; patches silencing warnings without naming them. When the need is unclear, rebuild without the patch or ask what fails without it.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Minimize patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#minimize-patches); PRs: [#35781](https://github.com/microsoft/vcpkg/pull/35781#pullrequestreview-2020143755), [#43496](https://github.com/microsoft/vcpkg/pull/43496#discussion_r1931671335)
 
-### PAT-006: Accept only patches maintainers can explain and verify
+### PAT-006: Patch hunks maintainers can't explain or vouch for
 
-- **Rule:** Maintainers must be able to explain and vouch for every hunk: why it is the correct fix (not merely that it builds) and that it works on all supported compilers without new warnings. Prefer build-system workarounds (e.g., dropping `-Werror`) over product-code edits, reject unexplainable AI-generated or copied hunks and no-ops, and mark a target unsupported rather than patching code that can't build there. vcpkg owns its patches' consequences.
-- **Check:** Product-code hunks without explanation, ABI or assembly edits nobody can justify, and no-op or never-compiled hunks. Look for new warnings or logic errors in patched code in MSVC, GCC, and Clang build logs.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a patch hunk whose content maintainers can't vouch for: nobody can explain why it is the correct fix rather than just making the build pass, it doesn't work on every supported compiler without new warnings, or it is an AI-generated or copied change, an ABI or assembly edit, or a no-op that nobody can justify. Patching product code where a build-system workaround would do is also a violation; when no verifiable fix exists for a target, the port marks that target unsupported instead. vcpkg owns its patches' consequences, and an unverified fix can ship wrong behavior to every user.
+- **Check:** ABI or assembly edits and AI-generated or copied hunks nobody can justify; no-op or never-compiled hunks; product-code edits where an option or build-file change would do. Look for new warnings or logic errors in patched code in MSVC, GCC, and Clang build logs.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Patching](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#patching); PRs: [#51439](https://github.com/microsoft/vcpkg/pull/51439#pullrequestreview-4201335281), [#27307](https://github.com/microsoft/vcpkg/pull/27307#discussion_r999945581)
 
-### PAT-007: Make every patch apply; refresh only failing ones
+### PAT-007: Patch refresh that rewrites still-applying patches or loses hunks
 
-- **Rule:** Every patch must apply to the exact source being built; patch failures are fatal for pinned sources. On updates, refresh only patches that no longer apply, one at a time in a git-initialized source tree, regenerating them with `git diff` rather than hand-editing hunks. Leave still-applying patches untouched (no offset-only refreshes or hunks moved between files) and confirm no needed hunk was lost.
-- **Check:** "Applying patch failed", "corrupt patch at line N", or "while searching for:" in build logs; patch diffs with only hunk-header or line-ending churn; hunks moved between, or missing from, renamed or merged patches.
-- **Severity:** blocking · **Scope:** port-update
+- **Rule:** The violation is a port update that rewrites patches that still apply (offset-only refreshes, hunks moved between files), hand-edits the hunks of a failing patch instead of regenerating it with `git diff` in a git-initialized source tree, one patch at a time, or loses a needed hunk while refreshing, renaming, or merging patches. Unneeded refreshes bury the real changes in the diff, and lost hunks silently drop fixes users depend on.
+- **Check:** Changed patches whose old version still applies to the new source (only patches failing with "Applying patch failed" need a refresh); diffs with only hunk-header changes; "corrupt patch at line N", a sign of hand-edited hunks; hunks moved between, or missing from, renamed or merged patches (compare old and new patches hunk by hunk).
+- **Severity:** medium · **Scope:** port-update
 - **Sources:** [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); [vcpkg_extract_source_archive](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_extract_source_archive); PRs: [#48161](https://github.com/microsoft/vcpkg/pull/48161#issuecomment-3498869044), [#31281](https://github.com/microsoft/vcpkg/pull/31281#issuecomment-1537010202)
 
-### PAT-008: Drop obsolete patches only after verifying the fix
+### PAT-008: Patch dropped without verifying upstream's fix, or obsolete patch kept
 
-- **Rule:** On updates, remove patches whose change the new upstream version already contains, delete their files, and explain each removal in the PR (e.g., link the upstream fix). First confirm upstream fixed the problem on every triplet and code path the patch covered; green CI isn't proof when CI doesn't exercise that path. Restore the patch if regressions appear, because dropping still-needed patches breaks users and dependents.
-- **Check:** PATCHES entries whose change is already in the new sources; unreferenced patch files left in the port; removals without explanation; new dllexport, macro, or dependency-discovery failures after a removal.
-- **Severity:** blocking · **Scope:** port-update
+- **Rule:** The violation is a port update that removes a patch without confirming that the new upstream version fixes the problem on every triplet and code path the patch covered (green CI isn't proof when CI doesn't exercise that path), removes a patch without explaining why in the PR (e.g., a link to the upstream fix), leaves a removed patch's file in the port, or keeps a patch whose change the new version already contains. Patches disabling warnings-as-errors stay even when the build passes without them (BLD-020). Dropping a still-needed patch breaks users and dependents; obsolete patches add maintenance.
+- **Check:** PATCHES entries whose change is already in the new sources; patch files the portfile no longer references; removals without explanation; new dllexport, macro, or dependency-discovery failures after a removal, which call for restoring the patch.
+- **Severity:** high · **Scope:** port-update
 - **Sources:** PRs: [#53272](https://github.com/microsoft/vcpkg/pull/53272#discussion_r3732704650), [#50387](https://github.com/microsoft/vcpkg/pull/50387#discussion_r2913394555)
 
-### PAT-009: Reject patches adding unsafe code or vcpkg-specific search paths
+### PAT-009: Patch adds unsafe code or hazardous search paths
 
-- **Rule:** Patches must not add hazards such as calling-convention-changing casts, shared hard-coded temp paths, buffer sizes that no longer match, trusting the current directory, or loader and search-path changes that make libraries or tools look in vcpkg-specific or install-tree-relative locations for plugins, configs, or DLLs (keep a deterministic upstream or system default). Review the surrounding upstream code, not just the hunk. Such patches cause vulnerabilities, break relocation, or load incompatible binaries.
-- **Check:** Function-pointer casts (e.g., to `LPTHREAD_START_ROUTINE`), fixed paths like `C:\Temp`, `OPENSSLDIR` or module dirs set to "." or install-tree paths, `os.add_dll_directory` or PATH tweaks, and stale `strcpy_s` sizes. Open the upstream file around each hunk.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a patch that adds hazards such as calling-convention-changing casts, shared hard-coded temp paths, buffer sizes that no longer match, lookups relative to the current directory, PATH or `os.add_dll_directory` changes, or redirection of system-wide configuration (e.g., `OPENSSLDIR`) into the install tree instead of keeping a deterministic upstream or system default. Lookups of the package's own installed files relative to the installed file are required (LAY-011) and aren't violations. Such patches create vulnerabilities, break relocation, or load incompatible binaries.
+- **Check:** Function-pointer casts (e.g., to `LPTHREAD_START_ROUTINE`), fixed paths such as `C:\Temp`, `OPENSSLDIR` or module directories set to ".", system-wide configuration redirected into the install tree, `os.add_dll_directory` or PATH changes, and stale `strcpy_s` sizes. Open the upstream file around each hunk; buffer calculations are often outside the diff.
+- **Severity:** security · **Scope:** all
 - **Sources:** [Maintainer guide: Patching](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#patching); PRs: [#53323](https://github.com/microsoft/vcpkg/pull/53323#pullrequestreview-4901272780), [#34009](https://github.com/microsoft/vcpkg/pull/34009#issuecomment-1760315969)
 
-### PAT-010: Backport security fixes completely from merged upstream commits
+### PAT-010: Incomplete security backport
 
-- **Rule:** Security backports must come from commits upstream has merged (downloaded from commit-pinned URLs where possible), include every follow-up commit that corrects or completes the fix, and leave no related unsafe paths; patches taken from open upstream PRs get extra scrutiny. Prefer updating to an upstream release containing all fixes, and when unsure compare with what distributions such as Debian ship. Partial backports ship broken or still-vulnerable code.
-- **Check:** CVE patches lacking upstream commit IDs or referencing unmerged PRs; upstream history after the fixing commit for follow-ups touching the same code; other security fixes missing since the packaged release.
-- **Severity:** blocking · **Scope:** port-update
+- **Rule:** The violation is a security backport that omits later upstream commits correcting or completing the fix, or leaves related unsafe code paths unfixed, so the port ships broken or still-vulnerable code. Updating to an upstream release that contains all fixes is preferred, and when unsure, compare with what distributions such as Debian ship. Merged fixes are fetched per PAT-015; a fix that exists only in an open upstream PR may be carried as a checked-in patch with extra scrutiny, never fetched from the PR's diff URL.
+- **Check:** CVE patches lacking upstream commit IDs or taken from open upstream PRs; upstream history after the fixing commit for later commits touching the same code; other security fixes published since the packaged release; what Debian or other distributions ship for the same CVE.
+- **Severity:** security · **Scope:** port-update
 - **Sources:** [Maintainer guide: Prefer downloading approved patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#prefer-download-patches); PRs: [#52978](https://github.com/microsoft/vcpkg/pull/52978#issuecomment-5224497595), [#53208](https://github.com/microsoft/vcpkg/pull/53208#issuecomment-5209268465)
 
-### PAT-011: Don't patch to keep abandoned code or dropped platforms alive
+### PAT-011: Patch keeps abandoned code alive or restores what upstream removed
 
-- **Rule:** vcpkg won't become a component's new maintainer: don't accept large product-code patches that keep archived or unresponsive upstreams (or their unmaintained dependents) building, or that restore platforms or functionality upstream removed (e.g., Windows 7); such ports are deindexed instead. A temporarily tolerated back-compat patch needs a committed owner and a portfile comment saying it will be removed, and must never revert upstream security fixes.
+- **Rule:** The violation is a large product-code patch that keeps an archived or unresponsive upstream (or its unmaintained dependents) building, a patch that restores platforms or functionality upstream removed (e.g., Windows 7), a patch that reverts an upstream security fix, or a tolerated back-compat patch without a committed owner and a portfile comment saying it will be removed. vcpkg won't become a component's new maintainer; such patches grow with every update, and reverted security fixes reintroduce vulnerabilities.
 - **Check:** Hundreds of product-code lines against archived upstreams; patches reverting upstream platform drops or security changes; back-compat patches growing across updates without an owner or removal note.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Packaged components should be stable and actively maintained](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#packaged-projects-should-be-stable-and-actively-maintained); [Maintainer guide: Patching](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#patching); PRs: [#46758](https://github.com/microsoft/vcpkg/pull/46758#issuecomment-3161769640), [#42475](https://github.com/microsoft/vcpkg/pull/42475#issuecomment-2533370017)
 
-### PAT-012: Change only necessary lines; disable code with constant conditions
+### PAT-012: Patch with unneeded churn, or code deleted instead of disabled
 
-- **Rule:** Patches touch only what is needed: no whitespace, blank-line, formatting, or renaming churn, commented-out code, added comments, or unused definitions. Disable code by making conditions constant (`AND FALSE`, `&& 0`) or wrapping regions in `if(0)`/`#if 0` rather than deleting lines; verbatim upstream backports may keep upstream's own changes. Small patches are easier to review and keep applying to new versions.
-- **Check:** Hunks that vanish under `git diff -w`, reformatted or renamed code, upstream lines prefixed with `//` or `#`, and vcpkg commentary in patched sources. Flag long runs of deleted lines where a two-line guard would do.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a patch that changes more than needed (whitespace, blank-line, formatting, or renaming churn, commented-out code, added comments, or unused definitions) or that deletes lines to disable code instead of making conditions constant (`AND FALSE`, `&& 0`) or wrapping regions in `if(0)`/`#if 0`. Verbatim upstream backports may keep upstream's own changes. Larger patches are harder to review and more likely to stop applying to new versions.
+- **Check:** Hunks that vanish under `git diff -w`, reformatted or renamed code, upstream lines prefixed with `//` or `#`, and vcpkg commentary in patched sources; long runs of deleted lines where a two-line guard would do.
+- **Severity:** low · **Scope:** all
 - **Sources:** [Maintainer guide: Minimize patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#minimize-patches); PRs: [#46042](https://github.com/microsoft/vcpkg/pull/46042#discussion_r2153037552), [#36837](https://github.com/microsoft/vcpkg/pull/36837#discussion_r1503839424)
 
-### PAT-013: Prefer configure options over patching, within reason
+### PAT-013: Patch where an option or a simple portfile step would do
 
-- **Rule:** If an option, cache variable, `CMAKE_DISABLE_FIND_PACKAGE_<Pkg>`, MSBuild `/p:` property, environment variable, or simple portfile step (e.g., `file(REMOVE)` of a vendored header) achieves the goal, use it instead of a patch, which must be refreshed every release. Stay reasonable: a one-line patch beats dozens of option lines, and don't override non-interface variables (e.g., `CMAKE_PROJECT_NAME`) just to avoid a clear patch.
-- **Check:** Patches that only flip defaults, delete `find_package` calls, embed version numbers, or hard-code values that are `option()`s or cache variables. Conversely, flag `-D` overrides of project-identity variables.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a patch that does what an option, cache variable, `CMAKE_DISABLE_FIND_PACKAGE_<Pkg>`, MSBuild `/p:` property, environment variable, or simple portfile step (e.g., `file(REMOVE)` of a vendored header) could do; every patch must be refreshed on updates. A one-line patch that replaces dozens of option lines isn't a violation. Overriding non-interface variables (e.g., `CMAKE_PROJECT_NAME`) just to avoid a clear patch is also a violation.
+- **Check:** Patches that only flip defaults, delete `find_package` calls, embed version numbers, or hard-code values that are `option()`s or cache variables not set with `FORCE`; `-D` overrides of project-identity variables.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Prefer options over patching](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#prefer-options-over-patching); PRs: [#44280](https://github.com/microsoft/vcpkg/pull/44280#discussion_r1986668977), [#31937](https://github.com/microsoft/vcpkg/pull/31937#issuecomment-1586221687)
 
-### PAT-014: Patch dependency lookups at the find_package site
+### PAT-014: Dependency-lookup patch that edits every use instead of the lookup
 
-- **Rule:** First make upstream's existing lookup work (provide pkg-config, pass options). Otherwise patch only the lookup: use `find_package(<Pkg> [CONFIG] REQUIRED)` instead of hand-rolled `find_library` or SDK-variable logic, provide aliases or the variables the build expects (including `<Pkg>_FOUND`) instead of editing every use, and link imported targets with target-specific commands, never `include_directories`/`link_libraries` or raw library paths. This keeps patches small and usage requirements exported.
-- **Check:** Patches rewriting many `${FOO_LIBRARIES}` uses, gutting Find modules, or swapping package names without `<Pkg>_FOUND`; `find_library(... zlib zdll)`, `$ENV{..._SDK}`, `include_directories(`, or `${Foo_LIBRARY}` file paths reaching exported targets.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a dependency-lookup patch that does more than needed: it patches a lookup that would work if the portfile passed options or vcpkg provided what it expects (e.g., pkg-config files), or it rewrites every use of the result (`${FOO_LIBRARIES}`, target names) instead of patching only the lookup site and providing the aliases or variables the build expects, including `<Pkg>_FOUND`. How the lookup is written is BLD-019's concern, and link interfaces are INT-009's. Small lookup patches keep applying across updates and stay reviewable.
+- **Check:** Patches rewriting many `${FOO_LIBRARIES}` or target uses, gutting Find modules, or swapping package names without setting `<Pkg>_FOUND`. An `add_library(<old-name> ALIAS <Pkg>::<target>)` next to the patched lookup often suffices.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Minimize patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#minimize-patches); PRs: [#51551](https://github.com/microsoft/vcpkg/pull/51551#discussion_r3190215818), [#41074](https://github.com/microsoft/vcpkg/pull/41074#discussion_r1767989552)
 
-### PAT-015: Download merged upstream patches from commit-pinned URLs
+### PAT-015: Upstream fix checked in, or downloaded from a mutable or unofficial URL
 
-- **Rule:** When a fix is merged or approved upstream, fetch it with `vcpkg_download_distfile` from a URL pinned to a full commit ID (append `?full_index=1` on GitHub/GitLab), with SHA512 and a descriptive FILENAME, instead of checking in a copy; this confirms upstream acceptance and keeps the repository small. Never use pull- or merge-request diff URLs, whose content changes, and take other distributions' patches (e.g., Debian) only from official pinned sources.
+- **Rule:** The violation is a fix that upstream merged or approved, checked into the port instead of downloaded with `vcpkg_download_distfile` from a URL pinned to a full commit ID, with SHA512 and a descriptive FILENAME; a patch downloaded from a URL whose content can change, such as a pull- or merge-request diff URL or a GitHub or GitLab commit URL without `?full_index=1` (mutable downloads, SRC-003); or another distribution's patch (e.g., Debian's) not taken from its official pinned source. Downloading confirms upstream acceptance and keeps the repository small.
 - **Check:** Checked-in patches identical to upstream commits or based on an unmerged variant of the fix; URLs containing `/pull/`, `/merge_requests/`, or patch-diff.githubusercontent.com, or lacking `?full_index=1`; distro patches copied into the port.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Prefer downloading approved patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#prefer-download-patches); PRs: [#24615](https://github.com/microsoft/vcpkg/pull/24615#issuecomment-1261494397), [#30123](https://github.com/microsoft/vcpkg/pull/30123#issuecomment-1464355473)
 
-### PAT-016: Create patches with git diff --output and name them descriptively
+### PAT-016: Patch file not plain git diff output, or named generically
 
-- **Rule:** Generate patches as plain `git diff --output=<file>` output, not shell redirection (which re-encodes in PowerShell), without prose, `From:`/`Subject:` headers, or diffstat, and name them after what they fix (`fix-cmake-install.patch`, not `25.patch` or `patches.patch`); `.patch` and `.diff` are both fine. Hunks keep the target file's line endings (LF unless it is CRLF), and refreshed patches keep their existing endings, so diffs stay minimal.
-- **Check:** Patch files with leading prose, commit headers, or "1 file changed" blocks; numeric or generic names; CRLF hunks against LF sources, or line-ending churn across a whole refreshed patch.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a patch file that isn't plain `git diff --output=<file>` output, such as one produced by shell redirection (which re-encodes in PowerShell) or containing prose, `From:`/`Subject:` headers, or a diffstat; hunks whose line endings differ from the target file's (LF unless the file is CRLF), including line-ending churn across a refreshed patch; or a patch named generically (`25.patch`, `patches.patch`) instead of after what it fixes (`fix-cmake-install.patch`). `.patch` and `.diff` are both fine. Such patches are harder to review, regenerate, and edit in later updates.
+- **Check:** Patch files with leading prose, commit headers, or "1 file changed" blocks; a BOM or UTF-16 encoding; numeric or generic names; CRLF hunks against LF sources; refreshed patches whose diff is mostly line-ending churn.
+- **Severity:** low · **Scope:** all
 - **Sources:** [Patching example](https://learn.microsoft.com/vcpkg/examples/patching); [AGENTS.md](https://github.com/microsoft/vcpkg/blob/master/AGENTS.md); PRs: [#52423](https://github.com/microsoft/vcpkg/pull/52423#issuecomment-4748402988), [#41536](https://github.com/microsoft/vcpkg/pull/41536#discussion_r1800612960)
 
-### PAT-017: Consolidate related changes into one patch per topic
+### PAT-017: Overlapping or topic-mixed patches
 
-- **Rule:** Put new changes for an existing concern (dependency lookup, static linkage, an export matching an import fix) into the existing patch for that concern instead of stacking another, never let one patch rewrite lines introduced by another, and don't mix unrelated topics into one large patch. Overlapping or topic-mixed patches are hard to review and to rebase on updates.
+- **Rule:** The violation is a new patch stacked on an existing patch for the same concern (dependency lookup, static linkage, an export matching an import fix) instead of extending that patch, a patch that rewrites lines another patch introduced, or one large patch mixing unrelated topics. Overlapping or topic-mixed patches are hard to review and to refresh on updates.
 - **Check:** New patch files touching the same `find_package` or export logic as an existing patch; later patches modifying earlier patches' results; single patches spanning unrelated subsystems.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** low · **Scope:** all
 - **Sources:** [Maintainer guide: Minimize patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#minimize-patches); PRs: [#23624](https://github.com/microsoft/vcpkg/pull/23624#issuecomment-1072111157), [#33348](https://github.com/microsoft/vcpkg/pull/33348#pullrequestreview-1592744211)
 
-### PAT-018: Don't patch build parts vcpkg doesn't use
+### PAT-018: Patch hunks for build parts vcpkg doesn't use
 
-- **Rule:** Don't carry hunks for code vcpkg disables or never runs: tests, examples, CPack or `make package`, an alternate build system such as meson in a CMake-built port, or code behind options the portfile turns off. Disable such parts with options, and if a patch is unavoidable remove only the minimal trigger (e.g., the `include(CPack)` line). These hunks add maintenance without changing what vcpkg installs.
-- **Check:** Hunks touching test/ or examples/, CPack configuration, `meson.build` in a CMake-built port, or code behind options the portfile sets OFF.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a patch hunk for code vcpkg disables or never runs: tests, examples, CPack or `make package`, an alternate build system such as Meson in a CMake-built port, or code behind options the portfile turns off. Such parts are disabled with options, and an unavoidable patch removes only the minimal trigger (e.g., the `include(CPack)` line). These hunks add maintenance without changing what vcpkg installs.
+- **Check:** Hunks touching test/ or examples/, CPack configuration, `meson.build` in a CMake-built port, or code behind options the portfile sets OFF; patches fixing test-only code instead of disabling the tests (BLD-001).
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Minimize patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#minimize-patches); [Maintainer guide: Do not build tests/docs/examples by default](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-build-testsdocsexamples-by-default); PRs: [#42695](https://github.com/microsoft/vcpkg/pull/42695#issuecomment-2543077391), [#51945](https://github.com/microsoft/vcpkg/pull/51945#discussion_r3335780034)
 
-### PAT-019: Prefer patch files over scripted source edits
+### PAT-019: Upstream sources edited by script instead of with patch files
 
-- **Rule:** Change upstream build scripts and sources with patch files, which fail loudly and can be upstreamed, rather than `vcpkg_replace_string` or `file(WRITE)` edits of `${SOURCE_PATH}`; those suit small vcpkg-specific fixups of installed files. Keep vcpkg-authored build files (e.g., a port-supplied CMakeLists.txt) as standalone files, not new-file hunks.
-- **Check:** Multi-line `vcpkg_replace_string` on `${SOURCE_PATH}/CMakeLists.txt` or sources; several scripted edits of upstream files; patches creating a CMakeLists.txt from `/dev/null`.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a change to upstream build scripts or sources made by scripted edits of `${SOURCE_PATH}`, such as multi-line or repeated `vcpkg_replace_string` calls or `file(WRITE)`, instead of patch files (scripted edits suit small vcpkg-specific fixups of installed files), or a vcpkg-authored build file (e.g., a port-supplied CMakeLists.txt) added as a new-file hunk instead of kept as a standalone file. Patch files fail loudly when they stop applying and can be submitted upstream.
+- **Check:** Multi-line `vcpkg_replace_string` on `${SOURCE_PATH}/CMakeLists.txt` or sources; several scripted edits of upstream files; `file(WRITE)` into `${SOURCE_PATH}`; patches creating a CMakeLists.txt from `/dev/null`.
+- **Severity:** low · **Scope:** all
 - **Sources:** [Maintainer guide: Prefer patching over overriding VCPKG_<VARIABLE> values](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#prefer-patching-over-overriding-vcpkg_variable-values); PRs: [#28615](https://github.com/microsoft/vcpkg/pull/28615#discussion_r1058873514), [#47427](https://github.com/microsoft/vcpkg/pull/47427#pullrequestreview-3249412949)
 
-### PAT-020: Apply patches and source edits unconditionally
+### PAT-020: Patches or source edits applied conditionally
 
-- **Rule:** Prefer patches that apply for every triplet and host, selecting behavior inside the patch with preprocessor or build-system conditions, and list them literally under PATCHES; conditional patch lists, though supported, escape CI, break unnoticed on updates, and often mean the wrong file or source root is patched. Edits to the source tree after extraction (e.g., `vcpkg_replace_string` on `${SOURCE_PATH}`) must be unconditional to avoid surprises in editable mode.
+- **Rule:** The violation is a patch applied only for some triplets, hosts, or features instead of applying everywhere and selecting behavior inside the patch with preprocessor or build-system conditions; patches passed through variables instead of listed literally under PATCHES; or an edit of `${SOURCE_PATH}` after extraction (e.g., `vcpkg_replace_string`) that depends on the triplet or features. Conditional patches, though supported, escape CI, break unnoticed on updates, and often mean the wrong file or source root is patched; conditional source edits cause surprises in editable mode.
 - **Check:** `list(APPEND patches ...)` under `VCPKG_TARGET_IS_*`, `CMAKE_HOST_*`, or OS-release conditions; `PATCHES ${extra_patches}`; triplet- or feature-conditional edits under `${SOURCE_PATH}`.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg_extract_source_archive](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_extract_source_archive); PRs: [#24913](https://github.com/microsoft/vcpkg/pull/24913#issuecomment-1138158490), [#26122](https://github.com/microsoft/vcpkg/pull/26122#discussion_r936437989)
 
-### PAT-021: Fix defects in the port at fault, not in consumers
+### PAT-021: Dependency defect worked around in consumers instead of fixed in its port
 
-- **Rule:** When a dependency's exported usage requirements are wrong or missing (flags, link libraries, targets, .pc or CMake config content), fix that dependency's port, or the shared scripts for generic problems, instead of patching each consumer. Check whether a failure reflects a general upstream problem before adding a workaround validated by a single downstream. Consumer-side workarounds multiply and hide the real bug.
-- **Check:** Consumer-port patches adding link libraries, definitions, or flags that belong to a dependency's interface; PRIVATE or BUILD_INTERFACE tricks hiding information dependents need; workarounds justified by one downstream.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a workaround in a consuming port (a patch, a spurious dependency, or a feature split) for a defect in another port, such as wrong or missing exported flags, definitions, link libraries, targets, `.pc` or CMake config content, unexpected library names, or host failures, instead of a fix in that port, a fix in vcpkg's shared scripts for generic problems, or a report to the owner. A fix in the providing port that hides information dependents need (`PRIVATE` or `BUILD_INTERFACE` tricks) is also a violation. Consumer-side workarounds multiply, hide the real bug, and leave other consumers broken.
+- **Check:** Consumer patches or dependencies adding link libraries, definitions, or flags that belong to a dependency's interface; `PRIVATE` or `BUILD_INTERFACE` changes hiding information dependents need; workarounds validated by one downstream without checking for a general upstream problem. The owning port gets the fix, with (unofficial) CMake integration added there if needed.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#32744](https://github.com/microsoft/vcpkg/pull/32744#issuecomment-1655318838), [#29257](https://github.com/microsoft/vcpkg/pull/29257#discussion_r1093973721)
 
-### PAT-022: Remove upstream version checks instead of bumping them
+### PAT-022: Patch bumps an upstream version check instead of removing it
 
-- **Rule:** When an upstream minimum-version check on a dependency or tool (e.g., `find_package(X 15 REQUIRED)` or a version comparison) blocks the build, patch the check out or leave it as upstream wants; don't replace one hard-coded version with another. In vcpkg, vcpkg.json and the baseline govern versions, and a new hard-coded minimum can break users who select other versions.
-- **Check:** Patches changing version numbers in `find_package`, `pkg_check_modules`, or comparison checks instead of removing them.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a patch that replaces a hard-coded version in an upstream dependency or tool check, such as `find_package(<dep> <major> REQUIRED)`, a `pkg_check_modules` version, or a version comparison, with another hard-coded version instead of removing the check or leaving it as upstream wants. This includes dependents' version requests raised after a dependency update (INT-013). In vcpkg, `vcpkg.json` and the baseline govern versions, and a new hard-coded minimum breaks users who select other versions.
+- **Check:** Patches changing version numbers in `find_package`, `pkg_check_modules`, or comparison checks instead of removing them, such as a bump from `find_package(<dep> 13)` to 14.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Version constraints in ports](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#version-constraints-in-ports); PRs: [#42294](https://github.com/microsoft/vcpkg/pull/42294#issuecomment-2499022844), [#51932](https://github.com/microsoft/vcpkg/pull/51932#issuecomment-4532216886)
 
-### PAT-023: Don't detect vcpkg in patches; use real options
+### PAT-023: Patch detects vcpkg instead of using real build inputs
 
-- **Rule:** Patches must not switch behavior by detecting vcpkg (`CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg"`, `VCPKG_TOOLCHAIN`, `VCPKG_TARGET_TRIPLET`); condition logic on the real build inputs (`BUILD_SHARED_LIBS`, `USE_INCLUDED_*` options, static linkage) or add a proper option that the portfile sets. vcpkg detection isn't upstreamable and ignores the conditions that actually matter.
+- **Rule:** The violation is a patch or port-supplied CMake file that switches behavior by detecting vcpkg (`CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg"`, `VCPKG_TOOLCHAIN`, `VCPKG_TARGET_TRIPLET`) instead of conditioning on the real build inputs (`BUILD_SHARED_LIBS`, `USE_INCLUDED_*` options, static linkage) or on a proper option the portfile sets. vcpkg detection can't be submitted upstream and ignores the conditions that actually matter.
 - **Check:** Grep patches and port-supplied CMake files for `CMAKE_TOOLCHAIN_FILE MATCHES`, `if(VCPKG_TOOLCHAIN)`, `DEFINED VCPKG_`, or "vcpkg" string comparisons.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#45419](https://github.com/microsoft/vcpkg/pull/45419#discussion_r2079032544), [#39886](https://github.com/microsoft/vcpkg/pull/39886#discussion_r1694207587)
 
 ## PF: Portfile authoring
 
-### PF-001: Don't use the deprecated vcpkg CMake helpers
+### PF-001: Deprecated built-in CMake helpers used instead of vcpkg-cmake
 
-- **Rule:** Use `vcpkg_cmake_configure`, `vcpkg_cmake_build`, `vcpkg_cmake_install`, and `vcpkg_cmake_config_fixup`, adding `vcpkg-cmake`/`vcpkg-cmake-config` as `"host": true` dependencies, never `vcpkg_configure_cmake`, `vcpkg_build_cmake`, `vcpkg_install_cmake`, or `vcpkg_fixup_cmake_targets`; drop `PREFER_NINJA` when migrating. The PR workflow reports the legacy functions as forbidden, and the replacements live in versioned helper ports whose behavior can be pinned.
-- **Check:** Grep changed portfiles for the four legacy names and `PREFER_NINJA`, and vcpkg.json for the host helper dependencies. Look for the workflow's deprecated-function error annotations.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a portfile that calls `vcpkg_configure_cmake`, `vcpkg_build_cmake`, `vcpkg_install_cmake`, or `vcpkg_fixup_cmake_targets` instead of `vcpkg_cmake_configure`, `vcpkg_cmake_build`, `vcpkg_cmake_install`, and `vcpkg_cmake_config_fixup` from the `vcpkg-cmake` and `vcpkg-cmake-config` ports (declared as `"host": true` dependencies, BLD-004), or a migrated `vcpkg_cmake_configure` call that still passes `PREFER_NINJA`. The legacy functions are unversioned scripts whose behavior users can't pin; the replacements live in versioned helper ports.
+- **Check:** Grep changed portfiles for the four legacy names and `PREFER_NINJA`, and vcpkg.json for the `vcpkg-cmake`/`vcpkg-cmake-config` host dependencies. Detection evidence: the PR workflow's deprecated-function annotations and the warning "PREFER_NINJA has been deprecated in vcpkg_cmake_configure".
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Avoid deprecated helper functions](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-deprecated-helper-functions); [PR review checklist: c000001](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000001); [untrustedPR workflow](https://github.com/microsoft/vcpkg/blob/master/.github/workflows/untrustedPR.yml); PRs: [#31080](https://github.com/microsoft/vcpkg/pull/31080#issuecomment-1521038998), [#38712](https://github.com/microsoft/vcpkg/pull/38712#issuecomment-2112180645)
 
-### PF-002: Base platform logic on triplet variables, never triplet names
+### PF-002: Platform logic keyed on project-mode variables or triplet names
 
-- **Rule:** Portfiles run in CMake script mode: base target decisions on `VCPKG_TARGET_IS_<OS>`, `VCPKG_TARGET_ARCHITECTURE`, `VCPKG_LIBRARY_LINKAGE`, and `VCPKG_CROSSCOMPILING`, and host decisions (e.g., which tool binary to download) on `CMAKE_HOST_*` or `VCPKG_HOST_IS_*`. Never use project-mode variables (`WIN32`, `MSVC`, `APPLE`, `CMAKE_SYSTEM_NAME`, `CMAKE_CROSSCOMPILING`) or triplet names, which users choose freely. `VCPKG_TARGET_IS_WINDOWS` also covers UWP and MinGW.
-- **Check:** Grep portfile.cmake for `if(WIN32`, `MSVC`, `MINGW`, `APPLE`, `CMAKE_SYSTEM_NAME`, `CMAKE_CROSSCOMPILING`, and `TARGET_TRIPLET MATCHES`/`STREQUAL`. Also flag target variables choosing host tools and misspelled `VCPKG_*` names that silently disable blocks.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a portfile decision based on project-mode variables (`WIN32`, `MSVC`, `MINGW`, `APPLE`, `CMAKE_SYSTEM_NAME`, `CMAKE_CROSSCOMPILING`), which aren't correct in CMake script mode, or on the triplet name, which users choose freely, instead of `VCPKG_TARGET_IS_<OS>`, `VCPKG_TARGET_ARCHITECTURE`, `VCPKG_LIBRARY_LINKAGE`, and `VCPKG_CROSSCOMPILING` for the target and `CMAKE_HOST_*` or `VCPKG_HOST_IS_*` for the host (e.g., which tool binary to download). Target variables choosing host tools and misspelled `VCPKG_*` names that silently disable a block are also violations. Such branches go wrong on cross-compiling and custom triplets. `VCPKG_TARGET_IS_WINDOWS` also covers UWP and MinGW.
+- **Check:** Grep portfile.cmake for `if(WIN32`, `MSVC`, `MINGW`, `APPLE`, `CMAKE_SYSTEM_NAME`, `CMAKE_CROSSCOMPILING`, and `TARGET_TRIPLET MATCHES`/`STREQUAL`; host-tool downloads selected with `VCPKG_TARGET_*`; `VCPKG_*` names that vcpkg doesn't define.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Portfiles are run in Script Mode](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#portfiles-are-run-in-script-mode); [Portfile variables: VCPKG_TARGET_IS_<system>](https://learn.microsoft.com/vcpkg/maintainers/variables#vcpkg_target_is_system); PRs: [#46136](https://github.com/microsoft/vcpkg/pull/46136#discussion_r2161971075), [#34546](https://github.com/microsoft/vcpkg/pull/34546#issuecomment-2045645999)
 
-### PF-003: Use LF line endings and clean whitespace in port files
+### PF-003: String replacement that can silently change nothing
 
-- **Rule:** Non-patch files a PR adds or touches (portfile.cmake, vcpkg.json, usage, port-supplied CMakeLists and sources, test ports) must use LF line endings, have no trailing whitespace, and end with a newline, without doubled blank lines. The PR workflow checks every non-patch file of a touched port, including pre-existing problems. Don't convert whole files between LF and CRLF or add `* text=auto` to .gitattributes as a workaround.
-- **Check:** Workflow "Incorrect whitespace" errors and annotations; `git diff --check` warnings; "\ No newline at end of file"; whole-file diffs caused by line-ending conversion.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [untrustedPR workflow](https://github.com/microsoft/vcpkg/blob/master/.github/workflows/untrustedPR.yml); PRs: [#50045](https://github.com/microsoft/vcpkg/pull/50045#discussion_r2818720299), [#53854](https://github.com/microsoft/vcpkg/pull/53854#discussion_r3976556650)
-
-### PF-004: Make every vcpkg_replace_string call change something
-
-- **Rule:** Each `vcpkg_replace_string` must modify its file, because silent non-matches hide breakage (no-op replacements fail in CI). Guard configuration-specific replacements of installed files with the real condition or narrow the file selection instead of adding `IGNORE_UNCHANGED`, which is reserved for cases where all inputs are known but the condition is impractical; re-verify patterns on updates. Use `vcpkg_replace_string(... REGEX)` instead of manual `file(READ)`/`string(REGEX REPLACE)`/`file(WRITE)` sequences.
-- **Check:** `IGNORE_UNCHANGED` in the diff; "vcpkg_replace_string made no changes" in logs; replacements looping over broad globs; manual read/replace/write sequences.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a replacement whose no-change check is silenced or bypassed: `IGNORE_UNCHANGED` added to `vcpkg_replace_string` where guarding the call with the real condition (configuration, linkage, feature, platform) or narrowing the file selection would work, or a manual `file(READ)`/`string(REGEX REPLACE)`/`file(WRITE)` sequence instead of `vcpkg_replace_string(... REGEX)`. `IGNORE_UNCHANGED` is reserved for cases where all inputs are known but expressing the condition is impractical. Silent non-matches hide breakage, such as a fix that stops applying after an update.
+- **Check:** `IGNORE_UNCHANGED` in the diff and whether a condition or a narrower file list would do; replacements looping over broad globs; manual read/replace/write sequences; "vcpkg_replace_string made no changes" in logs (a warning locally, fatal in CI). On updates, confirm that each pattern still matches its intended text.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg_replace_string: IGNORE_UNCHANGED](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_replace_string#ignore_unchanged); [vcpkg_replace_string: REGEX](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_replace_string#regex); PRs: [#45187](https://github.com/microsoft/vcpkg/pull/45187#discussion_r2055460604), [#34719](https://github.com/microsoft/vcpkg/pull/34719#issuecomment-1779895689)
 
-### PF-005: Make post-install steps work for every triplet and build type
+### PF-004: Post-install steps that assume files only some triplets or build types produce
 
-- **Rule:** Post-install edits (`vcpkg_replace_string`, `file(READ/WRITE/REMOVE)`, `vcpkg_copy_tools`) may only target files that exist for the current triplet, linkage, and build type. `VCPKG_BUILD_TYPE` is either empty (debug and release) or `release`: guard debug-tree steps with `if(NOT VCPKG_BUILD_TYPE)` and never test for `debug`. Otherwise release-only, static, or non-Windows builds fail.
+- **Rule:** The violation is a post-install edit (`vcpkg_replace_string`, `file(READ/WRITE/REMOVE)`, `vcpkg_copy_tools`) that targets a file not produced for every triplet, linkage, and build type the port supports, or a test of `VCPKG_BUILD_TYPE` against `debug`. `VCPKG_BUILD_TYPE` is either empty (debug and release) or `release`, so debug-tree steps are guarded with `if(NOT VCPKG_BUILD_TYPE)`. Unguarded steps make release-only, static, or non-Windows builds fail.
 - **Check:** Unconditional access to `${CURRENT_PACKAGES_DIR}/debug/...`, `bin/*-config`, or linkage-specific headers and .pc files; `VCPKG_BUILD_TYPE STREQUAL "debug"`; logs with "file failed to open for reading" or "Couldn't find tool".
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Triplet variables: VCPKG_BUILD_TYPE](https://learn.microsoft.com/vcpkg/users/triplets#vcpkg_build_type); PRs: [#39561](https://github.com/microsoft/vcpkg/pull/39561#discussion_r1660552957), [#28181](https://github.com/microsoft/vcpkg/pull/28181#discussion_r1058283490)
 
-### PF-006: Pass only effective options; justify MAYBE_UNUSED_VARIABLES
+### PF-005: Configure options upstream doesn't read or that have no effect
 
-- **Rule:** Every `-D` option must be read by upstream and take effect. When configure reports unused variables, remove options upstream dropped or overwrites (with their features and dependencies), duplicates of upstream defaults, and values overriding `FEATURE_OPTIONS`, patching the build if the effect is still needed; list a variable under `MAYBE_UNUSED_VARIABLES` only if it applies to some configuration, with a comment saying when. Dead options hide misspellings and bugs.
-- **Check:** Configure-log "The following variables are not used in CMakeLists.txt"; uncommented or never-applicable `MAYBE_UNUSED_VARIABLES` entries; options checked against the new upstream sources, including the name upstream reads (e.g., `PERL_EXECUTABLE`, not `PERL`). Pre-existing dead options may go to a separate cleanup.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a `-D` option that upstream doesn't read or that has no effect: an option upstream dropped or overwrites (or features and dependencies kept only for it), a duplicate of an upstream default, a name upstream doesn't read (e.g., `PERL` where it reads `PERL_EXECUTABLE`), or a value overriding `FEATURE_OPTIONS` (PF-009); or a `MAYBE_UNUSED_VARIABLES` entry that applies to no configuration or lacks a comment saying when it applies. If the effect is still needed, the build is patched. Dead options hide misspellings and bugs.
+- **Check:** The warning "The following variables are not used in CMakeLists.txt" in the build output; uncommented or never-applicable `MAYBE_UNUSED_VARIABLES` entries; each option checked against the packaged upstream sources, including the exact name upstream reads.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: MAYBE_UNUSED_VARIABLES must apply](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#variables-in-maybe_unused_variables-must-apply-to-at-least-one-configuration); [vcpkg_cmake_configure: MAYBE_UNUSED_VARIABLES](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_cmake_configure#maybe_unused_variables); PRs: [#53115](https://github.com/microsoft/vcpkg/pull/53115#discussion_r3687067647), [#52834](https://github.com/microsoft/vcpkg/pull/52834#discussion_r3762347688)
 
-### PF-007: Reference only declared features; keep feature options boolean
+### PF-006: Undeclared feature names or non-boolean use of vcpkg_check_features
 
-- **Rule:** Every feature name tested in portfile.cmake (`FEATURES`/`INVERTED_FEATURES` entries, `"<f>" IN_LIST FEATURES`) must be declared in vcpkg.json. `vcpkg_check_features` only produces boolean `-D<VAR>=ON/OFF`, so never use it to inject flags or values, and never parse `FEATURE_OPTIONS`; test feature state with `IN_LIST FEATURES` and add definitions through options or `CMAKE_PROJECT_INCLUDE`. Misnamed or misused checks silently disable advertised features.
-- **Check:** Compare feature names in portfile.cmake with vcpkg.json; `vcpkg_check_features` entries containing `=`; `if(FEATURE_OPTIONS MATCHES ...)`. Build `port[feature]` and confirm the mapped option is ON in configure logs.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a feature name tested in portfile.cmake (`FEATURES`/`INVERTED_FEATURES` entries, `"<f>" IN_LIST FEATURES`) that vcpkg.json doesn't declare, or `vcpkg_check_features` used for anything but boolean `-D<VAR>=ON/OFF` switches: entries that inject flags or values, or logic that parses `FEATURE_OPTIONS`. Non-boolean values are set under `if("<f>" IN_LIST FEATURES)` and passed as options or added as definitions through `CMAKE_PROJECT_INCLUDE`. Misnamed or misused checks silently disable advertised features.
+- **Check:** Compare feature names in portfile.cmake with vcpkg.json; `vcpkg_check_features` entries containing `=`; `if(FEATURE_OPTIONS MATCHES ...)`. Build `port[feature]` and confirm that the mapped option is ON in the configure log.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg_check_features: Usage](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_features#usage); PRs: [#53687](https://github.com/microsoft/vcpkg/pull/53687#pullrequestreview-5067000069), [#35157](https://github.com/microsoft/vcpkg/pull/35157#discussion_r1397908149)
 
-### PF-008: Quote arguments that expand variables
+### PF-007: Unquoted variable expansions in portfile arguments
 
-- **Rule:** Double-quote every argument containing `${...}`, especially paths (`"${SOURCE_PATH}"`, `"${CURRENT_PACKAGES_DIR}/share/${PORT}"`) and whole options (`"-DFOO=${BAR}"`, never `-DFOO="${BAR}"`, whose inner quotes become part of the value); leave list splats such as `${FEATURE_OPTIONS}` unquoted. In `if()` comparisons quote both variables and literals (`if("${x}" STREQUAL "y")`). Unquoted values split on spaces and semicolons, and `if()` dereferences bare names.
+- **Rule:** The violation is an argument containing `${...}` that isn't double-quoted, especially a path (`"${SOURCE_PATH}"`, `"${CURRENT_PACKAGES_DIR}/share/${PORT}"`) or a whole option (`"-DFOO=${BAR}"`); quotes inside an option (`-DFOO="${BAR}"`), which become part of the value; or an `if()` comparison with an unquoted variable or literal instead of `if("${x}" STREQUAL "y")`. List splats such as `${FEATURE_OPTIONS}` stay unquoted. Unquoted expansions split on semicolons and vanish when empty, and `if()` dereferences bare names.
 - **Check:** Unquoted `${SOURCE_PATH}`, `${CURRENT_PACKAGES_DIR}`, or `${CMAKE_CURRENT_LIST_DIR}` arguments in `file()`, `configure_file()`, and `vcpkg_*` calls; `-DVAR="..."` options; `if(${var} STREQUAL ...)`.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** low · **Scope:** all
 - **Sources:** [CMake guidelines](https://learn.microsoft.com/vcpkg/contributing/cmake-guidelines#the-guidelines); PRs: [#31037](https://github.com/microsoft/vcpkg/pull/31037#discussion_r1177371032), [#40327](https://github.com/microsoft/vcpkg/pull/40327#discussion_r1708785735)
 
-### PF-009: Replace other deprecated or removed portfile helpers
+### PF-008: Deprecated or removed portfile helpers or options
 
-- **Rule:** Replace `vcpkg_extract_source_archive_ex` and the non-ARCHIVE overload with `vcpkg_extract_source_archive(<out> ARCHIVE ...)`, `vcpkg_apply_patches` with PATCHES, `vcpkg_build_msbuild`/`vcpkg_install_msbuild` with `vcpkg_msbuild_install` (vcpkg-msbuild), `vcpkg_configure_gn`/`vcpkg_install_gn` with vcpkg-gn, and `vcpkg_fail_port_install` with `supports`; delete `include(vcpkg_common_functions)` and `vcpkg_test_cmake()`. New code must not use these or helper options reported as deprecated; unchanged inherited calls don't block an update.
-- **Check:** Grep for these names and deprecated options (e.g., `ADDITIONAL_NATIVE_BINARIES`); workflow deprecation warnings; back-compat messages, which are fatal in CI for removed functions.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Avoid deprecated helper functions](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-deprecated-helper-functions); [PR review checklist: c000001](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000001); [vcpkg_install_msbuild](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_install_msbuild); PRs: [#39886](https://github.com/microsoft/vcpkg/pull/39886#discussion_r1690724492), [#54258](https://github.com/microsoft/vcpkg/pull/54258#pullrequestreview-5399555366)
+- **Rule:** The violation is a portfile that uses a deprecated or removed helper or option, or extracts an additional archive without `vcpkg_extract_source_archive(<out-var> ARCHIVE ... PATCHES ...)`: `vcpkg_extract_source_archive_ex`, the non-ARCHIVE overload, or custom `tar`/`unzip`/`file(ARCHIVE_EXTRACT)` steps; `vcpkg_apply_patches` instead of `PATCHES`; `vcpkg_build_msbuild` or `vcpkg_install_msbuild` instead of `vcpkg_msbuild_install` (vcpkg-msbuild); `vcpkg_configure_gn`/`vcpkg_install_gn` instead of vcpkg-gn; `vcpkg_fail_port_install` instead of `"supports"` (PLT-003); `include(vcpkg_common_functions)`; `vcpkg_test_cmake()`; or options reported as deprecated (e.g., `ADDITIONAL_NATIVE_BINARIES`). Deprecated helpers remain only for compatibility and miss the fixes and behavior of their replacements.
+- **Check:** Grep portfiles for these names, `vcpkg_extract_source_archive` calls without `ARCHIVE`, `tar`/`unzip`/`file(ARCHIVE_EXTRACT` steps, and deprecated options. Detection evidence: the PR workflow's deprecated-function warnings; "Deprecated form of vcpkg_extract_source_archive used" and other deprecation warnings in logs; removed functions' back-compat messages, which are warnings locally and fatal in CI.
+- **Severity:** medium · **Scope:** all
+- **Sources:** [Maintainer guide: Avoid deprecated helper functions](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-deprecated-helper-functions); [PR review checklist: c000001](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000001); [vcpkg_install_msbuild](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_install_msbuild); [vcpkg_extract_source_archive](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_extract_source_archive); PRs: [#39886](https://github.com/microsoft/vcpkg/pull/39886#discussion_r1690724492), [#54258](https://github.com/microsoft/vcpkg/pull/54258#pullrequestreview-5399555366)
 
-### PF-010: Map features with the canonical vcpkg_check_features pattern
+### PF-009: Feature options mapped outside vcpkg_check_features or also hard-coded
 
-- **Rule:** In CMake ports, translate features into options with `vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS FEATURES <feature> <OPTION> ... INVERTED_FEATURES ...)`, one pair per line, passing `${FEATURE_OPTIONS}` and mapping one feature to several options when needed. Don't build options from `if(... IN_LIST FEATURES) set(...)` chains, loops over `ALL_FEATURES`, or intermediate variables, and don't also hard-code options a feature controls. The canonical pattern keeps the mapping explicit and reviewable.
-- **Check:** `if("<f>" IN_LIST FEATURES)` chains feeding `-D<X>=${<X>}`; `foreach(... ALL_FEATURES)` synthesizing `-DWITH_*`; options present both in the feature mapping and hard-coded.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a CMake port whose ON/OFF feature switches aren't mapped with `vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS FEATURES <feature> <OPTION> ... INVERTED_FEATURES ...)` (one pair per line, one feature mapped to several options when needed) and passed as `${FEATURE_OPTIONS}`, but built from `if(... IN_LIST FEATURES) set(...)` chains, loops over `ALL_FEATURES`, or intermediate variables; or an option a feature controls that is also hard-coded or forced, contradicting the feature. `IN_LIST FEATURES` is only for non-boolean values (PF-006). Ad hoc mappings hide which feature drives which option, and forced options silently override the feature.
+- **Check:** `if("<f>" IN_LIST FEATURES)` chains feeding `-D<X>=${<X>}`; `foreach(... ALL_FEATURES)` synthesizing `-DWITH_*`; options present both in the feature mapping and hard-coded in `OPTIONS`.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg_check_features](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_features); PRs: [#38674](https://github.com/microsoft/vcpkg/pull/38674#discussion_r1602239327), [#27608](https://github.com/microsoft/vcpkg/pull/27608#pullrequestreview-1167735930)
 
-### PF-011: Announce system dependencies early, without distro detection
+### PF-010: Boilerplate comments, debug output, or dead code left in the portfile
 
-- **Rule:** When a port needs libraries or tools vcpkg doesn't provide, print a `message()` near the top of portfile.cmake, before heavy work, naming them and how to obtain them so users can stop early. List only what vcpkg can't provide, don't assume apt on macOS or other hosts, and don't detect the Linux distribution (e.g., reading /etc/os-release) or emit per-distro instructions; per-port distro logic doesn't scale.
-- **Check:** Ports failing on clean hosts for missing autoconf-archive, xcb, or similar with no early message; messages listing vcpkg-provided ports or only apt commands for macOS-capable ports; reads of /etc/os-release.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** [PR review checklist: c000012](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000012); PRs: [#26336](https://github.com/microsoft/vcpkg/pull/26336#issuecomment-1221014229), [#44830](https://github.com/microsoft/vcpkg/pull/44830#discussion_r2097164237)
-
-### PF-012: Remove boilerplate comments, debug output, and dead code
-
-- **Rule:** Before submitting, delete `vcpkg create` template comments (e.g., `# <--- The tag/commit...`), comments that restate code, diagnostic `message()` prints, commented-out code, and redundant statements; delete unneeded code rather than commenting it out. Portfiles should be short and declarative, and leftover noise obscures what the port does.
+- **Rule:** The violation is leftover noise in a portfile: `vcpkg create` template comments (e.g., `# <--- The tag/commit...`), comments that restate the code, diagnostic `message()` prints, commented-out code, or redundant statements; unneeded code is deleted, not commented out. Portfiles should be short and declarative, and noise obscures what the port does.
 - **Check:** Template comment blocks or `# <---` scaffold remarks; debug `message(STATUS ...)` prints; commented-out `vcpkg_replace_string` or `file()` blocks; duplicated cleanup lines.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** low · **Scope:** all
 - **Sources:** [Maintainer guide: Avoid excessive comments in portfiles](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-excessive-comments-in-portfiles); [PR review checklist: c000004](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000004); PRs: [#45146](https://github.com/microsoft/vcpkg/pull/45146#discussion_r2052051753), [#48738](https://github.com/microsoft/vcpkg/pull/48738#discussion_r2613324039)
 
-### PF-013: Decide installed content from features, not if(EXISTS)
+### PF-011: Installed content decided by if(EXISTS) probes of build output
 
-- **Rule:** Decide what to copy, move, or delete from FEATURES, triplet variables, or explicit build options rather than `if(EXISTS ...)` probes of what the build happened to produce, taking control of the build so outputs are deterministic. Existence checks hide missing control and let results differ between machines or binary-cache reuse; exceptions for genuinely optional outputs are rare.
+- **Rule:** The violation is a portfile that decides what to copy, move, or delete with `if(EXISTS ...)` probes of what the build happened to produce, in `${CURRENT_PACKAGES_DIR}` or the buildtree, instead of FEATURES, triplet variables, or explicit build options that control the build. Existence checks hide missing control and let results differ between machines or binary-cache reuse; genuinely optional outputs that justify a probe are rare. Probes of the installed tree are DEP-008's.
 - **Check:** `if(EXISTS "${CURRENT_PACKAGES_DIR}/...")` or buildtree existence checks guarding `file(COPY/RENAME/REMOVE)` or `vcpkg_copy_tools`. Ask which feature or option determines the file.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#24758](https://github.com/microsoft/vcpkg/pull/24758#discussion_r882648328), [#22775](https://github.com/microsoft/vcpkg/pull/22775#discussion_r791356215)
 
-### PF-014: Use vcpkg helpers instead of raw commands; fail on errors
+### PF-012: Builds run outside vcpkg's helpers or commands run without error checks
 
-- **Rule:** Drive builds through vcpkg's helpers (`vcpkg_cmake_*`, `vcpkg_make_*` from vcpkg-make, and the meson and MSBuild helpers) rather than hand-run configure, make, or ninja, so the triplet's toolchain and flags apply; fix autotools ports by moving to vcpkg-make, not by adding workarounds atop the frozen `vcpkg_configure_make`. Run other commands with `vcpkg_execute_required_process`; raw `execute_process` needs `COMMAND_ERROR_IS_FATAL ANY` or a checked `RESULT_VARIABLE`, plus `OUTPUT_STRIP_TRAILING_WHITESPACE` for captured values.
-- **Check:** Portfiles running `configure`, `make`, or `ninja` through `vcpkg_execute_*` or `execute_process` with hand-assembled flags; bare `execute_process(` without error handling in portfiles, helper ports, or installed config files.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a build not driven through vcpkg's helper for its build system (`vcpkg_cmake_*`, `vcpkg_make_*` from vcpkg-make, the meson and MSBuild helpers), so the triplet's toolchain and flags don't apply (configure, make, and nmake specifics are BLD-021's); an autotools port fixed with workarounds atop the frozen `vcpkg_configure_make` instead of moving to vcpkg-make; or another command run with raw `execute_process` without `COMMAND_ERROR_IS_FATAL ANY` or a checked `RESULT_VARIABLE` instead of `vcpkg_execute_required_process`, or capturing a value without `OUTPUT_STRIP_TRAILING_WHITESPACE`. Unchecked commands let failures pass silently into the package.
+- **Check:** Bare `execute_process(` or `vcpkg_execute_in_download_mode(` without error handling in portfiles, helper ports, `scripts/cmake`, or installed config files; captured values used without stripping; CMake, Meson, or MSBuild projects built through `vcpkg_execute_*` or `execute_process` instead of their helpers; new workarounds around `vcpkg_configure_make` in autotools ports.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [CONTRIBUTING: New package guidelines](https://github.com/microsoft/vcpkg/blob/master/CONTRIBUTING.md); [vcpkg_make_configure](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_make_configure); PRs: [#28773](https://github.com/microsoft/vcpkg/pull/28773#discussion_r1103292223), [#49703](https://github.com/microsoft/vcpkg/pull/49703#issuecomment-3823648877)
 
-### PF-015: Let vcpkg_cmake_configure set BUILD_SHARED_LIBS
+### PF-013: BUILD_SHARED_LIBS set in the portfile or linkage switches derived incorrectly
 
-- **Rule:** `vcpkg_cmake_configure` already passes `BUILD_SHARED_LIBS` matching the triplet, so don't set or pass it. Derive project-specific shared/static switches from `VCPKG_LIBRARY_LINKAGE` (never `VCPKG_CRT_LINKAGE`) with `string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" <var>)` rather than set/if blocks or ON/OFF comparisons. Redundant or wrong mappings make the build ignore or contradict the triplet.
+- **Rule:** The violation is a portfile that passes or sets `BUILD_SHARED_LIBS`, which `vcpkg_cmake_configure` already passes to match the triplet, or that derives a project-specific shared/static switch from `VCPKG_CRT_LINKAGE` instead of `VCPKG_LIBRARY_LINKAGE`, or through set/if blocks or ON/OFF comparisons instead of `string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" <var>)`. Redundant or wrong mappings make the build ignore or contradict the triplet.
 - **Check:** `-DBUILD_SHARED_LIBS=` or `set(BUILD_SHARED_LIBS ...)` in portfile.cmake; linkage options tied to `VCPKG_CRT_LINKAGE` or compared with ON/OFF; multi-line set/if blocks computing linkage flags.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Choose either static or shared binaries](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#only-static-or-shared); PRs: [#27233](https://github.com/microsoft/vcpkg/pull/27233#discussion_r996986234), [#38874](https://github.com/microsoft/vcpkg/pull/38874#discussion_r1610473205)
 
-### PF-016: Collect options in lists and call each helper once
+### PF-014: Helper calls duplicated per platform or options concatenated into strings
 
-- **Rule:** Build option lists with `vcpkg_list(SET options)` plus conditional `list(APPEND options ...)`, each `-D` option a separate list element, and make one `vcpkg_cmake_configure`, `vcpkg_from_*`, or extract call instead of duplicating calls per platform. Don't create a variable per option or concatenate options into one string (`"-DA=1 -DB=2"` becomes a single malformed argument). Duplicated calls duplicate every option to maintain.
+- **Rule:** The violation is a portfile that repeats `vcpkg_cmake_configure`, `vcpkg_from_*`, or extract calls in platform branches instead of making one call with an option list built by `vcpkg_list(SET options)` and conditional `list(APPEND options ...)`; that concatenates several options into one string (`"-DA=1 -DB=2"` becomes a single malformed argument) instead of making each `-D` option a separate list element; or that creates a variable per option. Duplicated calls duplicate every option to maintain, and concatenated options reach the build malformed.
 - **Check:** Configure or extract calls repeated in if/else branches; `set(x "-DA=ON -DB=OFF")` followed by `OPTIONS ${x}`; `string(APPEND opts ...)`; per-option `set(with-x ...)` variables.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [CMake guidelines](https://learn.microsoft.com/vcpkg/contributing/cmake-guidelines#the-guidelines); PRs: [#37157](https://github.com/microsoft/vcpkg/pull/37157#discussion_r1517128020), [#31739](https://github.com/microsoft/vcpkg/pull/31739#discussion_r1212174451)
 
-### PF-017: Follow the conventional post-install step order
+### PF-015: Install and fixup steps out of order, repeated, or missing vcpkg_copy_pdbs
 
-- **Rule:** Run install and fixups once, in the conventional order: install (e.g., `vcpkg_cmake_install`), `vcpkg_copy_pdbs` after any rearranging of binaries (it isn't implicit), `vcpkg_cmake_config_fixup`, `vcpkg_fixup_pkgconfig`, cleanup such as removing debug/include, usage, then `vcpkg_install_copyright`. Don't repeat or scatter cleanup steps. PDBs can only be matched to installed binaries, and a predictable order keeps portfiles reviewable.
+- **Rule:** The violation is install and fixup steps that don't run once in the conventional order: install (e.g., `vcpkg_cmake_install`), `vcpkg_copy_pdbs` after any rearranging of binaries, `vcpkg_cmake_config_fixup`, `vcpkg_fixup_pkgconfig`, cleanup such as removing debug/include, usage, then `vcpkg_install_copyright`. Repeated or scattered cleanup steps, and a DLL-capable port without `vcpkg_copy_pdbs`, which `vcpkg_cmake_install` doesn't call, are also violations. PDBs can only be matched to installed binaries, so a misplaced or missing call ships DLLs without their PDBs; a predictable order keeps portfiles reviewable.
 - **Check:** `vcpkg_copy_pdbs` before the install step or missing in DLL-capable ports; repeated or scattered `file(REMOVE_RECURSE ...)` lines; fixups out of order.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg_copy_pdbs: Notes](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_copy_pdbs#notes); PRs: [#46951](https://github.com/microsoft/vcpkg/pull/46951#discussion_r2296075639), [#39886](https://github.com/microsoft/vcpkg/pull/39886#discussion_r1690730913)
 
-### PF-018: Keep portfiles short, linear, and declarative
+### PF-016: Portfile written as a framework or with needless steps
 
-- **Rule:** Write portfiles as simple linear steps using standard helpers, not helper-function frameworks, immediately invoked functions, custom parsers of upstream option files, or deeply nested branching. Derive repeated data (URLs, file names, embedded version strings) from `${VERSION}` instead of per-update tables or hand-edited files, use `file(RENAME)` rather than copy-then-delete, and skip compiler builds when a port only runs a generator or copies files. Simple ports are easier to review and maintain.
-- **Check:** Portfiles defining many functions or macros or port-local .cmake libraries; per-component tables repeating patterns; port files containing the literal current version; copy-then-remove sequences; configure/build steps that only wrap generation or copying.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a portfile that isn't a short sequence of linear steps using standard helpers: helper-function frameworks, immediately invoked functions, custom parsers of upstream option files, or deeply nested branching; copy-then-delete sequences instead of `file(RENAME)`; or compiler builds when the port only runs a generator or copies files. Simple ports are easier to review and maintain. Deriving URLs, file names, and version strings from `${VERSION}` follows SRC-010.
+- **Check:** Portfiles defining many functions or macros or port-local .cmake libraries; copy-then-remove sequences; configure/build steps that only wrap generation or copying.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Avoid excessive comments in portfiles](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-excessive-comments-in-portfiles); PRs: [#47427](https://github.com/microsoft/vcpkg/pull/47427#issuecomment-3329859654), [#50188](https://github.com/microsoft/vcpkg/pull/50188#issuecomment-4565633599)
 
-### PF-019: Comment non-obvious workarounds where they live
+### PF-017: Non-obvious workaround without an explaining portfile comment
 
-- **Rule:** Options, patches, or code that exist for a non-obvious reason (e.g., empty install dirs that disable components, an option that looks optional but is required, a temporary exception slated for removal) need a short portfile comment saying what breaks without them; the PR description isn't enough, since the next maintainer may otherwise remove something load-bearing. Port-specific intricacies belong in portfile comments, not usage text.
-- **Check:** Unexplained odd options (e.g., `-DEXAMPLEDIR=`), special cases, or temporary exceptions without a comment; comments that misdescribe load-bearing settings.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is an option, patch, or code that exists for a non-obvious reason without a short portfile comment saying what breaks without it, such as empty install directories that disable components, an option that looks optional but is required, or a temporary exception slated for removal; or a comment that misdescribes such a load-bearing setting. An explanation only in the PR description or the usage text doesn't count. Otherwise the next maintainer may remove something load-bearing. Patch purposes follow PAT-005.
+- **Check:** Unexplained odd options (e.g., `-DEXAMPLEDIR=`), special cases, or temporary exceptions without a comment; comments that misdescribe load-bearing settings; port-specific intricacies explained only in usage text.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#47347](https://github.com/microsoft/vcpkg/pull/47347#discussion_r2350467662), [#24587](https://github.com/microsoft/vcpkg/pull/24587#discussion_r869904438)
 
-### PF-020: Don't resolve dependency libraries or toolchain details in portfiles
+### PF-018: Dependency libraries or toolchain details resolved in the portfile
 
-- **Rule:** Portfiles have no toolchain or target context, so don't locate dependency libraries with `find_library`/`find_path` and pass the results into the build, and avoid `vcpkg_cmake_get_vars` in regular ports (if unavoidable, use `VCPKG_COMBINED_*` flags rather than raw `VCPKG_DETECTED_*`). Let dependencies' exported CMake configs or pkg-config files carry usage requirements; hard-coded results break across triplets and lose transitive requirements.
-- **Check:** `find_library`/`find_path` against `CURRENT_INSTALLED_DIR` in portfile.cmake; hard-coded library-name lists for other ports; `vcpkg_cmake_get_vars` in non-helper ports.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a portfile that locates dependency libraries with `find_library`/`find_path`, or hard-codes other ports' library names, and passes the results into the build instead of letting the dependencies' exported CMake configs or pkg-config files carry usage requirements; or a regular port that calls `vcpkg_cmake_get_vars` when avoidable, or uses raw `VCPKG_DETECTED_*` values instead of `VCPKG_COMBINED_*` flags when the call is unavoidable. Portfiles have no toolchain or target context, so such results break across triplets and lose transitive requirements.
+- **Check:** `find_library`/`find_path` against `CURRENT_INSTALLED_DIR` in portfile.cmake; hard-coded library-name lists for other ports; `vcpkg_cmake_get_vars` in non-helper ports; raw `VCPKG_DETECTED_*` flags passed to the build.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Portfiles are run in Script Mode](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#portfiles-are-run-in-script-mode); [vcpkg_cmake_get_vars](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_cmake_get_vars); PRs: [#25652](https://github.com/microsoft/vcpkg/pull/25652#discussion_r921820405)
 
-### PF-021: Fail clearly on unexpected setups and explain surprising choices
+### PF-019: Unexpected setups failing obscurely or surprising choices left unexplained
 
-- **Rule:** End architecture or version dispatch with one if/elseif chain whose `else()` raises `message(FATAL_ERROR ...)`, and check required external tools up front with an actionable error. Explain surprising choices (forced backend, DLL needed under a static triplet, no windowing support) with a concise `message(STATUS|WARNING)` on how to change them, e.g., via an overlay port, and use `vcpkg_buildpath_length_warning(<N>)` instead of a hard path-length error. Users then get actionable feedback, not obscure failures.
-- **Check:** Dispatch chains without an else branch or repeated independent ifs on one variable; tools used without an existence check; forced options without any message; path-length FATAL_ERRORs or CI baseline entries.
-- **Severity:** advisory · **Scope:** all
+- **Rule:** The violation is architecture or version dispatch that doesn't end in one if/elseif chain whose `else()` raises `message(FATAL_ERROR ...)` (the supported set itself belongs in `"supports"`, PLT-003); a surprising choice (forced backend, DLL needed under a static triplet, no windowing support) without a concise `message(STATUS|WARNING)` on how to change it, e.g., via an overlay port; or a hard path-length error instead of `vcpkg_buildpath_length_warning(<N>)`. Without these, users get obscure failures instead of actionable feedback. Announcing missing system prerequisites follows DEP-015.
+- **Check:** Dispatch chains without an else branch or repeated independent ifs on one variable; forced options without any message; path-length FATAL_ERRORs or ci.baseline.txt entries for path-length failures.
+- **Severity:** low · **Scope:** all
 - **Sources:** [Maintainer guide: Recommended solutions](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#recommended-solutions); [vcpkg_buildpath_length_warning](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_buildpath_length_warning); PRs: [#21281](https://github.com/microsoft/vcpkg/pull/21281#discussion_r831420140), [#45873](https://github.com/microsoft/vcpkg/pull/45873#discussion_r2136650422)
 
-### PF-022: Follow portfile formatting and naming conventions
+### PF-020: Portfile lines that break the formatting and naming conventions
 
-- **Rule:** Put each helper keyword on its own line with values indented beneath (`PATCHES` alone, then one patch per line), indent with four spaces rather than tabs, and keep the standard layout of `vcpkg_from_*` blocks. Use `${PORT}` rather than the literal port name in paths such as `share/${PORT}`, lowercase names for new local variables, and no gratuitous renames or reformatting of untouched lines. Consistent layout keeps ports readable and diffs small.
-- **Check:** Several patches or options on one line; tabs or misaligned argument blocks; `share/<literal-name>` paths; new UPPERCASE local variables or pure renames in the diff.
-- **Severity:** advisory · **Scope:** all
+- **Rule:** The violation is a portfile line the PR writes that breaks the layout conventions: several keywords or values on one line instead of each helper keyword on its own line with values indented beneath (`PATCHES` alone, then one patch per line), tabs instead of four-space indentation, a `vcpkg_from_*` block that deviates from the standard layout, a literal port name instead of `${PORT}` in paths such as `share/${PORT}`, or a new local variable not named in lowercase. Consistent layout keeps ports readable and diffs small. Churn in lines the PR doesn't otherwise change is PR-005's.
+- **Check:** Several patches or options on one line; tabs or misaligned argument blocks; `share/<literal-name>` paths; new UPPERCASE local variables.
+- **Severity:** low · **Scope:** all
 - **Sources:** [CMake guidelines: Naming variables](https://learn.microsoft.com/vcpkg/contributing/cmake-guidelines#naming-variables); PRs: [#29236](https://github.com/microsoft/vcpkg/pull/29236#discussion_r1089851473), [#24998](https://github.com/microsoft/vcpkg/pull/24998#discussion_r886187698)
 
-### PF-023: Don't commit binary files to the repository
+### PF-021: Binary files committed to the repository
 
-- **Rule:** Don't check binary blobs such as archives, executables, libraries, or crafted test inputs into `ports/`, `scripts/`, or `triplets/`. Build test inputs from sources or download them with a verified hash, even if the port becomes more complex.
-- **Check:** Diffs adding `.zip`, `.tar.*`, `.exe`, `.dll`, `.lib`, `.a`, `.bin`, or other non-text files.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a binary blob, such as an archive, executable, library, or crafted test input, added to `ports/`, `scripts/`, or `triplets/`. Binary content can't be reviewed and can hide malicious payloads, as the xz backdoor's test files did. Test inputs are built from sources or downloaded with a verified hash, even if the port becomes more complex.
+- **Check:** Diffs adding `.zip`, `.tar.*`, `.exe`, `.dll`, `.lib`, `.a`, `.bin`, or other non-text files; `git diff --numstat` shows `-` counts for binary files.
+- **Severity:** security · **Scope:** all
 - **Sources:** PRs: [#45524](https://github.com/microsoft/vcpkg/pull/45524#issuecomment-2968356891)
 
-### PF-024: Keep copied upstream code and maintainer notes out of port directories
+### PF-022: Copied upstream code or maintainer notes in a port directory
 
-- **Rule:** Don't check large amounts of upstream-derived code (copied sources or converted build files) into a port directory. Generate them at build time or use a small patch, because copied code risks license entanglement with the vcpkg repository. Don't add maintainer-only notes or status files (for example `vulnerabilities.md`) to ports.
+- **Rule:** The violation is a port directory holding large amounts of upstream-derived code (copied sources or converted build files) instead of generating them at build time or using a small patch, or maintainer-only notes and status files (for example `vulnerabilities.md`) that the port doesn't use. Copied code risks license entanglement with the vcpkg repository, and notes add content to maintain without affecting the build.
 - **Check:** Port directories gaining large copied source or build files, conversion scripts, or Markdown notes that the portfile doesn't use.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** legal · **Scope:** all
 - **Sources:** [Maintainer guide: Patching](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#patching); PRs: [#27444](https://github.com/microsoft/vcpkg/pull/27444#issuecomment-1302642445), [#34235](https://github.com/microsoft/vcpkg/pull/34235#issuecomment-1745276116)
 
 ## DEP: Dependencies and features
 
-### DEP-001: Resolve every optional dependency in exactly one way
+### DEP-001: Upstream-probed dependency neither declared and required nor disabled
 
-- **Rule:** Every dependency the upstream build can discover (non-REQUIRED `find_package`, pkg-config, header or library checks, `find_program` tools, Threads/OpenMP, test-only probes) must be either declared in vcpkg.json (core or feature) and required, or explicitly disabled; dependencies without a port are disabled. Ports need not expose every knob, and choices upstream already fixes need no repetition. Otherwise the package depends on what happens to be installed, breaking binary caching.
-- **Check:** Grep upstream build files for non-REQUIRED probes and `if(<X>_FOUND)` branches and compare them with vcpkg.json and portfile options (`CMAKE_DISABLE_FIND_PACKAGE_<Pkg>`, `CMAKE_REQUIRE_FIND_PACKAGE_<Pkg>`, `VCPKG_LOCK_FIND_PACKAGE_<Pkg>`, `-DWITH_X=OFF`). Flag configure-log "Found X" lines for undeclared packages and `file(REMOVE)` of optional components instead of disabling them.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Explicitly control dependencies](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#when-defining-features-explicitly-control-dependencies); [Maintainer guide: Ports must not be path dependent](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-not-be-path-dependent); PRs: [#46711](https://github.com/microsoft/vcpkg/pull/46711#pullrequestreview-3367951368), [#50282](https://github.com/microsoft/vcpkg/pull/50282#pullrequestreview-3891241310)
+- **Rule:** The violation is a dependency the upstream build can discover that is neither declared in vcpkg.json (core, or a feature wired per DEP-005) and required, nor explicitly disabled. Probes include non-REQUIRED `find_package`, pkg-config, header or library checks, `find_program` tools, Threads/OpenMP, test-only probes, Meson `auto` features and `dependency(..., required: false)`, and autotools checks; Meson projects lacking an option need a patch. Dependencies without a port are disabled, and opportunistically found host tools are forced off or declared as host dependencies. Choices upstream already fixes, including defaults that don't probe, need no repetition, and ports need not expose every knob. Display-server and desktop-integration libraries on non-Windows desktops follow DEP-015. Otherwise the binaries depend on what happens to be installed (building before or after installing zstd differs), which breaks binary caching.
+- **Check:** Grep upstream build files for non-REQUIRED probes and `if(<X>_FOUND)` branches and compare them with vcpkg.json and portfile options (`CMAKE_DISABLE_FIND_PACKAGE_<Pkg>`, `CMAKE_REQUIRE_FIND_PACKAGE_<Pkg>`, `VCPKG_LOCK_FIND_PACKAGE_<Pkg>`, `-DWITH_X=OFF`). Compare meson_options.txt/meson.options and configure.ac defaults (`auto`, `check`) with the pins passed to `vcpkg_configure_meson`/`vcpkg_make_configure` (`-D<opt>=enabled|disabled`, `--with/--without-<x>`, `--enable/--disable-<x>`). Flag `=auto` in the portfile, `file(REMOVE)` of optional components instead of disabling them, and log lines for undeclared packages: "Found X", "Run-time dependency X found: YES", "Program X found", "checking for X... yes".
+- **Severity:** high · **Scope:** all
+- **Sources:** [Maintainer guide: Explicitly control dependencies](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#when-defining-features-explicitly-control-dependencies); [Maintainer guide: Ports must not be path dependent](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-not-be-path-dependent); PRs: [#46711](https://github.com/microsoft/vcpkg/pull/46711#pullrequestreview-3367951368), [#50282](https://github.com/microsoft/vcpkg/pull/50282#pullrequestreview-3891241310), [#54238](https://github.com/microsoft/vcpkg/pull/54238#pullrequestreview-5399448023)
 
-### DEP-002: Build against vcpkg ports, not vendored copies
+### DEP-002: Vendored copy of a project vcpkg packages or could package
 
-- **Rule:** Don't compile or install bundled copies of libraries vcpkg packages (third_party trees, submodules, single-file copies, forks); depend on the port via upstream's system-library option or a patch, adding missing ports first. A remaining copy (e.g., upstream-modified) needs a portfile comment and declared license and must not reach consumers' link domain (ODR violations) or include tree, else the port risks deindexing. Pre-existing vendoring in unrelated updates is a follow-up.
-- **Check:** Look for compiled `third_party/`, `external/` or submodule sources, `*_USE_SYSTEM_*`/`*_BUNDLED_*` options left bundled, and installed headers or exported symbols (nm/dumpbin) of other projects. Port-specific generated code (glad loaders, protoc output) is not vendoring.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Do not use vendored dependencies](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-vendored-dependencies); [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); PRs: [#52782](https://github.com/microsoft/vcpkg/pull/52782#pullrequestreview-4658434354), [#54516](https://github.com/microsoft/vcpkg/pull/54516#issuecomment-6323056900)
+- **Rule:** The violation is vendoring: the build compiles or installs a copy of an independently maintained project from a different upstream that vcpkg packages or could reasonably package (third_party trees, submodules, single-file copies, forks) instead of using the port via upstream's system-library option or a patch, adding missing ports first. Not vendoring: components the same upstream develops and ships with the project (e.g. timertt in SObjectizer), port-specific generated code (glad loaders, protoc output), and copies present but not built. A remaining copy (e.g. upstream-modified) without a portfile comment and declared license, or one reaching consumers' link domain (ODR violations) or include tree, is a violation, as is incomplete devendoring: the bundled copy still compiled, a non-REQUIRED lookup that lets the build fall back, or a new port not wired into its consumer in the same PR. Vendored copies clash with the port's symbols and headers and miss its fixes.
+- **Check:** Look in build logs and CMakeCache for compiled `third_party/`, `external/`, or submodule sources and `third_party` include paths; for `*_USE_SYSTEM_*`/`*_BUNDLED_*` options left bundled and non-REQUIRED lookups of the replacement; and in the installed tree for headers or exported symbols (nm/dumpbin) of other projects. Confirm the dependency appears on the link line or in exported configs. Hard-coded `${CURRENT_INSTALLED_DIR}` include paths in devendoring patches are BLD-019's.
+- **Severity:** high · **Scope:** all
+- **Sources:** [Maintainer guide: Do not use vendored dependencies](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-vendored-dependencies); [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); PRs: [#52782](https://github.com/microsoft/vcpkg/pull/52782#pullrequestreview-4658434354), [#54516](https://github.com/microsoft/vcpkg/pull/54516#issuecomment-6323056900), [#54052](https://github.com/microsoft/vcpkg/pull/54052#pullrequestreview-5297935553)
 
-### DEP-003: Keep features additive; never model alternatives as features
+### DEP-003: Non-additive feature: a choice among alternatives or an off-switch
 
-- **Rule:** Features must be additive: whenever `port[a]` and `port[b]` install, `port[a,b]` must install and serve consumers of both, and ports must build when dependencies have extra features enabled. Never use features to choose among mutually exclusive backends, providers, or implementations (TLS, mysql vs mariadb); pick one canonical configuration, since vcpkg unions requested features and cannot keep one off. Existing alternative features are grandfathered; new exceptions need a maintainer-team decision.
-- **Check:** Look for if/elseif backend selection over `FEATURES`, `FATAL_ERROR` on feature combinations, "instead of"/"mutually exclusive" descriptions, features taking over another port's `find_package` (libressl for OpenSSL), new `options` entries in ci.feature.baseline.txt, and upstream aborting on dependency variants (`hdf5[parallel]`). Coexisting runtime-selectable backends are additive.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Do not use features to implement alternatives](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-features-to-implement-alternatives); [Features concept](https://learn.microsoft.com/vcpkg/concepts/features#features); PRs: [#47600](https://github.com/microsoft/vcpkg/pull/47600#issuecomment-3417107418), [#37233](https://github.com/microsoft/vcpkg/pull/37233#discussion_r1517210946)
+- **Rule:** The violation is a non-additive feature: `port[a]` and `port[b]` install but `port[a,b]` doesn't install or doesn't serve consumers of both, or the port breaks when its dependencies have extra features enabled. This includes features choosing among mutually exclusive backends, providers, or implementations (TLS, mysql vs mariadb), off-switch features (`disable-<x>`, `no-<x>`, `<x>-only`, debug-level-0, or similar), and features whose enabling removes a dependency or existing API. vcpkg unions requested features and no dependent can require a feature to be off, so such features break other consumers. Define the positive feature, mapped with `INVERTED_FEATURES` (default only per DEP-004), or hardcode one canonical choice. Existing alternative features are grandfathered.
+- **Check:** Look for if/elseif backend selection over `FEATURES`, `FATAL_ERROR` on feature combinations, "instead of"/"mutually exclusive" descriptions, feature names or descriptions containing disable, no-, only, or restrict, mappings where enabling a feature turns an upstream capability OFF or drops a dependency, features taking over another port's `find_package` (libressl for OpenSSL), new `options` entries in ci.feature.baseline.txt, and upstream aborting on dependency variants (`hdf5[parallel]`). Verify that code written against `port[core]` still compiles with the feature on. Coexisting runtime-selectable backends are additive.
+- **Severity:** high · **Scope:** all
+- **Sources:** [Maintainer guide: Do not use features to implement alternatives](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-features-to-implement-alternatives); [Features concept](https://learn.microsoft.com/vcpkg/concepts/features#features); PRs: [#47600](https://github.com/microsoft/vcpkg/pull/47600#issuecomment-3417107418), [#37233](https://github.com/microsoft/vcpkg/pull/37233#discussion_r1517210946), [#28730](https://github.com/microsoft/vcpkg/pull/28730#discussion_r1080600927)
 
-### DEP-004: Let default features add behavior, never APIs
+### DEP-004: Default feature that adds an API or isn't needed for basic functionality
 
-- **Rule:** Add a default feature only when the library is not reasonably functional without it and the feature only adds behavior behind existing APIs (extra codecs, compressors); never default-enable new headers, targets, tools, codegen, tests, optional integrations, or things users may need off. Upstream defaults are no justification, and anything always required is enabled unconditionally in the portfile. Default features are effectively mandatory because every dependent must opt out.
-- **Check:** Inspect `default-features` additions: for each entry, check what it installs (headers, libraries, targets, executables = API), whether it flips public macros or pulls heavy dependencies, and whether it is supported on all of the port's platforms.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a default feature that fails the maintainer guide's test: the library is reasonably functional without it, or it adds an API instead of only adding behavior behind existing APIs (extra codecs or compressors, or a backend such as TLS). Features adding headers, libraries, targets, tools, codegen, tests, or optional integrations, or that users may need off, are never defaults, and upstream's defaults are no justification. Default features are effectively mandatory, because every dependent and the top-level project must opt out to disable them.
+- **Check:** For each `default-features` entry, check what it installs (headers, libraries, targets, and executables count as API), whether it flips public macros or pulls heavy dependencies, and whether the port is reasonably functional without it. Components without which the core can't build, link, or perform its basic task are built unconditionally (DEP-013); platform limits of defaults are MAN-003's.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Default features enable behaviors, not APIs](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#default-features-should-enable-behaviors-not-apis); [Default features: role](https://learn.microsoft.com/vcpkg/concepts/default-features#role-of-default-features); PRs: [#43108](https://github.com/microsoft/vcpkg/pull/43108#discussion_r1940541039), [#51919](https://github.com/microsoft/vcpkg/pull/51919#discussion_r3306554333)
 
-### DEP-005: Wire every feature to explicit ON/OFF build switches
+### DEP-005: Feature not wired to explicit ON/OFF build switches
 
-- **Rule:** Map every vcpkg.json feature in the portfile (`vcpkg_check_features` or `IN_LIST FEATURES`) to build switches that are forced ON, with the dependency looked up REQUIRED, when selected and explicitly OFF otherwise. Adding a dependency to a feature without portfile logic, `if(TARGET ...)` guards, forced options contradicting a feature, or an empty selection that builds everything detectable is wrong. Otherwise a requested feature can silently vanish or appear unrequested.
-- **Check:** For each feature, find its portfile mapping and the upstream option it drives, and build `port[core]` with the feature's dependency preinstalled; options needing several features must check all of them. Prefer upstream options where `CMAKE_DISABLE_FIND_PACKAGE_<Pkg>` would also block transitive lookups (e.g., WrapOpenSSL for Qt6Network).
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a vcpkg.json feature that the portfile doesn't map to build switches forced ON, with the dependency looked up REQUIRED, when the feature is selected and explicitly OFF otherwise: a dependency added to a feature without portfile logic, `if(TARGET ...)` guards deciding instead of options, or an empty selection that builds everything detectable. A requested feature can then silently vanish, or its functionality can appear unrequested, depending on what is installed.
+- **Check:** For each feature, find its portfile mapping and the upstream option it drives, and build `port[core]` with the feature's dependency preinstalled; options needing several features must check all of them. Where `CMAKE_DISABLE_FIND_PACKAGE_<Pkg>` would also block transitive lookups (e.g. WrapOpenSSL for Qt6Network), the upstream option is the correct switch.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Explicitly control dependencies](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#when-defining-features-explicitly-control-dependencies); PRs: [#47547](https://github.com/microsoft/vcpkg/pull/47547#discussion_r2388573979), [#46253](https://github.com/microsoft/vcpkg/pull/46253#discussion_r2181038311)
 
-### DEP-006: Declare every dependency the build and installed files need
+### DEP-006: Dependency of the build or installed files missing from vcpkg.json
 
-- **Rule:** vcpkg.json must list every port the build uses directly (libraries and tools, even if currently satisfied transitively or newly required by an update) and every port that installed headers, CMake configs, or pkg-config files need; unconditional public includes require a core dependency, while optional APIs can use an opt-in feature. Verify with a clean install: undeclared dependencies only work when something else installed them.
-- **Check:** Compare REQUIRED `find_package`, pkg-config, and `#include` usage in sources, installed headers, and configs (`find_dependency`) with vcpkg.json; look for "Could not find a package configuration file provided by X" in clean CI and patches that force lookups of unlisted packages.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a dependency missing from vcpkg.json: a port the build uses directly (library or tool, even if currently satisfied transitively or newly required by an update), or one that installed headers, CMake configs, or pkg-config files need; or a dependency of unconditional public includes declared only in a feature (optional APIs may use an opt-in feature). Undeclared dependencies only work when something else installed them, so clean builds and consumers fail.
+- **Check:** Compare REQUIRED `find_package`, pkg-config, and `#include` usage in sources, installed headers, and configs (`find_dependency`) with vcpkg.json. Install into a clean tree and look for "Could not find a package configuration file provided by X", also in clean CI logs, and for patches that force lookups of unlisted packages.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg.json reference: dependencies](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#dependencies); PRs: [#54209](https://github.com/microsoft/vcpkg/pull/54209#pullrequestreview-5387554687), [#52971](https://github.com/microsoft/vcpkg/pull/52971#pullrequestreview-4767248862)
 
-### DEP-007: Never let features switch published APIs or ABI
+### DEP-007: Feature that changes the API or ABI core-only consumers see
 
-- **Rule:** A feature must not change the API or ABI that core-only consumers see: no char/wchar_t switches, namespaces, type redefinitions, or C++-standard modes (cxx17/cxx20), and an upstream minimum C++ standard is not a feature. The only exception is a polyfill-to-alias switch baked into installed headers (INT-011). Otherwise consumers break as soon as any dependent enables the feature.
-- **Check:** Look for features named `cxx17`/`cxx20`/`std-*`/`wchar` or adding compile definitions that alter public types, namespaces, or macros, and public headers selecting APIs via `__cplusplus` that can differ between build and consumption.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a feature that changes the API or ABI that core-only consumers see: char/wchar_t switches, namespaces, type redefinitions, or compile definitions that alter public types or macros. The only exception is a feature that turns polyfills into aliases with the choice baked into the installed headers (INT-010). Consumers written against the core break as soon as any dependent enables the feature. Additivity in general is DEP-003's; features selecting a C++ standard mode are BLD-012's.
+- **Check:** Look for features named `wchar` or adding compile definitions that alter public types, namespaces, or macros. For polyfill-to-alias features, verify that the installed headers record the choice so consumers need no defines.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Alternatives in published interfaces](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-features-to-control-alternatives-in-published-interfaces); PRs: [#44236](https://github.com/microsoft/vcpkg/pull/44236#discussion_r1996016270), [#24355](https://github.com/microsoft/vcpkg/pull/24355#issuecomment-1107683517)
 
-### DEP-008: Never decide build behavior by probing the installed tree
+### DEP-008: Port behavior decided by probing the installed tree
 
-- **Rule:** Ports must not be path dependent: nothing may be decided by probing what is installed (`__has_include`, `check_include_file`, `if(EXISTS "${CURRENT_INSTALLED_DIR}/...")`, presence checks on other ports to enforce mutual exclusion) or by runtime plugin/dlopen fallbacks; use portfile-controlled options and link-time dependencies. When adding a port, check that existing ports won't start auto-detecting it. Installing a then b must equal installing b then a.
+- **Rule:** The violation is port behavior that depends on what is already installed: choices made by probing the installed tree (`__has_include`, `check_include_file`, `if(EXISTS "${CURRENT_INSTALLED_DIR}/...")`, presence checks on other ports to enforce mutual exclusion) or by runtime plugin/dlopen fallbacks, instead of being resolved as DEP-001 requires; or a new port that existing ports start detecting through uncontrolled probes. Installing a then b must give the same files as installing b then a; otherwise results are machine-dependent. Display-server and desktop-integration libraries on non-Windows desktops follow DEP-015.
 - **Check:** Grep portfiles, patches, and upstream code for `__has_include`, `check_include_file`, `if(EXISTS` on `CURRENT_INSTALLED_DIR`, and hard-coded DLL names for plugin loading. For new ports, grep likely consumers for optional lookups of the library and compare their builds with it preinstalled.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Ports must not be path dependent](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-not-be-path-dependent); PRs: [#53259](https://github.com/microsoft/vcpkg/pull/53259#discussion_r3731915033), [#23725](https://github.com/microsoft/vcpkg/pull/23725#issuecomment-1079296155)
 
-### DEP-009: Pin Meson auto features and autotools detection explicitly
+### DEP-009: Version update that leaves upstream dependency changes uncontrolled
 
-- **Rule:** Meson feature options defaulting to `auto`, `dependency(..., required: false)`, and autotools checks that auto-detect libraries must be pinned explicitly (`-D<opt>=enabled|disabled`, `--with/--without-<x>`, `--enable/--disable-<x>`) unless the dependency is declared and required; meson projects lacking an option need a patch. Opportunistically found host tools must be forced off or declared as host dependencies. Building before versus after installing zstd must not change the binaries.
-- **Check:** Compare meson_options.txt/meson.options and configure.ac defaults (`auto`, `check`) with OPTIONS passed to `vcpkg_configure_meson`/`vcpkg_make_configure`. Flag `=auto` in the portfile and log lines such as "Run-time dependency X found: YES", "Program X found", or "checking for X... yes" for undeclared packages.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Ports must not be path dependent](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-not-be-path-dependent); PRs: [#54238](https://github.com/microsoft/vcpkg/pull/54238#pullrequestreview-5399448023), [#52466](https://github.com/microsoft/vcpkg/pull/52466#pullrequestreview-4520492548)
-
-### DEP-010: Re-audit dependency control on every version update
-
-- **Rule:** When updating, diff upstream build scripts and bundled-source directories between the old and new release: new auto-detected or default-ON dependencies, changed option defaults, and newly vendored libraries must be controlled, declared, or devendored in the same PR. Dropping patches or options that controlled dependencies or devendored code is a regression, as is keeping a declared dependency whose option is now off. Updates must not make a deterministic package environment-dependent.
-- **Check:** Run `git diff <old-tag> <new-tag> -- CMakeLists.txt cmake/ meson* configure.ac third_party/`; look for new `find_package` calls, `AUTO` options, renamed or removed options still mapped by features, new bundled copies, and deleted dependency-control patches in the PR diff.
-- **Severity:** blocking · **Scope:** port-update
+- **Rule:** The violation is a version update that doesn't handle, in the same PR, the dependency changes between the old and new upstream release: new auto-detected or default-ON dependencies and changed option defaults left uncontrolled (DEP-001), newly vendored libraries not devendored (DEP-002), patches or options that controlled dependencies or devendored code dropped, or a declared dependency kept although its option is now off. Such an update makes a deterministic package environment-dependent.
+- **Check:** Run `git diff <old-tag> <new-tag> -- CMakeLists.txt cmake/ meson* configure.ac third_party/`; look for new `find_package` calls, `AUTO` options, renamed or removed options still mapped by features, new bundled copies, and dependency-control patches deleted in the PR diff.
+- **Severity:** high · **Scope:** port-update
 - **Sources:** [Maintainer guide: Explicitly control dependencies](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#when-defining-features-explicitly-control-dependencies); PRs: [#52762](https://github.com/microsoft/vcpkg/pull/52762#issuecomment-4900061907), [#52491](https://github.com/microsoft/vcpkg/pull/52491#pullrequestreview-4535447370)
 
-### DEP-011: Ensure devendoring actually replaces the bundled copy
+### DEP-010: System or SDK copy used instead of a vcpkg port
 
-- **Rule:** A declared dependency meant to replace bundled code must really be consumed: delete or disable the bundled sources before building, make the lookup REQUIRED so the build cannot fall back to the copy, and wire new devendoring ports into their consumer in the same PR. Consume the port through its official package and imported targets, never hard-coded installed-tree paths. Otherwise the dependency costs build time while the vendoring persists.
-- **Check:** Read build logs and CMakeCache for bundled sources still compiled or `third_party` include paths, confirm the dependency appears on the link line or in exported configs, and flag patches adding `${VCPKG_INSTALLED_DIR}/...` or `CURRENT_INSTALLED_DIR` include paths.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Do not use vendored dependencies](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-vendored-dependencies); PRs: [#54052](https://github.com/microsoft/vcpkg/pull/54052#pullrequestreview-5297935553), [#53840](https://github.com/microsoft/vcpkg/pull/53840#pullrequestreview-5203184610)
-
-### DEP-012: Use vcpkg ports instead of system library copies
-
-- **Rule:** Declare and use the vcpkg port for anything the build consumes that vcpkg provides or can reasonably add, instead of system or SDK copies; don't turn ports into empty stubs deferring to the system, drop dependencies, or disable functionality just to pass CI (add missing ports first). Users wanting system libraries use empty overlay ports. Build time is no excuse (binary caching mitigates it); exceptions are in DEP-019.
+- **Rule:** The violation is a build that consumes a system or SDK copy of something vcpkg provides or can reasonably add instead of declaring and using the port; a port turned into an empty stub deferring to the system; or dependencies dropped or functionality disabled just to pass CI instead of adding the missing ports first. Users who want system libraries use empty overlay ports, and build time is no excuse because binary caching mitigates it. System copies make results machine-dependent. Display-server and desktop-integration libraries on non-Windows desktops follow DEP-015.
 - **Check:** Look for configure logs resolving packages from /usr, system lib dirs, or the macOS SDK for things vcpkg ships, wrappers pointing at `CMAKE_OSX_SYSROOT`, `VCPKG_POLICY_EMPTY_PACKAGE` or early `return()` under platform conditions, and PRs removing dependencies or adding `-DWITH_X=OFF` only to fix builds.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [CMake integration: VCPKG_PREFER_SYSTEM_LIBS](https://learn.microsoft.com/vcpkg/users/buildsystems/cmake-integration#vcpkg_prefer_system_libs); PRs: [#51896](https://github.com/microsoft/vcpkg/pull/51896#pullrequestreview-4339559202), [#36585](https://github.com/microsoft/vcpkg/pull/36585#issuecomment-2022665474)
 
-### DEP-013: Never add features that remove or restrict functionality
+### DEP-011: Niche configuration added as a feature, port, option, or triplet
 
-- **Rule:** Features may only add functionality: no `disable-<x>`, `no-<x>`, `<x>-only`, debug-level-0, or similar off-switches, and no feature whose enabling would remove a dependency or existing API. Define the positive feature instead (mapped with `INVERTED_FEATURES`; default only per DEP-004) or hardcode one choice. Given that `port[core]` works, `port[a]` must work for every consumer, since no dependent can require a feature to be off.
-- **Check:** Flag feature names or descriptions containing disable, no-, only, or restrict, mappings where enabling a feature turns an upstream capability OFF, and features that must drop a dependency; verify code written against `port[core]` still compiles with the feature on.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Features concept](https://learn.microsoft.com/vcpkg/concepts/features#features); [Maintainer guide: Do not use features to implement alternatives](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-features-to-implement-alternatives); PRs: [#28730](https://github.com/microsoft/vcpkg/pull/28730#discussion_r1080600927), [#25551](https://github.com/microsoft/vcpkg/pull/25551#pullrequestreview-1028240811)
-
-### DEP-014: Leave niche variants to overlay ports or triplet settings
-
-- **Rule:** Niche or project-specific configurations (CUDA-version builds, alternative backends, experimental functionality) don't become features, ports, or triplets; the registry picks one configuration and may document overlay instructions, since every variant costs CI and maintenance. Codegen or environment choices consumers may need off (fast-math, SIMD, OpenMP, target OS version) get a portfile default overridable from a custom triplet. Preview features are allowed only when unlikely to disrupt non-preview functionality.
-- **Check:** Flag PRs adding features, ports, or options for one user's configuration, features that only change codegen or performance, and `experimental-*` features; overridable settings should use `if(NOT DEFINED <VAR>)` with an explanatory comment.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a feature, port, option, or triplet added for a niche request: one user's or project's configuration, or experimental functionality that may disrupt non-preview functionality (preview features without API removals are allowed). The registry picks one configuration and may document overlay instructions, since every variant costs CI and maintenance. Port-local knobs consumers may need to change, such as OpenMP use or optional SIMD paths, aren't features: they get a portfile default overridable through a documented `<PORT>_*` triplet variable guarded by `if(NOT DEFINED ...)`. Graph-wide settings (target OS version, fast-math) are BLD-009's, alternative backends DEP-003's, and variant ports such as CUDA-version builds NEW-007's.
+- **Check:** Flag PRs adding features, ports, options, or triplets for one user's configuration, features that only change codegen or performance, and `experimental-*` or preview features that remove or change existing APIs. Overridable knobs use `if(NOT DEFINED <VAR>)` with an explanatory comment.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Recommended solutions](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#recommended-solutions); [Maintainer guide: Preview or beta features](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#a-feature-may-engage-preview-or-beta-functionality); PRs: [#38275](https://github.com/microsoft/vcpkg/pull/38275#issuecomment-2159396710), [#54379](https://github.com/microsoft/vcpkg/pull/54379#issuecomment-6087236244)
 
-### DEP-015: Make each feature deliver what it advertises
+### DEP-012: Feature that doesn't deliver what it advertises
 
-- **Rule:** Each feature must actually build and install the functionality its description claims, declaring every dependency it needs (including features of dependencies or of the same port) and runtime prerequisites; a feature that only adds a dependency, or whose option affects nothing built, must be fixed or removed. `port[core]` and each `port[core,<feature>]` must yield consumable packages, so configs must not reference disabled features' targets. Misleading features confuse users and dependents.
-- **Check:** Install `port[core]` and `port[core,<feature>]`, diff installed files, and consume each config; read configure output for "disabled because X not found", built-but-uninstalled executables, and features overridden by hard-coded options (e.g., a tests feature passing `BUILD_TESTS=OFF`).
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a feature that doesn't build and install what its description claims: it only adds a dependency, its option affects nothing built, or it lacks a dependency it needs (including features of dependencies or of the same port) or a runtime prerequisite; or a `port[core]` or `port[core,<feature>]` install whose configs reference targets of disabled features. Users and dependents requesting the feature then get missing functionality or packages they can't consume.
+- **Check:** Install `port[core]` and `port[core,<feature>]`, diff the installed files, and consume each config. Read configure output for "disabled because X not found", built-but-uninstalled executables, and features overridden by hard-coded options (e.g. a tests feature passing `BUILD_TESTS=OFF`).
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#54225](https://github.com/microsoft/vcpkg/pull/54225#pullrequestreview-5397363147), [#25578](https://github.com/microsoft/vcpkg/pull/25578#issuecomment-1222091998)
 
-### DEP-016: Make the core configuration functional out of the box
+### DEP-013: Default install that isn't functional out of the box
 
-- **Rule:** `vcpkg install <port>` must give typical users a working library: use the platform's de facto backend (Schannel on Windows, Secure Transport on macOS, OpenSSL elsewhere) rather than a dummy or empty configuration, and unconditionally enable anything without which the package is broken instead of hiding it behind a feature. Users with other needs use overlays; default features still must not add APIs.
-- **Check:** Inspect core and per-platform backend selection (`VCPKG_TARGET_IS_*`), confirm `port[core]` performs its basic task (e.g., TLS using system root certificates), and check that essential link libraries aren't feature-gated.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port whose plain `vcpkg install <port>` doesn't give typical users a working library: a dummy or empty configuration instead of the platform's de facto backend (Schannel on Windows, Secure Transport on macOS, OpenSSL elsewhere), or a component without which the core can't build, link, or perform its basic task placed behind a feature instead of being enabled unconditionally. Backends such as TLS may be default features per DEP-004, and users with other needs use overlay ports. Typical users otherwise get a library that can't do its basic job.
+- **Check:** Inspect core and per-platform backend selection (`VCPKG_TARGET_IS_*`), confirm that the default install performs its basic task (e.g. TLS using system root certificates), and check that essential link libraries aren't feature-gated.
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#46459](https://github.com/microsoft/vcpkg/pull/46459#discussion_r2258499975), [#52862](https://github.com/microsoft/vcpkg/pull/52862#discussion_r3625773224)
 
-### DEP-017: Use implementations selected by blas, lapack, and mpi meta-ports
+### DEP-014: BLAS, LAPACK, or MPI implementation hard-coded instead of the meta-port's selection
 
-- **Rule:** Ports needing BLAS, LAPACK, or MPI depend on the `blas`, `lapack`, or `mpi` meta-ports and use what they select (`find_package(BLAS)`), never hard-coding a vendor such as OpenBLAS, Accelerate, or reference LAPACK per port; failing with a clear error on an unusable selection is acceptable. Implementation ports must not install into a meta-port's share directory, and per-triplet selection changes are registry-wide decisions. Mixed implementations cause ODR conflicts.
+- **Rule:** The violation is a port needing BLAS, LAPACK, or MPI that doesn't depend on the `blas`, `lapack`, or `mpi` meta-port and use its selection (`find_package(BLAS)`) but hard-codes a vendor such as OpenBLAS, Accelerate, or reference LAPACK; an implementation port installing into a meta-port's share directory; or a change to a meta-port's per-triplet selection made for one port, although that selection is a registry-wide decision. Mixed implementations cause ODR conflicts. Failing with a clear error on an unusable selection is not a violation.
 - **Check:** Flag vcpkg.json dependencies on openblas or lapack-reference, options like `--with-blas=openblas` or `-DBLAS=<vendor>`, implementation ports writing `share/<meta-port>/` files, and PRs changing the per-triplet backend in ports/blas or ports/lapack.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Unique port attribution](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#unique-port-attribution-rule); PRs: [#46696](https://github.com/microsoft/vcpkg/pull/46696#discussion_r2248705220), [#50520](https://github.com/microsoft/vcpkg/pull/50520#issuecomment-4079893744)
 
-### DEP-018: Update dependencies together when versions must match
+### DEP-015: System dependency that is implicit or doesn't fail loudly when missing
 
-- **Rule:** If a new upstream version needs APIs a dependency's registry version lacks, or a companion port must match (volk and vulkan-headers, Qt or Boost module sets), update that port in the same PR or wait for it, rather than vendoring a newer copy; claims that a bundled newer version is required need concrete evidence. vcpkg builds the baseline graph, so incompatible pairs fail everywhere.
-- **Check:** Look for CI compile errors on all triplets about missing dependency functions or types, upstream minimum dependency versions newer than versions/baseline.json, and SDK components updated while paired headers or core ports stay older.
-- **Severity:** blocking · **Scope:** port-update
-- **Sources:** PRs: [#54708](https://github.com/microsoft/vcpkg/pull/54708#pullrequestreview-5705597191), [#54183](https://github.com/microsoft/vcpkg/pull/54183#pullrequestreview-5375314206)
+- **Rule:** The violation is a system dependency that neither fails the build when missing nor is an opt-in feature, off and not auto-detected by default; or libraries or tools vcpkg can't provide, including host prerequisites such as autoconf, automake, and libtool (SCR-010), not announced by a `message()` near the top of portfile.cmake, before heavy work, that names only those and how to obtain them, without distribution detection or apt-only instructions for macOS-capable ports. Only polyfills and system-matched components (X11 via the x-port pattern) are empty packages deferring to the system. On Linux and other non-Windows desktops, display-server and desktop-integration libraries (X11 where the x-ports are not used, Wayland, xkbcommon, libdecor, GL/EGL/Vulkan drivers) may come from the system; probing for them is not a violation as long as the dependency is explicit (a feature or a documented requirement) and a missing library fails the build. Implicit system dependencies make results machine-dependent.
+- **Check:** Look for portfile notes like "must be installed on the host system" while the build still succeeds without it; system-library auto-detection (speech-dispatcher, acl, ibus) left enabled; ports failing on clean hosts for missing autoconf-archive, xcb, or similar with no early message; messages listing vcpkg-provided ports, only apt commands for macOS-capable ports, or reads of /etc/os-release; new X11 ports restricted to `"supports": "windows"` instead of following the x-port pattern (system X11 unless the triplet sets `X_VCPKG_FORCE_VCPKG_X_LIBRARIES`).
+- **Severity:** high · **Scope:** all
+- **Sources:** [PR review checklist: c000012](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000012); [Maintainer guide: Explicitly control dependencies](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#when-defining-features-explicitly-control-dependencies); PRs: [#49486](https://github.com/microsoft/vcpkg/pull/49486#discussion_r2709766981), [#22642](https://github.com/microsoft/vcpkg/pull/22642#discussion_r788258433), [#26336](https://github.com/microsoft/vcpkg/pull/26336#issuecomment-1221014229)
 
-### DEP-019: Make unavoidable system dependencies explicit and fail loudly
+### DEP-016: Python dependency that doesn't match how the build uses Python
 
-- **Rule:** A system-provided dependency must fail the build when missing, or be an explicit opt-in, off and not auto-detected by default, with an early portfile message naming the system packages. Only polyfills and system-matched components may defer to the system as empty packages: X11 libraries on non-Windows follow the x-port pattern (unless the triplet sets `X_VCPKG_FORCE_VCPKG_X_LIBRARIES`); Linux windowing stacks come from the system. Uncontrolled dependencies make builds flaky.
-- **Check:** Look for portfile notes like "must be installed on the host system" while the build still succeeds without it, system-library auto-detection (speech-dispatcher, acl, ibus) left enabled, and new X11 ports restricted to `"supports": "windows"` instead of following the x-port pattern.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [PR review checklist: c000012](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000012); [Maintainer guide: Explicitly control dependencies](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#when-defining-features-explicitly-control-dependencies); PRs: [#49486](https://github.com/microsoft/vcpkg/pull/49486#discussion_r2709766981), [#22642](https://github.com/microsoft/vcpkg/pull/22642#discussion_r788258433)
-
-### DEP-020: Depend on python3 only when building against Python
-
-- **Rule:** Use `vcpkg_find_acquire_program(PYTHON3)` (or a system interpreter) only to run build scripts that need no extra modules and whose results don't depend on the target. Anything that builds Python extension modules or bindings, links or embeds libpython, or loads vcpkg-built binaries into Python must depend on the `python3` port. Binaries loaded into Python only work reliably with vcpkg's python, while building Python just to run a script is wasteful.
+- **Rule:** The violation is a port that builds Python extension modules or bindings, links or embeds libpython, or loads vcpkg-built binaries into Python without depending on the `python3` port (e.g. using only `vcpkg_find_acquire_program(PYTHON3)` or a system interpreter), or a port that depends on `python3` only to run build scripts. The acquired or system interpreter is for scripts that need no extra modules and whose results don't depend on the target. Binaries loaded into Python only work reliably with vcpkg's python, while building Python just to run a script wastes build time.
 - **Check:** Flag ports building bindings or linking libpython while only calling `vcpkg_find_acquire_program(PYTHON3)`, and vcpkg.json depending on python3 solely to run .py generators; ask why Python is needed.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#37931](https://github.com/microsoft/vcpkg/pull/37931#discussion_r1579627776), [#36585](https://github.com/microsoft/vcpkg/pull/36585#issuecomment-2010321478)
 
-### DEP-021: Platform-qualify dependencies and features needed only on some platforms
+### DEP-017: Platform-specific dependency without a platform qualifier
 
-- **Rule:** Dependencies needed only on some platforms, or whose "supports" is narrower than the port's and its dependents', need a "platform" qualifier (or fix the blocking port). Enforce a feature mandatory on some platforms with a platform-qualified self-dependency (`"default-features": false`) instead of `message(FATAL_ERROR)` or duplicate per-platform features, so the resolver selects it. Platform- or linkage-limited functionality can be a feature with its own "supports" rather than silently patched out.
-- **Check:** Run `vcpkg install --dry-run` of the port and its dependents (including scripts/test_ports CI ports) per triplet, compare each dependency's "supports" with the port's, and flag portfile `FATAL_ERROR`s demanding a feature on some platform.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a dependency that a port or feature needs only on some platforms, declared without a `"platform"` qualifier although the port or feature otherwise works everywhere; the port then pulls the dependency where it is unused and can't install where the dependency isn't supported. A dependency with a narrower `"supports"` than the port and its dependents is qualified only when needed just on those platforms; otherwise its port is fixed, or PLT-005 applies to a feature useless without it. Also violations: a feature mandatory on some platforms enforced with `message(FATAL_ERROR)` or duplicate per-platform features instead of a platform-qualified self-dependency (`"default-features": false`) the resolver selects, and platform- or linkage-limited functionality silently patched out instead of offered as a feature with its own `"supports"`.
+- **Check:** Run `vcpkg install --dry-run` of the port and its dependents (including scripts/test_ports CI ports) per triplet, compare each dependency's `"supports"` with the port's, and flag portfile `FATAL_ERROR`s demanding a feature on some platform.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg.json reference: dependency platform](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#dependency-platform); [vcpkg.json reference: dependency features](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#dependency-features); PRs: [#54636](https://github.com/microsoft/vcpkg/pull/54636#discussion_r4370177413), [#46863](https://github.com/microsoft/vcpkg/pull/46863#discussion_r2266228011)
 
-### DEP-022: Keep dependents working when removing or splitting features
+### DEP-018: Feature removal, rename, or split that breaks dependents
 
-- **Rule:** Before removing or renaming a feature, update `<port>[<feature>]` users in ports/ in the same PR and keep an empty no-op or alias feature ("kept for compatibility") if users may still request it; never-working features can simply go. When moving existing functionality into a new feature, first run CI with it non-default to find dependents needing an explicit feature dependency. Otherwise manifests and upgrades break.
-- **Check:** For vcpkg.json diffs deleting or renaming features, grep `ports/*/vcpkg.json` for dependencies on that feature; for new features carving out existing APIs (turbojpeg, `gtk3[wayland]`), check reverse dependencies' use of the moved API.
-- **Severity:** non-blocking · **Scope:** port-update
+- **Rule:** The violation is a removed, renamed, or split feature that breaks its users: `<port>[<feature>]` dependencies in ports/ not updated in the same PR; no empty no-op or alias feature ("kept for compatibility") although users may still request it; or existing functionality moved into a new feature while dependents that use it don't depend on that feature. Features that never worked can simply be removed. Otherwise manifests and upgrades break.
+- **Check:** For vcpkg.json diffs deleting or renaming features, grep `ports/*/vcpkg.json` for dependencies on that feature. For new features carving out existing APIs (turbojpeg, `gtk3[wayland]`), check reverse dependencies' use of the moved API, e.g. with a CI run that keeps the new feature non-default.
+- **Severity:** high · **Scope:** port-update
 - **Sources:** PRs: [#28492](https://github.com/microsoft/vcpkg/pull/28492#issuecomment-1367266199), [#54986](https://github.com/microsoft/vcpkg/pull/54986#discussion_r4540857608)
 
-### DEP-023: Remove broken, meaningless, or upstream-unsupported features
+### DEP-019: Obsolete, upstream-unsupported, or broken-everywhere feature
 
-- **Rule:** Don't add or keep features that don't build, no longer have any effect, lack vcpkg ports for their dependencies, map to options upstream dropped or deems unsupported ("not recommended"), or have a broken off state; remove them (opening an issue to re-add later) and hardcode the working setting, preserving compatibility per DEP-022. Before dropping one as upstream "builtin", verify it isn't still optional. Broken features become back-compat obligations.
-- **Check:** Look for features failing in feature tests or added to ci.feature.baseline.txt as failing, features mapped to options absent from or deprecated upstream, core builds failing because public headers need a feature, and feature sources pinned to stale branches.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is an added or kept feature that is obsolete, unsupported by upstream, or broken everywhere: it maps to an option upstream dropped or deems unsupported ("not recommended"), its dependencies have no vcpkg ports, it fails to build on every triplet, or its off state is broken. Such a feature is removed and the working setting hardcoded, preserving compatibility per DEP-018; before dropping one as upstream "builtin", verify it isn't still optional. Broken features mislead users and become back-compat obligations.
+- **Check:** Look for features that fail on every triplet (feature tests, ci.feature.baseline.txt entries covering all triplets), features mapped to options absent from or deprecated upstream, core builds failing because public headers need a feature, and feature sources pinned to stale branches.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#53590](https://github.com/microsoft/vcpkg/pull/53590#pullrequestreview-5061808363), [#45011](https://github.com/microsoft/vcpkg/pull/45011#issuecomment-2807316535)
 
-### DEP-024: Curate features as capabilities users meaningfully choose
+### DEP-020: Feature without a compelling reason for users to choose it
 
-- **Rule:** Add a feature only when users have a compelling reason to choose it (heavy optional dependency, platform limits, real demand); name it after the capability (mp3, ldap, gui), describe the components it pulls in, and group per-platform implementations via platform-qualified dependencies. Don't mirror every upstream option, re-expose dependencies' features except durable capabilities (e.g., ssl), or split off dependency-free components; build those unconditionally. Every feature multiplies untested configurations.
-- **Check:** Compare features with upstream options; flag features for tests, docs, coverage, ccache, or install toggles, features mass-generated from option lists, features named after one library or platform variant (winldap vs openldap), and passthrough features that only forward a dependency's features.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a feature users have no compelling reason to choose; features are justified by a heavy optional dependency, a platform limit, or real demand. This includes features mirroring every upstream option, re-exposing dependencies' features (except durable capabilities such as ssl), split-off dependency-free components that should be built unconditionally, and separate features per platform implementation instead of one feature with platform-qualified dependencies. Every feature multiplies untested configurations. An optional, non-default `test` feature is allowed (BLD-001); feature names are DEP-026's and descriptions MAN-006's.
+- **Check:** Compare features with upstream options; flag features for docs, coverage, ccache, or install toggles, features mass-generated from option lists, per-platform implementation features, and passthrough features that only forward a dependency's features.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [PR review checklist: c000009](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000009); PRs: [#47321](https://github.com/microsoft/vcpkg/pull/47321#discussion_r2350968602), [#43540](https://github.com/microsoft/vcpkg/pull/43540#issuecomment-2624829657)
 
-### DEP-025: Declare only used dependencies; fix problems in owning ports
+### DEP-021: Unused declared dependency, or circular or upstream-unsupported coupling between ports
 
-- **Rule:** Don't list dependencies the build never consumes, and don't add spurious dependencies, consumer patches, or feature splits to work around another port's defects (missing exported link requirements, unexpected library names, host failures); fix or report the owning port, adding (unofficial) CMake integration there if needed. Avoid features or patches creating circular or upstream-unsupported coupling between ports. Workarounds hide the bug and leave other consumers broken.
-- **Check:** Flag new vcpkg.json dependencies never referenced by upstream sources or configure output (e.g., lz4 for dbus), consumer patches compensating for a dependency's link info, and feature graphs where `A[x]` depends on B which depends on A.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a vcpkg.json dependency the build never consumes, or a feature or patch that creates circular or upstream-unsupported coupling between ports, such as a feature graph where `A[x]` depends on B, which depends on A. Unused dependencies cost every user build time and extra rebuilds; circular coupling can make feature combinations uninstallable. Dependencies or patches that work around another port's defects are PAT-021's.
+- **Check:** Flag new vcpkg.json dependencies never referenced by upstream sources or configure output (e.g. lz4 for dbus) and feature graphs where `A[x]` depends on B, which depends on A.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#35129](https://github.com/microsoft/vcpkg/pull/35129#issuecomment-1812932785), [#38712](https://github.com/microsoft/vcpkg/pull/38712#issuecomment-2112180645)
 
-### DEP-026: Put optional executables behind a non-default tools feature
+### DEP-022: Unneeded executables built or installed outside a non-default tools feature
 
-- **Rule:** Don't build or install executables the library doesn't need; if useful, put them behind a non-default `tools` feature, and disable unused tool targets, especially ones probing undeclared dependencies. A `port[tool]` feature is only for tools produced by the same build as the library; separately built or prebuilt tools belong in their own port. Tools add build time, dependencies, and interfaces to every install.
+- **Rule:** The violation is a port that builds or installs executables the library doesn't need instead of putting useful ones behind a non-default `tools` feature and disabling the rest, especially tool targets probing undeclared dependencies; a `tools` feature listed in `default-features`; or a `port[tools]` feature for tools not produced by the same build as the library (separately built or prebuilt tools belong in their own port). Tools add build time, dependencies, and executable interfaces to every install.
 - **Check:** Look for many executables in `bin/` or `tools/<port>/` without a tools feature, `BUILD_TOOLS`/`BUILD_UTILS`-style options left ON, tools features listed in `default-features`, and tool features that trigger a separate build or binary download.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Default features enable behaviors, not APIs](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#default-features-should-enable-behaviors-not-apis); PRs: [#49474](https://github.com/microsoft/vcpkg/pull/49474#pullrequestreview-3676768126), [#44761](https://github.com/microsoft/vcpkg/pull/44761#issuecomment-2779438350)
 
-### DEP-027: Don't hardcode other ports' versions in portfiles or patches
+### DEP-023: Other packages' or tools' versions hard-coded by the port
 
-- **Rule:** Avoid hardcoding values that must track another port's version (`-D<dep>_VERSION_*` macros, toolchain or assembler versions, `find_package(<dep> <major> REQUIRED)`); derive them at build time or drop the version argument. If a fixed value is really safe, add a portfile comment explaining why so the next updater can re-check it. Overrides let users combine different port versions.
-- **Check:** Flag portfile options or patch hunks containing literal versions of other packages, and patches that bump `find_package(<dep> 13)` to 14 instead of removing the version.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a value that the port sets in portfile options or its own patches and that must track another port's or tool's version, such as `-D<dep>_VERSION_*` definitions or toolchain or assembler versions, hard-coded instead of derived at build time and without a portfile comment explaining why the fixed value is safe so the next updater can re-check it. Overrides let users combine different port versions and registry updates move dependencies, so the value silently goes stale. Upstream version checks in build files are PAT-022's.
+- **Check:** Flag portfile options and port-added patch lines that contain literal versions of other packages, toolchains, or assemblers, and check for a portfile comment justifying each.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#25591](https://github.com/microsoft/vcpkg/pull/25591#discussion_r936125702), [#42437](https://github.com/microsoft/vcpkg/pull/42437#discussion_r1866779532)
 
-### DEP-028: Target the canonical current variant of multi-version libraries
+### DEP-024: Dependency on an outdated variant of a multi-version library
 
-- **Rule:** When a library has co-existing major variants (qt5/Qt 6, opencv3/opencv4), depend on and test with the current canonical one (Qt 6, opencv4); patches kept only for older variants may be dropped. Don't split ports or add features that choose a dependency's major version, since that is an alternative. vcpkg tests one canonical configuration.
-- **Check:** Flag new or updated ports depending on `qt5-*` or opencv3 when upstream supports the current variant, features named after dependency majors (qt5/qt6), and patches or `#if` blocks existing only for an older variant.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a port that depends on and tests with an older major variant of a library with co-existing variants (qt5 vs Qt 6, opencv3 vs opencv4) although upstream supports the current canonical one (Qt 6, opencv4), or that keeps patches existing only for the older variant. vcpkg tests one canonical configuration, so the old variant gets less testing and pulls a second variant into users' graphs.
+- **Check:** Flag new or updated ports depending on `qt5-*` or opencv3 when upstream supports the current variant, and patches or `#if` blocks that exist only for an older variant.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Do not use features to implement alternatives](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-features-to-implement-alternatives); PRs: [#46422](https://github.com/microsoft/vcpkg/pull/46422#discussion_r2505938183), [#46399](https://github.com/microsoft/vcpkg/pull/46399#discussion_r2229558228)
 
-### DEP-029: Prefer VCPKG_LOCK_FIND_PACKAGE for optional find_package control
+### DEP-025: CMAKE_DISABLE_FIND_PACKAGE for a widely used package that blocks nested lookups
 
-- **Rule:** Control optional CMake `find_package` calls with `VCPKG_LOCK_FIND_PACKAGE_<Pkg>` (mapped through `vcpkg_check_features`), which affects only the port's own non-nested lookups. `CMAKE_DISABLE_FIND_PACKAGE_<Pkg>` for widely used packages such as ZLIB can also block `find_dependency` calls inside other dependencies' configs and break the build.
-- **Check:** `INVERTED_FEATURES` entries or options setting `CMAKE_DISABLE_FIND_PACKAGE_<common package>` in ports with many dependencies; enabled features that neither require nor lock the package, so a missing package doesn't fail loudly.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is an optional CMake `find_package` controlled with `CMAKE_DISABLE_FIND_PACKAGE_<Pkg>` for a widely used package such as ZLIB, which also blocks `find_dependency` calls inside other dependencies' configs and can break the build, instead of `VCPKG_LOCK_FIND_PACKAGE_<Pkg>` mapped through `vcpkg_check_features`, which affects only the port's own non-nested lookups; or an enabled feature that neither requires nor locks the package, so a missing package doesn't fail loudly.
+- **Check:** Look for `INVERTED_FEATURES` entries or options setting `CMAKE_DISABLE_FIND_PACKAGE_<Pkg>` for common packages in ports with many dependencies, and for enabled features that neither require nor lock the package.
+- **Severity:** high · **Scope:** all
 - **Sources:** [CMake integration: VCPKG_LOCK_FIND_PACKAGE_<Pkg>](https://learn.microsoft.com/vcpkg/users/buildsystems/cmake-integration#vcpkg_lock_find_package_pkg); PRs: [#49252](https://github.com/microsoft/vcpkg/pull/49252#discussion_r2674174771), [#27728](https://github.com/microsoft/vcpkg/pull/27728#discussion_r1019916515)
 
-### DEP-030: Name features after capabilities using upstream terminology
+### DEP-026: Feature not named after its capability in upstream's terms
 
-- **Rule:** Name new features after the capability users get, in the terms upstream's options and documentation use (for example `dbpage-vtab` for `SQLITE_ENABLE_DBPAGE_VTAB`, `ssl` rather than `openssl`), so users can find them. Many existing ports name features after dependencies; don't rename established features just for this.
-- **Check:** Compare each new feature name with the upstream option and documentation wording it toggles; flag names that only repeat a dependency's port name or invent unrelated terms.
-- **Severity:** advisory · **Scope:** all
+- **Rule:** The violation is a new feature not named after the capability users get, in the terms upstream's options and documentation use (e.g. `dbpage-vtab` for `SQLITE_ENABLE_DBPAGE_VTAB`, `mp3`, `gui`, `ssl` rather than `openssl`, `ldap` rather than `winldap` or `openldap`): a name that only repeats a dependency's port name, names one library or platform variant, or invents unrelated terms. Users then can't find the feature. Established features named after dependencies aren't violations and aren't renamed just for this.
+- **Check:** Compare each new feature name with the upstream option and documentation wording it toggles; flag names that only repeat a dependency's port name, name one library or platform variant (winldap vs openldap), or invent unrelated terms.
+- **Severity:** low · **Scope:** all
 - **Sources:** [PR review checklist: c000009](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000009); PRs: [#39424](https://github.com/microsoft/vcpkg/pull/39424#discussion_r1659607819), [#50136](https://github.com/microsoft/vcpkg/pull/50136#issuecomment-3949573174)
 
 ## BLD: Build configuration and build systems
 
-### BLD-001: Do not build tests, examples, benchmarks or docs
+### BLD-001: Tests, examples, benchmarks, or docs built by default
 
-- **Rule:** Turn off upstream tests, examples, samples, benchmarks, demos, docs and developer-only checks via options (`BUILD_TESTING=OFF`, `*_BUILD_TESTS`/`*_EXAMPLES=OFF`, meson `-Dtests=disabled`), patching the build when no switch exists, including targets built but not installed. An optional `test` feature is fine but never default; when a failure occurs only in test or example code, disabling them is the fix. This saves build time and dependencies for every user.
-- **Check:** OPTIONS lacking test/example/doc switches or relying on `PROJECT_IS_TOP_LEVEL` defaults; logs compiling tests or examples, running doxygen or `gtest_discover_tests`; installed `*_test` executables; patches fixing test-only code; `file(REMOVE)` of built binaries instead of not building them.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a default build that compiles or runs upstream tests, examples, samples, benchmarks, demos, docs, or developer-only checks, including targets built but not installed, instead of turning them off through options (`BUILD_TESTING=OFF`, `*_BUILD_TESTS`/`*_EXAMPLES=OFF`, meson `-Dtests=disabled`) or, when no switch exists, a build patch. A failure that occurs only in test or example code is fixed by disabling that code, not by patching it (PAT-018). An optional `test` feature is allowed when it isn't a default feature. These parts cost every user build time and dependencies.
+- **Check:** OPTIONS lacking test/example/doc switches or relying on `PROJECT_IS_TOP_LEVEL` defaults; logs compiling tests or examples, running doxygen or `gtest_discover_tests`; installed `*_test` executables; `file(REMOVE)` of built binaries instead of not building them; a `test` feature in `"default-features"`.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Do not build tests/docs/examples by default](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-build-testsdocsexamples-by-default); PRs: [#52723](https://github.com/microsoft/vcpkg/pull/52723#pullrequestreview-4642006552), [#54581](https://github.com/microsoft/vcpkg/pull/54581#pullrequestreview-5620277460)
 
-### BLD-002: Build and install only the linkage the triplet requests
+### BLD-002: Linkage not controlled by the triplet, or both linkages installed
 
-- **Rule:** Build and install exactly one variant, selected by `VCPKG_LIBRARY_LINKAGE` (`BUILD_SHARED_LIBS` or options computed from it); when upstream builds both, patch minimally (`EXCLUDE_FROM_ALL` plus a conditional install) and unify names that differ only by variant. DLLs in static triplets usually mean insufficient linkage control: stop building them rather than deleting them or setting `VCPKG_POLICY_DLLS_IN_STATIC_LIBRARY`, and never make a dependency install both kinds for another port. vcpkg makes one linkage available at a time.
-- **Check:** Both static and shared artifacts of one library (`foo.lib` plus `foo_static.lib`, `.a` plus `.so`); hard-coded `*_BUILD_SHARED`/`*_BUILD_STATIC` options; post-build "DLLs should not be present in a static build"; portfiles deleting `bin/` or `*.dll` only for static linkage.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port that doesn't build and install exactly one variant selected by `VCPKG_LIBRARY_LINKAGE` (through `BUILD_SHARED_LIBS` or options computed from it): both static and shared libraries installed, names that differ only by variant left un-unified, DLLs in static triplets deleted or permitted with `VCPKG_POLICY_DLLS_IN_STATIC_LIBRARY` instead of not being built, or a dependency made to install both kinds for another port. When upstream builds both, the fix is a minimal patch (`EXCLUDE_FROM_ALL` plus a conditional install). The policy is acceptable, with an explaining comment, only for components that can only be DLLs (plugins) on dynamic-CRT static triplets (BLD-007). vcpkg makes one linkage available at a time; a second variant lets consumers link a kind the triplet didn't request.
+- **Check:** Both static and shared artifacts of one library (`foo.lib` plus `foo_static.lib`, `.a` plus `.so`); hard-coded `*_BUILD_SHARED`/`*_BUILD_STATIC` options; post-build "DLLs should not be present in a static build"; portfiles deleting `*.dll` or a non-empty `bin/` only for static linkage (removing a `bin/` that is empty or holds nothing users need is fine, LAY-019); the policy without a plugin-only reason.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Choose either static or shared binaries](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#only-static-or-shared); [Policies: VCPKG_POLICY_DLLS_IN_STATIC_LIBRARY](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_dlls_in_static_library); PRs: [#48327](https://github.com/microsoft/vcpkg/pull/48327#pullrequestreview-3879541572), [#36836](https://github.com/microsoft/vcpkg/pull/36836#issuecomment-1987686208)
 
-### BLD-003: Never add CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS; keep export-less libraries static on Windows
+### BLD-003: `WINDOWS_EXPORT_ALL_SYMBOLS` added, or export-less library built as a Windows DLL
 
-- **Rule:** Don't add `CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS` or `WINDOWS_EXPORT_ALL_SYMBOLS` (options, patches, port CMakeLists) unless upstream already uses it; it interacts poorly with templates and compiler features. Libraries without `__declspec` or `.def` exports don't support Windows DLLs: use `if(VCPKG_TARGET_IS_WINDOWS) vcpkg_check_linkage(ONLY_STATIC_LIBRARY) endif()` so other platforms keep shared builds, and report missing exports upstream rather than carrying huge annotation patches or setting `VCPKG_POLICY_DLLS_WITHOUT_LIBS`/`VCPKG_POLICY_DLLS_WITHOUT_EXPORTS`.
-- **Check:** grep portfile, patches and port CMakeLists for `WINDOWS_EXPORT_ALL_SYMBOLS`; post-build "DLLs were built without any exports" or missing import libraries; unconditional `ONLY_STATIC_LIBRARY` or an extra `-DBUILD_SHARED_LIBS=OFF` justified by dllexport problems.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is `CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS` or `WINDOWS_EXPORT_ALL_SYMBOLS` added through options, patches, or port CMakeLists when upstream doesn't already use it; a library without `__declspec` or `.def` exports built as a Windows DLL, including DLLs accepted with `VCPKG_POLICY_DLLS_WITHOUT_LIBS`/`VCPKG_POLICY_DLLS_WITHOUT_EXPORTS`; huge export-annotation patches carried instead of reporting the missing exports upstream; or linkage restricted on every platform for this Windows-only problem. Such libraries don't support Windows DLLs and use `if(VCPKG_TARGET_IS_WINDOWS) vcpkg_check_linkage(ONLY_STATIC_LIBRARY) endif()`, so other platforms keep shared builds. Export-all interacts poorly with C++ templates and breaks certain compiler features, and DLLs without exports can't be linked.
+- **Check:** grep portfile, patches, and port CMakeLists for `WINDOWS_EXPORT_ALL_SYMBOLS`; post-build "DLLs were built without any exports" or missing import libraries; new `VCPKG_POLICY_DLLS_WITHOUT_*` lines; unconditional `ONLY_STATIC_LIBRARY` or an extra `-DBUILD_SHARED_LIBS=OFF` justified by dllexport problems.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Do not add CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-add-cmake_windows_export_all_symbols); [Policies: VCPKG_POLICY_DLLS_WITHOUT_EXPORTS](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_dlls_without_exports); PRs: [#50047](https://github.com/microsoft/vcpkg/pull/50047#discussion_r2819236483), [#43073](https://github.com/microsoft/vcpkg/pull/43073#issuecomment-2569566042)
 
-### BLD-004: Take build-time tools from the host triplet when cross-compiling
+### BLD-004: Build-time tools or helpers not taken from the host
 
-- **Rule:** Tools executed during the build (code generators, protoc-like compilers) must run on the host: native builds may build and run them in-tree, but when `VCPKG_CROSSCOMPILING` they must come from a `"host": true` dependency (often the port itself) under `${CURRENT_HOST_INSTALLED_DIR}/tools`, passed explicitly (`-D<TOOL>_EXECUTABLE`, meson `ADDITIONAL_BINARIES`). Never run target binaries in cross builds or build host tools via ExternalProject, an assumed `CC=gcc` or `uname` detection; arm64-android binaries can't run on the build machine.
-- **Check:** Cross-build (arm64-android, arm64-windows, x86-windows on x64) and look for missing `VCPKG_CROSSCOMPILING` branches or self host dependency, `add_custom_command` running build-tree tools, and `CURRENT_HOST_INSTALLED_DIR` paths without a matching host dependency; native DLL load failures (0xc0000135) need dependency `bin` dirs on PATH.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Host dependencies: Producing](https://learn.microsoft.com/vcpkg/users/host-dependencies#producing); [vcpkg.json: dependency host](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#dependency-host); [Variables: VCPKG_CROSSCOMPILING](https://learn.microsoft.com/vcpkg/maintainers/variables#vcpkg_crosscompiling); PRs: [#37950](https://github.com/microsoft/vcpkg/pull/37950#discussion_r1553783094), [#29003](https://github.com/microsoft/vcpkg/pull/29003#discussion_r1081764643)
+- **Rule:** The violation is a build-time tool or script not provided for the host: a tool or helper dependency (vcpkg-cmake, vcpkg-cmake-config, vcpkg-tool-* ports, generators such as gperf or ragel) without `"host": true`, even when platform-qualified; a called vcpkg helper whose providing port isn't declared; in cross builds (`VCPKG_CROSSCOMPILING`), code generators or protoc-like compilers not taken from a `"host": true` dependency (often the port itself) under `${CURRENT_HOST_INSTALLED_DIR}/tools` and passed explicitly (`-D<TOOL>_EXECUTABLE`, meson `ADDITIONAL_BINARIES`); target binaries run during cross builds; or host tools built via ExternalProject, an assumed `CC=gcc`, or `uname` detection. Helper ports depend on other helper ports without host, and native builds may build and run tools in-tree. Otherwise cross builds fail: arm64-android binaries can't run on the build machine.
+- **Check:** Cross-build (arm64-android, arm64-windows, x86-windows on x64) and look for missing `VCPKG_CROSSCOMPILING` branches or self host dependency, `add_custom_command` running build-tree tools, and `CURRENT_HOST_INSTALLED_DIR` paths without a matching host dependency; tool or helper ports in `"dependencies"` without `"host": true`; helper calls such as `vcpkg_cmake_configure` without the matching helper dependency; "Exec format error" or unsupported-triplet failures in cross-compiling CI jobs. In native builds, DLL load failures (0xc0000135) of in-tree tools need dependency `bin` dirs on PATH.
+- **Severity:** high · **Scope:** all
+- **Sources:** [Host dependencies: Producing](https://learn.microsoft.com/vcpkg/users/host-dependencies#producing); [vcpkg.json: dependency host](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#dependency-host); [Variables: VCPKG_CROSSCOMPILING](https://learn.microsoft.com/vcpkg/maintainers/variables#vcpkg_crosscompiling); [Authoring script ports](https://learn.microsoft.com/vcpkg/maintainers/authoring-script-ports#how-do-they-work); [Maintainer guide: Avoid deprecated helper functions](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-deprecated-helper-functions); PRs: [#37950](https://github.com/microsoft/vcpkg/pull/37950#discussion_r1553783094), [#29003](https://github.com/microsoft/vcpkg/pull/29003#discussion_r1081764643), [#55005](https://github.com/microsoft/vcpkg/pull/55005#pullrequestreview-5867883796)
 
-### BLD-005: Build with the compilers the triplet and toolchain select
+### BLD-005: Compiler or toolchain chosen by the port instead of the triplet
 
-- **Rule:** Compile with the C/C++ compilers and toolchain vcpkg derives from the triplet or chainloaded toolchain, because the compiler is the user's choice. Don't set `CC`/`CXX` or `CMAKE_<LANG>_COMPILER`, include toolchain files, set `VCPKG_CHAINLOAD_TOOLCHAIN_FILE` or `CMAKE_CROSSCOMPILING`, or force clang, clang-cl or MinGW. A downloaded compiler is acceptable only as an assembler or when it produces no installed binaries; clang-only libraries should fail with a clear diagnostic plus CI baseline entries.
-- **Check:** Portfiles, patches or upstream CMake setting compilers (`CC=gcc`, clang paths), downloading LLVM/GCC, `include()`-ing toolchain files, passing `-DCMAKE_CROSSCOMPILING` or using `vcpkg_find_acquire_program(CLANG)` beyond ASM; `vcpkg_find_fortran` silently switching a Windows build's C/C++ to MinGW.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port that doesn't compile with the C/C++ compilers and toolchain vcpkg derives from the triplet or chainloaded toolchain: it sets `CC`/`CXX` or `CMAKE_<LANG>_COMPILER`, includes toolchain files, sets `VCPKG_CHAINLOAD_TOOLCHAIN_FILE` or `CMAKE_CROSSCOMPILING`, or forces clang, clang-cl, or MinGW. A downloaded compiler is acceptable only as an assembler or when it produces no installed binaries. A library that builds only with clang fails with a clear configure-time diagnostic plus a commented CI baseline entry (CI-004) instead of switching compilers. The compiler is the user's choice; binaries from another compiler can be ABI-incompatible with the user's toolchain.
+- **Check:** Portfiles, patches, or upstream CMake setting compilers (`CC=gcc`, clang paths), downloading LLVM/GCC, `include()`-ing toolchain files, passing `-DCMAKE_CROSSCOMPILING`, or using `vcpkg_find_acquire_program(CLANG)` beyond ASM; `vcpkg_find_fortran` silently switching a Windows build's C/C++ to MinGW; clang-only ports without the configure-time error or the baseline comment.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg_find_fortran](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_find_fortran); PRs: [#29032](https://github.com/microsoft/vcpkg/pull/29032#discussion_r1081872010), [#43858](https://github.com/microsoft/vcpkg/pull/43858#issuecomment-2670740031)
 
-### BLD-006: Link the C runtime selected by VCPKG_CRT_LINKAGE
+### BLD-006: Binaries not using the triplet's C runtime, or mismatched debug and release binaries
 
-- **Rule:** Binaries must use the CRT the triplet requests (`/MD` vs `/MT`, debug CRT for debug builds) and its architecture: patch upstream code hard-coding `/MT` or `/MD`, forcing `CMAKE_MSVC_RUNTIME_LIBRARY` or overwriting `CMAKE_<LANG>_FLAGS`, and never copy release binaries into `debug/`. Don't pass `VCPKG_CRT_LINKAGE` values as `CMAKE_MSVC_RUNTIME_LIBRARY`, pick a static standard library (`-static-libstdc++`) per port, or silence CRT/architecture post-build checks with policies. Runtime linkage is a triplet setting.
-- **Check:** Post-build errors about inconsistent or invalid CRT linkage, outdated dynamic CRT or incorrect architecture; `dumpbin /directives`; upstream `string(REPLACE "/MD" "/MT" ...)`; new `VCPKG_POLICY_ALLOW_OBSOLETE_MSVCRT`/`VCPKG_POLICY_SKIP_ARCHITECTURE_CHECK`; exported `-static-libgcc`/`-static-libstdc++`.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Triplets: VCPKG_CRT_LINKAGE](https://learn.microsoft.com/vcpkg/users/triplets#vcpkg_crt_linkage); [Policies: VCPKG_POLICY_ALLOW_OBSOLETE_MSVCRT](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_allow_obsolete_msvcrt); [Policies: VCPKG_POLICY_SKIP_ARCHITECTURE_CHECK](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_skip_architecture_check); PRs: [#34123](https://github.com/microsoft/vcpkg/pull/34123#issuecomment-1760348845), [#50058](https://github.com/microsoft/vcpkg/pull/50058#discussion_r2830735078)
+- **Rule:** The violation is a binary that doesn't use the CRT the triplet requests (`/MD` vs `/MT`, the debug CRT for debug builds) or its architecture: upstream code that hard-codes `/MT` or `/MD`, forces `CMAKE_MSVC_RUNTIME_LIBRARY`, or overwrites `CMAKE_<LANG>_FLAGS` left unpatched; `VCPKG_CRT_LINKAGE` values passed as `CMAKE_MSVC_RUNTIME_LIBRARY`; a static standard library (`-static-libstdc++`) chosen per port; or CRT and architecture post-build checks silenced with policies. A mismatch between the numbers of debug and release binaries (unless the triplet builds release only) hidden by copying release binaries into `debug/` (wrong CRT) or by `VCPKG_POLICY_MISMATCHED_NUMBER_OF_BINARIES` without a real reason is also a violation. Runtime linkage is a triplet setting; mixed runtimes cause link errors and runtime failures in consumers.
+- **Check:** Post-build errors about inconsistent or invalid CRT linkage, outdated dynamic CRT, incorrect architecture, or "Mismatching number of debug and release binaries"; `dumpbin /directives`; upstream `string(REPLACE "/MD" "/MT" ...)`; portfiles copying `lib/` into `debug/lib`; new `VCPKG_POLICY_ALLOW_OBSOLETE_MSVCRT`, `VCPKG_POLICY_SKIP_ARCHITECTURE_CHECK`, or `VCPKG_POLICY_MISMATCHED_NUMBER_OF_BINARIES`; exported `-static-libgcc`/`-static-libstdc++`.
+- **Severity:** high · **Scope:** all
+- **Sources:** [Triplets: VCPKG_CRT_LINKAGE](https://learn.microsoft.com/vcpkg/users/triplets#vcpkg_crt_linkage); [Policies: VCPKG_POLICY_ALLOW_OBSOLETE_MSVCRT](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_allow_obsolete_msvcrt); [Policies: VCPKG_POLICY_SKIP_ARCHITECTURE_CHECK](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_skip_architecture_check); [Policies: VCPKG_POLICY_MISMATCHED_NUMBER_OF_BINARIES](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_mismatched_number_of_binaries); PRs: [#34123](https://github.com/microsoft/vcpkg/pull/34123#issuecomment-1760348845), [#50058](https://github.com/microsoft/vcpkg/pull/50058#discussion_r2830735078), [#24804](https://github.com/microsoft/vcpkg/pull/24804#issuecomment-1178632049)
 
-### BLD-007: Never build DLLs against a static CRT
+### BLD-007: DLLs built against a static CRT, or `ONLY_DYNAMIC_LIBRARY` without `!(static & staticcrt)`
 
-- **Rule:** Ports must never produce DLLs against a static CRT or switch `VCPKG_LIBRARY_LINKAGE` to dynamic themselves; only a user's custom triplet may request that combination. Ports needing `ONLY_DYNAMIC_LIBRARY` declare `!(static & staticcrt)` in `supports` because `vcpkg_check_linkage` refuses it, and a component that can only be a DLL (e.g., a plugin) is acceptable in static triplets only with dynamic CRT. Each DLL would otherwise carry its own CRT state.
-- **Check:** CI error "Refusing to build unexpected dynamic library against the static CRT"; `ONLY_DYNAMIC_LIBRARY` without the supports clause; portfiles or triplets combining dynamic `VCPKG_LIBRARY_LINKAGE` with static `VCPKG_CRT_LINKAGE`; plugin DLLs in x64-windows-static.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [vcpkg_check_linkage: Notes](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_linkage#notes); PRs: [#52127](https://github.com/microsoft/vcpkg/pull/52127#pullrequestreview-4432054160), [#32603](https://github.com/microsoft/vcpkg/pull/32603#issuecomment-1646223076)
+- **Rule:** The violation is a port that produces DLLs against a static CRT, e.g. by switching `VCPKG_LIBRARY_LINKAGE` to dynamic itself (BLD-008); only a user's custom triplet may request that combination. For a port calling `vcpkg_check_linkage(ONLY_DYNAMIC_LIBRARY)`, the violation is a missing `!(static & staticcrt)` in `"supports"`, a ci.baseline entry instead, or the term widened to `!static` (vcpkg_check_linkage safely switches static-library, dynamic-CRT triplets to dynamic) or `!staticcrt` (excludes explicit dynamic-library, static-CRT triplets); `!staticcrt` fits only ports that truly force the dynamic CRT (`ONLY_DYNAMIC_CRT`, prebuilt /MD binaries). A component that can only be a DLL (e.g. a plugin) is acceptable in static triplets with a dynamic CRT. Each DLL against a static CRT carries its own CRT state, and without the `supports` term users fail late instead of early.
+- **Check:** CI error "Refusing to build unexpected dynamic library against the static CRT"; `ONLY_DYNAMIC_LIBRARY` or DLL-only prebuilt binaries vs `"supports"`; `<port>:x64-windows-static=fail` baseline entries; portfiles or triplets combining dynamic `VCPKG_LIBRARY_LINKAGE` with static `VCPKG_CRT_LINKAGE`; plugin DLLs in x64-windows-static; the identifier is `staticcrt`, not `static-crt`.
+- **Severity:** high · **Scope:** all
+- **Sources:** [vcpkg_check_linkage: Notes](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_linkage#notes); [vcpkg_check_linkage: ONLY_DYNAMIC_LIBRARY](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_linkage#only_dynamic_library); PRs: [#52127](https://github.com/microsoft/vcpkg/pull/52127#pullrequestreview-4432054160), [#32603](https://github.com/microsoft/vcpkg/pull/32603#issuecomment-1646223076), [#42456](https://github.com/microsoft/vcpkg/pull/42456#discussion_r1868515585)
 
-### BLD-008: Restrict linkage only through justified vcpkg_check_linkage calls
+### BLD-008: Linkage restricted other than by a justified `vcpkg_check_linkage` call
 
-- **Rule:** Never set `VCPKG_LIBRARY_LINKAGE` in a portfile; restrict linkage with `vcpkg_check_linkage(ONLY_STATIC_LIBRARY|ONLY_DYNAMIC_LIBRARY)` near the top, and only for a concrete technical reason such as upstream always building one kind or a DLL-only redistributable—not ABI or SDK preferences, CRT-based heuristics or speculative licensing. Make upstream-forced linkage explicit instead of silently delivering the other kind; the triplet, not the port, chooses linkage, and users needing other combinations use per-port triplet customization.
-- **Check:** `set(VCPKG_LIBRARY_LINKAGE ...)` in portfiles; `vcpkg_check_linkage` without a stated reason or although upstream has shared-library rules; upstream hard-coding `add_library(... STATIC|SHARED)` with no matching `vcpkg_check_linkage`; dynamic-triplet packages containing only static libraries.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [vcpkg_check_linkage](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_linkage); [PR review guide: criterion 17](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); [Triplets: Per-port customization](https://learn.microsoft.com/vcpkg/users/triplets#per-port-customization); PRs: [#53275](https://github.com/microsoft/vcpkg/pull/53275#pullrequestreview-4887492417), [#47673](https://github.com/microsoft/vcpkg/pull/47673#issuecomment-3373411074)
+- **Rule:** The violation is a port that sets `VCPKG_LIBRARY_LINKAGE` itself; restricts linkage through `"supports"` terms such as `static` or allowlists of static configurations (the only linkage term that belongs there is `!(static & staticcrt)` for `ONLY_DYNAMIC_LIBRARY`, BLD-007); calls `vcpkg_check_linkage(ONLY_STATIC_LIBRARY|ONLY_DYNAMIC_LIBRARY)` without a concrete technical reason such as upstream always building one kind or a DLL-only redistributable (ABI or SDK preferences, CRT-based heuristics, and speculative licensing don't qualify); or silently delivers the other kind when upstream forces one instead of calling `vcpkg_check_linkage` near the top. The triplet chooses linkage, and users needing other combinations use per-port triplet customization. `vcpkg_check_linkage` builds the supported kind with a note; a `static` term changes nothing in the build and, for ports used as host dependencies, excludes Windows, whose host triplets are dynamic.
+- **Check:** `set(VCPKG_LIBRARY_LINKAGE ...)` in portfiles; `"supports"` containing `static` or allowlists of static configurations for ports whose only limitation is linkage; `vcpkg_check_linkage` without a stated reason or although upstream has shared-library rules; upstream hard-coding `add_library(... STATIC|SHARED)` with no matching `vcpkg_check_linkage`; dynamic-triplet packages containing only static libraries.
+- **Severity:** high · **Scope:** all
+- **Sources:** [vcpkg_check_linkage](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_linkage); [PR review guide: criterion 17](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); [Triplets: Per-port customization](https://learn.microsoft.com/vcpkg/users/triplets#per-port-customization); [vcpkg_check_linkage: ONLY_STATIC_LIBRARY](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_linkage#only_static_library); PRs: [#53275](https://github.com/microsoft/vcpkg/pull/53275#pullrequestreview-4887492417), [#47673](https://github.com/microsoft/vcpkg/pull/47673#issuecomment-3373411074), [#23827](https://github.com/microsoft/vcpkg/pull/23827#discussion_r930409972)
 
-### BLD-009: Leave toolchain-wide and target-platform settings to the triplet
+### BLD-009: Triplet-owned or graph-wide setting hard-coded, re-derived, or exposed as a feature by the port
 
-- **Rule:** Settings the triplet or toolchain owns, or that must match across the dependency graph—CPU ISA, optimization/fast-math, CUDA architectures, emscripten threading, `/clr`, ABI-wide switches such as a Qt namespace, `MACOSX_DEPLOYMENT_TARGET`, `CMAKE_SYSTEM_PROCESSOR`, the Visual Studio instance—must not be hard-coded, re-derived (vswhere, `VCPKG_PLATFORM_TOOLSET`) or exposed as features by a port. Honor triplet values; users customize them via custom triplets, `VCPKG_CMAKE_CONFIGURE_OPTIONS` or per-port triplet logic.
-- **Check:** Features or options mapping to compiler flags (avx2, fast-math, CUDA architectures; fftw3-style CPU features are tolerated precedent); CPU extensions on by default rather than via documented `<PORT>_<CPUTHING>` triplet variables; `-DCMAKE_SYSTEM_PROCESSOR`, `MACOSX_DEPLOYMENT_TARGET` or vswhere logic in portfiles or patches.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port that hard-codes, re-derives (vswhere, `VCPKG_PLATFORM_TOOLSET`), or exposes as features settings that the triplet or toolchain owns or that must match across the dependency graph: target OS version, CPU ISA, optimization and fast-math, CUDA architectures, emscripten threading, `/clr`, ABI-wide switches such as a Qt namespace, `MACOSX_DEPLOYMENT_TARGET`, `CMAKE_SYSTEM_PROCESSOR`, the Visual Studio instance. The triplet decides these; users customize them through custom triplets, `VCPKG_CMAKE_CONFIGURE_OPTIONS`, or per-port triplet logic. Documented `<PORT>_<CPUTHING>` triplet variables are tolerated. Values that differ across the graph break ABI compatibility, and ISA choices the user didn't make fail on other CPUs. Build-machine autodetection is BLD-011's.
+- **Check:** Features or options mapping to compiler flags (avx2, fast-math, CUDA architectures; fftw3-style CPU features are tolerated precedent); CPU extensions on by default rather than via documented `<PORT>_<CPUTHING>` triplet variables; `-DCMAKE_SYSTEM_PROCESSOR`, `MACOSX_DEPLOYMENT_TARGET`, other target-OS-version settings, or vswhere logic in portfiles or patches.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Triplets: Per-port customization](https://learn.microsoft.com/vcpkg/users/triplets#per-port-customization); [Triplets: VCPKG_CMAKE_CONFIGURE_OPTIONS](https://learn.microsoft.com/vcpkg/users/triplets#vcpkg_cmake_configure_options); [Maintainer guide: Portfiles are run in Script Mode](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#portfiles-are-run-in-script-mode); PRs: [#46540](https://github.com/microsoft/vcpkg/pull/46540#issuecomment-3225621271), [#48132](https://github.com/microsoft/vcpkg/pull/48132#discussion_r2492263405)
 
-### BLD-010: Acquire every build tool explicitly and pass its path
+### BLD-010: Build tool taken from the build machine instead of from vcpkg
 
-- **Rule:** Default builds must work with what vcpkg provides: obtain tools and interpreters (pkg-config, SWIG, python3, perl, bison) via `vcpkg_find_acquire_program`, host tool ports, or hash-pinned per-host downloads, pass their paths explicitly (e.g., `-DPKG_CONFIG_EXECUTABLE`), and prepend vcpkg copies to PATH so system copies can't win. Don't hand-set `PKG_CONFIG_PATH` or `--prefix`, which the make and meson helpers manage per configuration, and don't rely on tools present on CI images or helper-port side effects.
+- **Rule:** The violation is a build tool or interpreter that vcpkg can provide (pkg-config, SWIG, python3, perl, bison) taken from PATH, a CI image, or a helper port's side effects instead of from vcpkg (`vcpkg_find_acquire_program`, a host tool port, or a hash-pinned per-host download) with its path passed explicitly (e.g. `-DPKG_CONFIG_EXECUTABLE`) and vcpkg's copy prepended to PATH so system copies can't win; or `PKG_CONFIG_PATH` or `--prefix` set by hand, although the make and meson helpers manage them per configuration. Default builds must work with what vcpkg provides; otherwise they fail or differ on clean machines. Host prerequisites vcpkg doesn't provide, such as autoconf, automake, and libtool, follow DEP-015.
 - **Check:** `find_program` for tools without acquisition; "Could NOT find PkgConfig/SWIG" on clean machines; `set(ENV{PKG_CONFIG_PATH} ...)` in portfiles; logs using `/usr/bin` tools; ports expecting a specific Python from `vcpkg_find_acquire_program(PYTHON3)` instead of the python3 port.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [PR review checklist: c000012](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000012); [Host dependencies: Consuming](https://learn.microsoft.com/vcpkg/users/host-dependencies#consuming); PRs: [#28693](https://github.com/microsoft/vcpkg/pull/28693#issuecomment-1377998275), [#41871](https://github.com/microsoft/vcpkg/pull/41871#discussion_r1824298851)
 
-### BLD-011: Keep build results independent of the build machine
+### BLD-011: Build result that depends on the build machine
 
-- **Rule:** Package contents must depend only on the triplet and declared inputs: no `-march=native` or CPU autodetection (pin such options deterministically), no environment variables or probing the machine for optional SDKs, and no network downloads during configure or build. Builds must also run unattended, never waiting for input. Binary caches share results across machines, and untracked inputs aren't part of the ABI hash.
-- **Check:** `$ENV{...}` selecting options; `-march=native`/`-mtune=native` or host-CPU detection in upstream CMake or patches; ISA-autodetecting options (e.g., `AVX_TYPE`) left unset; FetchContent, `file(DOWNLOAD)` or git calls at configure time; configure scripts that prompt.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is package content that depends on more than the triplet and declared inputs: `-march=native` or build-machine CPU autodetection not pinned to a deterministic setting, environment variables selecting options, or probing the machine for optional SDKs; or a build that doesn't run unattended and waits for input. Binary caches share results across machines and untracked inputs aren't part of the ABI hash, so cached packages differ by machine or fail on other CPUs, and prompting builds hang. Which ISA to target is the triplet's decision (BLD-009); downloads during configure or build are SRC-001's.
+- **Check:** `$ENV{...}` selecting options; `-march=native`/`-mtune=native` or host-CPU detection in upstream CMake or patches; ISA-autodetecting options (e.g. `AVX_TYPE`) left unset; configure scripts that prompt.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Binary caching: ABI hash](https://learn.microsoft.com/vcpkg/reference/binarycaching#abi-hash); PRs: [#40868](https://github.com/microsoft/vcpkg/pull/40868#issuecomment-2348306503), [#54636](https://github.com/microsoft/vcpkg/pull/54636#discussion_r4488536756)
 
-### BLD-012: Do not force a C++ standard on consumers
+### BLD-012: C++ standard forced on consumers or set without need
 
-- **Rule:** The C++ standard is the user's toolchain or triplet choice: ports must tolerate mixed standards in one link, must not set `CMAKE_CXX_STANDARD` in the portfile without a demonstrated need, and must not push a standard onto consumers beyond what the API requires. If the ABI depends on the standard used, record that in the installed files; adding a dependency shouldn't silently change the consumer's standard.
-- **Check:** `-DCMAKE_CXX_STANDARD=` in portfile options; patches adding `cxx_std_XX` usage requirements or standard detection; PRs "enabling C++20" to fix one user's link error; `-std` flags in exported targets.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port that can't tolerate mixed C++ standards in one link; sets `CMAKE_CXX_STANDARD` in the portfile without a demonstrated need; pushes a standard onto consumers beyond what the API requires, such as `-std=` or `/std:` flags in exported targets or `.pc` Cflags; offers features that select the standard (`cxx17`, `cxx20`; an upstream minimum standard is not a feature); or has an ABI that depends on the standard used without recording that choice in the installed files. The standard is the user's toolchain or triplet choice: adding a dependency mustn't silently change the consumer's standard, and pkg-config can't reconcile conflicting standard flags. A consumer that must select a standard itself, or missing standard metadata, is not a violation.
+- **Check:** `-DCMAKE_CXX_STANDARD=` in portfile options; patches adding `cxx_std_XX` usage requirements or standard detection; PRs "enabling C++20" to fix one user's link error; `-std` or `/std:` flags in exported targets or `.pc` files; features named `cxx17`/`cxx20`/`std-*`; public headers whose ABI follows `__cplusplus` without a recorded build choice.
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#21942](https://github.com/microsoft/vcpkg/pull/21942#discussion_r785233302), [#25855](https://github.com/microsoft/vcpkg/pull/25855#issuecomment-1212433461)
 
-### BLD-013: Scope workarounds narrowly; don't patch around broken toolchains
+### BLD-013: Workaround applied beyond the target that needs it, or added for broken toolchains or vcpkg non-goals
 
-- **Rule:** Condition workarounds on the platform or toolchain that needs them (e.g., MinGW-only link fixes) instead of pessimizing mainstream targets, such as by disabling SIMD globally or catering to Windows XP. Don't patch ports for incorrect custom toolchains, broken platform linkers or bugs in user-installed tools (e.g., Homebrew CMake) unless the problem reproduces with a correct toolchain; users should fix their toolchain, which has hooks for such settings.
-- **Check:** Unconditional `-D<X>=OFF` or disabled assembly added for one triplet's failure; options chosen for legacy OS support; patches justified only by a custom toolchain, FreeBSD linker or tool bug (e.g., `NO_CMAKE_FIND_ROOT_PATH` additions, backported CMake modules).
-- **Severity:** blocking · **Scope:** all
-- **Sources:** PRs: [#48512](https://github.com/microsoft/vcpkg/pull/48512#issuecomment-3614902616), [#25761](https://github.com/microsoft/vcpkg/pull/25761#discussion_r920705181)
+- **Rule:** The violation is a workaround not conditioned on the platform or toolchain that needs it (e.g. a MinGW-only link fix applied everywhere) that pessimizes mainstream targets, such as by disabling SIMD globally; a patch for an incorrect custom toolchain, a broken platform linker, or a bug in a user-installed tool (e.g. Homebrew CMake) that doesn't reproduce with a correct toolchain; or a port, feature, option, patch, or toolchain change serving an explicit vcpkg non-goal: Windows XP targets (or proxies such as `mingw & x86`), invented target-OS-version settings (the triplet decides the target OS version, BLD-009), or default Windows toolchain flags changed to mix native and /clr builds. Users fix their own toolchain, which has hooks for such settings; non-goal needs belong in custom triplets, toolchains, or overlay ports. These changes degrade mainstream builds and add maintenance for unsupported setups.
+- **Check:** Unconditional `-D<X>=OFF` or disabled assembly added for one triplet's failure; options chosen for legacy OS support; `_WIN32_WINNT` values for XP, XP-named features or options, platform expressions used as OS-version proxies; toolchain or triplet edits removing default flags for /clr; patches justified only by a custom toolchain, FreeBSD linker, or tool bug (e.g. `NO_CMAKE_FIND_ROOT_PATH` additions, backported CMake modules).
+- **Severity:** medium · **Scope:** all
+- **Sources:** PRs: [#48512](https://github.com/microsoft/vcpkg/pull/48512#issuecomment-3614902616), [#25761](https://github.com/microsoft/vcpkg/pull/25761#discussion_r920705181), [#46863](https://github.com/microsoft/vcpkg/pull/46863#issuecomment-4299859408)
 
-### BLD-014: Keep dllexport macros private to the library build
+### BLD-014: Export macro for `__declspec(dllexport)` exposed to consumers
 
-- **Rule:** Macros that switch declarations to `__declspec(dllexport)` (`FOO_EXPORTS`, `FOO_BUILD_DLL`) must be PRIVATE compile definitions of the library. Exporting them through PUBLIC or INTERFACE definitions or installed metadata gives consumers dllexport instead of dllimport.
-- **Check:** `target_compile_definitions(<lib> PUBLIC|INTERFACE ...EXPORTS...)` in patches or port-supplied CMakeLists; export macros in exported `INTERFACE_COMPILE_DEFINITIONS`; installed headers with unguarded dllexport.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a macro that switches declarations to `__declspec(dllexport)` (`FOO_EXPORTS`, `FOO_BUILD_DLL`) defined as a PUBLIC or INTERFACE compile definition or in installed metadata instead of as a PRIVATE compile definition of the library, or an installed header that applies dllexport without such a guard. Consumers then see dllexport instead of dllimport declarations, which causes link errors (e.g. for exported data) and wrong exports in their own binaries.
+- **Check:** `target_compile_definitions(<lib> PUBLIC|INTERFACE ...EXPORTS...)` in patches or port-supplied CMakeLists; export macros in exported `INTERFACE_COMPILE_DEFINITIONS` or `.pc` Cflags; installed headers with unguarded dllexport.
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#34517](https://github.com/microsoft/vcpkg/pull/34517#discussion_r1361183615), [#33679](https://github.com/microsoft/vcpkg/pull/33679#discussion_r1357831771)
 
-### BLD-015: Keep release debug information; don't swap /Z7 for /Zi
+### BLD-015: Release debug information removed, or /Z7 replaced with /Zi without installed PDBs
 
-- **Rule:** Don't strip release debug information or replace MSVC `/Z7` with `/Zi` to shrink static libraries; users need to symbolize crash dumps even from release builds. vcpkg uses `/Z7` deliberately because static-library builds mishandle PDBs (colliding default names such as `vc140.pdb`); `/Zi` is acceptable only with unique per-target PDB names (`/Fd`) and the PDBs installed beside `lib/*.lib` and `debug/lib/*.lib`.
-- **Check:** `string(REPLACE "/Z7" "/Zi" ...)`, `CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` changes or debug-info stripping in portfiles or patches; static packages lacking `.pdb` files next to their `.lib` files after such changes.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port that strips release debug information, or replaces MSVC `/Z7` with `/Zi` (e.g. to shrink static libraries) without unique per-target PDB names (`/Fd`) and the PDBs installed beside `lib/*.lib` and `debug/lib/*.lib`. vcpkg uses `/Z7` deliberately because static-library builds mishandle PDBs (colliding default names such as `vc140.pdb`). Users need to symbolize crash dumps even from release builds.
+- **Check:** `string(REPLACE "/Z7" "/Zi" ...)`, `CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` changes, or debug-info stripping in portfiles or patches; static packages lacking `.pdb` files next to their `.lib` files after such changes.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#53025](https://github.com/microsoft/vcpkg/pull/53025#issuecomment-5060170126), [#53401](https://github.com/microsoft/vcpkg/pull/53401#discussion_r3779573380)
 
-### BLD-016: Compile single-TU implementations of stb-style libraries in the port
+### BLD-016: Single-TU implementation of an stb-style library left to consumers
 
-- **Rule:** For libraries whose headers require exactly one translation unit to define an implementation macro (e.g., `*_IMPLEMENTATION` in stb-style or metal-cpp headers), the port should compile that implementation once into an installed library rather than telling consumers to define it, unless upstream documents a different usage model. If two dependents in one link each define it, linking fails.
+- **Rule:** The violation is a port of a library whose headers require exactly one translation unit to define an implementation macro (e.g. `*_IMPLEMENTATION` in stb-style or metal-cpp headers) that tells consumers to define it instead of compiling the implementation once into an installed library, unless upstream documents a different usage model. If two dependents in one link each define it, linking fails with duplicate symbols.
 - **Check:** Usage text or docs telling consumers to `#define *_IMPLEMENTATION` in one source file; new header-only ports of such libraries.
-- **Severity:** blocking · **Scope:** new-port
+- **Severity:** high · **Scope:** new-port
 - **Sources:** PRs: [#51353](https://github.com/microsoft/vcpkg/pull/51353#discussion_r3134128791), [#24804](https://github.com/microsoft/vcpkg/pull/24804#discussion_r886047872)
 
-### BLD-017: Never force past duplicate-symbol link errors with /FORCE:MULTIPLE
+### BLD-017: Duplicate-symbol link errors forced past with /FORCE:MULTIPLE
 
-- **Rule:** Don't add `/FORCE:MULTIPLE` (via patches, `target_link_options` or flags) to make builds, typically static Windows ones, link; forcing past duplicate definitions is almost certainly unsafe. Describe the actual linker error and fix the duplicate definitions or dependency setup instead.
-- **Check:** grep portfile.cmake and patches for `/FORCE:MULTIPLE` or similar duplicate-symbol suppressions.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is `/FORCE:MULTIPLE` or a similar duplicate-symbol suppression added through patches, `target_link_options`, or flags to make a build, typically a static Windows one, link, instead of fixing the duplicate definitions or the dependency setup behind the actual linker error. Forcing past duplicate definitions is almost certainly unsafe: the binary silently uses one of the conflicting definitions.
+- **Check:** grep portfile.cmake and patches for `/FORCE:MULTIPLE` or similar duplicate-symbol suppressions (e.g. `-Wl,--allow-multiple-definition`).
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#50698](https://github.com/microsoft/vcpkg/pull/50698#discussion_r3003917526)
 
-### BLD-018: Build with upstream's own build system, not vcpkg replacements
+### BLD-018: vcpkg-written replacement for upstream's build system
 
-- **Rule:** Use upstream's build system (CMake when upstream offers several), configured with options and minimal patches, rather than a vcpkg-written CMakeLists.txt, a CMake-only fork or a wrapper that just runs make/nmake; replacements must be resynchronized on every update. Where the guide's allowance for rewriting unusual build systems into CMake applies, keep the file minimal and concrete (globbed sources, version from the portfile) and match upstream's install layout, names and interface.
-- **Check:** New `ports/<port>/CMakeLists.txt` copied into `SOURCE_PATH` although upstream ships CMake, Meson or autotools; `vcpkg_install_msbuild` despite upstream CMake; hard-coded `VERSION`, GNUInstallDirs boilerplate, helper scripts or custom platform-suffix logic in port-supplied build files.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a port that doesn't build with upstream's build system (CMake when upstream offers several) configured with options and minimal patches, but with a vcpkg-written CMakeLists.txt, a CMake-only fork, or a wrapper that just runs make/nmake. Where the maintainer guide's allowance for rewriting unusual build systems into CMake applies, a replacement that isn't minimal and concrete (globbed sources, version from the portfile) or doesn't match upstream's install layout, names, and interface is also a violation. Replacements must be resynchronized with upstream on every update.
+- **Check:** New `ports/<port>/CMakeLists.txt` copied into `SOURCE_PATH` although upstream ships CMake, Meson, or autotools; `vcpkg_install_msbuild` despite upstream CMake; hard-coded `VERSION`, GNUInstallDirs boilerplate, helper scripts, or custom platform-suffix logic in port-supplied build files.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Prefer using CMake](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#prefer-using-cmake); [Maintainer guide: Prefer options over patching](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#prefer-options-over-patching); PRs: [#48052](https://github.com/microsoft/vcpkg/pull/48052#issuecomment-3477477118), [#48344](https://github.com/microsoft/vcpkg/pull/48344#issuecomment-3559805456)
 
-### BLD-019: Consume dependencies through canonical find_package and pkg-config interfaces
+### BLD-019: Dependencies found outside their canonical find_package or pkg-config interfaces
 
-- **Rule:** In build scripts and patches, find dependencies via canonical interfaces: `find_package` with the exact installed package name (REQUIRED when mandatory, imported targets, inside the owning feature's condition) and pkg-config via `IMPORTED_TARGET`, `<PREFIX>_LINK_LIBRARIES` or `PKG_CHECK_MODULES`, using only the include paths and flags they provide. Avoid `include(Find<X>)`, `find_library` chains and hard-coded HINTS, which bypass vcpkg wrappers and transitive static requirements, and keep `VCPKG_*` variables and vcpkg paths out of upstream code.
-- **Check:** `include(Find*)`; `${X_LIBRARIES}` from `pkg_check_modules`; `AC_SEARCH_LIBS` with hard-coded or debug-suffixed names; case-mismatched CONFIG package names; `#include` paths not backed by the dependency's `.pc` Cflags or `INTERFACE_INCLUDE_DIRECTORIES`; patches referencing `VCPKG_*` or vcpkg_installed.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** PRs: [#40597](https://github.com/microsoft/vcpkg/pull/40597#issuecomment-2348010550), [#49802](https://github.com/microsoft/vcpkg/pull/49802#issuecomment-3851268234)
+- **Rule:** The violation is a build script or patch that finds a dependency outside its canonical interface. For CMake that is `find_package` with the exact installed package name, REQUIRED when mandatory, inside the owning feature's condition: module mode for packages CMake ships Find modules for (e.g. OpenMP, ZLIB), CONFIG only for packages that ship configs. For pkg-config it is `<PREFIX>_LINK_LIBRARIES` (`IMPORTED_TARGET` only for targets that aren't exported, INT-026) or `PKG_CHECK_MODULES` in autotools builds, preferring the dependency's CMake config when it ships one. Violations include `include(Find<X>)`, `find_library` chains, hard-coded HINTS, include paths or flags these interfaces don't provide, new or project-bundled Find modules for dependencies that install configs, patches to lookups that already work under vcpkg, and `VCPKG_*` variables or vcpkg paths in upstream code. These bypass vcpkg wrappers and transitive static requirements; linking the found targets is INT-009's.
+- **Check:** `include(Find*)`; `${X_LIBRARIES}` from `pkg_check_modules`; `AC_SEARCH_LIBS` with hard-coded or debug-suffixed names; case-mismatched CONFIG package names; `find_package(OpenMP CONFIG)` or other forced CONFIG for module-only packages; working CONFIG lookups moved to modules; custom `find_path`/`find_library` blocks replacing `find_package`; new or project-bundled `Find*.cmake` for config-providing dependencies; one package resolved through both module and config; `#include` paths not backed by the dependency's `.pc` Cflags or `INTERFACE_INCLUDE_DIRECTORIES`; patches referencing `VCPKG_*` or vcpkg_installed.
+- **Severity:** medium · **Scope:** all
+- **Sources:** PRs: [#40597](https://github.com/microsoft/vcpkg/pull/40597#issuecomment-2348010550), [#49802](https://github.com/microsoft/vcpkg/pull/49802#issuecomment-3851268234), [#52429](https://github.com/microsoft/vcpkg/pull/52429#issuecomment-4736316036)
 
-### BLD-020: Disable warnings-as-errors and never add warning flags
+### BLD-020: Warnings-as-errors left enabled, or warning flags added
 
-- **Rule:** Ports must not add warning levels (`/W4`, `-Wall`) or warnings-as-errors (`/WX`, `-Werror`); turn off upstream `-Werror` via an option or minimal patch and keep existing no-werror patches even when current CI passes, because vcpkg's toolchain matrix and future compilers add warnings users can't fix. Prefer disabling `-Werror` over patching code or silencing individual (e.g., deprecation) warnings, citing the warnings when they may reveal real bugs.
-- **Check:** `-Werror`, `/WX`, `CMAKE_COMPILE_WARNING_AS_ERROR`, `*_WARNINGS_AS_ERRORS=ON` or `/W4` in upstream files, patches or logs (C2220 "warning treated as an error"); PRs removing disable-werror patches or adding `-Wno-*` while `-Werror` stays.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a port that adds warning levels (`/W4`, `-Wall`) or warnings-as-errors (`/WX`, `-Werror`); leaves upstream warnings-as-errors on instead of turning it off through an option or minimal patch; removes an existing no-werror patch because current CI passes; or patches code or silences individual (e.g. deprecation) warnings where disabling `-Werror` would do. Warnings that may reveal real bugs are cited when `-Werror` is disabled. vcpkg's toolchain matrix and future compilers add warnings users can't fix, so warnings-as-errors breaks builds that would otherwise succeed.
+- **Check:** `-Werror`, `/WX`, `CMAKE_COMPILE_WARNING_AS_ERROR`, `*_WARNINGS_AS_ERRORS=ON`, or `/W4` in upstream files, patches, or logs (C2220 "warning treated as an error"); PRs removing disable-werror patches or adding `-Wno-*` while `-Werror` stays.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#54692](https://github.com/microsoft/vcpkg/pull/54692#issuecomment-6427206457), [#41877](https://github.com/microsoft/vcpkg/pull/41877#discussion_r1824106562)
 
-### BLD-021: Drive autotools, make and nmake builds through vcpkg helpers
+### BLD-021: Configure, make, nmake, or ninja run by hand instead of through vcpkg's helpers
 
-- **Rule:** Build configure/make/nmake projects with vcpkg's helpers (`vcpkg_make_configure`/`vcpkg_make_install`, `vcpkg_configure_make` in older ports, `vcpkg_install_nmake`), wrapping plain Makefiles if needed, so triplet compilers, flags, CRT and both build types reach the build. Don't hand-roll make invocations or per-configuration loops, guess `--host`/`--cross-prefix`, or override helper-set `CC`/`CCAS`/`CXX` with `VCPKG_DETECTED_*` values; pass `ac_cv_*` cache variables to bypass broken configure checks.
-- **Check:** `execute_process`/`vcpkg_execute_*` running configure, make or nmake directly; `ENV{CC}` assignments; options such as `CCAS=${VCPKG_DETECTED_CMAKE_C_COMPILER}`; triplet flags missing from build logs; manual clean steps between configurations.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is configure, make, nmake, or ninja run by hand or in per-configuration loops instead of through vcpkg's helpers (`vcpkg_make_configure`/`vcpkg_make_install` from vcpkg-make, `vcpkg_install_nmake`, the CMake and meson helpers; `vcpkg_configure_make`/`vcpkg_install_make` only in ports not yet converted to vcpkg-make), guessed `--host`/`--cross-prefix` values, or helper-set `CC`/`CCAS`/`CXX` overridden with `VCPKG_DETECTED_*` values. Plain Makefiles are wrapped so a helper drives them, and broken configure checks are bypassed with `ac_cv_*` cache variables. Without the helpers, the triplet's compilers, flags, CRT, and both build types don't reach the build.
+- **Check:** `execute_process`/`vcpkg_execute_*` running configure, make, nmake, or ninja directly; `ENV{CC}` assignments; options such as `CCAS=${VCPKG_DETECTED_CMAKE_C_COMPILER}`; triplet flags missing from build logs; manual clean steps between configurations.
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#29374](https://github.com/microsoft/vcpkg/pull/29374#discussion_r1166280636), [#46287](https://github.com/microsoft/vcpkg/pull/46287#discussion_r2186772620)
 
-### BLD-022: Fix configuration races at their cause, not by serializing
+### BLD-022: Parallel-configure race left unfixed or hidden by serialization
 
-- **Rule:** vcpkg configures debug and release in parallel from one source tree: if upstream's configure writes into it and that can't be turned off, add `DISABLE_PARALLEL_CONFIGURE`, and patch per-configuration state or outputs written there or to parent directories (`add_subdirectory(../x)`) into the binary directory; use unique temporary paths. Use `DISABLE_PARALLEL`, `-j1`, `DISABLE_PARALLEL_INSTALL` or `WINDOWS_USE_MSBUILD` only for a diagnosed race or genuine project requirement, since blanket serialization hides the real bug.
-- **Check:** `configure_file`/`file(WRITE)` into `CMAKE_SOURCE_DIR`; "Permission denied" or missing-file configure errors; intermittent failures on many-core machines; fixed `/tmp` or mount-point paths; `DISABLE_PARALLEL*`, `-j1` or `WINDOWS_USE_MSBUILD` without a stated diagnosis.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a race between vcpkg's parallel debug and release configure steps, which share one source tree, left unfixed or hidden by serialization: an upstream configure that writes into the source tree, where that can't be turned off, without `DISABLE_PARALLEL_CONFIGURE`; per-configuration state or outputs written into the source tree or parent directories (`add_subdirectory(../x)`) instead of being patched into the binary directory; fixed instead of unique temporary paths; or `DISABLE_PARALLEL`, `-j1`, `DISABLE_PARALLEL_INSTALL`, or `WINDOWS_USE_MSBUILD` without a diagnosed race or genuine project requirement. Races cause intermittent failures or mixed configuration outputs; blanket serialization slows every build and hides the real bug.
+- **Check:** `configure_file`/`file(WRITE)` into `CMAKE_SOURCE_DIR`; "Permission denied" or missing-file configure errors; intermittent failures on many-core machines; fixed `/tmp` or mount-point paths; `DISABLE_PARALLEL*`, `-j1`, or `WINDOWS_USE_MSBUILD` without a stated diagnosis.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg_cmake_configure: DISABLE_PARALLEL_CONFIGURE](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_cmake_configure#disable_parallel_configure); PRs: [#46399](https://github.com/microsoft/vcpkg/pull/46399#issuecomment-3066513700), [#49397](https://github.com/microsoft/vcpkg/pull/49397#pullrequestreview-3748120825)
 
-### BLD-023: Patch autotools inputs and regenerate them through the helper
+### BLD-023: Generated autotools files patched, or regeneration not left to the helper
 
-- **Rule:** Patch `configure.ac`, `Makefile.am` or m4 inputs rather than generated `configure` or `Makefile.in`, and let the helper regenerate them (`AUTORECONF` in `vcpkg_make_configure`, `AUTOCONFIG` in `vcpkg_configure_make`) instead of running autoreconf yourself; keep that option while such patches exist, or the patch has no effect or make regenerates unpredictably. Without `AUTOCONFIG`, `vcpkg_configure_make` cross builds need `DETERMINE_BUILD_TRIPLET`; MSVC `ar-lib`/`compile` probe failures need `USE_WRAPPERS`.
+- **Rule:** The violation is a patch to generated `configure` or `Makefile.in` instead of `configure.ac`, `Makefile.am`, or m4 inputs; autoreconf run by the port instead of through the helper (`vcpkg_make_configure(... AUTORECONF)`, or `AUTOCONFIG` in legacy `vcpkg_configure_make`); or that option removed while such patches exist, so the patches have no effect or make regenerates files unpredictably. In ports not yet converted to vcpkg-make, `vcpkg_configure_make` cross builds without `AUTOCONFIG` need `DETERMINE_BUILD_TRIPLET`, and MSVC `ar-lib`/`compile` probe failures need `USE_WRAPPERS`; `vcpkg_make_configure` determines the build triplet and applies the MSVC wrappers by default. Existing `vcpkg_configure_make` code is not a violation by itself.
 - **Check:** Patch hunks editing `configure` or `Makefile.in`; `autoreconf`/`autogen.sh` run via `vcpkg_execute_*`; `AUTORECONF`/`AUTOCONFIG` removed while `*.am` or `configure.ac` patches remain; "ar-lib: unknown action specified" in Windows static logs.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg_configure_make: AUTOCONFIG](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_configure_make#autoconfig); [vcpkg_make_configure: AUTORECONF](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_make_configure#autoreconf); [vcpkg_configure_make: USE_WRAPPERS](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_configure_make#use_wrappers); PRs: [#31607](https://github.com/microsoft/vcpkg/pull/31607#discussion_r1231898777), [#39050](https://github.com/microsoft/vcpkg/pull/39050#discussion_r1661414104)
 
-### BLD-024: Pass extra flags via options or targets, not VCPKG_*_FLAGS
+### BLD-024: Extra flags added to `VCPKG_*_FLAGS`, flag values replaced, or unquoted paths in flags
 
-- **Rule:** Don't append defines or compiler options (e.g., `/Zc:preprocessor`) to `VCPKG_C_FLAGS`/`VCPKG_CXX_FLAGS` in a portfile; pass them as project configure options or patch them onto the affected target, since custom toolchains need not forward vcpkg flag variables. When make builds need extra `CFLAGS`/`CXXFLAGS`/`LDFLAGS`, extend the existing value instead of replacing it, and never embed unquoted paths (`-I${CURRENT_PACKAGES_DIR}/include`) in flag strings, which breaks vcpkg roots containing spaces.
-- **Check:** `set(VCPKG_C(XX)_FLAGS ...)` or `string(APPEND VCPKG_*_FLAGS ...)` in portfile.cmake; `CFLAGS=`/`CXXFLAGS=` options dropping the previous value; `-I${`, `-L${` or `-isystem ${` inside `*_FLAGS`; verify by installing from a path with spaces.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a portfile that appends defines or compiler options (e.g. `/Zc:preprocessor`) to `VCPKG_C_FLAGS`/`VCPKG_CXX_FLAGS` instead of passing them as project configure options or patching them onto the affected target; make-build `CFLAGS`/`CXXFLAGS`/`LDFLAGS` that replace the existing value instead of extending it; or unquoted paths (`-I${CURRENT_PACKAGES_DIR}/include`) embedded in flag strings. Custom toolchains need not forward vcpkg flag variables, replaced values drop flags the helpers set, and unquoted paths break vcpkg roots containing spaces.
+- **Check:** `set(VCPKG_C(XX)_FLAGS ...)` or `string(APPEND VCPKG_*_FLAGS ...)` in portfile.cmake; `CFLAGS=`/`CXXFLAGS=` options dropping the previous value; `-I${`, `-L${`, or `-isystem ${` inside `*_FLAGS`; install from a vcpkg root whose path contains spaces.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Prefer patching over overriding VCPKG_<VARIABLE> values](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#prefer-patching-over-overriding-vcpkg_variable-values); PRs: [#53264](https://github.com/microsoft/vcpkg/pull/53264#discussion_r3808817188), [#50278](https://github.com/microsoft/vcpkg/pull/50278#pullrequestreview-3890794473)
 
-### BLD-025: Leave position-independent code to the vcpkg toolchain
+### BLD-025: Position-independent code forced by the port
 
-- **Rule:** Don't add `-fPIC`, `--with-pic`, `CMAKE_POSITION_INDEPENDENT_CODE` or "fpic" features to individual ports; the vcpkg toolchain and triplet already control PIC and the make helpers forward it in `CFLAGS`, so a build ignoring `CFLAGS` should be fixed to honor them. "Recompile with -fPIC" relocation errors usually stem from assembler objects or linking static libraries into shared ones; fix that root cause.
-- **Check:** `-fPIC`, `--with-pic` or `CMAKE_POSITION_INDEPENDENT_CODE` in portfile options, patches or new features, especially added in response to `R_X86_64_PC32` relocation errors.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is `-fPIC`, `--with-pic`, `CMAKE_POSITION_INDEPENDENT_CODE`, or an "fpic" feature added to an individual port. The vcpkg toolchain and triplet already control PIC and the make helpers forward it in `CFLAGS`, so a build that ignores `CFLAGS` is fixed to honor them. "Recompile with -fPIC" relocation errors usually stem from assembler objects or from linking static libraries into shared ones, and that root cause is what gets fixed. Port-level PIC settings override the triplet and mask the real defect.
+- **Check:** `-fPIC`, `--with-pic`, or `CMAKE_POSITION_INDEPENDENT_CODE` in portfile options, patches, or new features, especially added in response to `R_X86_64_PC32` relocation errors.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#18610](https://github.com/microsoft/vcpkg/pull/18610#issuecomment-1126548089), [#38984](https://github.com/microsoft/vcpkg/pull/38984#issuecomment-2135709479)
 
-### BLD-026: Link libm and Apple frameworks directly, not via find_library
+### BLD-026: Math library `m` or Apple frameworks located with `find_library`
 
-- **Rule:** Link `m` unconditionally on UNIX (or via implicit link directories) instead of making it depend on `find_library(m)` or `check_library_exists`, which fail in Linux cross builds such as arm64-linux and can drop `m` from static consumers' link interface. Link standard Apple frameworks as `-framework <Name>` instead of locating them with `find_library`.
-- **Check:** Upstream linking `m` only when `find_library` succeeds; undefined math symbols (e.g., `atan2`) on arm64-linux or in static dependents; CMake configs or `.pc` files lacking `m`; `find_library` calls for CoreFoundation or IOKit in patches.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a build that links `m` only when `find_library(m)` or `check_library_exists` succeeds instead of unconditionally on UNIX (or through implicit link directories), or that locates standard Apple frameworks with `find_library` instead of linking them as `-framework <Name>`. These lookups fail in Linux cross builds such as arm64-linux and can drop `m` from static consumers' link interface. Whether installed CMake or pkg-config metadata lists `m` is INT-022's.
+- **Check:** Upstream linking `m` only when `find_library` succeeds; undefined math symbols (e.g. `atan2`) on arm64-linux or in static dependents; `find_library` calls for CoreFoundation or IOKit in patches.
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#52086](https://github.com/microsoft/vcpkg/pull/52086#issuecomment-4579554243), [#50514](https://github.com/microsoft/vcpkg/pull/50514#issuecomment-4384682786)
 
-### BLD-027: Lower inflated cmake_minimum_required when newer features are unused
+### BLD-027: Newer CMake required than the build uses
 
-- **Rule:** If upstream requires a newer CMake than vcpkg provides, check whether any newer feature is actually used; if not, lower `cmake_minimum_required` with a patch (and suggest it upstream) so the port builds with vcpkg's CMake.
-- **Check:** Configure error "CMake 3.xx or higher is required" or a `cmake_minimum_required` above vcpkg's bundled CMake version.
-- **Severity:** advisory · **Scope:** all
+- **Rule:** The violation is a port whose upstream `cmake_minimum_required` asks for a newer CMake than vcpkg provides although the build uses no feature introduced after vcpkg's version, while the port doesn't lower the requirement with a patch (or `vcpkg_replace_string`) suggested upstream (PAT-001); or a patch, port-supplied build file, or portfile that raises the minimum or otherwise forces a newer CMake without such a need. An unneeded minimum rejects CMake versions the sources build with; above vcpkg's version, the port fails to configure for every user. CMake features used by installed config files are INT-018's.
+- **Check:** Configure error "CMake 3.xx or higher is required" in CI or local logs; upstream `cmake_minimum_required` above the `cmake` version in `scripts/vcpkg-tools.json`; upstream CMake files using no command, option, or policy newer than that version (CMake release notes), confirmed by configuring with the requirement lowered (e.g. `vcpkg_replace_string` on `VERSION 3.31`); patches, port-supplied CMakeLists, or `CMAKE_VERSION` checks raising the required version without such a feature.
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#46137](https://github.com/microsoft/vcpkg/pull/46137#issuecomment-3189817595)
 
 ## LAY: Installed layout and post-build checks
 
-### LAY-001: Fix post-build check failures instead of suppressing them
+### LAY-001: Post-build check silenced by a policy instead of fixed
 
-- **Rule:** Post-build validation problems usually reveal portfile or upstream-build bugs and fail curated-registry CI even though they are only warnings locally; fix each at its root by patching the upstream build or rearranging files in portfile.cmake. Enable a `VCPKG_POLICY_*` only when the flagged situation is intended by design (e.g., `EMPTY_INCLUDE_FOLDER` for a tool-only port, `EMPTY_PACKAGE` for a metaport) and comment why; never use one to silence a defect.
-- **Check:** "Found N post-build check problem(s)" or `POST_BUILD_CHECKS_FAILED` in local or CI logs; new `set(VCPKG_POLICY_... enabled)` lines and whether their stated reason holds.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a `VCPKG_POLICY_*` enabled to silence a post-build check that flags a defect instead of fixing the defect at its root (patching the upstream build or rearranging files in portfile.cmake), or any policy enabled without a comment explaining why. A policy is appropriate only when the flagged situation is intended by design, such as `EMPTY_INCLUDE_FOLDER` for a tool-only port or `EMPTY_PACKAGE` for a metaport. Post-build problems usually reveal portfile or upstream-build bugs, and a silencing policy ships them to users.
+- **Check:** "Found N post-build check problem(s)" or `POST_BUILD_CHECKS_FAILED` in local or CI logs; new `set(VCPKG_POLICY_... enabled)` lines, their comments, and whether the stated reason holds.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Policies](https://learn.microsoft.com/vcpkg/reference/policies); PRs: [#48264](https://github.com/microsoft/vcpkg/pull/48264#pullrequestreview-3467590773), [#48052](https://github.com/microsoft/vcpkg/pull/48052#pullrequestreview-3408172450)
 
-### LAY-002: Never embed absolute build-machine paths in installed files
+### LAY-002: Absolute build-machine paths in installed files
 
-- **Rule:** Installed files (headers, CMake and pkg-config files, scripts and launchers, data or config files, binaries) must not contain absolute paths into packages/, buildtrees/, installed/, downloads/, or producer-machine compiler runtimes. Fix the generation (config fixup, `vcpkg_replace_string`, upstream options) instead of setting `VCPKG_POLICY_SKIP_ABSOLUTE_PATHS_CHECK`; only deliberate system-library paths in `.pc` `Libs` or non-essential fallback search paths may remain. Such paths break every binary-cache restore.
+- **Rule:** The violation is an installed file (header, CMake or pkg-config file, script or launcher, data or config file, binary) that contains an absolute path into packages/, buildtrees/, installed/, downloads/, or the producer machine's compiler runtimes, or `VCPKG_POLICY_SKIP_ABSOLUTE_PATHS_CHECK` set instead of fixing the generation through config fixup, `vcpkg_replace_string`, or upstream options. Deliberate system-library paths in `.pc` `Libs` and non-essential fallback search paths are not violations. Such paths make the package depend on the build machine and break every binary-cache restore.
 - **Check:** Post-build "There should be no absolute paths ... in an installed package"; grep installed text files and `strings` of binaries for the vcpkg root, buildtrees, or CI paths such as `D:\b` or `/mnt/vcpkg-ci`; the skip policy in the diff.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Policies: VCPKG_POLICY_SKIP_ABSOLUTE_PATHS_CHECK](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_skip_absolute_paths_check); PRs: [#52688](https://github.com/microsoft/vcpkg/pull/52688#pullrequestreview-4621978966), [#46422](https://github.com/microsoft/vcpkg/pull/46422#issuecomment-3400357822)
 
-### LAY-003: Install executables under tools/<port>, never in bin
+### LAY-003: Executables outside tools/<port>
 
-- **Rule:** Everything in bin/ and debug/bin is treated as a DLL (or PDB) consumers deploy, so executables, including tests and Unix binaries, belong in `tools/<port>`, never bin/ or include/. Let upstream install them, then relocate with `vcpkg_copy_tools(TOOL_NAMES ... AUTO_CLEAN)`, which also copies their DLLs, rather than copying from buildtrees or pointing a bindir that also receives DLLs at tools/; if the build already installs tools under `tools/<port>`, don't add code just to move them. Omit unneeded executables or gate them behind a `tools` feature.
-- **Check:** Post-build "The following EXEs were found in /bin or /debug/bin"; `VCPKG_POLICY_ALLOW_EXES_IN_BIN`; `file(REMOVE ... *.exe)` deleting wanted tools, copies from `${CURRENT_BUILDTREES_DIR}`, `--bindir` pointed at tools/, or tool copying not conditioned on the feature that builds the tool.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is an executable, including tests and Unix binaries, installed in bin/, debug/bin, or include/ instead of `tools/<port>`; a tool relocated by copying from buildtrees or by pointing a bindir that also receives DLLs at tools/, instead of letting upstream install it and calling `vcpkg_copy_tools(TOOL_NAMES ... AUTO_CLEAN)`, which also copies its DLLs; a tool meant to ship deleted instead of relocated; or extra code that moves tools the build already installs under `tools/<port>`. Everything in bin/ and debug/bin is treated as a DLL (or PDB) that consumers deploy. Which executables ship is decided under DEP-022.
+- **Check:** Post-build "The following EXEs were found in /bin or /debug/bin"; `VCPKG_POLICY_ALLOW_EXES_IN_BIN`; `file(REMOVE ... *.exe)` deleting wanted tools; copies from `${CURRENT_BUILDTREES_DIR}`; `--bindir` pointed at tools/.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Installation tree layout: tools](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-tools); [Policies: VCPKG_POLICY_ALLOW_EXES_IN_BIN](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_allow_exes_in_bin); [vcpkg_copy_tools](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_copy_tools); PRs: [#35439](https://github.com/microsoft/vcpkg/pull/35439#discussion_r1412757286), [#44100](https://github.com/microsoft/vcpkg/pull/44100#issuecomment-2704938183)
 
-### LAY-004: Never install files another port owns
+### LAY-004: Installed file, library, symbol, or package name owned by another port
 
-- **Rule:** Every installed file, library, and symbol must have one owning port, because any combination of ports and features must install together: don't install vendored copies of other ports, system SDK libraries (`opengl32.lib`), headers owned elsewhere (`GL/gl.h`), shared aggregate caches (`gschemas.compiled`), or a CMake package name another port uses. Devendor, rename minimally into a port-specific path, or keep the conflicting feature non-default; a port that inevitably conflicts generally isn't accepted.
-- **Check:** CI "The following files are already installed ... and are in conflict" or `FILE_CONFLICTS`; `vcpkg owns <file>` and other ports' file lists; include/, lib/, or share/<pkg> entries named after other projects.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Unique port attribution rule](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#unique-port-attribution-rule); [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); PRs: [#51509](https://github.com/microsoft/vcpkg/pull/51509#pullrequestreview-4215893724), [#49868](https://github.com/microsoft/vcpkg/pull/49868#issuecomment-3874770372)
+- **Rule:** The violation is a port that installs a file, library, symbol, or package name another port owns: vendored copies or forks exporting another port's symbols, system SDK libraries (`opengl32.lib`), headers owned elsewhere (`GL/gl.h`), shared aggregate caches (`gschemas.compiled`), or CMake package, module, or target names another port uses (INT-016). Fixes are devendoring, minimal renaming into a port-specific path, or keeping the conflicting feature non-default. Conflicts between projects are resolved in favor of the already indexed port; exceptions are official successors, ports without platform overlap, and grandfathered ports with significant users. A port that otherwise inevitably conflicts isn't accepted. Permitted conflicts are skipped in CI per CI-007. Probing for other ports outside declared dependencies falls under DEP-001. Every combination of ports and features must install and link together, and CI tests the registry as one combination.
+- **Check:** Search existing ports for the same homepage or similar names; compare installed include/, lib/, and share/<pkg> entries and CMake package and target names with other ports' file lists and `vcpkg owns <file>`, flagging entries named after other projects; inspect exports (`dumpbin /exports`, `nm`) for third-party symbols; CI "The following files are already installed ... and are in conflict" or `FILE_CONFLICTS`.
+- **Severity:** high · **Scope:** all
+- **Sources:** [Maintainer guide: Unique port attribution rule](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#unique-port-attribution-rule); [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); PRs: [#51509](https://github.com/microsoft/vcpkg/pull/51509#pullrequestreview-4215893724), [#49868](https://github.com/microsoft/vcpkg/pull/49868#issuecomment-3874770372), [#49666](https://github.com/microsoft/vcpkg/pull/49666#issuecomment-4060263732), [#54250](https://github.com/microsoft/vcpkg/pull/54250#issuecomment-5966599320)
 
-### LAY-005: Install headers in upstream's documented include layout
+### LAY-005: Headers installed in a layout that differs from upstream's
 
-- **Rule:** Install public headers under include/ where upstream's install rules and documentation put them, including layouts chosen through upstream's own install-path options, so the documented `#include` form works with the include directories the package declares. Don't add, drop, or rename subdirectories upstream doesn't use (vcpkg-invented prefixes or versioned roots such as include/foo-1.2), park headers in share/, or hide headers behind include directories only vcpkg adds; deviate only to resolve name conflicts, documenting the include form. Pre-existing deviations become follow-ups.
-- **Check:** Compare the installed include/ tree and the include directories exported in `INTERFACE_INCLUDE_DIRECTORIES` and `.pc` Cflags with upstream's install rules, docs, and samples, and compile each public header with exactly those declared directories in Release and Debug. Flag subdirectories or include directories that vcpkg added, removed, or renamed, not upstream layouts such as `include/opencv4` that need a declared subdirectory.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is public headers installed outside the layout that upstream's install rules and documentation define (layouts chosen through upstream's own install-path options count as upstream's): subdirectories upstream doesn't use (vcpkg-invented prefixes, versioned roots such as `include/foo-1.2`), upstream subdirectories dropped or renamed, headers parked in share/, or headers reachable only through include directories vcpkg adds. The only permitted deviation resolves a name conflict with the prefixed include form (LAY-006). A direct include or link failure is judged by LAY-007's policy. A deviating layout breaks code that uses upstream's documented `#include` form with the include directories the package declares in its CMake or pkg-config metadata.
+- **Check:** Compare the installed include/ tree and the include directories exported in `INTERFACE_INCLUDE_DIRECTORIES` and `.pc` Cflags with upstream's install rules, docs, and samples; flag subdirectories or include directories that vcpkg added, removed, or renamed and headers under share/. Upstream layouts that need a declared subdirectory, such as `include/opencv4`, are not violations (LAY-007).
+- **Severity:** high · **Scope:** all
 - **Sources:** [Installation tree layout: include](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-include); [PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); PRs: [#25108](https://github.com/microsoft/vcpkg/pull/25108#issuecomment-1150491324), [#32660](https://github.com/microsoft/vcpkg/pull/32660#issuecomment-1654592758)
 
-### LAY-006: Namespace generic or reserved header names under include/<port>
+### LAY-006: Generic or reserved header names reachable from the include root
 
-- **Rule:** Headers or top-level include directories with reserved or very common names (e.g., `err.h`, `time.h`, `getopt.h`, `uuid.h`, `config.hh`, `Utils/`) must not sit at the include root; move them under `include/<port>/` and adjust exported include directories and usage to match. Likewise keep tools and data in port-named paths such as `tools/<port>` and `share/<port>`. Root-level generic names clobber system headers or make ports mutually incompatible.
-- **Check:** Restricted-header post-build failures; new generic names directly in include/ or as top-level include directories; other ports' file lists containing the same names.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a header or top-level include directory with a reserved or very common name (e.g., `err.h`, `time.h`, `getopt.h`, `uuid.h`, `config.hh`, `Utils/`) that consumers reach from the include root: installed directly in include/, or moved under `include/<port>/` while vcpkg exports that subdirectory as an include directory. Such headers belong under `include/<port>/` with the exported include directory staying `include`, the prefixed include form (e.g., `#include <port/err.h>`) documented in usage, and upstream's own includes patched to match where needed. Tools and data outside port-named paths such as `tools/<port>` and `share/<port>` are also violations. Root-level generic names clobber system headers or make ports mutually incompatible.
+- **Check:** Restricted-header post-build failures or `VCPKG_POLICY_ALLOW_RESTRICTED_HEADERS`; new generic names directly in include/ or as top-level include directories; include subdirectories full of generic names like `array.h` that vcpkg adds to exported include directories; usage without the prefixed include form; other ports' file lists containing the same names.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Installation tree layout: include](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-include); [Maintainer guide: Unique port attribution rule](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#unique-port-attribution-rule); PRs: [#32340](https://github.com/microsoft/vcpkg/pull/32340#pullrequestreview-1512058639), [#51353](https://github.com/microsoft/vcpkg/pull/51353#discussion_r3140609431)
 
-### LAY-007: Make installed public headers compile and link standalone
+### LAY-007: Installed public headers that don't compile or link standalone
 
-- **Rule:** Every installed public header must compile and link with only the include directories the package declares, with MSVC and GCC/Clang on supported triplets, or the package is unusable: everything it includes must be installed (no `../` paths into the source tree, bundled `external/` headers, or backslash includes), and its declarations must be implemented by the installed libraries. Upstream layouts that need a declared subdirectory, such as `include/opencv4`, are acceptable. Install headers of optional components only with the feature that builds them; pre-existing defects found during updates become follow-ups.
-- **Check:** Compile a consumer that includes each public or umbrella header using exactly the include directories the package and its dependencies declare in CMake or pkg-config metadata (only `<triplet>/include` when there is none), also with default features disabled, and link a symbol on Windows and Linux. Grep installed headers for `#include "../`, `external/`, `third_party/`, or backslashes; flag include subdirectories full of generic names like `array.h` that vcpkg adds to exported include directories; watch for C1083 or unresolved externals.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is an installed public header that doesn't compile and link, with MSVC and GCC/Clang on supported triplets, using only the include directories the package declares in its CMake or pkg-config metadata (only `<triplet>/include` when there is none): it includes something that isn't installed or can't be found (`../` paths into the source tree, bundled `external/` headers, backslash includes), declares functions the installed libraries don't implement, or belongs to an optional component installed without the feature that builds it. Upstream layouts that need a declared subdirectory, such as `include/opencv4`, are not violations. When direct include or link fails, determine the cause. A failure caused by vcpkg's packaging, such as an install layout that differs from upstream's, dropped headers, or build configuration not recorded in the installed headers, is a defect regardless of the size of the fix. A failure caused by upstream's own design is a defect only when a localized fix exists, such as one install rule, an exported include directory or definition, or one generated or config header adjusted with `vcpkg_replace_string`; when fixing it would require edits across many headers or restructuring upstream's include layout, record a note and suggest an upstream issue instead. Such headers leave the package unusable for consumers.
+- **Check:** Compile a consumer that includes each public or umbrella header using exactly the include directories the package and its dependencies declare, also with default features disabled, and link a symbol in Release and Debug on Windows and Linux; watch for C1083 or unresolved externals. Grep installed headers for `#include "../`, `external/`, `third_party/`, or backslashes.
+- **Severity:** high · **Scope:** all
 - **Sources:** [PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); PRs: [#54997](https://github.com/microsoft/vcpkg/pull/54997#pullrequestreview-5867727968), [#54379](https://github.com/microsoft/vcpkg/pull/54379#issuecomment-6087236244)
 
-### LAY-008: Put DLLs in bin with matching import libraries
+### LAY-008: DLLs outside bin, without matching import libraries, or in static-CRT builds
 
-- **Rule:** On Windows, DLLs go to bin/ and debug/bin/ (never lib/), each exporting symbols and paired with an import library in lib/ that references the DLL's actual name; dynamic builds must really produce DLLs, and static triplets must produce none (a /MT plugin DLL embeds its own CRT). On other platforms, shared libraries and their version symlinks stay together in lib/. The loader, app-local deployment, and consumers depend on this layout.
-- **Check:** Post-build messages about DLLs in /lib, DLLs without libs or exports, or DLLs in a static build; dynamic file lists with lib/*.lib but no bin/*.dll; `install(TARGETS)` lacking `RUNTIME DESTINATION`; dangling .so symlinks; consumer LNK1107 or 0xC0000135.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a Windows DLL outside bin/ and debug/bin/ (e.g., in lib/), a DLL that exports no symbols or lacks an import library in lib/ that references its actual name, a dynamic build that produces no DLLs, or any DLL in a static-CRT triplet (a /MT plugin DLL embeds its own CRT); on other platforms, shared libraries separated from their version symlinks in lib/. DLL-only components such as plugins are acceptable in static triplets with a dynamic CRT (BLD-007); other DLLs in static builds fall under BLD-002. The loader, app-local deployment, and consumers depend on this layout.
+- **Check:** Post-build messages about DLLs in /lib, DLLs without libs or exports, or DLLs in a static build, and policies silencing them; dynamic file lists with lib/*.lib but no bin/*.dll; `install(TARGETS)` lacking `RUNTIME DESTINATION`; dangling .so symlinks; consumer LNK1107 or 0xC0000135.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Installation tree layout: bin](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-bin); [Policies: VCPKG_POLICY_ALLOW_DLLS_IN_LIB](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_allow_dlls_in_lib); [Policies: VCPKG_POLICY_DLLS_WITHOUT_LIBS](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_dlls_without_libs); [Policies: VCPKG_POLICY_DLLS_IN_STATIC_LIBRARY](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_dlls_in_static_library); PRs: [#36518](https://github.com/microsoft/vcpkg/pull/36518#issuecomment-1923074328), [#54093](https://github.com/microsoft/vcpkg/pull/54093#pullrequestreview-5325028910)
 
-### LAY-009: Remove debug/include and debug/share; keep headers configuration-independent
+### LAY-009: debug/include or debug/share kept, or headers that encode the build configuration
 
-- **Rule:** After config and pkg-config fixups, delete `${CURRENT_PACKAGES_DIR}/debug/include` and `debug/share`, moving anything important first, instead of enabling `VCPKG_POLICY_ALLOW_DEBUG_INCLUDE` or `ALLOW_DEBUG_SHARE`. Because only the release include/ is kept, installed headers must not encode Debug- or Release-specific values; fix them in the providing port, or mark the feature unsupported, rather than forcing consumers to build release-only.
-- **Check:** Post-build "/debug/include should not exist" or "/debug/share should not exist"; no `file(REMOVE_RECURSE)` of them after `vcpkg_cmake_config_fixup`; generated config headers that differ between debug and release builds.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is `${CURRENT_PACKAGES_DIR}/debug/include` or `debug/share` kept through `VCPKG_POLICY_ALLOW_DEBUG_INCLUDE` or `VCPKG_POLICY_ALLOW_DEBUG_SHARE` instead of deleted after config and pkg-config fixups, with anything important moved first; or installed headers that encode Debug- or Release-specific values. Such values are fixed in the providing port, or the feature is marked unsupported; requiring consumers to build release-only is no substitute. Only the release include/ is kept, so Debug consumers compile against release-configured headers.
+- **Check:** Post-build "/debug/include should not exist" or "/debug/share should not exist"; either policy in portfile.cmake; no `file(REMOVE_RECURSE)` of them after `vcpkg_cmake_config_fixup`; generated config headers that differ between debug and release builds.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Policies: VCPKG_POLICY_ALLOW_DEBUG_INCLUDE](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_allow_debug_include); [Policies: VCPKG_POLICY_ALLOW_DEBUG_SHARE](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_allow_debug_share); PRs: [#42347](https://github.com/microsoft/vcpkg/pull/42347#pullrequestreview-2459657059), [#31986](https://github.com/microsoft/vcpkg/pull/31986#issuecomment-1692655074)
 
-### LAY-010: Remove empty directories explicitly after checking why
+### LAY-010: Empty directories kept by policy or removed blindly
 
-- **Rule:** Packages must not contain empty directories, which several binary-cache providers and git cannot represent. Delete known empty directories explicitly with `file(REMOVE_RECURSE ...)` rather than enabling `VCPKG_POLICY_ALLOW_EMPTY_FOLDERS` or removing them generically, and first check whether the emptiness reveals a bug, such as nothing being built on that platform.
-- **Check:** Post-build "There should be no empty directories"; `VCPKG_POLICY_ALLOW_EMPTY_FOLDERS` in portfile.cmake; empty include/ or lib/ hinting at a failed build.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a package that keeps empty directories through `VCPKG_POLICY_ALLOW_EMPTY_FOLDERS`, removes them generically instead of deleting the known ones explicitly with `file(REMOVE_RECURSE ...)`, or removes them without checking whether the emptiness reveals a bug, such as nothing being built on that platform. Several binary-cache providers and git can't represent empty directories, and blind removal hides such bugs.
+- **Check:** Post-build "There should be no empty directories"; `VCPKG_POLICY_ALLOW_EMPTY_FOLDERS` or generic empty-directory removal in portfile.cmake; empty include/ or lib/ hinting at a failed build.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Policies: VCPKG_POLICY_ALLOW_EMPTY_FOLDERS](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_allow_empty_folders); PRs: [#50427](https://github.com/microsoft/vcpkg/pull/50427#issuecomment-4053190170), [#40126](https://github.com/microsoft/vcpkg/pull/40126#issuecomment-2319162231)
 
-### LAY-011: Keep installed packages relocatable and self-contained
+### LAY-011: Installed package not relocatable or self-contained
 
-- **Rule:** Compute installed lookups relative to the installed file (`$0`, `${CMAKE_CURRENT_LIST_DIR}`, `${prefix}`, `$ORIGIN` RPATHs, with correct depth for debug copies) or leave them unset where upstream allows; never resolve them against the current directory, an attack vector, or bake in `HOST_TRIPLET`. Write nothing outside `${CURRENT_PACKAGES_DIR}` (e.g., `export(PACKAGE)`), since only it is restored from binary caches, and don't ship components that can't be relocated, such as pip.
+- **Rule:** The violation is an installed package that breaks when moved or restored from a binary cache for reasons other than absolute paths (LAY-002): lookups of the package's own installed files neither computed relative to the installed file (`$0`, `${CMAKE_CURRENT_LIST_DIR}`, `${prefix}`, `$ORIGIN` RPATHs, with correct depth for debug copies) nor left unset where upstream allows; lookups resolved against the current directory, an attack vector; `HOST_TRIPLET` baked into installed configs; writes outside `${CURRENT_PACKAGES_DIR}` (e.g., `export(PACKAGE)`), which binary caches don't restore; or components that can't be relocated, such as pip. Lookups relative to the installed file are required; PAT-009 doesn't forbid them. Such packages work only where they were built.
 - **Check:** Prefix computations in installed scripts, including tools/<port>/debug copies; RUNPATH entries via `readelf -d`; relative default directories in configure options or patches; `export(PACKAGE)` or home/system-directory writes; `HOST_TRIPLET` in installed configs.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Policies: VCPKG_POLICY_SKIP_ABSOLUTE_PATHS_CHECK](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_skip_absolute_paths_check); PRs: [#41527](https://github.com/microsoft/vcpkg/pull/41527#discussion_r1802254661), [#24076](https://github.com/microsoft/vcpkg/pull/24076#issuecomment-1125387641)
 
-### LAY-012: Keep upstream binary names; rename only through the build
+### LAY-012: Binaries renamed away from upstream's names
 
-- **Rule:** Keep upstream's names for libraries, DLLs, and tools, including debug postfixes and tool aliases; don't add or strip postfixes, and a vcpkg-provided CMakeLists should use none. Rename only to unify static/shared variants or resolve an actual clash such as a generic `common.lib`, preferably with upstream, by patching `OUTPUT_NAME` (guarded to the affected toolchain), never via `file(RENAME)` after install, because configs, `.pc` files, and import libraries reference the original names.
-- **Check:** `file(RENAME)` of .lib/.a/.so/.dll files; patches touching `OUTPUT_NAME`, `DEBUG_POSTFIX`, or `EXPORT_NAME`; executables or aliases dropped from tool lists; installed names versus upstream's per-platform names.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a library, DLL, or tool installed under a name other than upstream's: debug postfixes added or stripped, tool aliases dropped, postfixes added by a vcpkg-provided CMakeLists, or any `file(RENAME)` of binaries after install. Renaming is acceptable only to unify static/shared variants or resolve an actual clash such as a generic `common.lib`, preferably with upstream, by patching `OUTPUT_NAME` guarded to the affected toolchain. CMake package and target names fall under INT-014. Configs, `.pc` files, import libraries, and consumers reference the original names.
+- **Check:** `file(RENAME)` of .lib/.a/.so/.dll files; patches touching `OUTPUT_NAME` or `DEBUG_POSTFIX`; executables or aliases dropped from tool lists; installed names versus upstream's per-platform names.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Do not rename binaries outside the names given by upstream](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-rename-binaries-outside-the-names-given-by-upstream); PRs: [#51725](https://github.com/microsoft/vcpkg/pull/51725#issuecomment-4443459137), [#23658](https://github.com/microsoft/vcpkg/pull/23658#discussion_r832549266)
 
-### LAY-013: Install libraries directly in lib/ and debug/lib/
+### LAY-013: Libraries not installed directly in lib/ and debug/lib/
 
-- **Rule:** Install static and import libraries directly in lib/ and debug/lib/, not in private, versioned, or configuration-named subdirectories such as lib/coco-4.7.1 or lib/Release; only manual-link, pkgconfig, and plugin subdirectories are standard. Confirm compiled ports actually install their libraries in both configurations; a successful `cmake --install` elsewhere isn't proof. Non-CMake consumers search only the triplet's library roots.
+- **Rule:** The violation is static or import libraries installed in private, versioned, or configuration-named subdirectories such as `lib/coco-4.7.1` or `lib/Release` instead of directly in lib/ and debug/lib/, where only manual-link, pkgconfig, and plugin subdirectories are standard; or a compiled port that doesn't actually install its libraries in both configurations, for which a successful `cmake --install` elsewhere isn't evidence. Non-CMake consumers search only the triplet's library roots.
 - **Check:** Package file lists with .lib/.a/.so under lib/<subdir>/ or configuration-named directories; missing lib/ contents; a direct-link consumer using only `<triplet>/lib` failing.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Installation tree layout: lib](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-lib); PRs: [#52625](https://github.com/microsoft/vcpkg/pull/52625#pullrequestreview-4621945384), [#50240](https://github.com/microsoft/vcpkg/pull/50240#pullrequestreview-3878626187)
 
-### LAY-014: Produce matching debug and release binaries
+### LAY-014: Headers installed beyond upstream's public API
 
-- **Rule:** Library ports must install debug and release binaries in matching numbers unless the triplet builds release only. Don't satisfy the check by copying release libraries into debug/, which carries the wrong CRT, or by enabling `VCPKG_POLICY_MISMATCHED_NUMBER_OF_BINARIES` without a real reason.
-- **Check:** Post-build "Mismatching number of debug and release binaries"; portfile copying lib/ into debug/lib; the policy in the diff.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Policies: VCPKG_POLICY_MISMATCHED_NUMBER_OF_BINARIES](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_mismatched_number_of_binaries); PRs: [#24804](https://github.com/microsoft/vcpkg/pull/24804#issuecomment-1178632049), [#24914](https://github.com/microsoft/vcpkg/pull/24914#pullrequestreview-1160907490)
-
-### LAY-015: Install pkg-config files in lib/pkgconfig and keep them
-
-- **Rule:** `.pc` files belong in lib/pkgconfig and debug/lib/pkgconfig, or in share/pkgconfig only when configuration-independent (never both, never platform-specific locations such as libdata/pkgconfig), and `vcpkg_fixup_pkgconfig` must run. Header-only ports that delete lib/ must keep their `.pc` files. Misplaced or deleted files aren't found by pkgconf.
-- **Check:** Installed `*.pc` outside those directories or in both share/ and lib/; `file(REMOVE_RECURSE .../lib)` after `.pc` installation; pkgconfig post-build warnings; pkgconf lookups in Release and Debug.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Installation tree layout: pkgconfig](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-pkgconfig); [Policies: VCPKG_POLICY_SKIP_PKGCONFIG_CHECK](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_skip_pkgconfig_check); PRs: [#55112](https://github.com/microsoft/vcpkg/pull/55112#pullrequestreview-6001930232), [#55004](https://github.com/microsoft/vcpkg/pull/55004#pullrequestreview-5867878585)
-
-### LAY-016: Install only the headers upstream exposes
-
-- **Rule:** Install exactly the public API headers upstream installs; don't copy extra or private implementation headers (e.g., `*_p.h`, internal detail headers) from the source tree or add `install()` rules for them because some consumer wants them. If private headers must ship, keep them out of the include root. Upstream maintainers decide what the package exposes.
+- **Rule:** The violation is installed headers beyond the public API headers upstream installs: extra or private implementation headers (e.g., `*_p.h`, internal detail headers) copied from the source tree, or `install()` rules added for them because some consumer wants them; or private headers that must ship placed at the include root. Upstream maintainers decide what the package exposes, and extra headers publish internals upstream doesn't support.
 - **Check:** `file(INSTALL)` or `file(COPY)` of source-tree headers beyond upstream's install rules; patches adding install rules for private headers; newly installed internal headers not referenced by the public API.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Installation tree layout: include](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-include); PRs: [#35143](https://github.com/microsoft/vcpkg/pull/35143#issuecomment-1984691417), [#52580](https://github.com/microsoft/vcpkg/pull/52580#issuecomment-4796184822)
 
-### LAY-017: Place libraries with conflicting symbols in manual-link
+### LAY-015: Library with conflicting symbols outside manual-link
 
-- **Rule:** Libraries that define `main`, `malloc`, or other symbols defined elsewhere go to `lib/manual-link` and `debug/lib/manual-link`, while their DLLs stay in bin/. Auto-linking integrations such as MSBuild would otherwise link them into every consumer.
+- **Rule:** The violation is a library that defines `main`, `malloc`, or other symbols defined elsewhere installed directly in lib/ or debug/lib/ instead of `lib/manual-link` and `debug/lib/manual-link` (its DLLs still belong in bin/). Auto-linking integrations such as MSBuild would otherwise link it into every consumer.
 - **Check:** `*main*.lib`/`.a`, allocator replacements, or duplicate-symbol libraries directly in lib/.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Place conflicting libs in a manual-link directory](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#place-conflicting-libs-in-a-manual-link-directory)
 
-### LAY-018: Ship release-only tools unless debug tools are runtime-needed
+### LAY-016: Debug executables shipped without a runtime need
 
-- **Rule:** Install only release executables by default, since debug tools mostly add build time: `vcpkg_copy_tools(... AUTO_CLEAN)` drops debug copies, and tool-only ports should set `VCPKG_BUILD_TYPE release`. Ship debug executables only when the debug library launches them at runtime (e.g., a daemon), and then they must link the debug libraries; reviewers don't block on tools/<port>/debug versus debug/tools/<port>.
+- **Rule:** The violation is debug executables installed although the debug library doesn't launch them at runtime (as it might a daemon), a tool-only port that builds both configurations instead of setting `VCPKG_BUILD_TYPE release`, debug-postfixed tools left in debug/bin, or runtime-needed debug executables that don't link the debug libraries. `vcpkg_copy_tools(... AUTO_CLEAN)` drops debug copies; either `tools/<port>/debug` or `debug/tools/<port>` is acceptable for needed debug tools. Debug tools mostly add build time.
 - **Check:** tools/<port>/debug or debug/tools/<port> without a runtime need; tool-only ports building both configurations; debug-postfixed tools left in debug/bin; debug tools resolving release libraries.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** low · **Scope:** all
 - **Sources:** [Installation tree layout: tools](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-tools); PRs: [#54764](https://github.com/microsoft/vcpkg/pull/54764#discussion_r4518487456), [#37964](https://github.com/microsoft/vcpkg/pull/37964#issuecomment-2075750162)
 
-### LAY-019: Make installed tools work from the installed tree
+### LAY-017: Installed tools that don't work from the installed tree
 
-- **Rule:** Retained tools must run from `installed/<triplet>/tools/<port>` in every configuration shipped: deploy all imported DLLs with `vcpkg_copy_tools` or `vcpkg_copy_tool_dependencies` (not deprecated helpers), install config files, script modules, and resource directories where each relocated copy looks, and keep the executable bit. Test without the build toolchain on PATH; packaging must not lose functionality upstream advertises.
+- **Rule:** The violation is a retained tool that doesn't run from `installed/<triplet>/tools/<port>` in every shipped configuration without the build toolchain on PATH: imported DLLs not deployed with `vcpkg_copy_tools` or `vcpkg_copy_tool_dependencies` (deprecated helpers don't qualify), config files, script modules, or resource directories missing where each relocated copy looks, or a lost executable bit; or packaging that loses functionality upstream advertises. Users can't run the tool, or get less than upstream ships.
 - **Check:** Run installed tools (e.g., `--version`) from another working directory with the compiler directory removed from PATH; look for 0xC0000135, "cannot open file", or `ModuleNotFoundError`, and compare with upstream's archive layout.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Installation tree layout: tools](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-tools); [Maintainer guide: Avoid deprecated helper functions](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-deprecated-helper-functions); PRs: [#54093](https://github.com/microsoft/vcpkg/pull/54093#pullrequestreview-5397453930), [#53811](https://github.com/microsoft/vcpkg/pull/53811#discussion_r3963094186)
 
-### LAY-020: Install runtime-loaded plugins and data where loaders search
+### LAY-018: Runtime-loaded plugins or data outside the loader's search paths
 
-- **Rule:** Put runtime-loaded plugins, modules, and data where their loader looks, or they silently go unfound: `plugins/<group>` by default, Qt's plugin directory for Qt-loaded plugins, `${PYTHON3_SITE}` for Python bindings, and conventional data directories such as share/glib-2.0, not lib/ or bin/. Moved plugins must still get post-build linting and app-local deployment; optional pieces vcpkg can't deploy, such as daemons, may be dropped.
+- **Rule:** The violation is a runtime-loaded plugin, module, or data file installed where its loader doesn't look: in lib/ or bin/ instead of `plugins/<group>` by default, Qt's plugin directory for Qt-loaded plugins, `${PYTHON3_SITE}` for Python bindings, or conventional data directories such as `share/glib-2.0`; or plugins moved so that they no longer get post-build linting and app-local deployment. Dropping optional pieces vcpkg can't deploy, such as daemons, is not a violation. Misplaced plugins and data silently go unfound at runtime.
 - **Check:** Plugin install options (e.g., `KDE_INSTALL_PLUGINDIR`) versus how the library loads plugins; plugin DLLs in lib/ or bin/; Python modules under lib/pythonX.Y instead of `${PYTHON3_SITE}`; a consumer test showing the plugin is found.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Installation tree layout: plugins](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-plugins); [Installation tree layout: share](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-share); PRs: [#54780](https://github.com/microsoft/vcpkg/pull/54780#discussion_r4489140118), [#50922](https://github.com/microsoft/vcpkg/pull/50922#discussion_r3067403200)
 
-### LAY-021: Don't delete bin or lib directories to silence checks
+### LAY-019: bin or lib directories deleted without checking their contents
 
-- **Rule:** The post-build-suggested static-only `file(REMOVE_RECURSE bin debug/bin)` is acceptable only when those directories are empty or hold nothing users need. First find out why they exist: executables belong in tools/ via `vcpkg_copy_tools(AUTO_CLEAN)`, and DLLs mean linkage isn't controlled. Never delete lib/ or debug/lib wholesale; blind deletions can mask a completely broken package.
+- **Rule:** The violation is the static-only `file(REMOVE_RECURSE bin debug/bin)` that post-build checks suggest, applied while those directories hold something users need, such as executables, which belong in tools/ via `vcpkg_copy_tools(AUTO_CLEAN)`, or DLLs, which mean linkage isn't controlled (BLD-002); or a wholesale deletion of lib/ or debug/lib. Deleting bin/ and debug/bin is acceptable when they are empty or hold nothing users need. Blind deletions can mask a completely broken package.
 - **Check:** Static-only removal of bin/ or lib/ in portfile.cmake; what the static build placed in bin/ (executables, DLLs, scripts) per logs or file lists; a resulting package without the expected libraries.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#52310](https://github.com/microsoft/vcpkg/pull/52310#discussion_r3400131572), [#44447](https://github.com/microsoft/vcpkg/pull/44447#issuecomment-2741087109)
 
-### LAY-022: Don't install build-system files, informational docs, or demo data
+### LAY-020: Build-system files, informational docs, or demo data installed
 
-- **Rule:** Install only package content: no build-system inputs or leftovers (Makefile.am/.in, meson.build, CMakeLists.txt, props or build.cfg files), no informational files such as AUTHORS, NEWS, or README, and no demo, test, or benchmark data unless a feature needs it. Prefer fixing the install rule or helper that copies them; removing them after install is accepted. Avoid installing .c/.cpp sources as fake header-only libraries (tolerated in existing ports).
+- **Rule:** The violation is installed content that isn't package content: build-system inputs or leftovers (Makefile.am/.in, meson.build, CMakeLists.txt, props or build.cfg files), informational files such as AUTHORS, NEWS, or README, demo, test, or benchmark data that no feature needs, or .c/.cpp sources installed as fake header-only libraries. Fixing the install rule or helper that copies them is preferred; removing them after install is acceptable. Such files add nothing for consumers and clutter the installed tree.
 - **Check:** Installed file lists with *.am, *.in, meson.build, CMakeLists.txt, AUTHORS/NEWS/README, or example and test data under include/, lib/, or share/<port>; .c/.cpp files under include/.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** low · **Scope:** all
 - **Sources:** [Maintainer guide: Do not build tests/docs/examples by default](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-build-testsdocsexamples-by-default); PRs: [#28352](https://github.com/microsoft/vcpkg/pull/28352#discussion_r1049419509), [#51728](https://github.com/microsoft/vcpkg/pull/51728#discussion_r3269784458)
 
 ## INT: Consumer integration (CMake and pkg-config)
 
-### INT-001: Call find_dependency for every exported link dependency
+### INT-001: CMake config missing find_dependency for an exported link dependency
 
-- **Rule:** An installed CMake config must `find_dependency` every package whose imported targets appear in its exported link interfaces, including `$<LINK_ONLY:...>` dependencies of static libraries, Threads, and feature- or platform-specific dependencies, so `find_package(<pkg> CONFIG REQUIRED)` works alone. Use the package that actually provides each target (`EXPAT::EXPAT` versus `expat::expat`), patching upstream's config template when it omits calls. Consumers cannot know a package's private dependencies.
-- **Check:** Compare `INTERFACE_LINK_LIBRARIES` in `share/<pkg>/*Targets.cmake` with the config's `find_dependency` calls and configure a minimal consumer on static and dynamic triplets, watching for "The link interface of target ... contains: X::Y but the target was not found".
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is an installed CMake config that doesn't `find_dependency` every package whose imported targets appear in its exported link interfaces, including `$<LINK_ONLY:...>` dependencies of static libraries, Threads, and feature- or platform-specific dependencies, so `find_package(<pkg> CONFIG REQUIRED)` fails on its own; or one that finds a package other than the one providing the target (`EXPAT::EXPAT` versus `expat::expat`). Consumers cannot know a package's private dependencies, so upstream config templates that omit calls need patching.
+- **Check:** Compare `INTERFACE_LINK_LIBRARIES` in `share/<pkg>/*Targets.cmake` with the config's `find_dependency` calls, and configure a minimal consumer on static and dynamic triplets; look for "The link interface of target ... contains: X::Y but the target was not found".
+- **Severity:** high · **Scope:** all
 - **Sources:** [PR review checklist: c000010](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000010); PRs: [#35781](https://github.com/microsoft/vcpkg/pull/35781#discussion_r1637697330), [#51918](https://github.com/microsoft/vcpkg/pull/51918#discussion_r3306966178)
 
-### INT-002: Write find_dependency calls that mirror the build's lookups
+### INT-002: Malformed find_dependency calls or lookups that don't mirror the build
 
-- **Rule:** Include `CMakeFindDependencyMacro` and call `find_dependency`, not `find_package`, before including the targets file, without `REQUIRED` or `QUIET` so the caller's choice propagates; wrappers and Find modules may instead use guarded `find_package(... REQUIRED)`. Mirror the build's package name, mode, components and feature, platform or compiler conditions (e.g., OpenMP), require nothing the installed build doesn't use, and update the config whenever a patch changes a lookup.
+- **Rule:** The violation is an installed config whose dependency lookups are malformed: `find_package` used instead of `find_dependency`, `find_dependency` used without including `CMakeFindDependencyMacro`, calls placed after the targets file is included, or `REQUIRED` or `QUIET` passed so the caller's choice doesn't propagate; or lookups that don't mirror the build's package name, mode, components, and feature, platform, or compiler conditions (e.g., OpenMP), that require something the installed build doesn't use, or that weren't updated when a patch changed the build's lookup. Wrappers and Find modules may use guarded `find_package(... REQUIRED)` instead. Such configs fail consumers' configure step or turn their optional lookups into fatal errors.
 - **Check:** Look for `find_dependency(... REQUIRED)`, `find_package` in installed configs, calls placed after `include(<pkg>Targets.cmake)`, "Unknown CMake command find_dependency", unconditional lookups of optional-feature dependencies, and patched `find_package` calls without a matching config change.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#39255](https://github.com/microsoft/vcpkg/pull/39255#pullrequestreview-2113523641), [#53099](https://github.com/microsoft/vcpkg/pull/53099#pullrequestreview-4816095334)
 
-### INT-003: Name vcpkg-authored CMake exports `unofficial-<port>`
+### INT-003: vcpkg-authored CMake export not named unofficial-<port>
 
-- **Rule:** CMake packages and targets that upstream doesn't provide or hasn't merged must be installed as `unofficial-<port>` in `share/unofficial-<port>`, with targets in `unofficial::<port>::`, because obvious names create vcpkg lock-in and collide with later official exports. Backports of exports upstream already accepted and names upstream already established keep official names. Older ports that predate the rule change names only with compatibility shims.
-- **Check:** New `install(EXPORT)`, `NAMESPACE` or `*Config.cmake(.in)` in patches or port-supplied CMakeLists; compare with upstream's repository and verify the installed `share/unofficial-<port>` directory and `unofficial::` target prefix.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a CMake package or target that upstream doesn't provide or hasn't merged, installed under a name other than package `unofficial-<port>` in `share/unofficial-<port>` with targets in `unofficial::<port>::`; or an older port that predates this convention switching names without compatibility shims (INT-015). Backports of exports upstream already accepted, and names upstream already established, keep official names; older ports may keep their existing names. Obvious names create vcpkg lock-in and collide with later official exports.
+- **Check:** New `install(EXPORT)`, `NAMESPACE`, or `*Config.cmake(.in)` in patches or port-supplied CMakeLists; compare with upstream's repository and verify the installed `share/unofficial-<port>` directory and `unofficial::` target prefix.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Add CMake exports in an unofficial- namespace](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#add-cmake-exports-in-an-unofficial--namespace); PRs: [#35579](https://github.com/microsoft/vcpkg/pull/35579#issuecomment-1848428064), [#50120](https://github.com/microsoft/vcpkg/pull/50120#discussion_r2874560031)
 
-### INT-004: Install CMake configs where find_package looks for them
+### INT-004: CMake config misnamed or misplaced for find_package
 
-- **Rule:** Install each config as `share/<lowercase-package>/<Pkg>Config.cmake` or `<pkg>-config.cmake`, named for the package users pass to `find_package`, which need not match the port name; separate packages need separate `share/` directories. Don't add alias configs for the port name or move configs into unsupported or version-suffixed directories. CMake only searches directories and files matching the requested name.
+- **Rule:** The violation is a CMake config that the documented `find_package(<Pkg>)` can't locate, or one added under an extra name: config files not named `<Pkg>Config.cmake` or `<pkg>-config.cmake` for the package users pass to `find_package` (which need not match the port name), configs outside a `share/` directory matching that name or sharing one with another package, configs moved into unsupported or version-suffixed directories, or alias configs for the port name. Because CMake matches `<name>` in search directories case-insensitively, `share/<lowercase-package>` is only the documented convention and a mixed-case directory isn't a violation. CMake only searches directories and files matching the requested name.
 - **Check:** Compare `share/` directory names with config file names and run the documented `find_package(<Pkg> CONFIG REQUIRED)` from a consumer; look for "Could not find a package configuration file provided by" and portfile-written `<port>Config.cmake` forwarders.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Installation tree layout: CMake](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-cmake); PRs: [#54080](https://github.com/microsoft/vcpkg/pull/54080#pullrequestreview-5313176294), [#48276](https://github.com/microsoft/vcpkg/pull/48276#discussion_r2529541605)
 
-### INT-005: Run vcpkg_cmake_config_fixup on the real installed package
+### INT-005: CMake config package not fixed up from upstream's exact install location
 
-- **Rule:** When the build installs a CMake config package, call `vcpkg_cmake_config_fixup` with `PACKAGE_NAME` equal to the `find_package` name and `CONFIG_PATH` where upstream installs it, so Config, ConfigVersion and Targets files land together and debug and release are merged. A Targets file without a Config is not a package: fix the install or drop the call instead of pre-moving files or forcing release-only builds.
-- **Check:** Configs left in `lib/cmake` or `cmake/` (lib-cmake merge warning); fixup errors that a directory "does not exist"; `set(VCPKG_BUILD_TYPE release)` or `file(RENAME)` of configs before the call; `*Config.cmake` and `*Targets.cmake` in different directories.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Installation tree layout: CMake](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-cmake); [vcpkg_cmake_config_fixup](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_cmake_config_fixup); [Policies: VCPKG_POLICY_SKIP_LIB_CMAKE_MERGE_CHECK](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_skip_lib_cmake_merge_check); PRs: [#48738](https://github.com/microsoft/vcpkg/pull/48738#issuecomment-3640526350), [#37381](https://github.com/microsoft/vcpkg/pull/37381#discussion_r1543634645)
+- **Rule:** The violation is a CMake config package the build installs without a `vcpkg_cmake_config_fixup` call whose `PACKAGE_NAME` names the package users pass to `find_package` (in any case) and whose `CONFIG_PATH` is where upstream installs it, so Config, ConfigVersion, and Targets files don't land together or debug and release aren't merged; files pre-moved or release-only builds forced to make the call succeed; a call on a Targets file without a Config, which is not a package and needs a fixed install or no call; or a `CONFIG_PATH`, config file name, or pkg-config module file name whose case differs from what upstream installs (`share/cmake/LightningScanner`, not `share/cmake/${PORT}`). Windows' case-insensitive file system hides case mismatches that fail on case-sensitive file systems such as Linux's.
+- **Check:** Configs left in `lib/cmake` or `cmake/` (lib-cmake merge warning); fixup errors that a directory "does not exist", such as "'.../debug/share/cmake/<name>' does not exist" only on case-sensitive hosts; `set(VCPKG_BUILD_TYPE release)` or `file(RENAME)` of configs before the call; `*Config.cmake` and `*Targets.cmake` in different directories; `CONFIG_PATH` values built from `${PORT}` and module names compared with the installed file list; "Required package X is not available" only on case-sensitive hosts.
+- **Severity:** high · **Scope:** all
+- **Sources:** [Installation tree layout: CMake](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-cmake); [vcpkg_cmake_config_fixup](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_cmake_config_fixup); [Policies: VCPKG_POLICY_SKIP_LIB_CMAKE_MERGE_CHECK](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_skip_lib_cmake_merge_check); PRs: [#48738](https://github.com/microsoft/vcpkg/pull/48738#issuecomment-3640526350), [#37381](https://github.com/microsoft/vcpkg/pull/37381#discussion_r1543634645), [#31631](https://github.com/microsoft/vcpkg/pull/31631#discussion_r1208940091)
 
-### INT-006: Make every exported path resolve in the installed tree
+### INT-006: Exported path missing from the installed tree
 
-- **Rule:** Every file and directory referenced by installed configs and targets, including `IMPORTED_LOCATION_*`, `INTERFACE_INCLUDE_DIRECTORIES` (via `$<INSTALL_INTERFACE:include>`), custom `*_INCLUDE_DIR`/`*_LIB_DIR` variables, helper files and tool executables, must exist with matching case after `vcpkg_cmake_config_fixup`. When the portfile relocates or deletes binaries, fix the exports (`TOOLS_PATH`, patches, or not exporting them). One dangling reference breaks `find_package` for every consumer.
+- **Rule:** The violation is a file or directory referenced by installed configs and targets that doesn't exist with matching case after `vcpkg_cmake_config_fixup`, including `IMPORTED_LOCATION_*`, `INTERFACE_INCLUDE_DIRECTORIES` (via `$<INSTALL_INTERFACE:include>`), custom `*_INCLUDE_DIR`/`*_LIB_DIR` variables, helper files, and tool executables, typically because the portfile relocated or deleted binaries without fixing the exports (`TOOLS_PATH`, patches, or not exporting them). One dangling reference breaks `find_package` for every consumer.
 - **Check:** Consumer errors "references the file ... but this file does not exist" or "non-existent path ... in its INTERFACE_INCLUDE_DIRECTORIES"; targets for tools moved to `tools/<port>` or libraries deleted for one linkage; `share/<pkg>/../../` paths meant to reach `lib/`; dangling symlinks in `tools/`.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Installation tree layout: CMake](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-cmake); [vcpkg_cmake_config_fixup](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_cmake_config_fixup); PRs: [#46145](https://github.com/microsoft/vcpkg/pull/46145#issuecomment-3138228690), [#50240](https://github.com/microsoft/vcpkg/pull/50240#pullrequestreview-3878626187)
 
-### INT-007: Resolve debug and release libraries per configuration
+### INT-007: Debug and release libraries mixed in exported metadata
 
-- **Rule:** Exported targets, wrappers and Find modules must give Debug consumers the `debug/lib` binaries and Release consumers the `lib` binaries, via `IMPORTED_LOCATION_<CONFIG>` or separate `find_library` results merged with `select_library_configurations`, and must work with multi-config generators. Never collapse both configurations into one name, path or variable; leave RelWithDebInfo and MinSizeRel to the mappings `vcpkg.cmake` already sets. Mixed configurations cause link and runtime failures.
+- **Rule:** The violation is an exported target, wrapper, or Find module that doesn't give Debug consumers the `debug/lib` binaries and Release consumers the `lib` binaries (via `IMPORTED_LOCATION_<CONFIG>` or separate `find_library` results merged with `select_library_configurations`), that fails with multi-config generators, or that collapses both configurations into one name, path, or variable. RelWithDebInfo and MinSizeRel are left to the mappings `vcpkg.cmake` already sets. Mixed configurations cause link and runtime failures.
 - **Check:** Look for `*Targets-debug.cmake` locations outside `debug/lib`, a single `IMPORTED_LOCATION` or `find_library` result, variables mixing debug and release libraries, and cmake-user "Release lib for 'Debug' build" errors; build a Debug consumer with Ninja Multi-Config or Visual Studio.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#53185](https://github.com/microsoft/vcpkg/pull/53185#pullrequestreview-4849444838), [#38107](https://github.com/microsoft/vcpkg/pull/38107#issuecomment-2142845649)
 
-### INT-008: Export every public target with its own usage requirements
+### INT-008: Public target missing from the export set or lacking its own usage requirements
 
-- **Rule:** Put every consumer-facing library, and every target it links, into the package's namespaced export set so one `find_package` provides all documented targets, and keep internal helpers unexported. Each target must carry its own include directories, definitions and dependencies, so users never link helper targets such as `*_compiler_flags`; fix missing requirements in the providing port instead of patching each consumer.
-- **Check:** Consume each documented target alone from a test project; look for "requires target ... that is not in any export set", installed headers without a linkable target, per-library side configs, helper or underscore targets in usage, and consumer patches adding a dependency's defines.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a consumer-facing library, or a target it links, missing from the package's namespaced export set, so one `find_package` doesn't provide all documented targets; or an exported target that doesn't carry its own include directories, definitions, and dependencies, so consumers must also link internal helpers such as `*_compiler_flags`, which belong outside the export. Incomplete exports leave documented targets unavailable or unusable on their own.
+- **Check:** Consume each documented target alone from a test project; look for "requires target ... that is not in any export set", installed headers without a linkable target, per-library side configs, and dependents' patches adding this package's definitions.
+- **Severity:** high · **Scope:** all
 - **Sources:** [PR review checklist: c000010](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000010); PRs: [#53615](https://github.com/microsoft/vcpkg/pull/53615#pullrequestreview-5063316141), [#53929](https://github.com/microsoft/vcpkg/pull/53929#pullrequestreview-5555582918)
 
-### INT-009: Link through imported targets, not raw names or paths
+### INT-009: Dependencies linked by raw names or paths instead of imported targets
 
-- **Rule:** Builds, patches and exported link interfaces must use dependencies' imported targets (e.g., `OpenSSL::SSL`, `ZLIB::ZLIB`) instead of bare library names, `link_directories`, absolute paths or hand-written debug/optimized name lists that miss vcpkg's debug and static names. Export namespaced targets (`Pkg::target`) and keep un-exported ad-hoc IMPORTED targets out of link interfaces, so CMake reports a missing package at configure time instead of the linker picking a wrong binary.
+- **Rule:** The violation is a build, patch, or exported link interface that links dependencies through bare library names, `link_directories`, absolute paths, or hand-written debug/optimized name lists that miss vcpkg's debug and static names, instead of their imported targets (e.g., `OpenSSL::SSL`, `ZLIB::ZLIB`); exported targets without a namespace (`Pkg::target`); or un-exported ad-hoc IMPORTED targets in link interfaces. Without imported targets, CMake doesn't report a missing package at configure time and the linker can pick a wrong binary.
 - **Check:** Plain names (`z`, `zlibd`, `uv`) or `${VCPKG_IMPORT_PREFIX}/lib/*.a` paths in exported `INTERFACE_LINK_LIBRARIES`; `install(EXPORT)` without `NAMESPACE`; configs that define no targets; patches adding `link_directories()` or un-namespaced `target_link_libraries` entries.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#53673](https://github.com/microsoft/vcpkg/pull/53673#pullrequestreview-5063075558), [#41649](https://github.com/microsoft/vcpkg/pull/41649#discussion_r1807417821)
 
-### INT-010: Bake the installed linkage into public headers
+### INT-010: Build configuration, feature, or linkage choices not recorded in installed headers
 
-- **Rule:** Installed headers must declare symbols correctly for the installed linkage without consumer-defined macros: static builds must not default to `__declspec(dllimport)`, and DLL builds must give consumers dllimport. Hard-code the triplet's choice (e.g., `FOO_STATIC`, `FOO_DLL`) with a patch or `vcpkg_replace_string` instead of relying only on `INTERFACE_COMPILE_DEFINITIONS` or .pc Cflags, and prefer this over restricting linkage. MSBuild and direct consumers receive no exported flags.
-- **Check:** Link a direct consumer using only the include directories the package declares (usually `<triplet>/include`) and the installed .lib files, with no extra `-D` flags, on x64-windows and x64-windows-static in Release and Debug; look for unresolved `__imp_` symbols and linkage macros defined only in exported metadata.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [vcpkg PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); PRs: [#53719](https://github.com/microsoft/vcpkg/pull/53719#issuecomment-5640914645), [#39090](https://github.com/microsoft/vcpkg/pull/39090#discussion_r1631028763)
+- **Rule:** The violation is installed headers that, compiled without `-D` flags, don't match the installed build: feature, backend, polyfill, or ABI-affecting macros (e.g., `ASIO_STANDALONE`, index widths, external-library switches) not recorded, typically in a generated config header with library-prefixed names; linkage macros (`FOO_STATIC`, `FOO_DLL`) left to consumers or only in `INTERFACE_COMPILE_DEFINITIONS` or `.pc` Cflags, so static builds default to `__declspec(dllimport)` or DLL builds don't give consumers dllimport; integrations auto-enabled outside the selected features (e.g., via `__has_include`); or auto-link pragmas naming uninstalled libraries. Hard-coding the choice with a patch or `vcpkg_replace_string` is preferred over restricting linkage. A direct include or link failure is judged by LAY-007's policy. MSBuild and direct consumers get no exported flags.
+- **Check:** Compile and link one consumer without `-D` flags, using only the include directories the package declares in its CMake or pkg-config metadata (only `<triplet>/include` when there is none) and the installed `.lib` files, on x64-windows and x64-windows-static in Release and Debug; look for unresolved `__imp_` symbols. Grep public headers for `#ifdef` or `__has_include` on build-time choices, macros defined only through `INTERFACE_COMPILE_DEFINITIONS` or `.pc` Cflags, and `#pragma comment(lib, ...)` names missing from `lib/`.
+- **Severity:** high · **Scope:** all
+- **Sources:** [Maintainer guide: Bake polyfill replacements into the installed tree](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#a-feature-may-replace-polyfills-with-aliases-provided-that-replacement-is-baked-into-the-installed-tree); [Maintainer guide: No feature-controlled alternatives in published interfaces](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-features-to-control-alternatives-in-published-interfaces); [vcpkg PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); PRs: [#25115](https://github.com/microsoft/vcpkg/pull/25115#discussion_r892708986), [#43506](https://github.com/microsoft/vcpkg/pull/43506#issuecomment-3423299432), [#53719](https://github.com/microsoft/vcpkg/pull/53719#issuecomment-5640914645)
 
-### INT-011: Bake build configuration and feature choices into headers
+### INT-011: pkg-config files misplaced, removed, or with broken content
 
-- **Rule:** Macros that select features, backends, polyfills or ABI-affecting options (e.g., `ASIO_STANDALONE`, index widths, external-library switches) must be recorded in the installed headers, typically a generated config header with library-prefixed names, so consumers get the build's configuration without extra defines. Headers must not auto-enable integrations outside the selected features (e.g., via `__has_include`), and auto-link pragmas must name installed libraries.
-- **Check:** Compile a consumer with only the include directories the package declares and no `-D` flags; grep public headers for `#ifdef` or `__has_include` on build-time choices, definitions provided only through `INTERFACE_COMPILE_DEFINITIONS`, and `#pragma comment(lib, ...)` names missing from `lib/`.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Bake polyfill replacements into the installed tree](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#a-feature-may-replace-polyfills-with-aliases-provided-that-replacement-is-baked-into-the-installed-tree); [Maintainer guide: No feature-controlled alternatives in published interfaces](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-use-features-to-control-alternatives-in-published-interfaces); PRs: [#25115](https://github.com/microsoft/vcpkg/pull/25115#discussion_r892708986), [#43506](https://github.com/microsoft/vcpkg/pull/43506#issuecomment-3423299432)
+- **Rule:** The violation is a `.pc` file installed outside `lib/pkgconfig` and `debug/lib/pkgconfig` (`share/pkgconfig` only when configuration-independent; never both; never platform-specific locations such as `libdata/pkgconfig`); upstream's default pkg-config directory overridden or emptied (e.g., `-DPKGDIR=`); no `vcpkg_fixup_pkgconfig` call; `.pc` files deleted by header-only ports that remove `lib/`; or content that doesn't resolve: prefix, libdir, includedir, or Version missing, empty, or not `${prefix}`-relative, Cflags that don't match the installed header layout (empty `-I`, `debug/include`), or fixes patched into a template the build doesn't use instead of the generator it does. Cosmetic fields such as `Name` are outside this violation (low impact). Misplaced, deleted, or broken files strand non-CMake consumers.
+- **Check:** Installed `*.pc` outside those directories or in both `share/` and `lib/`; `file(REMOVE_RECURSE .../lib)` after `.pc` installation; pkgconfig post-build warnings; missing `vcpkg_fixup_pkgconfig()`; run `pkgconf --cflags --libs` on `lib/pkgconfig` and `debug/lib/pkgconfig` and look for empty `includedir=`, `libdir=`, or `Version:`, non-`${prefix}` absolute paths, unsubstituted `.pc.in` variables, and patched templates the build ignores (e.g., Meson's `pkgconfig.generate()`).
+- **Severity:** high · **Scope:** all
+- **Sources:** [Installation tree layout: pkgconfig](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-pkgconfig); [vcpkg_fixup_pkgconfig](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_fixup_pkgconfig); [Policies: VCPKG_POLICY_SKIP_PKGCONFIG_CHECK](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_skip_pkgconfig_check); PRs: [#24587](https://github.com/microsoft/vcpkg/pull/24587#discussion_r868750941), [#53849](https://github.com/microsoft/vcpkg/pull/53849#pullrequestreview-5160619513), [#55112](https://github.com/microsoft/vcpkg/pull/55112#pullrequestreview-6001930232)
 
-### INT-012: Install complete, relocatable pkg-config files via vcpkg_fixup_pkgconfig
+### INT-012: .pc dependencies hardcoded as -l flags or unresolvable as modules
 
-- **Rule:** Install .pc files in `lib/pkgconfig` and `debug/lib/pkgconfig` (`share/pkgconfig` only if configuration-independent), keeping upstream's default PKGDIR, and call `vcpkg_fixup_pkgconfig`. Each must define prefix, libdir, includedir and Version with `${prefix}`-relative paths, and Cflags must match the real header layout (no empty `-I` or `debug/include`); patch the generator the build actually uses. Broken paths strand non-CMake consumers; cosmetic fields like Name may be follow-ups.
-- **Check:** Run `pkgconf --cflags --libs` on `lib/pkgconfig` and `debug/lib/pkgconfig`; look for empty `includedir=`, `libdir=` or `Version:`, non-`${prefix}` absolute paths, missing `vcpkg_fixup_pkgconfig()`, unsubstituted .pc.in variables, and patched templates the build ignores (e.g., Meson's `pkgconfig.generate()`).
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Installation tree layout: pkgconfig](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-pkgconfig); [vcpkg_fixup_pkgconfig](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_fixup_pkgconfig); PRs: [#24587](https://github.com/microsoft/vcpkg/pull/24587#discussion_r868750941), [#53849](https://github.com/microsoft/vcpkg/pull/53849#pullrequestreview-5160619513)
-
-### INT-013: Reference vcpkg dependencies as resolvable Requires modules
-
-- **Rule:** In .pc files, name other vcpkg packages as modules in `Requires` or `Requires.private` (e.g., openssl, bzip2) instead of hardcoding their `-l` flags; `Libs.private` is for system libraries. Every listed module must come from a declared (feature) dependency on that triplet: fix the entry, add the dependency or missing .pc, or drop an unusable .pc rather than using `SKIP_CHECK`. Module references carry each dependency's own transitive flags.
-- **Check:** `Libs` or `Libs.private` with `-lssl -lcrypto`, `-lz` or `-lbz2` for vcpkg ports; `vcpkg_fixup_pkgconfig` "--exists <module> failed" or "Package X ... not found" errors; misspelled fields such as `Requires-private`; `Requires` entries without a matching vcpkg.json dependency.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a `.pc` file that hardcodes another vcpkg package's `-l` flags in `Libs` or `Libs.private` instead of naming it as a module in `Requires` or `Requires.private` (e.g., openssl, bzip2), since `Libs.private` is for system libraries; or that lists a module no declared (feature) dependency provides on that triplet. Fixing the entry, adding the dependency or the missing `.pc`, or dropping an unusable `.pc` resolves it; `SKIP_CHECK` only hides it. Module references carry each dependency's own transitive flags, and an unresolvable module makes pkg-config fail for consumers.
+- **Check:** `Libs` or `Libs.private` with `-lssl -lcrypto`, `-lz`, or `-lbz2` for vcpkg ports; `vcpkg_fixup_pkgconfig` "--exists <module> failed" or "Package X ... not found" errors; `SKIP_CHECK` in the portfile; misspelled fields such as `Requires-private`; `Requires` entries without a matching vcpkg.json dependency.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg_fixup_pkgconfig: SKIP_CHECK](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_fixup_pkgconfig#skip_check); PRs: [#54536](https://github.com/microsoft/vcpkg/pull/54536#pullrequestreview-5606795789), [#49113](https://github.com/microsoft/vcpkg/pull/49113#issuecomment-3707156223)
 
-### INT-014: Keep published version metadata equal to the packaged release
+### INT-013: Published version metadata that doesn't match the packaged release
 
-- **Rule:** Version metadata the package publishes (upstream `<Pkg>ConfigVersion.cmake`, .pc `Version`, version macros) must be well-formed and equal the packaged release so versioned and versionless `find_package` calls succeed; pass `${VERSION}` instead of hardcoding it in patches. Avoid adding version files to vcpkg-authored configs or version pins to `find_dependency`; the review guide allows but strongly discourages publishing or constraining versions. When an update leaves dependents' requested compatibility range, patch their requests.
-- **Check:** Compare `PACKAGE_VERSION` in `share/<pkg>/*ConfigVersion.cmake` and .pc `Version:` with vcpkg.json; test `find_package(<pkg> <version> CONFIG REQUIRED)` and a versionless call; look for git-describe or stale hardcoded versions and dependents' `find_package(<pkg> X.Y)` requests.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is version metadata the package publishes (upstream `<Pkg>ConfigVersion.cmake`, `.pc` `Version`, version macros) that is malformed or differs from the packaged release, so versioned or versionless `find_package` calls fail; a version hardcoded in patches instead of passed from `${VERSION}`; or an update that leaves dependents' requested compatibility range without patching their requests to remove the requested version, not bump it (PAT-022). Version files added to vcpkg-authored configs and version pins added to `find_dependency` are allowed but strongly discouraged by the review guide. Wrong metadata breaks consumers' version checks and dependents' builds.
+- **Check:** Compare `PACKAGE_VERSION` in `share/<pkg>/*ConfigVersion.cmake` and `.pc` `Version:` with vcpkg.json; test `find_package(<pkg> <version> CONFIG REQUIRED)` and a versionless call; look for git-describe or stale hardcoded versions and dependents' `find_package(<pkg> X.Y)` requests.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); PRs: [#54249](https://github.com/microsoft/vcpkg/pull/54249#pullrequestreview-5399421092), [#54174](https://github.com/microsoft/vcpkg/pull/54174#discussion_r4141404522)
 
-### INT-015: Keep upstream CMake package and target names
+### INT-014: Upstream CMake package, namespace, or target names changed or dropped
 
-- **Rule:** Expose upstream's CMake package names, namespaces and target names exactly: don't rename them through patches, `EXPORT_NAME` or `file(RENAME)`, and don't drop targets or CMake functions upstream documents. Fix only genuinely broken upstream exports, reporting them upstream, and provide old or alternative names through INTERFACE or ALIAS compatibility targets. Upstream names are the interface users share with every other package source.
-- **Check:** Patches changing `add_library` names, `EXPORT_NAME`, `install(EXPORT ... NAMESPACE|FILE)` or config file names without a stated conflict; exported target names changing case or suffix between versions; removed upstream-documented targets or functions.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port that doesn't expose upstream's CMake names exactly: package names, config file names, namespaces, or target names changed through patches, `EXPORT_NAME`, or `file(RENAME)`; targets or CMake functions upstream documents dropped; old or alternative names provided by renaming instead of INTERFACE or ALIAS compatibility targets; or changes to upstream exports that aren't genuinely broken, or fixes not reported upstream. Upstream names are the interface users share with every other package source.
+- **Check:** Patches changing `add_library` names, `EXPORT_NAME`, `install(EXPORT ... NAMESPACE|FILE)`, or config file names without a stated conflict; exported target names changing case or suffix between versions; removed upstream-documented targets or functions.
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Do not rename binaries](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-rename-binaries-outside-the-names-given-by-upstream); PRs: [#50214](https://github.com/microsoft/vcpkg/pull/50214#issuecomment-3985950085), [#29952](https://github.com/microsoft/vcpkg/pull/29952#issuecomment-1453115783)
 
-### INT-016: Don't silently break existing consumers in port updates
+### INT-015: Port update that breaks existing consumers without a transition
 
-- **Rule:** When an update changes installed package or target names, library names, Find modules, wrappers or pkg-config files, keep the old interface working for a transition, e.g., a forwarding config that `find_dependency`s the new package, adds aliases and prints a deprecation warning, or explicitly agree on the break and document the replacement in usage. Don't remove working integration "just because"; existing user projects depend on it.
-- **Check:** Diff installed `share/*/` configs, exported targets, .pc files and lib/bin names between old and new versions; look for removed `unofficial-<port>` configs, `vcpkg-cmake-wrapper.cmake` or `Find*.cmake` files without a shim, and dependents patched only to follow renamed targets.
-- **Severity:** blocking · **Scope:** port-update
+- **Rule:** The violation is a port update that changes installed package or target names, library names, Find modules, wrappers, or pkg-config files without keeping the old interface working for a transition (e.g., a forwarding config that `find_dependency`s the new package, adds aliases, and prints a deprecation warning) and without an explicitly agreed break with the replacement documented in usage; or one that removes working integration without a reason. Existing user projects depend on that integration.
+- **Check:** Diff installed `share/*/` configs, exported targets, `.pc` files, and lib/bin names between old and new versions; look for removed `unofficial-<port>` configs, `vcpkg-cmake-wrapper.cmake`, or `Find*.cmake` files without a shim, and dependents patched only to follow renamed targets.
+- **Severity:** high · **Scope:** port-update
 - **Sources:** PRs: [#55168](https://github.com/microsoft/vcpkg/pull/55168#pullrequestreview-5987191538), [#31551](https://github.com/microsoft/vcpkg/pull/31551#discussion_r1199960274)
 
-### INT-017: Install only CMake modules and names the port owns
+### INT-016: CMake modules, packages, or targets under names the port doesn't own
 
-- **Rule:** Don't install Find modules for dependencies or other projects, configs or wrappers under names other projects own, or targets that collide with another port's or mimic a dependency's (e.g., `ZSTD::zstd`), and don't append to `CMAKE_MODULE_PATH` from installed configs. Fix the dependency's own config instead; moving files to another `share/` directory doesn't disambiguate. Stray modules shadow CMake's and break consumers' own lookups.
+- **Rule:** The violation is a port that installs Find modules for dependencies or other projects, configs or wrappers under package names other projects own, or targets that collide with another port's or mimic a dependency's (e.g., `ZSTD::zstd`), or whose installed configs append to `CMAKE_MODULE_PATH`. Moving such files to another `share/` directory doesn't disambiguate them, and a dependency's missing or broken config is fixed in that dependency's port (PAT-021). Stray modules shadow CMake's and break consumers' own lookups.
 - **Check:** `share/<port>/Find*.cmake` for other packages or upstream modules consumers can never use; `list(APPEND CMAKE_MODULE_PATH ...)` in installed configs; exported package or target names already used by existing ports; `if(NOT TARGET X)` blocks creating dependency-named targets.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); PRs: [#38265](https://github.com/microsoft/vcpkg/pull/38265#issuecomment-2166880796), [#50214](https://github.com/microsoft/vcpkg/pull/50214#pullrequestreview-4942033904)
 
-### INT-018: Generate configs from the build's export with a targets file
+### INT-017: Port-added CMake config not generated from the build's export
 
-- **Rule:** When a port or patch adds a config, generate it from the build: `install(EXPORT)` to `<pkg>-targets.cmake` plus a `configure_package_config_file` config with `@PACKAGE_INIT@`, rather than a Find module plus wrapper or hand-coded paths. The config finds dependencies and then includes the targets file; never install a raw export file as the config when dependencies exist, and populate every placeholder. Exported configs get per-configuration properties for free.
+- **Rule:** The violation is a config that a port or patch adds without generating it from the build, that is, `install(EXPORT)` to `<pkg>-targets.cmake` plus a `configure_package_config_file` config with `@PACKAGE_INIT@`: a Find module plus wrapper or hand-coded paths where the build knows its outputs, a raw export file installed as the config although dependencies exist, a config that doesn't find dependencies before including the targets file, or unpopulated placeholders. Generated exports get per-configuration properties for free; hand-coded configs must reproduce them by hand.
 - **Check:** `<pkg>-config.cmake` that defines IMPORTED targets directly; `check_required_components` without `@PACKAGE_INIT@` ("Unknown CMake command"); empty `set_and_check` or `@PACKAGE_...@` values; port-supplied `Find*.cmake` plus wrapper where the build knows its outputs.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#24078](https://github.com/microsoft/vcpkg/pull/24078#issuecomment-1096162197), [#46137](https://github.com/microsoft/vcpkg/pull/46137#issuecomment-3190059243)
 
-### INT-019: Keep installed configs and wrappers robust for any consumer
+### INT-018: Installed config or wrapper that breaks for some find_package calls
 
-- **Rule:** Installed configs and wrappers must survive repeated, nested, QUIET, versioned and component `find_package` calls: guard imported-target creation with `if(NOT TARGET)`, don't mutate existing imported targets, never `message(FATAL_ERROR)` in wrappers, and provide requested components or fail at configure time. Bake port-time decisions in with `configure_file(@ONLY)`, and use only features of the oldest CMake vcpkg supports for consumer projects. Non-REQUIRED lookups must be able to fail gracefully.
+- **Rule:** The violation is an installed config or wrapper that fails on repeated, nested, QUIET, versioned, or component `find_package` calls: imported targets created without an `if(NOT TARGET)` guard, existing imported targets mutated, `message(FATAL_ERROR)` in wrappers, requested components neither provided nor failed at configure time, port-time decisions not baked in with `configure_file(@ONLY)`, or features newer than the oldest CMake vcpkg supports for consumer projects. Non-REQUIRED lookups that can't fail gracefully are also violations. Projects routinely reach one package through several dependents, so such configs break ordinary consumers.
 - **Check:** `add_library(... IMPORTED)` without TARGET guards, FATAL_ERROR or unguarded target use in wrappers, unsubstituted `@VAR@`; test a second and a QUIET `find_package`, and build `scripts/test_ports/cmake-user` with its `cmake-3-16` feature to catch newer CMake features such as ALIAS of non-global IMPORTED targets.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [CMake guidelines: CMake versions to require](https://learn.microsoft.com/vcpkg/contributing/cmake-guidelines#cmake-versions-to-require); PRs: [#36303](https://github.com/microsoft/vcpkg/pull/36303#discussion_r1470695198), [#54705](https://github.com/microsoft/vcpkg/pull/54705#discussion_r4418558383)
 
-### INT-020: Keep consumer-affecting flags out of exported metadata
+### INT-019: Producer build flags imposed on consumers through exported metadata
 
-- **Rule:** Installed binaries and exported metadata (CMake targets, .pc files, `*-config` scripts, qmake `.pri` files) must not impose the producing build's settings on consumers: no `-O3`, `-march=native`, `-flto`, `-fno-rtti`, sanitizer, warning, `-Werror`, or `/utf-8` options in `INTERFACE_COMPILE_OPTIONS`/`INTERFACE_LINK_OPTIONS`, no `-std=` or `/std:` in .pc Cflags, and no sanitizer instrumentation needing unshipped runtimes. The triplet and consumer choose these; fix the root cause instead of exporting workaround flags.
-- **Check:** Grep `share/<port>/*Targets*.cmake`, `lib/pkgconfig/*.pc`, and `*-config` scripts for `-march`, `-O[0-3]`, `-flto`, `-fsanitize`, `-fno-rtti`, `-Werror`, `/utf-8`, and `-std=`; upstream `*_ENABLE_ASAN` or `*_ENABLE_WARNINGS` options defaulting ON; patches adding PUBLIC or INTERFACE compile options.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is installed binaries or exported metadata (CMake targets, `.pc` files, `*-config` scripts, qmake `.pri` files) that impose the producing build's settings on consumers: `-O3`, `-march=native`, `-flto`, `-fno-rtti`, sanitizer, warning, `-Werror`, or `/utf-8` options in `INTERFACE_COMPILE_OPTIONS`/`INTERFACE_LINK_OPTIONS` or the corresponding `.pc` and script flags; sanitizer instrumentation needing runtimes the port doesn't ship; or workaround flags exported instead of fixing the root cause. `-std=` and `/std:` flags follow BLD-012. The triplet and the consumer choose these settings.
+- **Check:** Grep `share/<port>/*Targets*.cmake`, `lib/pkgconfig/*.pc`, and `*-config` scripts for `-march`, `-O[0-3]`, `-flto`, `-fsanitize`, `-fno-rtti`, `-Werror`, and `/utf-8`; upstream `*_ENABLE_ASAN` or `*_ENABLE_WARNINGS` options defaulting ON; patches adding PUBLIC or INTERFACE compile options.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); PRs: [#42358](https://github.com/microsoft/vcpkg/pull/42358#issuecomment-2513165102), [#52203](https://github.com/microsoft/vcpkg/pull/52203#pullrequestreview-4440501517)
 
-### INT-021: Don't download, generate or require undeclared packages in configs
+### INT-020: Downloads, generation, or undeclared requirements at consume time
 
-- **Rule:** Installed configs and port-config scripts may only `find_dependency` packages vcpkg installed: patch out FetchContent, ExternalProject or `file(DOWNLOAD)` fallbacks, generate headers during the port build instead of via `execute_process` at `find_package` time, and require no undeclared packages or tools such as Python3. Locate port-provided tools with `find_program(... REQUIRED)` under the host triplet's `tools/<port>`. Consume-time work escapes binary caching and fails late.
+- **Rule:** The violation is an installed config or port-config script that, at `find_package` time, downloads (FetchContent, ExternalProject, or `file(DOWNLOAD)` fallbacks), generates files such as headers via `execute_process` instead of during the port build, or requires packages vcpkg didn't install or undeclared tools such as Python3; or that locates port-provided tools other than with `find_program(... REQUIRED)` under the host triplet's `tools/<port>`. Consume-time downloads bypass vcpkg's hash-checked acquisition, and consume-time work escapes binary caching and fails late.
 - **Check:** Grep installed `share/<port>/*.cmake` and `vcpkg-port-config.cmake` for FetchContent, ExternalProject, `file(DOWNLOAD)`, `execute_process`, "Fetching" messages, `find_package` of undeclared packages, and `find_program` calls lacking vcpkg tools paths or using bare `EXISTS` checks.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** security · **Scope:** all
 - **Sources:** PRs: [#52474](https://github.com/microsoft/vcpkg/pull/52474#discussion_r3456902342), [#47310](https://github.com/microsoft/vcpkg/pull/47310#pullrequestreview-3214704030)
 
-### INT-022: Don't invent pkg-config files upstream doesn't provide
+### INT-021: vcpkg-authored pkg-config file that upstream doesn't provide
 
-- **Rule:** Don't add vcpkg-authored .pc files or modules for libraries that upstream doesn't canonically expose through pkg-config; installing an upstream .pc.in shipped in the release sources is fine. If maintainers do accept a port-authored module, use the name major distributions ship (e.g., `mad.pc`), and leave project-specific needs to overlay ports or upstream. Non-native metadata becomes an unmaintained vcpkg-only interface.
-- **Check:** New `*.pc.in`, `file(WRITE ... .pc)` or `configure_file(... .pc)` in the port directory or patches without an upstream counterpart; compare chosen module names with Debian and RHEL packages.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a vcpkg-authored `.pc` file or module for a library that upstream doesn't canonically expose through pkg-config, or an accepted port-authored module not named as major distributions ship it (e.g., `mad.pc`). Installing an upstream `.pc.in` shipped in the release sources isn't a violation; project-specific needs belong in overlay ports or upstream. Non-native metadata becomes an unmaintained vcpkg-only interface.
+- **Check:** New `*.pc.in`, `file(WRITE ... .pc)`, or `configure_file(... .pc)` in the port directory or patches without an upstream counterpart; compare chosen module names with Debian and RHEL packages.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#35813](https://github.com/microsoft/vcpkg/pull/35813#issuecomment-1877857360), [#47427](https://github.com/microsoft/vcpkg/pull/47427#issuecomment-3330328288)
 
-### INT-023: Carry static transitive link requirements in installed metadata
+### INT-022: Static link requirements missing from installed metadata
 
-- **Rule:** For static linkage, consumers must link without adding libraries by hand: exported CMake targets must list every transitive library, including dependency sub-libraries and system libraries such as Ws2_32, bcrypt, libm or pthread under platform conditions, and .pc files must express them via `Requires.private` and `Libs.private`, with C++ libraries adding their C++ runtime. Regressions that stop static consumers linking block merge; older gaps become follow-ups.
-- **Check:** Link minimal static consumers (x64-windows-static, x64-linux) once only via `find_package` and once only via `pkg-config --static`, in Release and Debug; look for unresolved symbols and upstream .pc logic that sets private libraries only for shared builds.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is installed metadata that doesn't let static consumers link without adding libraries by hand: an exported CMake target that doesn't list every transitive library, including dependency sub-libraries and Unix system libraries such as `m` (libm) or pthread under platform conditions; a `.pc` file that doesn't express them via `Requires.private` and `Libs.private`; or a C++ library whose metadata omits its C++ runtime. Windows SDK system libraries (`ws2_32`, `bcrypt`, ...) missing from metadata are out of scope. Static consumers otherwise fail with unresolved symbols.
+- **Check:** Link minimal static consumers (x64-windows-static, x64-linux) once only via `find_package` and once only via `pkg-config --static`, in Release and Debug; look for unresolved symbols, CMake configs or `.pc` files lacking `m`, and upstream `.pc` logic that sets private libraries only for shared builds.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg_fixup_pkgconfig](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_fixup_pkgconfig); PRs: [#52902](https://github.com/microsoft/vcpkg/pull/52902#pullrequestreview-4699309526), [#28373](https://github.com/microsoft/vcpkg/pull/28373#pullrequestreview-1220362128)
 
-### INT-024: Use wrappers only to complement official Find modules
+### INT-023: vcpkg-cmake-wrapper.cmake that changes the official module's interface
 
-- **Rule:** A `vcpkg-cmake-wrapper.cmake` may only add vcpkg particulars (debug names, static transitive dependencies, triplet linkage) to an official CMake Find module or config, and must ship from the port owning that package under the exact name it intercepts. Keep the module's documented variables and targets, add no vcpkg-only variables, and never invent an interface or make module and config modes disagree. Projects outside vcpkg rely on that contract.
-- **Check:** For new or changed `share/<Pkg>/vcpkg-cmake-wrapper.cmake`, ask whether CMake ships `Find<Pkg>.cmake`, the port owns `<Pkg>`, and documented results such as `JPEG::JPEG` survive; flag `<Pkg>_LIBRARIES` redefined as targets, `*_USE_STATIC_LIBS` branches, or targets created from scratch. Patches only filling `TARGET_RUNTIME_DLLS` are disputed.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a `vcpkg-cmake-wrapper.cmake` that does more than add vcpkg particulars (debug names, static transitive dependencies, triplet linkage) to an official CMake Find module or config: it drops or changes the module's documented variables and targets, adds vcpkg-only variables, invents an interface, or makes module and config modes disagree. Projects outside vcpkg rely on that contract.
+- **Check:** For new or changed `share/<Pkg>/vcpkg-cmake-wrapper.cmake`, check whether CMake ships `Find<Pkg>.cmake` and whether documented results such as `JPEG::JPEG` survive; flag `<Pkg>_LIBRARIES` redefined as targets, `*_USE_STATIC_LIBS` branches, or targets created from scratch. Patches only filling `TARGET_RUNTIME_DLLS` are disputed.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#35559](https://github.com/microsoft/vcpkg/pull/35559#issuecomment-1848389510), [#36111](https://github.com/microsoft/vcpkg/pull/36111#issuecomment-1888495007)
 
-### INT-025: Make .pc library flags match the installed files
+### INT-024: .pc Libs entries that don't match the installed libraries
 
-- **Rule:** Libs entries must name the libraries actually installed for each configuration and linkage, including debug postfixes, `-static` suffixes, and MSVC lib-prefixed or versioned names, and must not advertise Unix-only libraries (`-lm`) or GNU-only flags such as `-Wl,-rpath` for MSVC. List independent system libraries last, and fix entries with `vcpkg_replace_string` or patches rather than renaming binaries, avoiding broad replacements of short tokens. Mismatched names break MSVC, Meson and autotools consumers.
+- **Rule:** The violation is a `.pc` `Libs` entry that doesn't name the libraries actually installed for each configuration and linkage (debug postfixes, `-static` suffixes, MSVC lib-prefixed or versioned names), that advertises Unix-only libraries (`-lm`) or GNU-only flags such as `-Wl,-rpath` for MSVC, or that doesn't list independent system libraries last; or a mismatch fixed by renaming binaries instead of with `vcpkg_replace_string` or patches, or with broad replacements of short tokens. Mismatched names break MSVC, Meson, and autotools consumers.
 - **Check:** Compare `-l` names in `lib/pkgconfig` and `debug/lib/pkgconfig` with files in `lib/` and `debug/lib/`; run `pkg-config --libs [--static]` for Release and Debug consumers and look for LNK1181 or "cannot find -l" errors.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** [Installation tree layout: pkgconfig](https://learn.microsoft.com/vcpkg/reference/installation-tree-layout#layout-pkgconfig); PRs: [#54959](https://github.com/microsoft/vcpkg/pull/54959#pullrequestreview-5835227960), [#51725](https://github.com/microsoft/vcpkg/pull/51725#issuecomment-4443459137)
 
-### INT-026: Install and fix upstream's integration files
+### INT-025: Upstream's CMake config or pkg-config files dropped, replaced, or not installed
 
-- **Rule:** When upstream provides CMake config or pkg-config files, install them on every platform, patching install rules if they are generated but not installed, and repair defects with fixups or minimal patches instead of deleting or replacing them. Missing integration is not a defect, so port-authored configs are optional; once upstream ships an official export, switch to it and update dependents. Users expect upstream's bindings, which upstream maintains.
-- **Check:** `file(REMOVE)` of `*.pc` or `*Config.cmake` in the portfile; port-supplied configs where upstream ships its own; upstream `install(EXPORT)` or .pc.in with nothing installed; triplets lacking `share/<pkg>` configs; unofficial exports kept after upstream adopted an official one.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a port that doesn't install the CMake config or pkg-config files upstream provides on every platform, including files the build generates but doesn't install; that deletes or replaces them instead of repairing defects with fixups or minimal patches; or that keeps an unofficial export after upstream ships an official one, instead of switching to it and updating dependents. Missing integration that upstream doesn't provide isn't a violation, so port-authored configs are optional. Users expect upstream's bindings, which upstream maintains.
+- **Check:** `file(REMOVE)` of `*.pc` (see INT-011) or `*Config.cmake` in the portfile; port-supplied configs where upstream ships its own; upstream `install(EXPORT)` or `.pc.in` with nothing installed; triplets lacking `share/<pkg>` configs; unofficial exports kept after upstream adopted an official one.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [PR review checklist: c000010](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000010); [vcpkg PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); PRs: [#26188](https://github.com/microsoft/vcpkg/pull/26188#issuecomment-1212330371), [#31150](https://github.com/microsoft/vcpkg/pull/31150#issuecomment-1631231745)
 
-### INT-027: Keep pkg-config out of CMake lookups and exported configs
+### INT-026: Exported targets or configs that need pkg-config at consume time
 
-- **Rule:** CMake builds and exported configs should use dependencies' CMake configs or official Find modules rather than `pkg_check_modules`, and patches shouldn't switch working CMake lookups to pkg-config. Exported targets must not need pkg-config at consume time (no `PkgConfig::` targets or `find_dependency(PkgConfig)`); if the build needs pkg-config, link `<PREFIX>_LINK_LIBRARIES` so nothing leaks into the export. MSVC users usually lack pkg-config, and it ignores multi-config generators.
-- **Check:** Grep patches and installed `share/**/*.cmake` for `find_package(PkgConfig)`, `pkg_check_modules`, `pkg_search_module` and `PkgConfig::`, especially for dependencies that ship CMake configs.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is an exported target or installed config that needs pkg-config at consume time: `PkgConfig::` targets in exported link interfaces, `find_dependency(PkgConfig)`, or `pkg_check_modules` or `pkg_search_module` in installed configs, typically after a patch switched a working CMake lookup to pkg-config or used pkg-config for a dependency that ships a CMake config or official Find module. A build that needs pkg-config links `<PREFIX>_LINK_LIBRARIES` so nothing leaks into the export; lookups that don't reach the export follow BLD-019. MSVC users usually lack pkg-config, and it ignores multi-config generators.
+- **Check:** Grep patches and installed `share/**/*.cmake` for `find_package(PkgConfig)`, `pkg_check_modules`, `pkg_search_module`, and `PkgConfig::`, especially for dependencies that ship CMake configs; inspect exported `INTERFACE_LINK_LIBRARIES` for `PkgConfig::` entries.
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#52891](https://github.com/microsoft/vcpkg/pull/52891#discussion_r3825428562), [#49070](https://github.com/microsoft/vcpkg/pull/49070#discussion_r2660412800)
 
-### INT-028: Use one linkage-independent target and module name
+### INT-027: CMake or pkg-config names that differ by linkage
 
-- **Rule:** Consumers should use the same CMake package, target and pkg-config module names on static and dynamic triplets, letting the triplet choose linkage instead of separate `*_static`/`*_shared` targets or components. When upstream names differ by linkage, add an INTERFACE target or alias that selects the installed variant, or cover both in usage; upstream `_static` file suffixes themselves are legitimate. Uniform names keep consumer code triplet-independent.
-- **Check:** Exported target or .pc names containing static/shared; usage differing between x64-windows and x64-windows-static; dependents patched with `$<IF:$<TARGET_EXISTS:...>>`; configs unconditionally creating aliases for both variants.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a package whose consumers must use different CMake package, target, or pkg-config module names on static and dynamic triplets, such as separate `*_static`/`*_shared` targets or components, instead of letting the triplet choose linkage. When upstream's names differ by linkage, the fix is an INTERFACE target or alias that selects the installed variant; a uniform usage instruction with generator expressions is only a fallback (USE-001). Upstream `_static` file suffixes themselves are legitimate. Uniform names keep consumer code triplet-independent.
+- **Check:** Exported target or `.pc` names containing static/shared; usage differing between x64-windows and x64-windows-static; dependents patched with `$<IF:$<TARGET_EXISTS:...>>`, a symptom of the missing alias; configs unconditionally creating aliases for both variants.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Do not rename binaries](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#do-not-rename-binaries-outside-the-names-given-by-upstream); [Maintainer guide: Only static or shared](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#only-static-or-shared); PRs: [#48996](https://github.com/microsoft/vcpkg/pull/48996#issuecomment-3678013971), [#25004](https://github.com/microsoft/vcpkg/pull/25004#pullrequestreview-992589377)
 
-### INT-029: Write hand-written configs and Find modules portably
+### INT-028: Hand-written config or Find module that isn't portable
 
-- **Rule:** Hand-written configs, wrappers and Find modules must search only vcpkg's `lib` and `debug/lib` with `NO_DEFAULT_PATH`, call `find_library` without `REQUIRED` and check the result, and avoid platform-specific file names, using `CMAKE_STATIC_LIBRARY_PREFIX`/`SUFFIX` or `NAMES_PER_DIR` and plain system names like `ws2_32` rather than `ws2_32.lib`. Create UNKNOWN imported targets with per-configuration locations, not INTERFACE ones. Hardcoded names break other platforms such as MinGW.
+- **Rule:** The violation is a hand-written config, wrapper, or Find module that searches beyond vcpkg's `lib` and `debug/lib` (no `NO_DEFAULT_PATH`, PATHS turned into HINTS), calls `find_library` with `REQUIRED` or without checking the result, or hardcodes platform-specific file names instead of using `CMAKE_STATIC_LIBRARY_PREFIX`/`SUFFIX` or `NAMES_PER_DIR` and plain system names (`ws2_32`, not `ws2_32.lib`); or that creates INTERFACE imported targets carrying library paths instead of `UNKNOWN` imported targets with per-configuration locations (Windows DLLs use `SHARED IMPORTED` with `IMPORTED_IMPLIB`, INT-029). Hardcoded names break other platforms such as MinGW, and default search paths can pick up system libraries.
 - **Check:** Literal `lib*.a` or `*.lib` names, removed `NO_DEFAULT_PATH`, or PATHS turned into HINTS in `ports/<port>/*.cmake(.in)` and patches; INTERFACE IMPORTED targets carrying library paths; `find_library(... REQUIRED)` inside configs.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#51234](https://github.com/microsoft/vcpkg/pull/51234#discussion_r3114241772), [#31453](https://github.com/microsoft/vcpkg/pull/31453#discussion_r1194757991)
 
-### INT-030: Find dependencies with standard find_package in the right mode
+### INT-029: Windows DLL exported without its import library
 
-- **Rule:** Look up dependencies with plain `find_package`: module mode for packages CMake provides Find modules for (e.g., OpenMP, ZLIB) and CONFIG only for packages that ship configs; moving a working CONFIG lookup to modules is suspicious. Don't patch lookups that already work under vcpkg, write custom `find_library` code, add Find modules for dependencies that install configs, or rely on bundled third-party Find modules that guess the dependency's configuration.
-- **Check:** `find_package(OpenMP CONFIG)` or other forced CONFIG for module-only packages; custom `find_path`/`find_library` blocks replacing `find_package`; new or project-bundled `Find*.cmake` for config-providing dependencies; one package resolved through both module and config.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** PRs: [#52429](https://github.com/microsoft/vcpkg/pull/52429#issuecomment-4736316036), [#45677](https://github.com/microsoft/vcpkg/pull/45677#discussion_r2122716714)
-
-### INT-031: Explain how consumers build exported C++ modules
-
-- **Rule:** For ports exporting C++20 modules that every consumer compiles (e.g., an `EXCLUDE_FROM_ALL` module library target), the contributor should explain how dependent ports and diamond dependencies consume them, including whether each consumer builds its own copy and how duplicates are resolved. Maintainers want that downstream story confirmed before accepting the design.
-- **Check:** Installed module interface units or module targets compiled inside consumers; ask what happens when two libraries in one dependency graph both import the module.
-- **Severity:** advisory · **Scope:** new-port
-- **Sources:** PRs: [#45995](https://github.com/microsoft/vcpkg/pull/45995#issuecomment-2989281064)
-
-### INT-032: Match the exact case of installed config paths and module names
-
-- **Rule:** `CONFIG_PATH` and `PACKAGE_NAME` arguments to `vcpkg_cmake_config_fixup`, configs' file names, and pkg-config module names must match the exact case upstream installs (for example `share/cmake/LightningScanner`, not `share/cmake/${PORT}`). Windows' case-insensitive filesystem hides mismatches that then fail on Linux and macOS.
-- **Check:** Compare `CONFIG_PATH` values (especially ones built from `${PORT}`) and module names with the installed file list; errors such as "'.../debug/share/cmake/<name>' does not exist" or "Required package X is not available" on case-sensitive hosts only.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** PRs: [#31631](https://github.com/microsoft/vcpkg/pull/31631#discussion_r1208940091), [#31607](https://github.com/microsoft/vcpkg/pull/31607#issuecomment-1565376051)
-
-### INT-033: Export Windows DLLs as SHARED IMPORTED targets with import libraries
-
-- **Rule:** Hand-written or patched CMake targets for Windows DLLs must be `SHARED IMPORTED` with `IMPORTED_IMPLIB` set to the import library and `IMPORTED_LOCATION` set to the DLL. An `UNKNOWN` target whose location is the DLL makes consumers pass the DLL to the linker.
+- **Rule:** The violation is a hand-written or patched CMake target for a Windows DLL that isn't `SHARED IMPORTED` with `IMPORTED_IMPLIB` set to the import library and `IMPORTED_LOCATION` set to the DLL, such as an `UNKNOWN` target whose location is the DLL. Consumers then pass the DLL to the linker.
 - **Check:** `add_library(... UNKNOWN IMPORTED)` or `IMPORTED_LOCATION` pointing at `bin/*.dll` without `IMPORTED_IMPLIB`; consumer `LNK1107: invalid or corrupt file` errors.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#52689](https://github.com/microsoft/vcpkg/pull/52689#pullrequestreview-4622003238)
 
-### INT-034: Give independently released components their own CMake packages
+### INT-030: One CMake package spanning independently released ports
 
-- **Rule:** When related upstream components are packaged as separate ports with independent repositories and release cycles, each port ships its own CMake package instead of one config spanning several ports or reaching into another port's internals. Tightly coupled components can instead be features of one port.
+- **Rule:** The violation is one CMake package or config spanning several ports that package related upstream components with independent repositories and release cycles, or a config that reaches into another port's internals, instead of each port shipping its own CMake package. Tightly coupled components can instead be features of one port. A shared config couples ports whose versions move independently.
 - **Check:** New ports from the same upstream family that share one config or targets file, or configs that include files owned by another port.
-- **Severity:** non-blocking · **Scope:** new-port
+- **Severity:** medium · **Scope:** new-port
 - **Sources:** PRs: [#54705](https://github.com/microsoft/vcpkg/pull/54705#discussion_r4499297698)
 
 ## USE: Usage text
 
-### USE-001: Verify usage by building a consumer from it verbatim
+### USE-001: Printed usage that doesn't work verbatim
 
-- **Rule:** The usage vcpkg prints, custom or generated, must work unchanged: a minimal consumer using exactly those lines and including a main public header must configure, compile, and link in Release and Debug on dynamic and static triplets. The usage must include a `find_package` for every target it references, and the consumer must need no extra definitions (e.g., `NOMINMAX`) or include paths, because users copy usage verbatim.
-- **Check:** Paste `vcpkg print-usage <port>:<triplet>` output into a CMake project using the vcpkg toolchain on x64-windows, x64-windows-static, and x64-linux; flag "target was not found", "Could not find a package configuration file", C1083, or LNK1104 errors.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Usage documentation: Overview](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#overview); PRs: [#35412](https://github.com/microsoft/vcpkg/pull/35412#issuecomment-1833242760), [#44263](https://github.com/microsoft/vcpkg/pull/44263#issuecomment-2709640841)
+- **Rule:** The violation is usage that vcpkg prints, custom or generated, that doesn't work verbatim: a target referenced without its `find_package`; consumers needing extra definitions (e.g., `NOMINMAX`) or include paths; names (packages in exact case, targets, pkg-config modules, variables, paths) not installed for the enabled features on every supported triplet, or invented, copied from another port, or stale after a layout change; internal helpers such as `*_compiler_flags` or other targets users don't link directly; instructions that hold only for one linkage, platform, feature set, or plugin set, such as aggregate targets whose contents vary with features; feature-provided targets without the providing feature named; or missing mandatory steps (required exports, behavior-changing triplet variables). When names differ by linkage and no alias or INTERFACE target exists (INT-027), a uniform instruction such as `$<IF:$<TARGET_EXISTS:a>,a,b>` is the fallback. Users copy usage verbatim, so errors break their builds.
+- **Check:** Paste `vcpkg print-usage <port>:<triplet>` output into a minimal CMake project that uses the vcpkg toolchain and includes a main public header; configure, build, and link Release and Debug on x64-windows, x64-windows-static, and x64-linux, flagging "target was not found", "Could not find a package configuration file", C1083, or LNK1104. Compare names with the installed `share/<pkg>/*Config.cmake`, `*Targets.cmake`, `add_library(... IMPORTED)` calls, `INTERFACE_LINK_LIBRARIES`, `.pc` files, and documented paths; flag helper or underscore targets, inspect feature-gated targets, and check that advice such as adding `tools/` to PATH holds for Debug.
+- **Severity:** high · **Scope:** all
+- **Sources:** [Usage documentation: Overview](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#overview); [Usage documentation: Supplying a usage file](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#supplying-a-usage-file); PRs: [#35412](https://github.com/microsoft/vcpkg/pull/35412#issuecomment-1833242760), [#44263](https://github.com/microsoft/vcpkg/pull/44263#issuecomment-2709640841), [#45436](https://github.com/microsoft/vcpkg/pull/45436#discussion_r2132641167), [#40673](https://github.com/microsoft/vcpkg/pull/40673#issuecomment-2318331446)
 
-### USE-002: Name only installed, public packages, targets, and paths
+### USE-002: Port usage file left uninstalled with the install check silenced
 
-- **Rule:** Every `find_package` name (with matching case), target, pkg-config module, variable, and path in usage must exist in what the port installs for the enabled features on every supported triplet, and only public targets may appear, not internal helpers such as `*_compiler_flags`. Don't invent targets that no config provides or copy lines from another port's usage, and update usage when the layout changes, since stale names break every consumer.
-- **Check:** Compare each usage line with `share/<pkg>/*Config.cmake`, `*Targets.cmake`, installed `.pc` files, and documented paths; flag internal, missing, misspelled, or other ports' names.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Usage documentation: Supplying a usage file](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#supplying-a-usage-file); PRs: [#45436](https://github.com/microsoft/vcpkg/pull/45436#discussion_r2132641167), [#54872](https://github.com/microsoft/vcpkg/pull/54872#discussion_r4499386914)
-
-### USE-003: Make usage hold for every linkage, platform, and feature
-
-- **Rule:** Usage must hold for every supported linkage, platform, and feature: when generated usage differs by linkage or advertises feature-, plugin-, or linkage-dependent targets, supply a usage file with one uniform instruction (e.g., `$<IF:$<TARGET_EXISTS:a>,a,b>`) naming only targets users link directly. Annotate what a feature provides, avoid aggregate targets whose contents vary with features, and mention mandatory steps such as required exports or behavior-changing triplet variables.
-- **Check:** Compare print-usage output and `add_library(... IMPORTED)` names across x64-windows, x64-windows-static, and Linux or macOS; inspect `INTERFACE_LINK_LIBRARIES`, feature-gated targets, and whether advice such as adding `tools/` to PATH also holds for Debug.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Usage documentation: Supplying a usage file](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#supplying-a-usage-file); PRs: [#40673](https://github.com/microsoft/vcpkg/pull/40673#issuecomment-2318331446), [#52971](https://github.com/microsoft/vcpkg/pull/52971#pullrequestreview-4732724594)
-
-### USE-004: Install the usage file to share/${PORT}/usage
-
-- **Rule:** A `usage` file in the port directory must be installed, normally with `file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")`; feature-specific notes may be appended to the installed copy in the portfile. Don't silence the post-build check with `VCPKG_POLICY_SKIP_USAGE_INSTALL_CHECK`: an uninstalled usage file fails the CI build and never reaches users.
-- **Check:** The post-build message "this port contains a file named "usage" but didn't install it", or `VCPKG_POLICY_SKIP_USAGE_INSTALL_CHECK` in portfile.cmake.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a `usage` file in the port directory that isn't installed as `share/${PORT}/usage`, normally with `file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")`, while `VCPKG_POLICY_SKIP_USAGE_INSTALL_CHECK` silences the post-build check that reports it; a file that isn't usage text gets another name instead. Appending feature-specific notes to the installed copy in the portfile is fine. The maintained usage never reaches users, who see heuristically generated usage instead.
+- **Check:** A `usage` file in the port directory together with `VCPKG_POLICY_SKIP_USAGE_INSTALL_CHECK` in `portfile.cmake`, which hides the post-build message "this port contains a file named "usage" but didn't install it"; no `share/${PORT}/usage` in the installed package.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Usage documentation: Supplying a usage file](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#supplying-a-usage-file); [Policies: VCPKG_POLICY_SKIP_USAGE_INSTALL_CHECK](https://learn.microsoft.com/vcpkg/reference/policies#vcpkg_policy_skip_usage_install_check); PRs: [#45923](https://github.com/microsoft/vcpkg/pull/45923#pullrequestreview-2918615325), [#51353](https://github.com/microsoft/vcpkg/pull/51353#discussion_r3134073630)
 
-### USE-005: Add a usage file only when generated usage is wrong
+### USE-003: Custom usage file substantially identical to generated usage
 
-- **Rule:** Supply `ports/<port>/usage` only when `vcpkg print-usage --generated` is incorrect or incomplete; delete files substantially identical to the generated text (differing only in indentation or the heuristic disclaimer) along with their install line, because redundant copies drift. When generated usage is correct, optionally install an empty `share/${PORT}/usage-accurate` marker, which drops the heuristic warning, instead of copying the text.
+- **Rule:** The violation is a `ports/<port>/usage` file, with its install line, supplied although `vcpkg print-usage --generated` is correct and complete, such as a file that differs from the generated text only in indentation or the heuristic disclaimer. Redundant copies drift from what the port installs. Where generated usage is correct, an empty `share/${PORT}/usage-accurate` marker, which drops the heuristic warning, can be installed instead of copying the text.
 - **Check:** Install the port and compare `vcpkg print-usage <port>:<triplet>` with `vcpkg print-usage --generated <port>:<triplet>`; for new ports, ask the contributor to confirm the generated text is accurate.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Usage documentation: Overview](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#overview); [Usage documentation: Affirming generated usage](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#affirming-generated-usage); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#53527](https://github.com/microsoft/vcpkg/pull/53527#discussion_r3884053488), [#54372](https://github.com/microsoft/vcpkg/pull/54372#discussion_r4233671631)
 
-### USE-006: Keep usage a short synopsis of official imported targets
+### USE-004: Usage that isn't a short synopsis of upstream's recommended targets
 
-- **Rule:** Usage shows the minimum integration with the imported targets upstream recommends, preferring implementation-agnostic ones such as `JPEG::JPEG`, listing separately consumable APIs separately and other targets in comments. Omit banners, URLs, install commands, linkage or triplet explanations, tool instructions such as `x-add-path`, upstream FetchContent or add_subdirectory blocks, legacy variables, bare `#include` advice, `${VCPKG_*}` paths, and patterns that only work through vcpkg wrappers; longer guidance belongs in the manifest's `documentation` field.
+- **Rule:** The violation is usage that is more than the minimum integration with the imported targets upstream recommends: implementation-specific targets where an implementation-agnostic one such as `JPEG::JPEG` exists; separately consumable APIs not listed separately, or other targets listed as instructions instead of in comments; or banners, URLs, install commands, linkage or triplet explanations, tool instructions such as `x-add-path`, upstream FetchContent or `add_subdirectory` blocks, legacy variables, bare `#include` advice, `${VCPKG_*}` paths, and patterns that only work through vcpkg wrappers. Longer guidance belongs in the manifest's `"documentation"` field. Extra material buries the lines users need to copy.
 - **Check:** Usage with many targets or lines, URLs or ASCII art, `vcpkg install` lines, `include_directories(${X_INCLUDE_DIRS})`, or sub-port notes in a meta-port such as boost; a long target list can signal a packaging problem.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** low · **Scope:** all
 - **Sources:** [Usage documentation: Content format](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#content-format); PRs: [#38704](https://github.com/microsoft/vcpkg/pull/38704#discussion_r1597885398), [#36195](https://github.com/microsoft/vcpkg/pull/36195#discussion_r1456387357)
 
-### USE-007: Follow the standard usage templates and formatting
+### USE-005: Custom usage that deviates from the standard template
 
-- **Rule:** Start custom usage with `<port> provides CMake targets:` (port name, not package name) or `<port> is header-only and can be used from CMake via:`, then a blank line and two-space-indented snippets such as `find_package(<Pkg> CONFIG REQUIRED)` and `target_link_libraries(main PRIVATE <targets>)`; header-only usage pairs `find_path` with `target_include_directories`. Omit the heuristic disclaimer, end with a newline, and reformat touched usage files for consistency with generated output.
+- **Rule:** The violation is a custom usage file that doesn't follow the documented template: a first line other than `<port> provides CMake targets:` (port name, not package name) or `<port> is header-only and can be used from CMake via:`; snippets without a preceding blank line or not indented by two spaces; snippets that depart from the `find_package(<Pkg> CONFIG REQUIRED)` and `target_link_libraries(main PRIVATE <targets>)` form, such as a consumer target other than `main`; header-only usage that doesn't pair `find_path` with `target_include_directories`; the heuristic disclaimer; or a missing final newline. Template usage reads like generated usage, so users find the same structure in every port. Normalizing an edited usage file to the template is expected and isn't churn (PR-005).
 - **Check:** The first line, tab or four-space indentation, a consumer target other than `main`, "heuristically generated" text in a custom file, or `\ No newline at end of file`.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** low · **Scope:** all
 - **Sources:** [Usage documentation: Content format](https://learn.microsoft.com/vcpkg/maintainers/handling-usage-files#content-format); PRs: [#41150](https://github.com/microsoft/vcpkg/pull/41150#discussion_r1777649666), [#53133](https://github.com/microsoft/vcpkg/pull/53133#discussion_r3693634000)
 
-### USE-008: Describe non-CMake packages with pkg-config modules or find_library
+### USE-006: pkg-config snippets or incomplete find_library recipes in usage for non-CMake packages
 
-- **Rule:** For packages consumed through pkg-config, usage names the pkg-config modules, as generated usage does, rather than `find_package(PkgConfig)` or `pkg_check_modules` snippets, which misbehave on Windows; the 2022–2023 practice of requesting such snippets is superseded. Packages with neither CMake config nor pkg-config files still ship tested usage with `find_path` and one `find_library` per library, handling platform-specific names and debug/release; don't block it on adding CMake config.
-- **Check:** Usage containing `pkg_check_modules` or `find_package(PkgConfig`, a package with no `share/<pkg>/*Config.cmake`, `.pc` file, or usage file, or a single `find_library` expected to find several libraries or both configurations.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is usage for a package consumed through pkg-config that gives `find_package(PkgConfig)` or `pkg_check_modules` snippets, which misbehave on Windows, instead of naming the pkg-config modules as generated usage does; the 2022–2023 practice of requesting such snippets is superseded. For a package with neither CMake config nor pkg-config files, the violation is missing or untested usage, or a recipe that doesn't use `find_path` and one `find_library` per library, with platform-specific names and debug/release handled. The absence of a CMake config is not itself a violation. Such packages are only as usable as their usage text.
+- **Check:** Usage containing `pkg_check_modules` or `find_package(PkgConfig`; a package with no `share/<pkg>/*Config.cmake`, `.pc` file, or usage file; a single `find_library` expected to find several libraries or both configurations.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#35813](https://github.com/microsoft/vcpkg/pull/35813#discussion_r1441172003), [#24584](https://github.com/microsoft/vcpkg/pull/24584#issuecomment-1121969958)
 
 ## LIC: License and copyright
 
-### LIC-001: Make the license expression cover all installed content
+### LIC-001: License expression missing, invalid, or not covering everything installed
 
-- **Rule:** The `vcpkg.json` `"license"` SPDX expression must match upstream's grant (BSD-3-Clause text is not MIT) and cover everything installed or compiled in, such as vendored, derived, or downloaded third-party code, installed tools, and data-generated tables, combined with AND (e.g., `MIT AND BSL-1.0`), unless that part is removed or unvendored. Users rely on it for compliance; unbuilt sources and separately packaged dependencies, which declare their own licenses, don't count.
-- **Check:** Compare `"license"` with upstream LICENSE, COPYING, and NOTICE files, per-file headers of installed headers and compiled sources, and vendored directories (`third_party/`, `extern/`, `contrib/`); flag, e.g., an MIT-only declaration when installed files carry BSD, BSL-1.0, Zlib, or Apache-2.0 terms.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [vcpkg.json: license](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#license); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#52310](https://github.com/microsoft/vcpkg/pull/52310#pullrequestreview-4472695426), [#54076](https://github.com/microsoft/vcpkg/pull/54076#pullrequestreview-5313704141)
+- **Rule:** The violation is a `vcpkg.json` `"license"` that is missing (in a new port, or in a touched port that lacks one), isn't a valid SPDX 3.19 expression or `null` (DocumentRefs and free text aren't valid), contradicts upstream's grant (BSD-3-Clause text is not MIT), or doesn't cover, combined with AND (e.g., `MIT AND BSL-1.0`), everything always installed or compiled in: vendored, derived, or downloaded third-party code, installed tools, and data-generated tables, unless that part is removed or unvendored. Unbuilt sources and separately packaged dependencies, which declare their own licenses, don't count; content a feature adds is covered by that feature's own license (LIC-006), and `null` fits only per LIC-004. License metadata feeds SBOMs and users' compliance decisions.
+- **Check:** Compare `"license"` with upstream LICENSE, COPYING, and NOTICE files, per-file headers of installed headers and compiled sources, and vendored directories (`third_party/`, `extern/`, `contrib/`); flag, e.g., an MIT-only declaration when installed files carry BSD, BSL-1.0, Zlib, or Apache-2.0 terms. Also flag values that aren't valid SPDX expressions and a `vcpkg.json` without `"license"`, which the PR workflow only warns about.
+- **Severity:** legal · **Scope:** all
+- **Sources:** [vcpkg.json: license](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#license); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); [untrustedPR workflow](https://github.com/microsoft/vcpkg/blob/master/.github/workflows/untrustedPR.yml); PRs: [#52310](https://github.com/microsoft/vcpkg/pull/52310#pullrequestreview-4472695426), [#54076](https://github.com/microsoft/vcpkg/pull/54076#pullrequestreview-5313704141), [#28032](https://github.com/microsoft/vcpkg/pull/28032#discussion_r1033088067)
 
-### LIC-002: Put every applicable license text and notice in copyright
+### LIC-002: Applicable license texts or notices missing from copyright
 
-- **Rule:** `share/${PORT}/copyright` must aggregate every license text and attribution notice that applies to installed content, because redistribution requires them: all upstream license files (e.g., COPYING plus COPYING.LESSER), Apache-2.0 NOTICE files, and licenses of vendored or derived code compiled into libraries or tools. Pass them all to one `vcpkg_install_copyright(FILE_LIST ...)` call instead of installing separate license files or folders, and re-check the list when updates rename or add license files.
-- **Check:** Compare `FILE_LIST` with `LICENSE*`, `COPYING*`, and `NOTICE*` files in the source root and vendored directories; flag `share/<port>/` holding extra license files or LICENSES folders, and the error "vcpkg_install_copyright was passed a non-existing path".
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Install copyright file](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#install-copyright-file); [vcpkg_install_copyright](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_install_copyright); PRs: [#47014](https://github.com/microsoft/vcpkg/pull/47014#discussion_r2324410686), [#53220](https://github.com/microsoft/vcpkg/pull/53220#pullrequestreview-4870205048)
+- **Rule:** The violation is a `share/${PORT}/copyright` that doesn't aggregate every license text and attribution notice that applies to installed content, including license blocks that repeat the same text for different copyright holders: all upstream license files (e.g., COPYING plus COPYING.LESSER), Apache-2.0 NOTICE files, and licenses of vendored or derived code compiled into libraries or tools. License files or LICENSES folders installed separately in `share/<port>/`, and file lists not updated when an update renames or adds license files, are also violations. Redistribution requires these texts. `vcpkg_install_copyright(FILE_LIST ...)` is preferred for new code; an existing `file(INSTALL ... RENAME copyright)` is acceptable.
+- **Check:** Compare the files passed to `vcpkg_install_copyright` or `file(INSTALL ... RENAME copyright)` with `LICENSE*`, `COPYING*`, and `NOTICE*` files in the source root and vendored directories; flag `share/<port>/` holding extra license files or LICENSES folders, and the error "vcpkg_install_copyright was passed a non-existing path".
+- **Severity:** legal · **Scope:** all
+- **Sources:** [Maintainer guide: Install copyright file](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#install-copyright-file); [vcpkg_install_copyright](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_install_copyright); PRs: [#47014](https://github.com/microsoft/vcpkg/pull/47014#discussion_r2324410686), [#53220](https://github.com/microsoft/vcpkg/pull/53220#pullrequestreview-4870205048), [#25239](https://github.com/microsoft/vcpkg/pull/25239#issuecomment-1171623665)
 
-### LIC-003: Install upstream's own license text, unedited
+### LIC-003: Copyright text not taken unedited from upstream's own license files
 
-- **Rule:** Build copyright from the packaged source's own license files, unedited, since vcpkg isn't the licensor: no forwarding stubs ("see LICENCE"), lists of file names, regex-extracted excerpts, hand transcriptions, or text the source doesn't authorize (e.g., from the project a fork derives from). For notices that exist only in headers, pass one representative header to `vcpkg_install_copyright`; for non-text licenses such as a PDF, write a dated note linking the upstream document.
+- **Rule:** The violation is a copyright file not built from the packaged source's own license files, unedited: forwarding stubs ("see LICENCE"), lists of file names, regex-extracted excerpts, hand transcriptions, or text the source doesn't authorize (e.g., from the project a fork derives from). vcpkg isn't the licensor, so only upstream's own text states the terms. Notices that exist only in headers are covered by passing one representative header to `vcpkg_install_copyright`; non-text licenses such as a PDF get a dated note linking the upstream document.
 - **Check:** Read the installed copyright; flag `string(REGEX)` or `file(STRINGS)` extraction, `file(WRITE)` license text without an `as of <date>, see <URL>` pointer, and license or `copyright` files committed under `ports/<port>/` although the source or a pinned upstream download provides them.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** legal · **Scope:** all
 - **Sources:** [Maintainer guide: Install copyright file](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#install-copyright-file); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#24781](https://github.com/microsoft/vcpkg/pull/24781#issuecomment-1132066338), [#54564](https://github.com/microsoft/vcpkg/pull/54564#pullrequestreview-5621102638)
 
-### LIC-004: Install the copyright file, preferably via vcpkg_install_copyright
+### LIC-004: Guessed SPDX expression where null belongs, or null where an expression fits
 
-- **Rule:** Every port must install its license as `share/${PORT}/copyright`, or post-build validation fails. New code should use `vcpkg_install_copyright(FILE_LIST ...)`; the older `file(INSTALL ... RENAME copyright)` remains allowed and shouldn't block unrelated updates.
-- **Check:** Portfiles that produce no `share/${PORT}/copyright`; post-build copyright errors. Suggest `vcpkg_install_copyright` to new ports still using `file(INSTALL ... RENAME copyright)`.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [Maintainer guide: Install copyright file](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#install-copyright-file); PRs: [#30742](https://github.com/microsoft/vcpkg/pull/30742#issuecomment-1509593715), [#25239](https://github.com/microsoft/vcpkg/pull/25239#issuecomment-1171623665)
-
-### LIC-005: Use a null license when no SPDX expression fits
-
-- **Rule:** Set `"license": null`, explaining the situation in the copyright file, when an SPDX expression would mislead: non-standard variants of known licenses (MIT with extra clauses), custom restrictions such as unRAR's, per-component licensing that AND would misstate (an LGPL library with GPL tools), or licensing that can't be identified confidently. Use AND only when all terms apply to the installed content, and never guess an identifier.
-- **Check:** Compare license texts with SPDX templates; flag AND expressions assembled from whichever license files exist and identifiers guessed for non-standard text. Treat an existing null as intentional and inspect the copyright file instead.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a misleading SPDX expression: an identifier guessed for a non-standard variant of a known license (MIT with extra clauses), for custom restrictions such as unRAR's, or for licensing that can't be identified confidently, where `"license": null` with the copyright file explaining the situation belongs; or an AND expression assembled from whichever license files exist although not all terms apply to the installed content. `null` outside those three cases is also a violation. A wrong identifier misstates users' obligations.
+- **Check:** Compare license texts with SPDX templates; flag AND expressions assembled from whichever license files exist and identifiers guessed for non-standard text. Treat an existing `null` as intentional and inspect the copyright file instead.
+- **Severity:** legal · **Scope:** all
 - **Sources:** [vcpkg.json: license](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#license); PRs: [#32475](https://github.com/microsoft/vcpkg/pull/32475#discussion_r1427364454), [#32528](https://github.com/microsoft/vcpkg/pull/32528#pullrequestreview-1529038962)
 
-### LIC-006: Ensure installed content may legally be redistributed
+### LIC-005: Content that may not legally be redistributed
 
-- **Rule:** Non-OSS or commercial licenses are acceptable only if they permit the redistribution vcpkg performs: verify that every installed artifact (e.g., PDBs, SDK files) is redistributable and ship those terms. Downloaded sources containing proprietary or unclear-redistribution material (even behind a disabled feature), upstream violations of a bundled component's license, or disputed provenance hold the port until upstream resolves them.
+- **Rule:** The violation is downloaded or installed content whose terms don't permit the redistribution vcpkg performs: a non-OSS or commercial license without that permission, installed artifacts (e.g., PDBs, SDK files) outside the license's redistributable set or shipped without its terms, downloaded sources containing proprietary or unclear-redistribution material even behind a disabled feature, an upstream violation of a bundled component's license, or disputed provenance. These remain violations until upstream resolves them. Shipping such content exposes vcpkg and its users to legal claims.
 - **Check:** For prebuilt, NuGet, or SDK ports, compare installed files with the license's redistributable list; check that vendored components keep their required notices upstream; question sources named in DMCA or provenance disputes.
-- **Severity:** blocking · **Scope:** new-port
+- **Severity:** legal · **Scope:** new-port
 - **Sources:** PRs: [#53127](https://github.com/microsoft/vcpkg/pull/53127#pullrequestreview-4824578623), [#51956](https://github.com/microsoft/vcpkg/pull/51956#discussion_r3344804586)
 
-### LIC-007: Declare feature licenses for differently licensed feature content
+### LIC-006: Differently licensed feature content without a feature license
 
-- **Rule:** When a feature installs or compiles in content under terms the port's `"license"` doesn't cover, declare that feature's own `"license"` and add its notices to the copyright file when the feature is enabled, so metadata matches what users install. When upstream offers alternative licensings, follow its stated preference rather than adding license-switching features it doesn't want.
+- **Rule:** The violation is a feature that installs or compiles in content under terms the port's `"license"` doesn't cover without declaring the feature's own `"license"` and adding its notices to the copyright file when the feature is enabled, or a feature that only switches to a licensing upstream discourages when upstream offers alternative licensings and states a preference. Users enabling the feature otherwise get content whose terms the metadata doesn't declare.
 - **Check:** Features enabling GPL-only, proprietary, or otherwise differently licensed code without a feature `"license"` or matching copyright entries; features that only switch to a license variant upstream discourages.
-- **Severity:** blocking · **Scope:** all
+- **Severity:** legal · **Scope:** all
 - **Sources:** [vcpkg.json: feature license](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#feature-license); PRs: [#51956](https://github.com/microsoft/vcpkg/pull/51956#discussion_r3344804586), [#41618](https://github.com/microsoft/vcpkg/pull/41618#issuecomment-2632911890)
 
-### LIC-008: Use current SPDX identifiers matching upstream's actual grant
+### LIC-007: Deprecated or wrongly chosen GPL-family SPDX identifier
 
-- **Rule:** For GPL, LGPL, and AGPL, declare current SPDX identifiers (`GPL-2.0-only`, `LGPL-2.1-or-later`) instead of deprecated ones (`GPL-2.0`, `LGPL-2.1+`), choosing -only or -or-later from upstream's actual grant (source headers saying "or (at your option) any later version", the README, or a licensing FAQ), not from COPYING, which never says. If upstream is silent or contradictory, ask upstream and keep the deprecated identifier rather than guessing; the choice affects license compatibility.
+- **Rule:** The violation is a GPL, LGPL, or AGPL license declared with a deprecated SPDX identifier (`GPL-2.0`, `LGPL-2.1+`) instead of a current one (`GPL-2.0-only`, `LGPL-2.1-or-later`), or with -only or -or-later chosen from COPYING, which never says, instead of from upstream's actual grant (source headers saying "or (at your option) any later version", the README, or a licensing FAQ). When upstream is silent or contradictory, keeping the deprecated identifier and asking upstream is correct; a guessed variant is a violation. The choice affects license compatibility.
 - **Check:** Deprecated-license notices from the PR workflow (which `vcpkg format-manifest` doesn't catch); bare GPL/LGPL/AGPL version identifiers or `+` suffixes; grep installed headers and sources for "any later version" and compare with the declared variant.
-- **Severity:** non-blocking · **Scope:** all
+- **Severity:** legal · **Scope:** all
 - **Sources:** PRs: [#43863](https://github.com/microsoft/vcpkg/pull/43863#discussion_r1962720861), [#53324](https://github.com/microsoft/vcpkg/pull/53324#issuecomment-5247656916)
 
 ## PLT: Platform and triplet support
 
-### PLT-001: Make every triplet that "supports" allows build
+### PLT-001: Port broken or hacked to pass on an official triplet that "supports" allows
 
-- **Rule:** Every official CI triplet allowed by the port's, or a tested feature's, `"supports"` must build, since `"supports"` tells users where the port works. For each failing triplet, fix the build or exclude that configuration; don't leave failures, add hacks such as disabling debug builds, or install an empty package where the build silently produced nothing. Errors such as x86-only intrinsics or SSE headers on ARM are real port bugs.
-- **Check:** Per-triplet CI logs vs `"supports"`; failures on allowed triplets; "The folder /include is empty" or `VCPKG_POLICY_EMPTY_INCLUDE_FOLDER` on one platform; errors like "This header is specific to X86, X64 and ARM64EC targets" or C3861 on intrinsics.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [PR review checklist: c000006](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000006); [vcpkg.json: supports](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#supports); PRs: [#52495](https://github.com/microsoft/vcpkg/pull/52495#issuecomment-4775597580), [#48026](https://github.com/microsoft/vcpkg/pull/48026#issuecomment-3466293018)
+- **Rule:** The violation is an official CI triplet that the port's `"supports"`, or a tested feature's, allows but on which the port doesn't really work: the build fails, or it was made to pass with a hack such as disabling debug builds or installing an empty package where the build silently produced nothing. Errors such as x86-only intrinsics or SSE headers on ARM are port bugs. `"supports"` tells users where the port works, so users of that triplet get failed or useless installs. The remedy is a working build or an exclusion backed by evidence; a cascade from a dependency that excludes the triplet is neither a failure of the port nor such evidence (PLT-002).
+- **Check:** Compare `"supports"` with per-triplet CI results. Read the "failure logs for <triplet>" artifacts (`*-out.log`; console output is insufficient) and `REGRESSION:` lines naming the port, and compare with master or the baseline version before attributing a failure to the PR; rule out infrastructure outages. Binary- and asset-cache hits can let CI pass without rebuilding changed sources, so also install from source with binary caching disabled (`--binarysource=clear`) on the triplets a fix targets plus x64-windows or x64-linux. Look for "The folder /include is empty" or `VCPKG_POLICY_EMPTY_INCLUDE_FOLDER` on one platform, `set(VCPKG_BUILD_TYPE release)` for one platform, and errors like "This header is specific to X86, X64 and ARM64EC targets" or C3861 on intrinsics.
+- **Severity:** high · **Scope:** all
+- **Sources:** [PR review checklist: c000006](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000006); [vcpkg.json: supports](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#supports); PRs: [#52495](https://github.com/microsoft/vcpkg/pull/52495#issuecomment-4775597580), [#48026](https://github.com/microsoft/vcpkg/pull/48026#issuecomment-3466293018), [#47918](https://github.com/microsoft/vcpkg/pull/47918#issuecomment-3434660280)
 
-### PLT-002: Narrow "supports" only with evidence of real incompatibility
+### PLT-002: "supports" narrowed without evidence of real incompatibility
 
-- **Rule:** Exclude a configuration only with evidence (a build or configure error, or an upstream statement) that it can't work for anyone, not just in one environment, CI image, or toolchain setup; over-restriction hides working platforms from users and CI. Unknown platforms stay supported, so prefer known-bad exclusions to allowlists; prebuilt-binary ports list exactly the shipped platforms. Fix trivial breaks instead of excluding, and lift exclusions that a new version fixes.
-- **Check:** `"supports"` narrowed without a linked log or upstream reference, citing dependencies vcpkg provides, or copied from upstream CI notes; previously working platforms dropped; allowlists like `linux | osx`; verify with `--allow-unsupported`. Copyleft ports that fail on Xbox may simply be marked `!xbox`.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [vcpkg.json: supports](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#supports); [PR review checklist: c000006](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000006); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#52231](https://github.com/microsoft/vcpkg/pull/52231#issuecomment-4646368139), [#30333](https://github.com/microsoft/vcpkg/pull/30333#issuecomment-1481514121)
+- **Rule:** The violation is a `"supports"` exclusion without evidence (a build or configure error, or an upstream statement) that the configuration can't work for anyone, not just in one environment, CI image, or toolchain setup. This includes exclusions citing dependencies vcpkg provides, copied from a dependency's `"supports"` or from upstream's marketing matrix or CI notes, or covering trivially fixable breaks; allowlists where known-bad exclusions fit, since unknown platforms stay supported (prebuilt-binary ports list exactly the shipped platforms); and exclusions kept after an update fixes them. A failure caused only by a dependency excluding a triplet isn't evidence that the port's `"supports"` is too broad: vcpkg reports such cascades, and an overlay or another version of the dependency may support the triplet. Over-restriction hides working platforms from users and CI.
+- **Check:** `"supports"` narrowed without a linked log or upstream reference; previously working platforms dropped; allowlists like `linux | osx`; expressions identical to a dependency's (e.g., wangle copying folly's). Verify suspect exclusions with `--allow-unsupported`, and don't count cascade failures as evidence of a too-broad `"supports"`. Copyleft ports that fail on Xbox may simply be marked `!xbox`.
+- **Severity:** medium · **Scope:** all
+- **Sources:** [vcpkg.json: supports](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#supports); [PR review checklist: c000006](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000006); [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); PRs: [#52231](https://github.com/microsoft/vcpkg/pull/52231#issuecomment-4646368139), [#30333](https://github.com/microsoft/vcpkg/pull/30333#issuecomment-1481514121), [#45176](https://github.com/microsoft/vcpkg/pull/45176#issuecomment-2829524095)
 
-### PLT-003: Pair `ONLY_DYNAMIC_LIBRARY` with `!(static & staticcrt)`
+### PLT-003: Platform limit enforced by a portfile failure instead of "supports"
 
-- **Rule:** A port calling `vcpkg_check_linkage(ONLY_DYNAMIC_LIBRARY)` adds `!(static & staticcrt)` to `"supports"`, with no ci.baseline entry, so users fail early. Don't widen it to `!static` (vcpkg_check_linkage safely switches static-library, dynamic-CRT triplets to dynamic) or `!staticcrt` (blocks explicit dynamic-library, static-CRT triplets); use `!staticcrt` only when the port truly forces the dynamic CRT, e.g., `ONLY_DYNAMIC_CRT` or prebuilt /MD binaries.
-- **Check:** `ONLY_DYNAMIC_LIBRARY` or DLL-only prebuilt binaries vs `"supports"`; `<port>:x64-windows-static=fail` baseline entries; CI error "Refusing to build unexpected dynamic library against the static CRT"; the identifier is `staticcrt`, not `static-crt`.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [vcpkg_check_linkage: ONLY_DYNAMIC_LIBRARY](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_linkage#only_dynamic_library); PRs: [#42456](https://github.com/microsoft/vcpkg/pull/42456#discussion_r1868515585), [#37365](https://github.com/microsoft/vcpkg/pull/37365#discussion_r1523989646)
-
-### PLT-004: Declare platform limits in "supports", not portfile failures
-
-- **Rule:** Express unsupported platforms and feature/platform combinations in `vcpkg.json` `"supports"` (port or feature level), not with the deprecated `vcpkg_fail_port_install` or `message(FATAL_ERROR)` platform checks, so vcpkg rejects them before building dependencies. Only conditions that platform expressions can't express, such as minimum compiler versions or MSVC versus clang-cl, are checked at configure time with a clear error.
-- **Check:** `vcpkg_fail_port_install(`, `if(VCPKG_TARGET_IS_...) message(FATAL_ERROR ...)`, or feature/platform FATAL_ERROR checks without a matching `"supports"`; requests to encode compiler versions in `"supports"`.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is an unsupported platform or feature/platform combination rejected in the portfile, typically by a `message(FATAL_ERROR)` platform check, instead of declared in port- or feature-level `"supports"` in `vcpkg.json`. vcpkg can then reject the configuration only after building its dependencies, so users build them only to fail. Only conditions that platform expressions can't express, such as minimum compiler versions or MSVC versus clang-cl, are checked at configure time with a clear error (plus a commented baseline entry, CI-004).
+- **Check:** `if(VCPKG_TARGET_IS_...) message(FATAL_ERROR ...)` or feature/platform FATAL_ERROR checks without a matching `"supports"`; calls to the removed `vcpkg_fail_port_install(`, whose message says to move such limits to `supports`; `"supports"` terms that try to encode compiler versions.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg.json: supports](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#supports); [vcpkg_fail_port_install](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_fail_port_install); [PR review checklist: c000001](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000001); PRs: [#29150](https://github.com/microsoft/vcpkg/pull/29150#issuecomment-1404157602), [#48059](https://github.com/microsoft/vcpkg/pull/48059#discussion_r2487691995)
 
-### PLT-005: Verify "supports" logic excludes exactly the intended configurations
+### PLT-004: "supports" logic that excludes other configurations than intended
 
-- **Rule:** Check the boolean logic of port and feature `"supports"` against the PR's stated intent: `windows & !arm64` drops every non-Windows platform whereas `!(windows & arm64)` drops only Windows ARM64, `arm` also matches arm64 (including arm64-osx), and `linux & !static` leaves no official CI triplet to test the port. A wrong expression silently removes platforms that used to work.
-- **Check:** Evaluate old and new expressions for windows, linux, osx, android, uwp, arm64, static, and staticcrt; compare the result with the PR title and CI coverage.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a port or feature `"supports"` expression whose boolean logic doesn't match the PR's stated intent: `windows & !arm64` drops every non-Windows platform whereas `!(windows & arm64)` drops only Windows ARM64; `arm` also matches arm64 (including arm64-osx); and `linux & !static` leaves no official CI triplet to test the port (NEW-004). A wrong expression silently removes platforms that used to work.
+- **Check:** Evaluate the old and new expressions for windows, linux, osx, android, uwp, arm64, static, and staticcrt; compare the result with the PR's title and description and with CI coverage.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg.json: supports](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#supports); PRs: [#28022](https://github.com/microsoft/vcpkg/pull/28022#discussion_r1034649722), [#23034](https://github.com/microsoft/vcpkg/pull/23034#discussion_r805106335)
 
-### PLT-006: Reject Windows XP, OS-version knobs, and /clr toolchain changes
+### PLT-005: Feature-only platform limit not declared on the feature
 
-- **Rule:** Don't add ports, features, options, or patches that target Windows XP (or use proxies such as `mingw & x86` for it), invent target-OS-version settings, or change default Windows toolchain flags to mix native and /clr builds. These are explicit vcpkg non-goals; such needs belong in custom triplets, toolchains, or overlay ports.
-- **Check:** `_WIN32_WINNT` values for XP, XP-named features or options, platform expressions used as OS-version proxies, and toolchain or triplet edits removing default flags for /clr.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** PRs: [#46863](https://github.com/microsoft/vcpkg/pull/46863#issuecomment-4299859408), [#40074](https://github.com/microsoft/vcpkg/pull/40074#issuecomment-2362323598)
-
-### PLT-007: Put feature-specific platform limits on the feature
-
-- **Rule:** When only a feature fails or needs something unavailable on some configurations, give that feature a `"supports"` derived from its own requirements, not copied from another feature, instead of restricting the port, and keep its dependencies unconditional so an explicit request on an unsupported platform fails clearly rather than being silently ignored. A feature documented as a no-op on some platforms must truly do nothing there.
-- **Check:** Port-level `"supports"` or baseline entries for feature-only failures; features whose dependencies are all platform-qualified (e.g., alsa only on linux) but lack a feature `"supports"`; feature `"supports"` identical to another feature's.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a platform limit that only a feature has but that isn't declared as that feature's own `"supports"`, derived from its own requirements: port-level `"supports"` or ci.baseline.txt entries for a feature-only failure; a feature useless without a platform-limited dependency that platform-qualifies the dependency instead of declaring its own `"supports"` and keeping the dependency unconditional; a feature `"supports"` copied from another feature; or a feature documented as a no-op on some platforms that still does something there. Requests for the feature on unsupported platforms are then silently ignored instead of failing clearly, or the whole port loses platforms. DEP-017 covers dependencies needed only on some platforms by otherwise portable ports or features.
+- **Check:** Port-level `"supports"` or baseline entries for feature-only failures; features whose dependencies are all platform-qualified (e.g., alsa only on linux) but that lack a feature `"supports"`; a feature `"supports"` identical to another feature's; what features documented as no-ops install on those platforms.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [vcpkg.json: feature supports](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#feature-supports); PRs: [#44722](https://github.com/microsoft/vcpkg/pull/44722#discussion_r2023531913), [#27740](https://github.com/microsoft/vcpkg/pull/27740#pullrequestreview-1179985843)
 
-### PLT-008: Use vcpkg_check_linkage instead of "static" in "supports"
+### PLT-006: vcpkg-only enablement of niche toolchains or platforms upstream doesn't want
 
-- **Rule:** Don't restrict a port with `"supports": "static"` because it only builds static libraries; call `vcpkg_check_linkage(ONLY_STATIC_LIBRARY)`, which builds a static library with a note on dynamic triplets. A `static` term changes nothing in the build and, combined with a host dependency on the port, effectively excludes Windows, whose host triplets are dynamic.
-- **Check:** `"supports"` containing `static`, or allowlists of static configurations, for ports whose only limitation is linkage; hard-coded `add_library(... STATIC)` without `vcpkg_check_linkage`.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** [vcpkg_check_linkage: ONLY_STATIC_LIBRARY](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_check_linkage#only_static_library); PRs: [#23827](https://github.com/microsoft/vcpkg/pull/23827#discussion_r930409972), [#25899](https://github.com/microsoft/vcpkg/pull/25899#issuecomment-1192223285)
-
-### PLT-009: Don't mirror dependencies' "supports" restrictions
-
-- **Rule:** Restrict `"supports"` only for the port's own incompatibilities, not to copy a dependency's expression or upstream's marketing matrix. vcpkg already reports dependency cascades, and an install that fails only because a transitive dependency excludes a triplet isn't evidence that the port's `"supports"` is too broad, since an overlay or another version of that dependency may support it.
-- **Check:** `"supports"` additions justified only by a dependency's limitation or identical to it (e.g., wangle copying folly's); review findings based solely on cascade failures.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** [vcpkg.json: supports](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#supports); PRs: [#45176](https://github.com/microsoft/vcpkg/pull/45176#issuecomment-2829524095), [#28727](https://github.com/microsoft/vcpkg/pull/28727#issuecomment-1373399045)
-
-### PLT-010: Avoid vcpkg-only enablement of niche toolchains and unwanted platforms
-
-- **Rule:** Don't add piecemeal patches for toolchain variants (e.g., mingw-lite) or large platform-enablement patches upstream doesn't want (e.g., X11 libraries on Windows) unless upstream is interested or committed contributors maintain them, because vcpkg can't maintain that surface; title such PRs by their actual narrow scope. Small port-local workarounds that make a platform work are acceptable technical debt if they don't worsen other triplets.
-- **Check:** Patches conditioned on unusual toolchains or platforms without upstream links; PR titles broader than the change (e.g., "fix MinGW"); whether platform workarounds alter behavior on existing triplets.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is piecemeal patches for toolchain variants (e.g., mingw-lite) or large platform-enablement patches upstream doesn't want (e.g., X11 libraries on Windows) when upstream isn't interested and no committed contributors maintain them. vcpkg can't maintain that surface. Small port-local workarounds that make a platform work are acceptable technical debt if they don't worsen other triplets.
+- **Check:** Patches conditioned on unusual toolchains or platforms without upstream links or upstream interest; whether platform workarounds alter behavior on existing triplets.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#54407](https://github.com/microsoft/vcpkg/pull/54407#issuecomment-6348148881), [#21584](https://github.com/microsoft/vcpkg/pull/21584#pullrequestreview-853465866)
 
-### PLT-011: Treat multi-architecture builds as best-effort
+### PLT-007: Piecemeal multi-architecture support in scripts or triplets
 
-- **Rule:** A list-valued `VCPKG_TARGET_ARCHITECTURE` (for example macOS universal binaries) isn't a first-class vcpkg feature. Don't require ports to support it, and don't add piecemeal universal-binary support to scripts or triplets without a long-term strategy and post-build checks that verify every claimed architecture is present.
-- **Check:** Triplets, scripts, or portfiles that set several `VCPKG_OSX_ARCHITECTURES` or `CMAKE_OSX_ARCHITECTURES` values; review requests demanding multi-architecture support from ports with assembly or architecture-specific code.
-- **Severity:** advisory · **Scope:** all
+- **Rule:** The violation is piecemeal support for a list-valued `VCPKG_TARGET_ARCHITECTURE` (for example macOS universal binaries) added to scripts or triplets without a long-term strategy and post-build checks that verify every claimed architecture is present. Multi-architecture builds aren't a first-class vcpkg feature, and unverified support can install binaries that lack a claimed architecture. A port that doesn't support multi-architecture builds isn't a violation.
+- **Check:** Triplets, scripts, or portfiles that set several `VCPKG_OSX_ARCHITECTURES` or `CMAKE_OSX_ARCHITECTURES` values, and whether anything verifies each claimed architecture in the installed binaries (e.g., `lipo -info`). Don't flag missing multi-architecture support, especially in ports with assembly or architecture-specific code.
+- **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#25299](https://github.com/microsoft/vcpkg/pull/25299#pullrequestreview-1016009052), [#22978](https://github.com/microsoft/vcpkg/pull/22978#issuecomment-1310963495)
 
 ## CI: CI, baselines, and testing
 
-### CI-001: Make CI pass on every triplet the port supports
+### CI-001: Dependent ports or test ports broken by the change
 
-- **Rule:** New and updated ports must build in CI on every triplet their `supports` allows, and failures are presumed legitimate. Contributors must read the "failure logs for <triplet>" artifacts (console output is insufficient), fix the root cause or restrict `supports` with evidence, and ask for help when stuck; broken PRs get drafted. Failures that also occur on master or with the baseline version, and infrastructure outages, aren't attributed to the PR.
-- **Check:** Per-triplet Azure Pipelines results and failure-log artifacts (`*-out.log`); REGRESSION lines naming the PR's own port; compare with master or the baseline version before attributing a failure to the PR.
-- **Severity:** blocking · **Scope:** all
-- **Sources:** [PR review checklist: c000006](https://learn.microsoft.com/vcpkg/contributing/pr-review-checklist#c000006); PRs: [#46401](https://github.com/microsoft/vcpkg/pull/46401#issuecomment-3091348101), [#47918](https://github.com/microsoft/vcpkg/pull/47918#issuecomment-3434660280)
-
-### CI-002: Fix regressions the change causes in dependent ports
-
-- **Rule:** A change must not break reverse dependencies or vcpkg-ci test ports: REGRESSION and "cascaded, but it is required to pass" failures in other ports must be fixed in the same PR by patching or updating dependents, adjusting test ports, or constraining new dependencies by platform or feature, not baselined, because the registry ships one version of each port. Also check dependents for API breaks CI doesn't build, such as in non-default features.
-- **Check:** CI "REGRESSION: <other-port>:<triplet>" lines and their logs; reverse dependencies found by grepping ports/*/vcpkg.json for the changed port or its targets; `vcpkg depend-info` or `--dry-run` installs with `--overlay-ports=scripts/test_ports` to find newly unsupported dependencies.
-- **Severity:** blocking · **Scope:** port-update
+- **Rule:** The violation is a change that breaks reverse dependencies or vcpkg-ci test ports without fixing them in the same PR by patching or updating dependents, adjusting test ports, or constraining new dependencies by platform or feature. This covers REGRESSION and "cascaded, but it is required to pass" failures in other ports, whether left in place or recorded in ci.baseline.txt, and API breaks in dependents' code that CI doesn't build, such as non-default features. The registry ships one version of each port, so every user of a broken dependent is affected.
+- **Check:** CI "REGRESSION: <other-port>:<triplet>" lines and their logs; ci.baseline.txt entries added for dependents; reverse dependencies found by grepping ports/*/vcpkg.json for the changed port or its targets, checked for removed or changed APIs; `vcpkg depend-info` or `--dry-run` installs with `--overlay-ports=scripts/test_ports` to find newly unsupported dependencies.
+- **Severity:** high · **Scope:** port-update
 - **Sources:** [Maintainer guide: Make separate pull requests per port](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#make-separate-pull-requests-per-port); PRs: [#42678](https://github.com/microsoft/vcpkg/pull/42678#issuecomment-2902024580), [#51046](https://github.com/microsoft/vcpkg/pull/51046#issuecomment-4212471836)
 
-### CI-003: Make every feature build alone, combined, and as core
+### CI-002: Feature, feature combination, or core that fails where "supports" allows it
 
-- **Rule:** PR CI runs `vcpkg x-test-features` on modified ports (core alone, each feature alone, all combined), and users may request any combination, so every feature must build on the triplets it claims to support and compose with the others; for example, static all-feature builds must link. Fix failures, constrain genuinely unsupported features with feature-level `supports`, and build effectively mandatory parts unconditionally instead of as features. Reviewers also test `<port>[*]` locally.
-- **Check:** CI "There are some feature test problems!" or "build failed but was expected to pass"; locally `vcpkg x-test-features <port>` or `vcpkg install <port>[*]:<triplet>` on x86-windows, x64-windows, x64-windows-static, and x64-linux.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a feature, a combination of features, or the core alone that fails to build or link on a triplet the port's and the feature's `"supports"` allow, for example a static all-feature build that doesn't link. Users may request any combination, while PR CI's `vcpkg x-test-features` covers only the core alone, each feature alone, and all features combined. A component without which the core can't build, link, or do its basic task, offered as a feature instead of built unconditionally, is also a violation (DEP-013); whether other components are default features follows DEP-004. Genuinely unsupported features get a feature-level `"supports"` (PLT-005).
+- **Check:** CI "There are some feature test problems!" or "<feature-spec> build failed but was expected to pass"; new ci.feature.baseline.txt entries for the port; locally `vcpkg x-test-features <port>` or `vcpkg install <port>[*]:<triplet>` on x86-windows, x64-windows, x64-windows-static, and x64-linux; core builds that fail, or can't do their basic task, without a feature.
+- **Severity:** high · **Scope:** all
 - **Sources:** [vcpkg x-test-features](https://learn.microsoft.com/vcpkg/commands/test-features); PRs: [#52937](https://github.com/microsoft/vcpkg/pull/52937#issuecomment-5060581015), [#53645](https://github.com/microsoft/vcpkg/pull/53645#issuecomment-5474209012)
 
-### CI-004: Fix port failures instead of adding ci.baseline entries
+### CI-003: ci.baseline.txt entry without a demonstrated, understood failure
 
-- **Rule:** Failures caused by the port or the PR must be fixed, not recorded as `fail`/`skip` in scripts/ci.baseline.txt or hidden by disabled checks, and new ports shouldn't need entries beyond genuine lab limitations. A new entry needs a reproducible failure in a linked CI run (rerun sporadic ICEs or infrastructure hiccups), an understood cause, alphabetical placement, and a `# reason` comment, because it also stops PR CI from testing the port's dependents.
-- **Check:** Added `<port>:<triplet>=fail|skip` lines for ports the PR adds or touches; entries without a linked failing CI run or a comment; one-off failures cited as justification.
-- **Severity:** blocking · **Scope:** ci-baseline
+- **Rule:** The violation is a new scripts/ci.baseline.txt entry without a reproducible failure in a linked CI run, without an understood cause, without a `# reason` comment, or outside its alphabetical position among the existing entries. Sporadic ICEs and infrastructure hiccups are rerun, not recorded. An entry stops PR CI from testing the port, and its dependents, on that triplet, so an unjustified one hides regressions. Whether a limit belongs in the baseline or in `"supports"` follows CI-004.
+- **Check:** Added `<port>:<triplet>=fail|skip` lines: a linked failing CI run, a stated cause, a comment, and alphabetical placement (`vcpkg format-feature-baseline`, which the PR workflow runs, sorts only consecutive entries between comment or blank lines); one-off failures cited as justification.
+- **Severity:** medium · **Scope:** ci-baseline
 - **Sources:** [ci.baseline.txt](https://github.com/microsoft/vcpkg/blob/master/scripts/ci.baseline.txt); [Maintainer guide: Ports must be tested in at least one official triplet](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-be-tested-in-at-least-one-official-triplet); PRs: [#28332](https://github.com/microsoft/vcpkg/pull/28332#discussion_r1058958656), [#31084](https://github.com/microsoft/vcpkg/pull/31084#issuecomment-1522141731)
 
-### CI-005: Use supports for real limits, baselines for lab limits
+### CI-004: Limit recorded in the CI baseline instead of "supports", or the reverse
 
-- **Rule:** Limits that apply to everyone (upstream doesn't support the platform, the build can't work there, or linkage restrictions known from `vcpkg_check_linkage`) belong in `supports`, sparing users from building dependencies only to fail; ci.baseline.txt only records the build lab's inability to test what users can build (missing SDK, old NDK, CI-only failure). Entries duplicating `supports` are CI errors, both baseline files must agree, and narrowing a dependency's `supports` requires updating its dependents.
-- **Check:** Baseline additions for platforms upstream doesn't support; `supports` exclusions justified only by a CI failure; long-standing `fail` entries upstream won't fix, which belong in `supports`; when `supports` changes, grep ci.baseline.txt and ci.feature.baseline.txt for the port and its dependents.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a limit recorded in the wrong place. Limits that apply to everyone (upstream doesn't support the platform, or the build can't work there) belong in `"supports"`, sparing users from building dependencies only to fail; scripts/ci.baseline.txt records only the build lab's inability to test what users can build (missing SDK, old NDK, CI-only failure). The only library-linkage term that belongs in `"supports"` is `!(static & staticcrt)` for `ONLY_DYNAMIC_LIBRARY` (BLD-007). Limits `"supports"` can't express (compiler identity or version, e.g. clang-only) take a clear configure-time error plus a commented baseline entry (BLD-005, PLT-003). Baseline entries duplicating `"supports"`, disagreement between ci.baseline.txt and ci.feature.baseline.txt, and narrowed `"supports"` without updated entries for dependents are also violations.
+- **Check:** Baseline additions for platforms upstream doesn't support; long-standing `fail` entries upstream won't fix; `"supports"` exclusions justified only by a CI failure; other `static` terms in `"supports"` (BLD-008); CI "is marked as fail but not supported for <triplet>" or "is marked as fail but one dependency is not supported for <triplet>"; when `"supports"` changes, grep ci.baseline.txt and ci.feature.baseline.txt for the port and its dependents.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [ci.baseline.txt](https://github.com/microsoft/vcpkg/blob/master/scripts/ci.baseline.txt); [vcpkg.json: supports](https://learn.microsoft.com/vcpkg/reference/vcpkg-json#supports); PRs: [#54264](https://github.com/microsoft/vcpkg/pull/54264#discussion_r4458796014), [#51067](https://github.com/microsoft/vcpkg/pull/51067#issuecomment-4228927340)
 
-### CI-006: Remove baseline entries the PR makes obsolete
+### CI-005: Baseline entries the PR makes obsolete left in place
 
-- **Rule:** When a port, feature, or test port now builds, delete its stale `fail`, `skip`, or `cascade` entries from scripts/ci.baseline.txt and ci.feature.baseline.txt, since stale entries fail CI and hide future regressions. Try to learn why the entry existed so flaky ports aren't reintroduced; once it is removed, breaking that port counts as a regression.
-- **Check:** CI "PASSING, REMOVE FROM FAIL LIST: <port>:<triplet>" or "passed but was marked expected to ..." errors; grep both baseline files for ports the PR fixes or updates.
-- **Severity:** blocking · **Scope:** ci-baseline
+- **Rule:** The violation is a stale `fail`, `skip`, or `cascade` entry in scripts/ci.baseline.txt or ci.feature.baseline.txt for a port, feature, or test port that builds with the PR's changes. PR CI silently skips ports marked `fail` in ci.baseline.txt and never builds `skip` entries, so the PR doesn't reveal stale port entries; they hide future regressions, and the next scheduled run fails with "PASSING, REMOVE FROM FAIL LIST". Once an entry is removed, breaking that port counts as a regression.
+- **Check:** Grep both baseline files for the ports, features, and test ports the PR fixes or updates, and find out why each entry existed so flaky ports aren't reintroduced; feature-test messages "<feature-spec> passed but was marked expected to fail" (or "... to be a cascaded failure"); "PASSING, REMOVE FROM FAIL LIST: <port>:<triplet>" in scheduled runs.
+- **Severity:** medium · **Scope:** ci-baseline
 - **Sources:** [PR template](https://github.com/microsoft/vcpkg/blob/master/.github/pull_request_template.md); [ci.baseline.txt](https://github.com/microsoft/vcpkg/blob/master/scripts/ci.baseline.txt); PRs: [#45287](https://github.com/microsoft/vcpkg/pull/45287#issuecomment-2843111760), [#51727](https://github.com/microsoft/vcpkg/pull/51727#issuecomment-4449273951)
 
-### CI-007: Record unavoidable feature failures precisely in ci.feature.baseline.txt
+### CI-006: Avoidable or imprecise ci.feature.baseline.txt entries
 
-- **Rule:** The feature tester reports every unrecorded failure as an error, so feature failures that can't be fixed must be recorded in scripts/ci.feature.baseline.txt with the state CI suggests: `feature-fails`, `combination-fails`, `cascade` (dependency unsupported, with a comment), or `options` only for legacy mutually exclusive or required features. Prefer supports-expression selectors such as `port[feat](!windows)` over per-triplet lines, comment each entry, mirror ci.baseline.txt `fail` entries, and format with `vcpkg format-feature-baseline`.
-- **Check:** CI "ci.feature.baseline.txt: error: <port>[core,<feature>]:<triplet> ..." messages and their suggested states; diffs to ci.feature.baseline.txt lacking comments, using the wrong state, or left unformatted.
-- **Severity:** blocking · **Scope:** ci-baseline
+- **Rule:** The violation is a scripts/ci.feature.baseline.txt entry for a failure not caused by a CI lab limitation or an unavoidable feature combination: a fixable failure, a feature that can't work anywhere (remove it, DEP-019), or a platform limit (a feature `"supports"`, PLT-005). Imprecise entries are also violations: a state other than the fitting one of `feature-fails`, `combination-fails`, `cascade` (dependency unsupported, with a comment), or `options` (only for legacy mutually exclusive or required features); no comment; or per-triplet lines where a supports-expression selector such as `port[feat](!windows)` fits. Each entry removes feature coverage and can hide regressions.
+- **Check:** CI "ci.feature.baseline.txt: error: <port>[core,<feature>]:<triplet> ..." messages and the states they suggest; added entries without a comment or lab reason, `options` entries for new features, or triplets listed one by one; features failing on every triplet; entries disagreeing with ci.baseline.txt (CI-004).
+- **Severity:** medium · **Scope:** ci-baseline
 - **Sources:** [vcpkg x-test-features: --ci-feature-baseline](https://learn.microsoft.com/vcpkg/commands/test-features#--ci-feature-baseline); [vcpkg format-feature-baseline](https://learn.microsoft.com/vcpkg/commands/format-feature-baseline); [ci.feature.baseline.txt](https://github.com/microsoft/vcpkg/blob/master/scripts/ci.feature.baseline.txt); PRs: [#48276](https://github.com/microsoft/vcpkg/pull/48276#issuecomment-3533960711), [#46147](https://github.com/microsoft/vcpkg/pull/46147#issuecomment-3083071317)
 
-### CI-008: Skip mutually conflicting ports on every affected triplet
+### CI-007: Permitted conflicting ports not skipped on every affected triplet
 
-- **Rule:** Ports that can't coexist in one installed tree (e.g., libressl and openssl, kf5/kf6 pairs, ports installing files owned by others) must be marked `=skip` with a comment on every triplet where both would build, including newly supported ones. PR CI won't notice a missing skip, but the full scheduled run then fails with file conflicts; feature tests run isolated, so the skipped port's features are still tested.
-- **Check:** When a port is added or its `supports` widens, check whether another port installs the same files on those triplets and whether skip entries cover all of them; FILE_CONFLICTS in CI logs.
-- **Severity:** blocking · **Scope:** ci-baseline
+- **Rule:** The violation is a pair of ports whose conflict LAY-004 permits (official successors during a transition, grandfathered pairs such as libressl/openssl and kf5/kf6) without an `=skip` entry with a comment in scripts/ci.baseline.txt on every triplet where both would build, including triplets that a new port or a widened `"supports"` adds. PR CI doesn't notice a missing skip, but the full scheduled run then fails with file conflicts. Feature tests run isolated, so the skipped port's features are still tested.
+- **Check:** When a port is added or its `"supports"` widens, check whether a permitted conflicting port installs the same files on those triplets and whether skip entries cover all of them; FILE_CONFLICTS in scheduled CI logs.
+- **Severity:** medium · **Scope:** ci-baseline
 - **Sources:** [Maintainer guide: Ports must install simultaneously](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-install-simultaneously); [ci.baseline.txt](https://github.com/microsoft/vcpkg/blob/master/scripts/ci.baseline.txt); PRs: [#36022](https://github.com/microsoft/vcpkg/pull/36022#issuecomment-1876468846), [#35201](https://github.com/microsoft/vcpkg/pull/35201#discussion_r1398659869)
 
-### CI-009: Choose fail, skip, and pass baseline states correctly
+### CI-008: Wrong or missing state in ci.baseline.txt
 
-- **Rule:** Record a port broken on a triplet as `=fail`: PR CI skips it but scheduled runs still build it, so fixes are noticed. Reserve `=skip` for flaky or conflicting ports, always with a comment, since skipped ports are never built and hide both regressions and fixes. List vcpkg-ci test ports as `=pass` on every triplet where they should work, so a cascade is reported as a regression.
+- **Rule:** The violation is a scripts/ci.baseline.txt entry with the wrong state: `=skip` for a port that is merely broken on a triplet, which needs `=fail` so scheduled runs still build it and notice fixes; `=skip` without a comment, or for anything but flaky or conflicting ports; or a vcpkg-ci test port not listed as `=pass` on every triplet where it should work, so a cascade isn't reported as a regression. Skipped ports are never built and hide both regressions and fixes.
 - **Check:** New `=skip` lines without a flakiness or conflict reason; vcpkg-ci-* `=fail` lines without matching `=pass` lines for other triplets; CI "cascaded, but it is required to pass".
-- **Severity:** non-blocking · **Scope:** ci-baseline
+- **Severity:** medium · **Scope:** ci-baseline
 - **Sources:** [ci.baseline.txt](https://github.com/microsoft/vcpkg/blob/master/scripts/ci.baseline.txt); PRs: [#40278](https://github.com/microsoft/vcpkg/pull/40278#discussion_r1847649246), [#51160](https://github.com/microsoft/vcpkg/pull/51160#discussion_r3089029617)
 
-### CI-010: Prove non-trivial packaging with a consumer build or test port
+### CI-009: Packaging change to an existing port without consumer evidence
 
-- **Rule:** CI only installs ports and runs post-build checks, so header-only or leaf ports, build-system surgery, custom configs or wrappers, unusual consumption models, and claimed target or usage fixes need evidence that consumers work. Add or extend a minimal `scripts/test_ports/vcpkg-ci-<port>` (or show a sample project) that links each claimed target through a real symbol via every advertised path (CMake, pkg-config, direct include-plus-link) in Release and Debug; heavy integration test ports are provisional.
-- **Check:** Packaging or usage changes without a vcpkg-ci-* test or sample consumer; test ports that don't call a function from each target; vcpkg-ci-* logs in CI, or run them locally with `--overlay-ports=scripts/test_ports`.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a non-trivial packaging change to an existing port (build-system surgery, custom configs or wrappers, unusual consumption models, claimed target or usage fixes, changes to header-only or leaf ports) without evidence that consumers work: an added or extended minimal `scripts/test_ports/vcpkg-ci-<port>`, or a sample project, that links each claimed target through a real symbol via every advertised path (CMake, pkg-config, direct include and link) in Release and Debug. CI only installs ports and runs post-build checks, so broken consumption goes unnoticed. Heavy integration test ports are provisional; NEW-013 covers new ports. A direct include or link failure is judged by LAY-007's policy.
+- **Check:** Packaging or usage changes without a vcpkg-ci-* test or sample consumer; test ports that don't call a function from each target; vcpkg-ci-* logs in CI, or run them locally with `--overlay-ports=scripts/test_ports`. Compile direct consumers with only the include directories the package declares in its CMake or pkg-config metadata (only `<triplet>/include` when there is none) and no extra definitions.
+- **Severity:** medium · **Scope:** port-update
 - **Sources:** PRs: [#48264](https://github.com/microsoft/vcpkg/pull/48264#pullrequestreview-3467590773), [#43917](https://github.com/microsoft/vcpkg/pull/43917#discussion_r1969044776)
 
-### CI-011: Verify changed sources with uncached builds on targeted triplets
+### CI-010: Change to configurations CI doesn't build without reported local results
 
-- **Rule:** Binary-cache and asset-cache hits let CI pass or skip without rebuilding changed sources, and stale cache entries can cause hash mismatches unrelated to the PR. Reviewers therefore install from source with binary caching disabled (`--binarysource=clear`) on representative triplets, at least x64-windows or x64-linux plus those a fix targets (e.g., Android, arm64-windows), and state which triplets passed.
-- **Check:** CI logs restoring cached packages or asset-cache downloads for ports whose sources changed; review comments listing the locally tested triplets.
-- **Severity:** non-blocking · **Scope:** all
-- **Sources:** PRs: [#35898](https://github.com/microsoft/vcpkg/pull/35898#issuecomment-1911529113), [#37015](https://github.com/microsoft/vcpkg/pull/37015#issuecomment-1968414332)
-
-### CI-012: Delist dead or untestable ports instead of baselining them
-
-- **Rule:** When effectively dead dependents block an important update, or a port would fail or be skipped on every official CI triplet, maintainers may agree to delist it (and its dependents) rather than keep it untested. For broad upstream API removals, notify affected upstreams, allow 30 days, then patch or delist; porting many consumers to a new API via patches can amount to feature development, so waiting for upstream may be preferable.
-- **Check:** Upstream activity or end-of-life status of failing dependents; ci.baseline or `supports` changes leaving a port untested everywhere; PR descriptions listing failing dependents with a fix-or-delist plan.
-- **Severity:** non-blocking · **Scope:** port-update
-- **Sources:** [Maintainer guide: Ports must be tested in at least one official triplet](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-be-tested-in-at-least-one-official-triplet); [Maintainer guide: Notify upstream owners for upstream-relevant patches](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#notify-upstream-owners-for-upstream-relevant-patches); PRs: [#42678](https://github.com/microsoft/vcpkg/pull/42678#issuecomment-2596234463), [#50690](https://github.com/microsoft/vcpkg/pull/50690#issuecomment-4209408149)
-
-### CI-013: Test and report configurations CI doesn't cover
-
-- **Rule:** For changes affecting configurations no CI triplet builds (community triplets such as wasm32-emscripten, cross builds for Android, MinGW, or arm64-linux, autotools build-triplet detection), the contributor must build locally and report the triplet, command, and outcome. Designs adding code paths or files that no CI triplet exercises are treated skeptically because they silently rot, and their contributor owns resulting breakage.
-- **Check:** PRs touching cross-compilation logic or uncovered triplets without stated local results; features, overlay variants, or extra files that no CI triplet builds.
-- **Severity:** non-blocking · **Scope:** all
+- **Rule:** The violation is a change affecting configurations no CI triplet builds (community triplets such as wasm32-emscripten or MinGW, cross builds CI doesn't run, autotools build-triplet detection) without a reported local build: triplet, command, and outcome. Code paths, features, overlay variants, or files that no CI triplet exercises are also violations unless clearly justified, because they silently rot.
+- **Check:** PRs touching cross-compilation logic, or triplets outside the CI jobs in scripts/azure-pipelines/azure-pipelines.yml, without stated local results; features, overlay variants, or extra files that no CI triplet builds.
+- **Severity:** medium · **Scope:** all
 - **Sources:** [Maintainer guide: Ports must be tested in at least one official triplet](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#ports-must-be-tested-in-at-least-one-official-triplet); PRs: [#33780](https://github.com/microsoft/vcpkg/pull/33780#issuecomment-1720718944), [#44602](https://github.com/microsoft/vcpkg/pull/44602#issuecomment-2753053017)
 
-### CI-014: Prefer ports over CI image changes; isolate image PRs
+### CI-011: CI image change instead of a port, or not in its own PR
 
-- **Rule:** Don't fix CI by adding system packages to build images when the dependency can be a vcpkg port; heavy system packages clash with vcpkg-provided libraries. Necessary image changes go in a separate, justified PR to the scripts/azure-pipelines provisioning files and take effect only after the monthly Patch Tuesday image rebuild, so dependent port PRs wait under `depends:vm-update` or temporarily skip the affected feature; revert unneeded image changes.
-- **Check:** Port PRs that also edit scripts/azure-pipelines image or provisioning files; ports requiring -dev system packages absent from the CI image.
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is a change to the CI build images or provisioning files under scripts/azure-pipelines that adds system packages for a dependency vcpkg can provide as a port; an image change that isn't a separate, justified PR, for example one bundled with port changes; or an image change no longer needed that isn't reverted. Heavy system packages clash with vcpkg-provided libraries. Image changes take effect only after the monthly Patch Tuesday image rebuild, so port changes that rely on them can't be tested before then (the affected feature may be skipped temporarily).
+- **Check:** Port PRs that also edit scripts/azure-pipelines Dockerfiles or provisioning scripts (e.g., linux/provision-image.sh, windows/deploy-*.ps1); `apt`, `brew`, `pip`, or `npm` installs added to provisioning; ports requiring -dev system packages absent from the CI image.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** PRs: [#48304](https://github.com/microsoft/vcpkg/pull/48304#discussion_r2532971288), [#49486](https://github.com/microsoft/vcpkg/pull/49486#issuecomment-3797807568)
 
-### CI-015: Don't treat classic-mode CI as proof of version constraints
+### CI-012: Drive-by ci.baseline.txt edits
 
-- **Rule:** CI builds in classic mode with only the latest port versions, so it never exercises `version>=` minimums or overrides; versions-database validation (git-trees, constraints) runs in the x86-windows "Validate version files" step and the PR-check bot. Treat failures there as versions-database problems, not build failures.
-- **Check:** Failures in the x86-windows "Validate version files" step or PR-check bot comments; PRs citing green CI as evidence that a version constraint works.
-- **Severity:** advisory · **Scope:** versions
-- **Sources:** PRs: [#54492](https://github.com/microsoft/vcpkg/pull/54492#issuecomment-6321513903), [#51007](https://github.com/microsoft/vcpkg/pull/51007#discussion_r3048975520)
-
-### CI-016: Account for PR-CI scope and stale branches
-
-- **Rule:** PR CI rebuilds only ports affected by the change and feature-tests only modified ports, so cascades and conflicts can differ from full scheduled CI. Editing ci.baseline.txt widens the rebuilt set and can surface unrelated or flaky failures, so avoid drive-by edits. When the "common mistakes" check fails on a branch more than about 50 commits behind master, update the branch before investigating.
-- **Check:** Unrelated failures after ci.baseline.txt edits; baseline changes justified only by full-CI results; unexplained "common mistakes" failures on stale branches.
-- **Severity:** advisory · **Scope:** all
+- **Rule:** The violation is an edit to scripts/ci.baseline.txt that the PR's change doesn't require, such as entries for ports the PR doesn't touch. Any ci.baseline.txt edit stops PR CI from using parent hashes, so it rebuilds every port missing from the binary cache and can surface unrelated or flaky failures. Otherwise PR CI rebuilds only ports affected by the change and feature-tests only modified ports, so its cascades and conflicts can differ from full scheduled CI.
+- **Check:** ci.baseline.txt changes for ports the PR doesn't modify, including ones justified only by full scheduled CI results; "Tool or baseline modified, not using parent hashes" in CI logs followed by unrelated failures. When the "Check for common mistakes" workflow fails unexplainably on a branch more than about 50 commits behind master, update the branch before investigating.
+- **Severity:** low · **Scope:** all
 - **Sources:** PRs: [#29568](https://github.com/microsoft/vcpkg/pull/29568#issuecomment-1524882570), [#28467](https://github.com/microsoft/vcpkg/pull/28467#issuecomment-1364547889)
 
 ## SCR: Scripts, tooling, triplets, and helper ports
 
-### SCR-001: Add community triplets only for demonstrated, distinct use
+### SCR-001: Triplet added without a distinct configuration or demonstrated users
 
-- **Rule:** Add new triplets only under triplets/community, and only for a genuinely different configuration (as uwp or Emscripten are) that real users need and that isn't known to be broken. Variants that merely "complete the set" (extra -release or -static-md flavors), pin a toolset, or serve one project belong in overlay triplets. Official CI-tested triplets, including promotions from community, depend on CI budget a contributor PR can't provide.
-- **Check:** New or moved files under triplets/: does the PR name actual users, show the triplet works (e.g., relocatable outputs), and configure something beyond recombining existing settings?
-- **Severity:** blocking · **Scope:** scripts
+- **Rule:** The violation is a new community triplet that is known to be broken or doesn't provide a genuinely different configuration (as uwp or Emscripten do) that real users need. Variants that merely "complete the set" (extra `-release` or `-static-md` flavors), pin a toolset, or serve one project don't qualify; they belong in overlay triplets. A new triplet outside `triplets/community`, including a community triplet promoted to the official CI-tested set, is also a violation, because official triplets depend on CI budget a contributor PR can't provide. Every registry triplet is a configuration that users expect to work and maintainers must keep working.
+- **Check:** New or moved files under `triplets/` (a move out of `triplets/community` is a promotion): does the PR name actual users, show that the triplet works (e.g., relocatable outputs), and configure something beyond recombining existing settings?
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** [Maintainer guide: Triplets](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#triplets); PRs: [#37116](https://github.com/microsoft/vcpkg/pull/37116#issuecomment-1984892359), [#36181](https://github.com/microsoft/vcpkg/pull/36181#issuecomment-3422275672)
 
-### SCR-002: Justify shared-script changes that force world rebuilds
+### SCR-002: Cache-invalidating or world-rebuilding change without a demonstrated need
 
-- **Rule:** Changes to scripts/cmake, scripts/ports.cmake, or widely used helper ports alter many ports' ABI and rebuild the world, so treat them like vcpkg tool changes: give a detailed rationale and clear customer benefit, and prefer designs that limit the rebuild (a new function rather than a new mode). Cosmetic tweaks don't qualify, nor do single-port needs that existing per-call options (e.g., ADDITIONAL_MSYS_PACKAGES) cover; submit script changes separately from port updates.
-- **Check:** Diffs under scripts/cmake, scripts/ports.cmake, scripts/buildsystems, or ports/vcpkg-*: is the change separate from port updates, justified in the description, and assessed for triplets CI doesn't test (e.g., dynamic Linux)?
-- **Severity:** blocking · **Scope:** scripts
-- **Sources:** [PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); PRs: [#54450](https://github.com/microsoft/vcpkg/pull/54450#issuecomment-6408275467), [#48003](https://github.com/microsoft/vcpkg/pull/48003#discussion_r2479560761)
+- **Rule:** The violation is a change that invalidates many binary caches or forces world rebuilds without a functional need shown, as for vcpkg tool changes, by a detailed rationale with clear customer benefit, an issue, a reproduction, and a look at how upstream and other distributions handle it. Affected are `scripts/cmake`, `scripts/ports.cmake`, vcpkg-* helper ports (vcpkg-cmake, vcpkg-make), widely depended-on ports (curl, libiconv, qtbase), and very expensive ports (qtwebengine). Cosmetic or incidental changes never qualify, nor do single-port needs that existing per-call options (e.g., `ADDITIONAL_MSYS_PACKAGES`) cover. Designs that rebuild more than needed (a new mode instead of a new function), script changes mixed into port updates, and expensive ports updated together with other changes are also violations. Every user and CI pays for the rebuild, and shared changes reach triplets CI doesn't test.
+- **Check:** Diffs under `scripts/cmake`, `scripts/ports.cmake`, `scripts/buildsystems`, `ports/vcpkg-*`, or high-fan-in or long-build ports: is the change separate from port updates, justified in the description with an issue and a reproduction, and assessed for triplets CI doesn't test (e.g., dynamic Linux)? Flag comment, whitespace, or unexplained port-version changes in such ports, and justifications citing only one downstream application's build.
+- **Severity:** medium · **Scope:** all
+- **Sources:** [PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); [Maintainer guide: Avoid unrelated cosmetic changes](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-trivial-changes-in-untouched-files); PRs: [#54450](https://github.com/microsoft/vcpkg/pull/54450#issuecomment-6408275467), [#48003](https://github.com/microsoft/vcpkg/pull/48003#discussion_r2479560761), [#52260](https://github.com/microsoft/vcpkg/pull/52260#discussion_r3477919840)
 
-### SCR-003: Put new helper behavior in versioned helper ports
+### SCR-003: Frozen scripts/cmake build helper changed instead of a versioned helper port
 
-- **Rule:** Avoid changing the unversioned scripts/cmake build helpers (vcpkg_configure_make, vcpkg_build_make, vcpkg_configure_meson, ...), even for bug fixes: users can't pin them, so older port versions would silently change. Implement new behavior in the versioned helper port (vcpkg-make, vcpkg-tool-meson, vcpkg-cmake, ...) that ports adopt as a host dependency, and move ports to an existing vcpkg-* replacement instead of editing the frozen helper.
-- **Check:** Diffs changing the semantics of scripts/cmake/vcpkg_configure_*.cmake, vcpkg_build_*.cmake, or other helpers that have a vcpkg-* replacement; make/autotools work outside ports/vcpkg-make.
-- **Severity:** blocking · **Scope:** scripts
+- **Rule:** The violation is a behavior change, even a bug fix, to an unversioned `scripts/cmake` build helper (`vcpkg_configure_make`, `vcpkg_build_make`, `vcpkg_configure_meson`, ...) instead of an implementation in the versioned helper port that ports adopt as a host dependency (vcpkg-make, vcpkg-tool-meson, vcpkg-cmake, ...). Editing a frozen helper that has a vcpkg-* replacement, instead of moving the affected ports to that replacement, is also a violation. Users can't pin `scripts/cmake` helpers, so such edits silently change how older port versions build.
+- **Check:** Diffs changing the semantics of `scripts/cmake/vcpkg_configure_*.cmake`, `vcpkg_build_*.cmake`, or other helpers that have a vcpkg-* replacement; make or autotools work outside `ports/vcpkg-make`.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** [Maintainer guide: Avoid deprecated helper functions](https://learn.microsoft.com/vcpkg/contributing/maintainer-guide#avoid-deprecated-helper-functions); [PR review guide](https://github.com/microsoft/vcpkg/blob/master/.github/skills/shared/review-vcpkg-pr-guide.md); PRs: [#47024](https://github.com/microsoft/vcpkg/pull/47024#issuecomment-3372400865), [#31228](https://github.com/microsoft/vcpkg/pull/31228#issuecomment-1692369384)
 
-### SCR-004: Keep helper and script changes backward compatible
+### SCR-004: Helper or script change that breaks existing callers
 
-- **Rule:** Changes to scripts/cmake functions, helper ports, and toolchain defaults must keep existing callers working, including older port versions, older baselines, and overlay ports. Never remove or repurpose arguments, add mandatory ones, change defaults callers rely on, emit options older tool versions reject, or turn failed builds into successes. Report newly detected misuse at "${Z_VCPKG_BACKCOMPAT_MESSAGE_LEVEL}" (fatal in CI, a warning for users), not FATAL_ERROR.
-- **Check:** Compare changed signatures, defaults, and emitted options in scripts/cmake/*.cmake and ports/vcpkg-* with existing callers (grep ports/); flag new message(FATAL_ERROR ...) for previously accepted input.
-- **Severity:** blocking · **Scope:** scripts
+- **Rule:** The violation is a change to a `scripts/cmake` function or a helper port that breaks existing callers, including older port versions, older baselines, and overlay ports: removed or repurposed arguments, new mandatory arguments, changed defaults that callers rely on, emitted options that older tool versions reject, or failed builds turned into successes. Newly detected misuse, including calls to deprecated functions, that stops with `FATAL_ERROR` instead of being reported at `"${Z_VCPKG_BACKCOMPAT_MESSAGE_LEVEL}"` (fatal in CI, a warning for users) is also a violation. Users build older and overlay ports with the current scripts, so such changes break their builds or hide failures.
+- **Check:** Compare changed signatures, defaults, and emitted options in `scripts/cmake/*.cmake` and `ports/vcpkg-*` with existing callers (grep `ports/`); flag new `message(FATAL_ERROR ...)` for previously accepted input or for calls to deprecated functions.
+- **Severity:** high · **Scope:** scripts
 - **Sources:** [CMake guidelines: Changing existing functions](https://learn.microsoft.com/vcpkg/contributing/cmake-guidelines#changing-existing-functions); PRs: [#34546](https://github.com/microsoft/vcpkg/pull/34546#issuecomment-2045645999), [#33198](https://github.com/microsoft/vcpkg/pull/33198#discussion_r1623278505)
 
-### SCR-005: Change generated ports through their generator or upstream
+### SCR-005: Generated port edited by hand instead of at its generator or upstream
 
-- **Rule:** Fix generated ports at their source, because regeneration overwrites hand edits. For boost-* ports, edit scripts/boost/generate-ports.ps1 (patch files go in the port directory; bump the port's $portVersions entry) and rerun it; vulkan-sdk-components data comes from its get-vulkan-sdk-components-info.ps1; azure-*-cpp ports are published by the Azure SDK release process, so send fixes to Azure/azure-sdk-for-cpp.
-- **Check:** Diffs to ports/boost-*/, ports/azure-*-cpp/, or other generated manifests and portfiles without a matching generator or upstream change; rerun the generator and compare with the committed files.
-- **Severity:** blocking · **Scope:** port-update
+- **Rule:** The violation is a hand edit to a generated port without the matching change at its source: for boost-* ports, `scripts/boost/generate-ports.ps1`, edited and rerun (patch files go in the port directory; the port's `$portVersions` entry is bumped); for vulkan-sdk-components data, its `get-vulkan-sdk-components-info.ps1`; for azure-*-cpp ports, the Azure SDK release process, so fixes go to Azure/azure-sdk-for-cpp. The next regeneration or release overwrites hand edits and silently drops the fix.
+- **Check:** Diffs to `ports/boost-*/`, `ports/azure-*-cpp/`, or other generated manifests and portfiles without a matching generator or upstream change; rerun the generator and compare its output with the committed files.
+- **Severity:** medium · **Scope:** port-update
 - **Sources:** PRs: [#40823](https://github.com/microsoft/vcpkg/pull/40823#issuecomment-2379826975), [#34393](https://github.com/microsoft/vcpkg/pull/34393#issuecomment-1757983039)
 
-### SCR-006: Keep buildsystem integration compatible with existing users
+### SCR-006: Buildsystem integration change that breaks existing user setups
 
-- **Rule:** Changes to scripts/buildsystems (vcpkg.cmake, MSBuild props/targets), toolchains, installed CMake wrappers, and bootstrap scripts must preserve user overrides (e.g., VcpkgConfiguration) and per-manifest, per-triplet installed trees, keep working with the oldest supported CMake and MSBuild versions, and avoid concurrency or performance regressions. Bootstrap must never delete a working vcpkg before its replacement succeeds. Dropping support needs specific rationale, because customers keep older tools and setups.
-- **Check:** Diffs to scripts/buildsystems/**, scripts/toolchains/*.cmake, vcpkg-cmake-wrapper.cmake files, or bootstrap scripts: unguarded newer CMake commands or policies, changed defaults, removed variables, files deleted before downloads succeed; run the cmake-user test port.
-- **Severity:** blocking · **Scope:** scripts
+- **Rule:** The violation is a change to user-facing integration (`scripts/buildsystems` such as `vcpkg.cmake` and the MSBuild props/targets, toolchains and their defaults, installed CMake wrappers, or bootstrap scripts) that ignores user overrides (e.g., `VcpkgConfiguration`), breaks per-manifest or per-triplet installed trees, stops working with the oldest supported CMake or MSBuild version, or regresses concurrency or performance. A bootstrap that deletes a working vcpkg before its replacement succeeds, and support dropped without specific rationale, are also violations. Customers keep older tools and setups, so such changes break builds that worked.
+- **Check:** Diffs to `scripts/buildsystems/**`, `scripts/toolchains/*.cmake`, `vcpkg-cmake-wrapper.cmake` files, or bootstrap scripts: unguarded newer CMake commands or policies, changed defaults, removed variables, files deleted before downloads succeed; run the cmake-user test port.
+- **Severity:** high · **Scope:** scripts
 - **Sources:** [CMake guidelines: CMake versions to require](https://learn.microsoft.com/vcpkg/contributing/cmake-guidelines#cmake-versions-to-require); PRs: [#22086](https://github.com/microsoft/vcpkg/pull/22086#issuecomment-1205745012), [#24493](https://github.com/microsoft/vcpkg/pull/24493#issuecomment-1414442114)
 
-### SCR-007: Structure helper ports per the script-port guidelines
+### SCR-007: Helper port not structured per the script-port guidelines
 
-- **Rule:** Helper (script) ports set VCPKG_POLICY_CMAKE_HELPER_PORT, install vcpkg-port-config.cmake into share/${PORT}, guard included files with include_guard(GLOBAL), explicitly include the helpers they depend on, install no headers, and preferably use version-date. Give each a focused purpose with vcpkg_<tool>_<verb> functions, separate from the tool port it drives, rather than a catch-all utility collection that grows without bound.
-- **Check:** New or changed ports/vcpkg-*: helper-port policy, vcpkg-port-config.cmake location, include guards, version scheme, installed headers, and whether unrelated helpers are bundled together.
-- **Severity:** blocking · **Scope:** helper-port
+- **Rule:** The violation is a helper (script) port that doesn't set `VCPKG_POLICY_CMAKE_HELPER_PORT`, doesn't install `vcpkg-port-config.cmake` into `share/${PORT}`, leaves included files without `include_guard(GLOBAL)`, relies on helpers it doesn't include explicitly, or installs headers. A catch-all utility collection, or helpers bundled into the tool port they drive, instead of a focused port with `vcpkg_<tool>_<verb>` functions, is also a violation. Helper ports load into every dependent portfile, and unfocused ones grow without bound.
+- **Check:** New or changed `ports/vcpkg-*`: helper-port policy, `vcpkg-port-config.cmake` location, include guards, version scheme (`"version-date"` is preferred), installed headers, and whether unrelated helpers are bundled together.
+- **Severity:** medium · **Scope:** helper-port
 - **Sources:** [Authoring script ports](https://learn.microsoft.com/vcpkg/maintainers/authoring-script-ports); PRs: [#33198](https://github.com/microsoft/vcpkg/pull/33198#discussion_r1408245226), [#28084](https://github.com/microsoft/vcpkg/pull/28084#discussion_r1139499408)
 
-### SCR-008: Include every build-affecting input in the ABI hash
+### SCR-008: Build-affecting input missing from the ABI hash
 
-- **Rule:** Any new script, triplet, or CI input that changes build outputs (files listed in VCPKG_POST_PORTFILE_INCLUDES, chainloaded toolchains, SDK or JDK files, CUDA versions on CI images) must feed the package ABI hash, e.g., via VCPKG_HASH_ADDITIONAL_FILES, or binary caches serve stale artifacts. Pass machine-specific paths through VCPKG_ENV_PASSTHROUGH_UNTRACKED, and keep diagnostic-only data out of the hash.
-- **Check:** Changes to scripts/ports.cmake, toolchains, triplet variables, or CI images: does the ABI hash change whenever outputs can? Flag VCPKG_ENV_PASSTHROUGH used for install paths.
-- **Severity:** blocking · **Scope:** scripts
+- **Rule:** The violation is a new script, triplet, or CI input that changes build outputs (files listed in `VCPKG_POST_PORTFILE_INCLUDES`, chainloaded toolchains, SDK or JDK files, CUDA versions on CI images) without feeding the package ABI hash, e.g., via `VCPKG_HASH_ADDITIONAL_FILES`. Machine-specific paths passed through `VCPKG_ENV_PASSTHROUGH` instead of `VCPKG_ENV_PASSTHROUGH_UNTRACKED`, and diagnostic-only data in the hash, are also violations. Missing inputs make binary caches serve stale artifacts, and machine-specific or diagnostic data causes needless cache misses.
+- **Check:** Changes to `scripts/ports.cmake`, toolchains, triplet variables, or CI images: does the ABI hash change whenever outputs can (compare the installed `share/<port>/vcpkg_abi_info.txt` before and after)? Flag `VCPKG_ENV_PASSTHROUGH` used for install paths.
+- **Severity:** high · **Scope:** scripts
 - **Sources:** [Triplets: VCPKG_HASH_ADDITIONAL_FILES](https://learn.microsoft.com/vcpkg/users/triplets#vcpkg_hash_additional_files); PRs: [#25847](https://github.com/microsoft/vcpkg/pull/25847#pullrequestreview-2104003043), [#55118](https://github.com/microsoft/vcpkg/pull/55118#issuecomment-6996898146)
 
-### SCR-009: Bump acquired tool versions only for needed changes
+### SCR-009: Acquired tool version changed without a needed fix or feature
 
-- **Rule:** Change versions of tools vcpkg acquires or requires (scripts/vcpkg-tools.json, acquire scripts, minimum-version checks) only for a needed fix or feature, coordinating CMake or PowerShell bumps with maintainers so they match the CI build lab; a CMake change is a world rebuild. Updates should not require port changes and must keep supported hosts working, but breakage on hosts outside the supported-hosts policy (distros over five years old) doesn't block.
-- **Check:** Version changes in scripts/vcpkg-tools.json, vcpkg_find_acquire_program scripts, or minimum-version checks: is a required fix cited, do CI images match, and which supported distributions would lose support?
-- **Severity:** blocking · **Scope:** scripts
+- **Rule:** The violation is a version change of a tool vcpkg acquires or requires (`scripts/vcpkg-tools.json`, acquire scripts, minimum-version checks) that no needed fix or feature requires; a CMake or PowerShell bump that doesn't match the versions in the CI build lab; or an update that requires port changes or stops working on a supported host. A CMake change is a world rebuild, and raised minimums force users to replace working copies. Breakage only on hosts outside the supported-hosts policy (distributions over five years old) is not a violation.
+- **Check:** Version changes in `scripts/vcpkg-tools.json`, `vcpkg_find_acquire_program` scripts, or minimum-version checks: is a required fix cited, do the CI images match, and which supported distributions would lose support?
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** [Supported hosts: Full support expected](https://learn.microsoft.com/vcpkg/concepts/supported-hosts#full-support-expected); PRs: [#52533](https://github.com/microsoft/vcpkg/pull/52533#pullrequestreview-4549461348), [#34433](https://github.com/microsoft/vcpkg/pull/34433#issuecomment-1760713130)
 
-### SCR-010: Don't add new host-tool requirements
+### SCR-010: New host-tool requirement without a public use case
 
-- **Rule:** Scripts and helper ports must not introduce new host-tool requirements (e.g., git-lfs, dumpbin) without a public use case, because ports start depending on them by accident; binary inspection belongs in vcpkg-tool. Ports should likewise avoid new host tools such as node when CMake can do the step or upstream can ship the artifact. autoconf, automake, and libtool are expected from the host system; ports providing them haven't been accepted.
-- **Check:** New find_program or executable calls in scripts/cmake or ports/vcpkg-*; portfiles requiring node, npm, or similar just for generation steps; new ports packaging autotools.
-- **Severity:** blocking · **Scope:** all
+- **Rule:** The violation is a script or helper port that introduces a new host-tool requirement (e.g., git-lfs, dumpbin) without a public use case; binary inspection implemented in scripts instead of vcpkg-tool; a port that needs a new host tool such as node for a step CMake can do or for an artifact upstream can ship; or a new port packaging autoconf, automake, or libtool, which are expected from the host system (ports needing them follow DEP-015). Ports start depending on new host tools by accident, and builds then fail on hosts that lack them.
+- **Check:** New `find_program` or executable calls in `scripts/cmake` or `ports/vcpkg-*`; portfiles requiring node, npm, or similar just for generation steps; new ports packaging autoconf, automake, or libtool.
+- **Severity:** high · **Scope:** all
 - **Sources:** PRs: [#22158](https://github.com/microsoft/vcpkg/pull/22158#issuecomment-1007076125), [#29743](https://github.com/microsoft/vcpkg/pull/29743#discussion_r1124986843)
 
-### SCR-011: Keep VCPKG_TARGET_IS_* and architecture names canonical
+### SCR-011: Non-canonical VCPKG_TARGET_IS_* variables or architecture names
 
-- **Rule:** New VCPKG_TARGET_IS_<X> variables must mirror official CMake platform names (APPLE yes, APPLE_MOBILE no), and triplets or toolchains must never set VCPKG_TARGET_IS_*, because portfile logic must agree with platform-expression evaluation; only "unknown platform" defaults such as file suffixes may become triplet-overridable. Don't add alternate spellings of existing VCPKG_TARGET_ARCHITECTURE values (aarch64 for arm64), which break scripts and portfiles keyed on them.
-- **Check:** Script diffs defining new VCPKG_TARGET_IS_* names; triplets or toolchains assigning VCPKG_TARGET_IS_* or exporting vcpkg-internal variables to projects; new architecture values or aliases.
-- **Severity:** blocking · **Scope:** scripts
+- **Rule:** The violation is a new `VCPKG_TARGET_IS_<X>` variable that doesn't mirror an official CMake platform name (`APPLE` yes, `APPLE_MOBILE` no); a triplet or toolchain that sets `VCPKG_TARGET_IS_*` or exports other vcpkg-internal variables to projects; a platform-derived value made triplet-overridable although it isn't an "unknown platform" default such as a file suffix; or an alternate spelling of an existing `VCPKG_TARGET_ARCHITECTURE` value (`aarch64` for `arm64`). Portfile logic must agree with platform-expression evaluation, and scripts and portfiles keyed on the canonical names take the wrong branch for other spellings.
+- **Check:** Script diffs defining new `VCPKG_TARGET_IS_*` names; triplets or toolchains assigning `VCPKG_TARGET_IS_*` or exporting vcpkg-internal variables to projects; new architecture values or aliases.
+- **Severity:** high · **Scope:** scripts
 - **Sources:** PRs: [#47816](https://github.com/microsoft/vcpkg/pull/47816#pullrequestreview-3346337052), [#55057](https://github.com/microsoft/vcpkg/pull/55057#issuecomment-6930123832)
 
-### SCR-012: Don't rename helpers cosmetically; deprecate only after migrating callers
+### SCR-012: Helpers renamed for tidiness or deprecated before callers are migrated
 
-- **Rule:** Don't rename, merge, or reshuffle existing helper functions or helper ports for tidiness: old names must keep working anyway, so churn needs meaningful customer benefit. Deprecate a helper only after migrating all in-tree callers and documenting the mechanical replacement; deprecated functions keep accepting their arguments and warn at "${Z_VCPKG_BACKCOMPAT_MESSAGE_LEVEL}" rather than fail.
-- **Check:** PRs renaming scripts/cmake functions or ports/vcpkg-* without functional need; deprecations that leave callers in ports/, lack a migration recipe, or make old calls fail.
-- **Severity:** blocking · **Scope:** scripts
+- **Rule:** The violation is a rename, merge, or reshuffle of existing helper functions or helper ports for tidiness without meaningful customer benefit, or a deprecation that leaves in-tree callers unmigrated or doesn't document the mechanical replacement. Old names must keep working anyway (SCR-004), so cosmetic renames add only churn, and unmigrated callers keep the tree on the deprecated path.
+- **Check:** PRs renaming `scripts/cmake` functions or `ports/vcpkg-*` without functional need; deprecations that leave callers in `ports/` or lack a migration recipe.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** [CMake guidelines: Changing existing functions](https://learn.microsoft.com/vcpkg/contributing/cmake-guidelines#changing-existing-functions); PRs: [#37280](https://github.com/microsoft/vcpkg/pull/37280#issuecomment-1998536946), [#22523](https://github.com/microsoft/vcpkg/pull/22523#issuecomment-1092084628)
 
-### SCR-013: Don't override CMake commands in vcpkg.cmake; use variables
+### SCR-013: CMake command override, per-project environment switch, or triplet read in vcpkg.cmake
 
-- **Rule:** Don't add or extend overrides of CMake built-in commands (find_package, try_compile, ...) in scripts/buildsystems/vcpkg.cmake; upstream CMake treats this as undefined behavior, so use existing opt-in variables such as VCPKG_OVERRIDE_FIND_PACKAGE_NAME or wait for CMake fixes. Expose new per-project toolchain knobs as CMake variables, reserving environment variables for machine-wide resources; the toolchain never reads the triplet file.
-- **Check:** New function() or macro() definitions in vcpkg.cmake that shadow CMake commands; new ENV{...} switches for per-project behavior; code expecting triplet variables inside vcpkg.cmake.
-- **Severity:** blocking · **Scope:** scripts
+- **Rule:** The violation is a new or extended override of a CMake built-in command (`find_package`, `try_compile`, ...) in `scripts/buildsystems/vcpkg.cmake` instead of using existing opt-in variables such as `VCPKG_OVERRIDE_FIND_PACKAGE_NAME` or waiting for a CMake fix; a new per-project toolchain knob exposed as an environment variable instead of a CMake variable (environment variables are for machine-wide resources); or toolchain code that expects triplet variables, although the toolchain never reads the triplet file. Upstream CMake treats overriding built-in commands as undefined behavior, and environment switches affect every project built in that environment.
+- **Check:** New `function()` or `macro()` definitions in `vcpkg.cmake` that shadow CMake commands; new `ENV{...}` switches for per-project behavior; code expecting triplet variables inside `vcpkg.cmake`.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** PRs: [#24493](https://github.com/microsoft/vcpkg/pull/24493#issuecomment-1198489610), [#23195](https://github.com/microsoft/vcpkg/pull/23195#pullrequestreview-963795631)
 
-### SCR-014: Add helper interfaces and triplet variables only when needed
+### SCR-014: Helper interface or triplet variable added without a concrete need
 
-- **Rule:** Add helper ports, helper functions, public options, or triplet variables only for a concrete, specified use case that existing mechanisms can't cover (vcpkg_add_to_path, per-call options, VCPKG_<LANG>_FLAGS, per-PORT triplet customization, VCPKG_CHAINLOAD_TOOLCHAIN_FILE), in a dedicated PR. Keep interfaces small, make heavy optional dependencies opt-in, and document every new parameter in MicrosoftDocs/vcpkg-docs; each option is permanent API that enlarges the configuration matrix.
-- **Check:** New cmake_parse_arguments keywords, functions, or dependencies in scripts/cmake or ports/vcpkg-*, and new VCPKG_* triplet variables: is there a real caller, rationale, and docs update? Flag triplet lines restating defaults.
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is a new helper port, helper function, public option, or triplet variable without a concrete, specified use case that existing mechanisms can't cover (`vcpkg_add_to_path`, per-call options, `VCPKG_<LANG>_FLAGS`, per-PORT triplet customization, `VCPKG_CHAINLOAD_TOOLCHAIN_FILE`), or one not added in a dedicated PR. Interfaces larger than needed, heavy optional dependencies that aren't opt-in, new parameters not documented in MicrosoftDocs/vcpkg-docs, and triplet lines that restate defaults are also violations. Each option is permanent API that enlarges the configuration matrix.
+- **Check:** New `cmake_parse_arguments` keywords, functions, or dependencies in `scripts/cmake` or `ports/vcpkg-*`, and new `VCPKG_*` triplet variables: is there a real caller, a rationale, and a docs update? Flag triplet lines restating defaults.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** [Triplets: Per-port customization](https://learn.microsoft.com/vcpkg/users/triplets#per-port-customization); PRs: [#44602](https://github.com/microsoft/vcpkg/pull/44602#issuecomment-3530349349), [#25361](https://github.com/microsoft/vcpkg/pull/25361#issuecomment-1164739626)
 
-### SCR-015: Follow vcpkg CMake guidelines and naming in scripts
+### SCR-015: Script code that departs from the vcpkg CMake guidelines
 
-- **Rule:** Scripts and vcpkg-* helper ports use functions (not macros) with cmake_parse_arguments(PARSE_ARGV ... arg ...), reject unparsed arguments, quote expansions, loop with IN LISTS/ITEMS, avoid needless CACHE variables, and prefix internals with z_vcpkg_/Z_VCPKG_. Switches are zero-argument keywords (like DISABLE_MSVC_TRANSFORMATIONS), never compared to literals such as "ON". Names describe actual behavior or effect, not the caller (no NO_CONFIGURE on a configure function), and don't resemble global variables, which invites using the wrong identifier.
-- **Check:** Changed functions in scripts/ or ports/vcpkg-*: macros, positional or boolean-valued parameters, missing arg_UNPARSED_ARGUMENTS checks, CACHE use, unprefixed globals, misleading names, or names resembling VCPKG_TARGET_IS_*.
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is code in `scripts/` or a vcpkg-* helper port that departs from the CMake guidelines: macros instead of functions, arguments not parsed with `cmake_parse_arguments(PARSE_ARGV ... arg ...)`, unparsed arguments not rejected, unquoted expansions, loops without `IN LISTS` or `IN ITEMS`, needless `CACHE` variables, or internals without the `z_vcpkg_`/`Z_VCPKG_` prefix. Switches that aren't zero-argument keywords (like `DISABLE_MSVC_TRANSFORMATIONS`) or are compared to literals such as `"ON"`, and names that describe the caller instead of the behavior (`NO_CONFIGURE` on a configure function) or resemble global variables, are also violations. Such code mishandles arguments, leaks state, and invites using the wrong identifier.
+- **Check:** Changed functions in `scripts/` or `ports/vcpkg-*`: macros, positional or boolean-valued parameters, missing `arg_UNPARSED_ARGUMENTS` checks, `CACHE` use, unprefixed globals, misleading names, or names resembling `VCPKG_TARGET_IS_*`.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** [CMake guidelines](https://learn.microsoft.com/vcpkg/contributing/cmake-guidelines); [CMake guidelines: Naming variables](https://learn.microsoft.com/vcpkg/contributing/cmake-guidelines#naming-variables); PRs: [#23846](https://github.com/microsoft/vcpkg/pull/23846#discussion_r841944701), [#39050](https://github.com/microsoft/vcpkg/pull/39050#discussion_r1806026786)
 
-### SCR-016: Cover script and helper changes with test ports
+### SCR-016: Script or helper change not covered by a test port
 
-- **Rule:** Exercise changes to scripts, toolchains, and helper ports in the matching scripts/test_ports port (unit-test-cmake, cmake-user, vcpkg-find-acquire-program, rpath-test, ...), updating it and its CI trigger in the same PR, since many script bugs only surface in use; a test CI can't run yet may be checked in disabled with a comment. Test ports are unversioned overlay ports: no x-add-version or versions/ entries, but keep their manifests formatted.
-- **Check:** Diffs to scripts/cmake, scripts/buildsystems, scripts/toolchains, or ports/vcpkg-* without matching scripts/test_ports changes; CI regressions in cmake-user or unit-test-cmake; versions/ entries for test ports.
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is a change to scripts, toolchains, or helper ports without a same-PR update of the `scripts/test_ports` port that exercises it (unit-test-cmake, cmake-user, vcpkg-find-acquire-program, rpath-test, ...) and of that test's CI trigger. A test that CI can't run yet may be checked in disabled with a comment. Many script bugs only surface in use, so untested changes reach every port that uses the script.
+- **Check:** Diffs to `scripts/cmake`, `scripts/buildsystems`, `scripts/toolchains`, or `ports/vcpkg-*` without matching `scripts/test_ports` changes; CI regressions in cmake-user or unit-test-cmake.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** PRs: [#45417](https://github.com/microsoft/vcpkg/pull/45417#issuecomment-2862047797), [#28693](https://github.com/microsoft/vcpkg/pull/28693#issuecomment-1381010981)
 
-### SCR-017: Provide new build tools as vcpkg-tool-* ports
+### SCR-017: New build tool added to vcpkg_find_acquire_program or vcpkg-tools.json instead of a vcpkg-tool-* port
 
-- **Rule:** Provide a new build tool as a vcpkg-tool-<name> port consumed as a host dependency and exposing a function through vcpkg-port-config.cmake, not by extending vcpkg_find_acquire_program or scripts/vcpkg-tools.json (reserved for tools needed before CMake runs, compressors, and binary-caching providers). vcpkg_find_acquire_program is being retired: its per-program scripts hold only program-specific details, honor user overrides, keep each version in its own tool_subdirectory, and aren't bumped for tools that have tool ports.
-- **Check:** New vcpkg_find_acquire_program(<TOOL>).cmake files or vcpkg-tools.json entries; version, caching, or string logic added to acquire scripts; acquire-script version bumps for tools with a vcpkg-tool-* port.
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is a new build tool provided by extending `vcpkg_find_acquire_program` or `scripts/vcpkg-tools.json` instead of as a vcpkg-tool-<name> port, consumed as a host dependency, that exposes a function through `vcpkg-port-config.cmake`; `vcpkg-tools.json` is reserved for tools needed before CMake runs, compressors, and binary-caching providers. Because `vcpkg_find_acquire_program` is being retired, per-program scripts that hold more than program-specific details, ignore user overrides, share a `tool_subdirectory` between versions, or are bumped for tools that have tool ports are also violations. Tool ports are versioned like other ports; the acquisition scripts aren't.
+- **Check:** New `vcpkg_find_acquire_program(<TOOL>).cmake` files or `vcpkg-tools.json` entries; version, caching, or string logic added to acquire scripts; acquire-script version bumps for tools with a vcpkg-tool-* port.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** [Authoring script ports](https://learn.microsoft.com/vcpkg/maintainers/authoring-script-ports); PRs: [#30483](https://github.com/microsoft/vcpkg/pull/30483#issuecomment-1504673507), [#43309](https://github.com/microsoft/vcpkg/pull/43309#discussion_r1919431354)
 
-### SCR-018: Fix shared build plumbing centrally, not per port
+### SCR-018: Per-port workaround for shared build plumbing, or flags mishandled in shared scripts
 
-- **Rule:** Fix problems caused by vcpkg.cmake, toolchains, or shared flag handling in those scripts, generically for all build-system helpers (flags from vcpkg_cmake_get_vars/VCPKG_DETECTED_*), rather than with per-port workarounds that accumulate debt; RPATH/install-name relocation belongs in the generic post-build fixup (VCPKG_FIXUP_ELF_RPATH, VCPKG_FIXUP_MACHO_RPATH). Keep C and C++ flags separate (never push C++ flags into _CL_), forward flag strings without splitting on spaces, and preserve deliberately chosen past behavior.
-- **Check:** Port patches or portfile code working around generic toolchain behavior; build-system-specific fixups inside vcpkg_cmake_get_vars; helpers mixing C and C++ flags or splitting them on spaces; reverts of deliberate script lines (check git history).
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is a per-port workaround for a problem caused by `vcpkg.cmake`, toolchains, or shared flag handling instead of a generic fix in those scripts for all build-system helpers (flags from `vcpkg_cmake_get_vars`/`VCPKG_DETECTED_*`); per-port RPATH or install-name relocation instead of the generic post-build fixup (`VCPKG_FIXUP_ELF_RPATH`, `VCPKG_FIXUP_MACHO_RPATH`); or a shared-script change that mixes C and C++ flags (C++ flags pushed into `_CL_`), splits flag strings on spaces, adds build-system-specific fixups inside `vcpkg_cmake_get_vars`, or reverts deliberately chosen past behavior. Frozen helpers with versioned replacements are excluded; their problems are fixed in the helper port (SCR-003). Per-port workarounds accumulate debt, and mishandled flags silently change how ports compile.
+- **Check:** Port patches or portfile code working around generic toolchain behavior; build-system-specific fixups inside `vcpkg_cmake_get_vars`; helpers mixing C and C++ flags or splitting them on spaces; reverts of deliberate script lines (check git history).
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** PRs: [#48512](https://github.com/microsoft/vcpkg/pull/48512#issuecomment-3588409633), [#31720](https://github.com/microsoft/vcpkg/pull/31720#issuecomment-1583292827)
 
-### SCR-019: Decide cross-compilation from VCPKG_CROSSCOMPILING and processor
+### SCR-019: Cross-compilation decided from triplet names or the system name alone
 
-- **Rule:** Base cross-compilation decisions in scripts and toolchains (passing --host to configure, setting CMAKE_SYSTEM_NAME or CMAKE_CROSSCOMPILING) on VCPKG_CROSSCOMPILING or an explicit host-versus-target comparison of system name and processor, not name prefixes or extra cache variables, which misclassify builds. Another architecture on the same OS (arm64 Linux on x64 Linux) is cross-compiling; leave CMAKE_SYSTEM_NAME unset only when system and processor both match the host.
-- **Check:** Diffs to scripts/toolchains/*.cmake, make/configure helpers, or vcpkg_cmake_configure logic keyed on triplet-name prefixes, comparing only CMAKE_SYSTEM_NAME with CMAKE_HOST_SYSTEM_NAME, or forcing CMAKE_CROSSCOMPILING.
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is a cross-compilation decision in scripts or toolchains (passing `--host` to configure, setting `CMAKE_SYSTEM_NAME` or `CMAKE_CROSSCOMPILING`) based on triplet-name prefixes, extra cache variables, or the system name alone, instead of `VCPKG_CROSSCOMPILING` or an explicit host-versus-target comparison of system name and processor. Another architecture on the same OS (arm64 Linux on x64 Linux) is cross-compiling, so leaving `CMAKE_SYSTEM_NAME` unset when the system or processor differs from the host is also a violation. Misclassified builds configure for the wrong target or try to run target binaries on the host.
+- **Check:** Diffs to `scripts/toolchains/*.cmake`, make/configure helpers, or `vcpkg_cmake_configure` logic keyed on triplet-name prefixes, comparing only `CMAKE_SYSTEM_NAME` with `CMAKE_HOST_SYSTEM_NAME`, or forcing `CMAKE_CROSSCOMPILING`.
+- **Severity:** high · **Scope:** scripts
 - **Sources:** PRs: [#22331](https://github.com/microsoft/vcpkg/pull/22331#issuecomment-1030758825), [#37734](https://github.com/microsoft/vcpkg/pull/37734#issuecomment-2040995861)
 
-### SCR-020: Keep built-in toolchains general-purpose
+### SCR-020: Built-in toolchain or triplet with risky defaults or hard-coded tools
 
-- **Rule:** vcpkg's toolchains and triplets use safe general-purpose defaults rather than risky ones like /fp:fast, and don't hard-code compiler or tool names and paths; use find_program honoring user input, leaving fixed values to custom toolchains. Put platform defaults such as the Android API level in triplet files where possible, and set toolchain values as regular variables rather than CACHE ... FORCE (use INTERNAL if caching is unavoidable).
-- **Check:** Diffs to scripts/toolchains/*.cmake or triplets/*.cmake adding aggressive optimization flags, fixed tool names or paths, hard-coded platform values, or CACHE STRING "" FORCE entries.
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is a built-in toolchain or triplet that sets a risky default such as `/fp:fast` instead of a safe general-purpose one; hard-codes compiler or tool names or paths instead of using `find_program` honoring user input (fixed values belong in custom toolchains); hard-codes a platform default such as the Android API level in the toolchain where the triplet file could set it; or sets toolchain values with `CACHE ... FORCE` instead of as regular variables (`INTERNAL` if caching is unavoidable). Built-in toolchains serve every user of a triplet, so such values silently change results or break setups that differ from the author's.
+- **Check:** Diffs to `scripts/toolchains/*.cmake` or `triplets/*.cmake` adding aggressive optimization flags, fixed tool names or paths, hard-coded platform values, or `CACHE STRING "" FORCE` entries.
+- **Severity:** high · **Scope:** scripts
 - **Sources:** PRs: [#29210](https://github.com/microsoft/vcpkg/pull/29210#discussion_r1088690294), [#35084](https://github.com/microsoft/vcpkg/pull/35084#discussion_r1401511455)
 
-### SCR-021: Make script diagnostics accurate, actionable, and fail-safe
+### SCR-021: Helper script diagnostics that are inaccurate or not actionable
 
-- **Rule:** Helper scripts must check the result of every external command they run (COMMAND_ERROR_IS_FATAL ANY or an explicit result variable), consistently. Errors should tell users how to fix the problem and print the inputs behind the decision (e.g., VCPKG_TARGET_ARCHITECTURE, ENV{VisualStudioVersion}). Friendly hints such as "install the Windows SDK" may fire only on output that unambiguously identifies that cause, since misleading advice is worse than none.
-- **Check:** execute_process or vcpkg_execute_* calls without result checks; new FATAL_ERROR text lacking values or remediation; MATCHES branches mapping generic errors ("The system cannot find the file specified") to installation advice.
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is a helper script error that doesn't tell users how to fix the problem or doesn't print the inputs behind the decision (e.g., `VCPKG_TARGET_ARCHITECTURE`, `ENV{VisualStudioVersion}`), or a friendly hint such as "install the Windows SDK" that fires on output that doesn't unambiguously identify that cause. Misleading advice is worse than none, and errors without inputs or remediation can't be acted on. Unchecked command results are PF-012's.
+- **Check:** New `FATAL_ERROR` text lacking values or remediation; `MATCHES` branches mapping generic errors ("The system cannot find the file specified") to installation advice.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** PRs: [#39889](https://github.com/microsoft/vcpkg/pull/39889#discussion_r1861245028), [#26339](https://github.com/microsoft/vcpkg/pull/26339#discussion_r955268159)
 
-### SCR-022: Keep tool logic in vcpkg-tool; require matching vcpkg versions
+### SCR-022: Tool logic implemented in scripts, or newer vcpkg behavior used without a minimum-version bump
 
-- **Rule:** Implement CI and tool behavior (test-result publishing, version handling, binary inspection) in microsoft/vcpkg-tool rather than as growing PowerShell or CMake scripts here, which become impenetrable. When ports or scripts rely on newer vcpkg behavior, raise vcpkg_minimum_required in scripts/ports.cmake so outdated executables fail clearly. vcpkg z-* commands are internal interfaces: don't document them or build external workflows on them.
-- **Check:** Substantial new logic under scripts/ or pipeline YAML that the vcpkg executable owns; script changes needing new tool features without a vcpkg_minimum_required bump; docs describing z-* commands.
-- **Severity:** non-blocking · **Scope:** scripts
+- **Rule:** The violation is CI or tool behavior that belongs in microsoft/vcpkg-tool (test-result publishing, version handling, binary inspection) implemented as growing PowerShell or CMake scripts here; ports or scripts that rely on newer vcpkg behavior without raising `vcpkg_minimum_required` in `scripts/ports.cmake`; or documentation of, or external workflows built on, vcpkg `z-*` commands, which are internal interfaces. Such scripts become impenetrable, and without the minimum-version bump outdated executables fail unclearly.
+- **Check:** Substantial new logic under `scripts/` or pipeline YAML that the vcpkg executable owns; script changes needing new tool features without a `vcpkg_minimum_required` bump; docs describing `z-*` commands.
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** [vcpkg_minimum_required](https://learn.microsoft.com/vcpkg/maintainers/functions/vcpkg_minimum_required); PRs: [#23477](https://github.com/microsoft/vcpkg/pull/23477#issuecomment-1089178145), [#27692](https://github.com/microsoft/vcpkg/pull/27692#issuecomment-1414418816)
 
-### SCR-023: Send documentation changes to MicrosoftDocs/vcpkg-docs
+### SCR-023: Documentation edited in microsoft/vcpkg instead of MicrosoftDocs/vcpkg-docs
 
-- **Rule:** vcpkg documentation lives in MicrosoftDocs/vcpkg-docs and is published at learn.microsoft.com/vcpkg. PRs that add or edit documentation under `docs/` in microsoft/vcpkg are closed and redirected there, and links should point to learn.microsoft.com rather than `docs/` paths in this repository.
+- **Rule:** The violation is documentation added or edited under `docs/` in microsoft/vcpkg, or a new link to a `docs/` path in this repository instead of learn.microsoft.com. vcpkg documentation lives in MicrosoftDocs/vcpkg-docs and is published at learn.microsoft.com/vcpkg; the `docs/` files here only point there, so edits to them never reach users.
 - **Check:** Diffs adding or editing Markdown under `docs/`; new links to `github.com/microsoft/vcpkg/blob/master/docs/...`.
-- **Severity:** blocking · **Scope:** scripts
+- **Severity:** medium · **Scope:** scripts
 - **Sources:** PRs: [#29121](https://github.com/microsoft/vcpkg/pull/29121#issuecomment-1425723436), [#19692](https://github.com/microsoft/vcpkg/pull/19692#issuecomment-1426534451)
 
 ## Sources and method
@@ -2272,5 +1959,11 @@ The review history was distilled in several steps:
    - Recent years.
    - The last reviewer comments on rejected PRs.
 3. Candidate rules were extracted from the sample and merged with the documented policy. Duplicates were consolidated, and practices that current tooling has made obsolete were dropped.
+
+The rules were revised on 2026-12-08:
+
+1. All human comments, reviews, and inline review comments on the 31,268 microsoft/vcpkg pull requests opened from 2016-09 to 2026-12 were grouped into 80,932 review threads. Each of the 61,556 non-trivial threads was classified against the rules, giving the frequency of every rule.
+2. Rules that only restated GitHub, CI, or post-build gates, or that described pull request process rather than a problem in the change, were removed. Duplicate and contradicting rules were merged or reconciled.
+3. Every rule was rewritten to describe a violation, and severity was reassessed as impact.
 
 Evidence links point to individual review comments. Practice can change over time, so prefer the most recent documentation when it conflicts with an older comment.
