@@ -8,15 +8,13 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO openvinotoolkit/openvino
     REF "${VERSION}"
-    SHA512 99d387e7237fbabcdfa122c80cac6cb67862ed45ee02162b72852d4d55a39a65d36a06363ece2a0e003a86746b8571d0ec520aadc7f41aec827772c8eef61075
+    SHA512 2bc3948aef0f9368a003af90fd9be5dad2a47f874c7cdb256d3e67462220ca144743fcba5a88091e17ecb8d117a7ab30b34582645ab79db32ae7df5eb490e73d
     HEAD_REF master
     PATCHES
         # avoids massive debug object files
         msvc-debug-info-only-in-pdb.patch
         relax-protobuf-version.patch
         android-ignore-onetbb-warning.patch
-
-        levelzero-prepareheaders.patch
         fix-onednn-include-order.patch
         "${OPENVINOTOOLKIT_BACKPORT_40575_PATCH}"
 )
@@ -55,8 +53,8 @@ if(ENABLE_INTEL_GPU)
     vcpkg_from_github(
         OUT_SOURCE_PATH DEP_SOURCE_PATH
         REPO uxlfoundation/oneDNN
-        REF 6038ce6eadf35b5ffe268bd7017de4b149625147
-        SHA512 7aaa3985382f016684773942ee372cf36e5a2062827912d28a9b7dccc44087d9c2ffebae403ecc47e522a5acba0e98bc998fac60baab79399f6dece7a4667df6
+        REF ea401d0eac9f4b7abb2fc52a38eb59bc17fe6067
+        SHA512 b13a14336170be6a7c10f6d98a242b5b5b7719760dac8ffc8438c55458a0ddc069af114fc6b9c848a5f6998e747dd8cc5115cfffe86b073d1c3f80875d6242dc
     )
     file(COPY "${DEP_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/plugins/intel_gpu/thirdparty/onednn_gpu")
 
@@ -133,9 +131,9 @@ if(ENABLE_INTEL_NPU)
     if(VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
         vcpkg_download_distfile(
             NPU_PLUGIN_COMPILER_ARCHIVE
-            URLS "https://storage.openvinotoolkit.org/dependencies/thirdparty/windows/npu_compiler/npu_compiler_vcl_windows_2026-8_5_0-c044760.zip"
-            FILENAME "npu_compiler_vcl_windows_2026-8_5_0-c044760.zip"
-            SHA512 62128e5d901218fd40669109fbba79d8f6353e76103da2ec702b0198785a100321df31e5f49ff25a20bd02c51c748564f3a9ceb90488f34ad016c34d6ce4dc97
+            URLS "https://storage.openvinotoolkit.org/dependencies/thirdparty/windows/npu_compiler/npu_compiler_vcl_windows_2026-8_5_0-a6ffbea.zip"
+            FILENAME "npu_compiler_vcl_windows_2026-8_5_0-a6ffbea.zip"
+            SHA512 92b1bb0cb750ec016cc563b7d6beea8cf84251d78a6418aa09089f06bcd0517b05a835bd39bef531a4e2b1974dc6d535583a9395f7639445227a5160b8d64096
         )
         vcpkg_extract_archive(
             ARCHIVE "${NPU_PLUGIN_COMPILER_ARCHIVE}"
@@ -196,6 +194,24 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup()
+
+if(EXISTS "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/openvino.pc")
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/openvino.pc" "-ltbb" "-ltbb_debug")
+endif()
+vcpkg_fixup_pkgconfig()
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    vcpkg_replace_string(
+        "${CURRENT_PACKAGES_DIR}/include/openvino/core/visibility.hpp"
+        "#ifndef OPENVINO_EXTERN_C"
+        "#ifndef OPENVINO_STATIC_LIBRARY\n#    define OPENVINO_STATIC_LIBRARY\n#endif\n\n#ifndef OPENVINO_EXTERN_C"
+    )
+    vcpkg_replace_string(
+        "${CURRENT_PACKAGES_DIR}/include/openvino/c/ov_common.h"
+        "#if defined(OPENVINO_STATIC_LIBRARY)"
+        "#ifndef OPENVINO_STATIC_LIBRARY\n#    define OPENVINO_STATIC_LIBRARY\n#endif\n\n#if defined(OPENVINO_STATIC_LIBRARY)"
+    )
+endif()
 
 if(ENABLE_INTEL_NPU AND VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
     file(GLOB_RECURSE openvino_built_dlls "${CURRENT_PACKAGES_DIR}/*.dll")
