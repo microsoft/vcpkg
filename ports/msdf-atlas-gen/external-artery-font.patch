@@ -1,0 +1,50 @@
+From 4704284ba089bf47074177861f81221acb3f77e9 Mon Sep 17 00:00:00 2001
+From: Bruno Marques <brunosmarques1995@hotmail.com>
+Date: Fri, 11 Dec 2026 18:39:31 -0300
+Subject: [PATCH] patch
+
+---
+ CMakeLists.txt                       | 4 ++++
+ cmake/msdf-atlas-gen-config.cmake.in | 4 ++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 20fe6cc..9f5940d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -6,6 +6,7 @@ option(MSDF_ATLAS_BUILD_STANDALONE "Build the msdf-atlas-gen standalone executab
+ option(MSDF_ATLAS_USE_VCPKG "Use vcpkg package manager to link project dependencies" ON)
+ option(MSDF_ATLAS_USE_SKIA "Build with the Skia library" ON)
+ option(MSDF_ATLAS_NO_ARTERY_FONT "Disable Artery Font export and do not require its submodule" OFF)
++option(MSDF_ATLAS_ARTERY_FONT_EXTERNAL "Use external Artery Font package" OFF)
+ option(MSDF_ATLAS_MSDFGEN_EXTERNAL "Do not build the msdfgen submodule but find it as an external package" OFF)
+ option(MSDF_ATLAS_INSTALL "Generate installation target" OFF)
+ option(MSDF_ATLAS_DYNAMIC_RUNTIME "Link dynamic runtime library instead of static" OFF)
+@@ -113,6 +114,9 @@ target_include_directories(msdf-atlas-gen INTERFACE
+ )
+ if(MSDF_ATLAS_NO_ARTERY_FONT)
+     target_compile_definitions(msdf-atlas-gen PUBLIC MSDF_ATLAS_NO_ARTERY_FONT)
++elseif(MSDF_ATLAS_ARTERY_FONT_EXTERNAL)
++    find_package(artery-font CONFIG REQUIRED)
++    target_link_libraries(msdf-atlas-gen PRIVATE unofficial-artery-font::artery-font)
+ else()
+     target_include_directories(msdf-atlas-gen PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/artery-font-format)
+ endif()
+diff --git a/cmake/msdf-atlas-gen-config.cmake.in b/cmake/msdf-atlas-gen-config.cmake.in
+index b5b2317..5db08df 100644
+--- a/cmake/msdf-atlas-gen-config.cmake.in
++++ b/cmake/msdf-atlas-gen-config.cmake.in
+@@ -9,6 +9,10 @@ if(NOT MSDF_ATLAS_NO_PNG)
+ endif()
+ find_dependency(msdfgen REQUIRED)
+ 
++if(NOT @MSDF_ATLAS_NO_ARTERY_FONT@ AND @MSDF_ATLAS_ARTERY_FONT_EXTERNAL@)
++    find_dependency(artery-font CONFIG REQUIRED)
++endif()
++
+ include("${CMAKE_CURRENT_LIST_DIR}/msdf-atlas-gen-targets.cmake")
+ 
+ if(MSDF_ATLAS_STANDALONE_AVAILABLE)
+-- 
+2.56.1.windows.2
+
