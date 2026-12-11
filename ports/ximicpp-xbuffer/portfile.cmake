@@ -1,8 +1,8 @@
 # Header-only. The release source archive is used rather than the GitHub tag archive: it is the
 # artifact the project signs off on (SHA256SUMS on the release page), and it builds offline.
-# Only the C++20 field-list path is packaged: it needs nothing beyond the standard library.
-# The C++26 reflection path needs P2996 compilers and pinned Boost/TypeLayout headers, which
-# vcpkg would not vendor; consumers compiling as C++23 or C++26 still use these headers.
+# The installed headers need nothing beyond the standard library: with a reflection compiler
+# (C++26) they also use <meta>. The project's own C++26 tests and tools use pinned Boost and
+# TypeLayout headers; the port builds with XBUFFER_CXX_STANDARD=20 and installs neither.
 set(VCPKG_BUILD_TYPE release)
 
 vcpkg_download_distfile(ARCHIVE
