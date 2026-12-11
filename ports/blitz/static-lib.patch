@@ -1,13 +1,15 @@
-diff --git a/blitz/blitz.h b/blitz/blitz.h
-index a364c9d..e7a23a9 100644
---- a/blitz/blitz.h
-+++ b/blitz/blitz.h
-@@ -86,7 +86,7 @@ namespace blitz {
-  using namespace std;
- #endif
+diff --git a/blitz/bzconfig.h b/blitz/bzconfig.h
+index 17d30b8..488deb4 100644
+--- a/blitz/bzconfig.h
++++ b/blitz/bzconfig.h
+@@ -33,6 +33,10 @@
+ #ifndef BZCONFIG_H
+ #define BZCONFIG_H
  
--#if defined(_WIN32) && !defined(BZ_STATIC_LIB)
-+#if 0
- #  ifdef BZ_GENERATE_GLOBAL_INSTANCES
- #    define _bz_global __declspec(dllexport)
- #    define BZ_GLOBAL_INIT(X)   =X
++#ifndef BZ_STATIC_LIB
++#define BZ_STATIC_LIB 1
++#endif
++
+ #if defined(__APPLE__)
+ #if defined(__clang__)
+ /* clang compiler */
