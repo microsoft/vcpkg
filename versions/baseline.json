@@ -7153,7 +7153,7 @@
       "port-version": 0
     },
     "nanodbc": {
-      "baseline": "3.0.8",
+      "baseline": "3.0.9",
       "port-version": 0
     },
     "nanoflann": {

@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO nanodbc/nanodbc
     REF "v${VERSION}"
-    SHA512 c3728c30c79baaf39553b0ddc46b645ecc598baab3ea40b9544465e8d1d81aaeae27415e8be4637154ea0020f8254b76cea8394e123f51f339ef9b35f1c4e2d3
+    SHA512 dea2761064efa10f451fdacd29c61f43c64a9b20a6831a74b778a89f53a91a90baf53206f5ed40c8ed1455b1fd180b0c29ea6293523be312992ae0f24163362e
     HEAD_REF main
 	PATCHES
 		use-vcpkg-unixodbc.patch
