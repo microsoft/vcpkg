@@ -50,15 +50,15 @@ If the maintainer opts out or execution is blocked, continue with steps that do 
 
 ## Review rules
 
-[vcpkg-review-rules.md](../shared/vcpkg-review-rules.md) lists the review rules that maintainers apply. Each rule has an ID such as `DEP-003`, a severity, a scope, and a check. The rules come from the vcpkg documentation and from reviews of closed microsoft/vcpkg pull requests. Every worker checks its PR against the rules as follows:
+[vcpkg-review-rules.md](../shared/vcpkg-review-rules.md) lists the review rules that maintainers apply. Each rule has an ID such as `DEP-003`, a severity describing the impact of a violation, a scope, and a check. The rules come from the vcpkg documentation and from reviews of microsoft/vcpkg pull requests. Every worker checks its PR against the rules as follows:
 
 1. Select every rule whose scope matches the PR's changes. Evaluate each selected rule against the diff, port files, upstream sources, CI logs, and installed package. Work through the database one category at a time and record flagged and unverifiable rules as you go, so that the results survive context compaction.
 2. Add a `## Rule checks` section to `report.md`, before `## Fix handoff` when the report has one. The section contains:
    - The number of applicable rules evaluated.
-   - A table of every flagged rule, with these columns: rule ID, severity, origin (`introduced`, `pre-existing`, or `unknown`), the related finding ID, and evidence such as a file and line, a log excerpt, or a command result.
+   - A table of every flagged rule, with these columns: rule ID, severity, origin (`introduced`, `pre-existing`, or `unknown`), whether the finding is blocking under the guide's blocking criteria, the related finding ID, and evidence such as a file and line, a log excerpt, or a command result.
    - Each applicable rule that couldn't be verified, with the reason.
    - No individual entries for rules that pass.
-3. Record the IDs of flagged rules with `blocking` severity in `result.json` as a `blockingRules` array, for example `["DEP-003"]`, or `[]` if there are none. The index lists them on the PR's verdict entry.
+3. Record the IDs of flagged rules whose findings are blocking under the guide's blocking criteria in `result.json` as a `blockingRules` array, for example `["DEP-003"]`, or `[]` if there are none. The index lists them on the PR's verdict entry.
 4. Cite rule IDs on findings in the report body and in `## Fix handoff`, for example `F2 (DEP-003)`. Mark a finding that matches no rule as `no rule`, so the database can be extended.
 5. Keep rule IDs out of `## Contributor Feedback`. Describe the problem there and link the documentation instead.
 6. If a rule conflicts with the guide, follow the guide. For example, the guide's leniency toward pre-existing defects in version updates takes precedence.
