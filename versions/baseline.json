@@ -9605,7 +9605,7 @@
       "port-version": 0
     },
     "simdjson": {
-      "baseline": "5.4.0",
+      "baseline": "5.4.1",
       "port-version": 0
     },
     "simdutf": {
