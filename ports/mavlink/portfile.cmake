@@ -52,16 +52,8 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib")
 
 file(INSTALL "${SOURCE_PATH}/message_definitions/v1.0" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}/message_definitions")
 
-file(READ "${CURRENT_PACKAGES_DIR}/include/mavlink/mavlink_sha256.h" sha256_notice)
-string(REGEX MATCH " [*] Copyright.*" sha256_notice "${sha256_notice}")
-string(REGEX REPLACE "[*]/.*" "" sha256_notice "${sha256_notice}")
-if(NOT sha256_notice)
-    message(FATAL_ERROR "Could not find the copyright notice in mavlink_sha256.h")
-endif()
-file(WRITE "${CURRENT_BUILDTREES_DIR}/mavlink_sha256.h" "${sha256_notice}")
-
 vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/COPYING"
     "${SOURCE_PATH}/pymavlink/COPYING"
-    "${CURRENT_BUILDTREES_DIR}/mavlink_sha256.h"
+    "${CURRENT_PACKAGES_DIR}/include/mavlink/mavlink_sha256.h"
 )
