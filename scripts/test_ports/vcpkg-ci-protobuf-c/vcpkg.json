@@ -1,0 +1,16 @@
+{
+  "name": "vcpkg-ci-protobuf-c",
+  "version-string": "ci",
+  "description": "Validates protobuf-c[tools]",
+  "homepage": "https://github.com/microsoft/vcpkg",
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "protobuf-c",
+      "features": [
+        "tools"
+      ],
+      "platform": "!uwp"
+    }
+  ]
+}

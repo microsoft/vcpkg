@@ -473,7 +473,7 @@
       "port-version": 0
     },
     "aws-c-auth": {
-      "baseline": "1.1.0",
+      "baseline": "1.2.0",
       "port-version": 0
     },
     "aws-c-cal": {
@@ -1825,7 +1825,7 @@
       "port-version": 0
     },
     "clap-cleveraudio": {
-      "baseline": "1.2.10",
+      "baseline": "1.2.11",
       "port-version": 0
     },
     "clapack": {
@@ -2073,7 +2073,7 @@
       "port-version": 0
     },
     "cpp-async": {
-      "baseline": "1.2.1",
+      "baseline": "1.3.0",
       "port-version": 0
     },
     "cpp-base64": {
@@ -2123,6 +2123,10 @@
     "cpp-redis": {
       "baseline": "4.3.1",
       "port-version": 5
+    },
+    "cpp-rotor": {
+      "baseline": "0.41",
+      "port-version": 0
     },
     "cpp-smtpclient-library": {
       "baseline": "1.1.14",
@@ -2198,7 +2202,7 @@
     },
     "cpptrace": {
       "baseline": "1.0.4",
-      "port-version": 2
+      "port-version": 3
     },
     "cppunit": {
       "baseline": "1.15.1",
@@ -2425,7 +2429,7 @@
       "port-version": 5
     },
     "d3d12-memory-allocator": {
-      "baseline": "3.3.0",
+      "baseline": "3.3.1",
       "port-version": 0
     },
     "d3dx12": {
@@ -2845,7 +2849,7 @@
       "port-version": 0
     },
     "efsw": {
-      "baseline": "1.7.3",
+      "baseline": "1.7.5",
       "port-version": 0
     },
     "egl": {
@@ -3293,7 +3297,7 @@
       "port-version": 2
     },
     "frei0r": {
-      "baseline": "3.5.0",
+      "baseline": "3.6.0",
       "port-version": 0
     },
     "fribidi": {
@@ -5118,7 +5122,7 @@
     },
     "libdwarf": {
       "baseline": "2.3.4",
-      "port-version": 0
+      "port-version": 1
     },
     "libdxfrw": {
       "baseline": "2025-09-25",
@@ -5246,7 +5250,7 @@
     },
     "libgme": {
       "baseline": "0.6.3",
-      "port-version": 1
+      "port-version": 2
     },
     "libgnutls": {
       "baseline": "3.8.14",
@@ -6109,8 +6113,8 @@
       "port-version": 1
     },
     "libx11": {
-      "baseline": "1.8.1",
-      "port-version": 6
+      "baseline": "1.8.14",
+      "port-version": 0
     },
     "libxau": {
       "baseline": "1.0.12",
@@ -6598,7 +6602,7 @@
     },
     "mariadb-connector-cpp": {
       "baseline": "1.1.5",
-      "port-version": 0
+      "port-version": 1
     },
     "marisa-trie": {
       "baseline": "0.3.1",
@@ -7741,7 +7745,7 @@
       "port-version": 0
     },
     "openvino": {
-      "baseline": "2026.5.0",
+      "baseline": "2026.5.1",
       "port-version": 0
     },
     "openvpn3": {
@@ -8286,7 +8290,7 @@
     },
     "protobuf-c": {
       "baseline": "1.5.2",
-      "port-version": 0
+      "port-version": 1
     },
     "protopuf": {
       "baseline": "3.1.0",
@@ -8373,7 +8377,7 @@
       "port-version": 7
     },
     "python3": {
-      "baseline": "3.14.10",
+      "baseline": "3.14.11",
       "port-version": 0
     },
     "qca": {
@@ -8853,7 +8857,7 @@
       "port-version": 0
     },
     "quill": {
-      "baseline": "14.0.0",
+      "baseline": "14.1.0",
       "port-version": 0
     },
     "quirc": {
@@ -8935,6 +8939,10 @@
     "rappture": {
       "baseline": "1.9",
       "port-version": 5
+    },
+    "raw-pdb": {
+      "baseline": "2026-06-24",
+      "port-version": 0
     },
     "raygui": {
       "baseline": "4.0",
@@ -9333,8 +9341,8 @@
       "port-version": 0
     },
     "scinumtools3": {
-      "baseline": "0.9.1",
-      "port-version": 1
+      "baseline": "0.12.0",
+      "port-version": 0
     },
     "sciplot": {
       "baseline": "0.3.1",
@@ -11065,8 +11073,8 @@
       "port-version": 0
     },
     "vsgimgui": {
-      "baseline": "0.7.0",
-      "port-version": 1
+      "baseline": "0.10.0",
+      "port-version": 0
     },
     "vsgpoints": {
       "baseline": "0.7.0",
@@ -11077,7 +11085,7 @@
       "port-version": 1
     },
     "vsgxchange": {
-      "baseline": "1.1.13",
+      "baseline": "1.1.15",
       "port-version": 0
     },
     "vst3sdk": {

@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 133523b4..0c754c6d 100644
+index f4d8af5..7c72e7f 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -188,7 +188,7 @@ if (ENABLE_DECOMPRESSION)
+@@ -214,7 +214,7 @@ if (ENABLE_DECOMPRESSION)
    #message(STATUS "In ENABLE_DECOMPRESSION setup: TRUE")
    # Zlib and ZSTD need to be found otherwise disable it
    if(NOT TARGET ZLIB::ZLIB)
@@ -11,30 +11,34 @@ index 133523b4..0c754c6d 100644
    else()
      # Presumably in this case, the target has been found externally but set this flag just in case
      set(ZLIB_FOUND TRUE)
-@@ -203,7 +203,7 @@ if (ENABLE_DECOMPRESSION)
+@@ -229,7 +229,7 @@ if (ENABLE_DECOMPRESSION)
        TARGET ZSTD::ZSTD
      )
    )
 -    find_package(zstd)
-+  find_package(zstd CONFIG REQUIRED)
++    find_package(zstd CONFIG REQUIRED)
    else()
      # Presumably in this case, the target has been found externally but set this flag just in case
      set(zstd_FOUND TRUE)
 diff --git a/src/lib/libdwarf/cmake/libdwarfConfig.cmake.in b/src/lib/libdwarf/cmake/libdwarfConfig.cmake.in
-index 567bcf3..888b801 100644
+index 567bcf3..72047f5 100644
 --- a/src/lib/libdwarf/cmake/libdwarfConfig.cmake.in
 +++ b/src/lib/libdwarf/cmake/libdwarfConfig.cmake.in
-@@ -7,7 +7,7 @@ if(LIBDWARF_BUILT_WITH_ZLIB_AND_ZSTD)
-   find_dependency(ZLIB)
+@@ -4,10 +4,9 @@ include(CMakeFindDependencyMacro)
+ set(LIBDWARF_BUILT_WITH_ZLIB_AND_ZSTD "@BUILT_WITH_ZLIB_AND_ZSTD@")
+ 
+ if(LIBDWARF_BUILT_WITH_ZLIB_AND_ZSTD)
+-  find_dependency(ZLIB)
++  find_dependency(ZLIB MODULE) # need ZLIB::ZLIB
    set(CMAKE_MODULE_PATH_OLD "${CMAKE_MODULE_PATH}")
-   set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_LIST_DIR}")
+-  set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH};${CMAKE_CURRENT_LIST_DIR}")
 -  find_dependency(zstd)
 +  find_dependency(zstd CONFIG)
    set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH_OLD}")
    unset(CMAKE_MODULE_PATH_OLD)
  endif()
 diff --git a/src/lib/libdwarf/libdwarf.pc.in b/src/lib/libdwarf/libdwarf.pc.in
-index 1d78dbb..3bb9178 100644
+index d0f62b0..4a094d1 100644
 --- a/src/lib/libdwarf/libdwarf.pc.in
 +++ b/src/lib/libdwarf/libdwarf.pc.in
 @@ -9,4 +9,5 @@ Description: DWARF debug symbols library

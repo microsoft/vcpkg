@@ -1,0 +1,9 @@
+libdwarf provides CMake targets:
+
+  find_package(libdwarf CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE $<IF:$<TARGET_EXISTS:libdwarf::dwarf>,libdwarf::dwarf,libdwarf::dwarf-static>)
+
+libdwarf provides pkg-config modules:
+
+  # DWARF debug symbols library
+  libdwarf
