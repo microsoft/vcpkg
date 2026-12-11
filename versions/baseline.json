@@ -4293,8 +4293,8 @@
       "port-version": 0
     },
     "juce": {
-      "baseline": "8.0.7",
-      "port-version": 1
+      "baseline": "8.0.17",
+      "port-version": 0
     },
     "jwsung91-unilink": {
       "baseline": "0.9.0",
