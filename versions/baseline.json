@@ -10417,7 +10417,7 @@
       "port-version": 2
     },
     "tiff": {
-      "baseline": "4.7.2",
+      "baseline": "4.8.0-HEAD20261207",
       "port-version": 0
     },
     "tiledb": {
