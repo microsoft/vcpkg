@@ -9953,8 +9953,8 @@
       "port-version": 0
     },
     "sqlcipher": {
-      "baseline": "4.6.1",
-      "port-version": 3
+      "baseline": "4.21.0",
+      "port-version": 0
     },
     "sqlgen": {
       "baseline": "0.7.0",

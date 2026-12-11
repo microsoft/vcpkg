@@ -1264,7 +1264,6 @@ spaceland:arm64-windows=fail
 spaceland:x64-android=fail
 spdlog[fmt]:arm64-linux=options # std::format appears missing
 spix:arm64-linux=cascade
-sqlcipher:arm64-windows=cascade
 sqlitecpp[sqlcipher]:arm64-linux=cascade
 sqlitecpp[sqlcipher]:arm64-osx=cascade
 sqlitecpp[sqlcipher]:arm64-windows=cascade

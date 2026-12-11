@@ -1,0 +1,12 @@
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+libdir=@libdir@
+includedir=@includedir@
+
+Name: SQLCipher
+Description: SQL database engine with encrypted storage
+Version: @SQLCIPHER_VERSION@
+Requires.private: libcrypto >= 3.0
+Libs: -L${libdir} -lsqlcipher
+Libs.private: @SQLCIPHER_PRIVATE_LIBS@
+Cflags: -I${includedir}/sqlcipher -DSQLITE_HAS_CODEC
