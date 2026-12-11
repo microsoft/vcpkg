@@ -1,0 +1,37 @@
+diff --git a/libs/cpp/Config.cmake.in b/libs/cpp/Config.cmake.in
+index e84bbab..bf82fde 100644
+--- a/libs/cpp/Config.cmake.in
++++ b/libs/cpp/Config.cmake.in
+@@ -1,6 +1,9 @@
+ 
+ @PACKAGE_INIT@
+ 
++include(CMakeFindDependencyMacro)
++find_dependency(nlohmann_json CONFIG)
++
+ include ( "${CMAKE_CURRENT_LIST_DIR}/libevents.cmake" )
+ 
+ add_library(LibEvents::LibEvents INTERFACE IMPORTED)
+diff --git a/libs/cpp/parse/CMakeLists.txt b/libs/cpp/parse/CMakeLists.txt
+index 2f3113c..698e560 100644
+--- a/libs/cpp/parse/CMakeLists.txt
++++ b/libs/cpp/parse/CMakeLists.txt
+@@ -3,6 +3,8 @@ include(GNUInstallDirs)
+ add_library(libevents_parser
+ 	parser.cpp
+ )
++find_package(nlohmann_json CONFIG REQUIRED)
++target_link_libraries(libevents_parser PUBLIC nlohmann_json::nlohmann_json)
+ 
+ if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
+ 	target_compile_options(libevents_parser
+@@ -20,9 +22,6 @@ install(TARGETS libevents_parser
+ 		LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+ 		PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/libevents/parse)
+ 
+-install(FILES nlohmann/json_fwd.hpp
+-		DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/libevents/parse/nlohmann)
+-
+ add_library(libevents_health_and_arming_checks
+ 	health_and_arming_checks.cpp
+ )
