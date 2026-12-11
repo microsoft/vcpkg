@@ -5629,7 +5629,7 @@
       "port-version": 0
     },
     "liboqs": {
-      "baseline": "0.15.0",
+      "baseline": "0.17.0",
       "port-version": 0
     },
     "liborigin": {
