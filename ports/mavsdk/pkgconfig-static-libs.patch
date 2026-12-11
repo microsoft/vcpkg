@@ -1,0 +1,54 @@
+diff --git a/cpp/src/CMakeLists.txt b/cpp/src/CMakeLists.txt
+index b4e4d30..c3f9916 100644
+--- a/cpp/src/CMakeLists.txt
++++ b/cpp/src/CMakeLists.txt
+@@ -112,12 +112,38 @@ configure_file(MAVSDKConfig.cmake.in
+ # A shared libmavsdk already has its third-party dependencies linked in and exposes none of
+ # them in its headers, so consumers only need the private requirements for a static library.
+ set(MAVSDK_PC_REQUIRES_PRIVATE "")
++set(MAVSDK_PC_LIBS_PRIVATE "")
+ if(NOT BUILD_SHARED_LIBS)
+-    set(MAVSDK_PC_REQUIRES_PRIVATE "nlohmann_json tinyxml2")
++    set(MAVSDK_PC_REQUIRES_PRIVATE "nlohmann_json tinyxml2 fmt liblzma")
+     if(NOT BUILD_WITHOUT_CURL)
+         string(PREPEND MAVSDK_PC_REQUIRES_PRIVATE "libcurl ")
+     endif()
+     set(MAVSDK_PC_REQUIRES_PRIVATE "Requires.private: ${MAVSDK_PC_REQUIRES_PRIVATE}")
++
++    # libmav and libevents install no pkg-config file; the system libraries follow src/mavsdk.
++    set(pc_libs -lmav -llibevents_health_and_arming_checks -llibevents_parser ${CMAKE_THREAD_LIBS_INIT})
++    foreach(lib IN LISTS CMAKE_DL_LIBS)
++        list(APPEND pc_libs "-l${lib}")
++    endforeach()
++    if(MSVC OR MINGW)
++        list(APPEND pc_libs -lws2_32)
++    endif()
++    if(ANDROID)
++        list(APPEND pc_libs -llog)
++    endif()
++    if(IOS)
++        list(APPEND pc_libs "-framework Foundation" "-framework Security")
++    endif()
++    if (NOT APPLE AND NOT ANDROID AND NOT MSVC
++        AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 9))
++        list(APPEND pc_libs -lstdc++fs)
++    endif()
++    if((BUILD_STATIC_MAVSDK_SERVER AND ("${CMAKE_C_COMPILER_ID}" STREQUAL "GNU")) OR
++        (${CMAKE_HOST_SYSTEM_PROCESSOR} MATCHES "(armv6|armv7|aarch64)"))
++        list(APPEND pc_libs -latomic)
++    endif()
++    string(REPLACE ";" " " pc_libs "${pc_libs}")
++    set(MAVSDK_PC_LIBS_PRIVATE "Libs.private: ${pc_libs}")
+ endif()
+ configure_file(mavsdk.pc.in
+     "${PROJECT_BINARY_DIR}/mavsdk.pc" @ONLY)
+diff --git a/cpp/src/mavsdk.pc.in b/cpp/src/mavsdk.pc.in
+index 3b92029..f7a2481 100644
+--- a/cpp/src/mavsdk.pc.in
++++ b/cpp/src/mavsdk.pc.in
+@@ -8,4 +8,5 @@ Description: API and library for MAVLink compatible systems written in C++17
+ Version: @MAVSDK_VERSION_STRING@
+ @MAVSDK_PC_REQUIRES_PRIVATE@
+ Libs: -L"${libdir}" -lmavsdk
++@MAVSDK_PC_LIBS_PRIVATE@
+ Cflags: -I"${includedir}" -I"${includedir}/mavsdk"
