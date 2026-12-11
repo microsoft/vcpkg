@@ -1,13 +1,15 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO johnwason/drekar-launch-process-cpp
-    REF v0.1.0
-    SHA512 5f2d9e9c8a6f9e2884441fdc6369441d5ad0e13c40412fc8f64043ba614b0abc86e34405dd75e8ea7760e5ca7a2c1457ef52c5b082db16645f7158f74a56872e
+    REF "v${VERSION}"
+    SHA512 4e0e693d4feb79e6bddea3f95e326d10d33a6b937ab4d66c6e060fb7a6ee96f63373475197ce64a9178d58aeae957bdc43181ddb3cabdef450960bc077093ff5
     HEAD_REF master
 )
 
 vcpkg_cmake_configure(
-    SOURCE_PATH ${SOURCE_PATH}
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DBUILD_TESTING=OFF
 )
 
 vcpkg_cmake_install()
