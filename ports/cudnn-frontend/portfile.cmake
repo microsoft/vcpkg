@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO NVIDIA/cudnn-frontend
     REF "v${VERSION}"
-    SHA512 9906f625fc49e0df1e491e61eb8f8898b729fba80eebfc2b47ddc9fbf9fdc3a53ac769941332802dfbc8509134f0bbc9dafebc6f854b82a7d4a4d7ac38c12fc4
+    SHA512 e2036d058a858f5cf44ec2fda7895da6fca8c18c28c1cd93702cbb449a58200a3128eff5819421c84cef02409cbe31359c479dfd592dc1e3391c9bb63b4ce277
     HEAD_REF main
     PATCHES
         fix-dependencies.patch

@@ -1,0 +1,20 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index c9cc4f8..90178d1 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -413,7 +413,6 @@ IF (WITH_MSAN)
+   SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
+ ENDIF()
+ 
+-# This has to be before C/C's cmake run, or it will build with /MD
+ IF(WIN32)
+   IF (MSVC)
+     SET(CONFIG_TYPES "DEBUG" "RELEASE" "RELWITHDEBINFO" "MINSIZEREL")
+@@ -422,7 +421,6 @@ IF(WIN32)
+         SET(COMPILER_FLAGS "${CMAKE_${COMPILER}_FLAGS_${BUILD_TYPE}}")
+         IF (NOT COMPILER_FLAGS STREQUAL "")
+           IF(NOT WITH_ASAN)
+-            STRING(REPLACE "/MD" "/MT" COMPILER_FLAGS ${COMPILER_FLAGS})
+             STRING(REPLACE "/Zi" "/ZI" COMPILER_FLAGS ${COMPILER_FLAGS})
+           ENDIF(NOT WITH_ASAN)
+           MESSAGE (STATUS "CMAKE_${COMPILER}_FLAGS_${BUILD_TYPE}= ${COMPILER_FLAGS}")

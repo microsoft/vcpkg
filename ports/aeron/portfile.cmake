@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aeron-io/aeron
     REF "${VERSION}"
-    SHA512 519709e63ad6d66023fff39dfd7067dc4d9cbb74ae6e631d3f3b665cbb603e46942e2bbfba95407dac5e8f2ee8599542826c4ce545da72eb0cbab2c5e2a8a2bb
+    SHA512 556ec4832e18c07d75a18be1beafcf34c2ff34b5dd27d84f52f918b1adc2ffa62449a556c97bfa7c6f5e96d1ea6103ba47cb76d09040ddc2cda2b6954dcb209f
     HEAD_REF master
     PATCHES
         patches/add-libuuid-vcpkg-support.patch

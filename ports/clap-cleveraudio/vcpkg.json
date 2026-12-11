@@ -1,8 +1,8 @@
 {
   "name": "clap-cleveraudio",
-  "version-semver": "1.2.10",
+  "version-semver": "1.2.11",
   "description": "CLAP is an audio plugin ABI which defines a standard for Digital Audio Workstations and audio plugins to work together",
-  "homepage": "https://cleveraudio.org/",
+  "homepage": "https://cleveraudio.org",
   "license": "MIT",
   "dependencies": [
     {
