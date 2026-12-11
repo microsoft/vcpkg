@@ -1,5 +1,11 @@
 set(VCPKG_BUILD_TYPE release) # header-only
 
+# The header static_asserts a little endian target. A header-only install compiles nothing, so
+# without this it would succeed and only fail later in the consumer's build.
+if(VCPKG_TARGET_ARCHITECTURE STREQUAL "s390x")
+    message(FATAL_ERROR "${PORT} requires a little endian target, and s390x is big endian.")
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO martinus/svector
