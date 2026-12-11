@@ -1,0 +1,16 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4bdefa2..524c8a0 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -270,11 +270,6 @@ if(ANDROID)
+   add_compile_definitions("$<$<CONFIG:Debug>:NDK_DEBUG=1>")
+   add_link_options(-llog)
+ 
+-  # CMAKE_PREFIX_PATH detection is broken in most Android toolchain files
+-  # Append it to CMAKE_FIND_ROOT_PATH and avoid potential duplicates
+-  list(APPEND CMAKE_FIND_ROOT_PATH ${CMAKE_PREFIX_PATH})
+-  list(REMOVE_DUPLICATES CMAKE_FIND_ROOT_PATH)
+-
+   if(NOT FREERDP_EXTERNAL_PATH)
+     if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/external/")
+       set(FREERDP_EXTERNAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}/external/")
