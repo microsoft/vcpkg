@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS "https://github.com/getsentry/sentry-native/releases/download/${VERSION}/sentry-native.zip"
     FILENAME "sentry-native-${VERSION}.zip"
-    SHA512 433780f2e1d0fc01ae4643e9835a09737f8e064bf7ebea7033e50b8b9f35635354f25af51a130e8ea907912dadc8dca1581e48bbf8d7370c109a482ddf8d0ce7
+    SHA512 6321f63c32cc583442a0aeb3b3525029a4eff6b839cfb9471b828888e93b4f874235d25379f5c76057e1caa58fc9b40f8751f663bccfbbc6a96346626cadb397
 )
 
 vcpkg_extract_source_archive(
