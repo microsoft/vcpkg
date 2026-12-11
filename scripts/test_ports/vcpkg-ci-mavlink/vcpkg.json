@@ -1,0 +1,13 @@
+{
+  "name": "vcpkg-ci-mavlink",
+  "version-string": "ci",
+  "description": "Validates mavlink",
+  "license": null,
+  "dependencies": [
+    "mavlink",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    }
+  ]
+}
