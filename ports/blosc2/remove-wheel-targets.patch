@@ -1,0 +1,18 @@
+diff --git a/Blosc2Config.cmake.in b/Blosc2Config.cmake.in
+index af8801f..1ca7f2e 100644
+--- a/Blosc2Config.cmake.in
++++ b/Blosc2Config.cmake.in
+@@ -130,6 +130,7 @@ foreach(comp ${Blosc2_FIND_COMPONENTS})
+     endif()
+ endforeach()
+ 
++if(FALSE)
+ # Defines imported targets for Blosc2 inside a Python wheel
+ 
+ # ------------------------------
+@@ -174,4 +175,4 @@ if(NOT TARGET Blosc2::blosc2_static)
+     )
+   endif()
+ endif()
+-
++endif()
