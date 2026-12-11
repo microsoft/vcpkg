@@ -11452,6 +11452,10 @@
       "baseline": "0.3.0",
       "port-version": 3
     },
+    "ximicpp-xbuffer": {
+      "baseline": "2.1.1",
+      "port-version": 0
+    },
     "xlnt": {
       "baseline": "1.7.0",
       "port-version": 0
