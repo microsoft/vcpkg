@@ -1,0 +1,65 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 8b4f5a8..8e5cc95 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -71,7 +71,8 @@ set_target_properties(raw_pdb PROPERTIES POSITION_INDEPENDENT_CODE ON)
+ 
+ target_include_directories(raw_pdb
+   PUBLIC
+-    .
++    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
++    "$<INSTALL_INTERFACE:include/raw_pdb>"
+ )
+ 
+ target_precompile_headers(raw_pdb
+@@ -85,29 +86,27 @@ if (RAWPDB_BUILD_EXAMPLES)
+ 	add_subdirectory(Examples)
+ endif()
+ 
+-if (UNIX)
+-	include(GNUInstallDirs)
++include(GNUInstallDirs)
+ 
+-	install(
+-		TARGETS raw_pdb
+-		LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+-	)
+-
+-	file(GLOB_RECURSE HEADER_FILES
+-		"${CMAKE_CURRENT_SOURCE_DIR}/*.h"
+-	)
+-
+-	file(GLOB_RECURSE HEADER_FILES_FOUNDATION
+-		"${CMAKE_CURRENT_SOURCE_DIR}/Foundation/*.h"
+-	)
++install(
++	TARGETS raw_pdb
++	EXPORT raw_pdb-targets
++	ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
++	LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
++	RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
++)
+ 
+-	install(
+-		FILES ${HEADER_FILES}
+-		DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/raw_pdb/"
+-	)
++install(
++	DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/"
++	DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/raw_pdb"
++	FILES_MATCHING
++	PATTERN "*.h"
++	PATTERN "Examples" EXCLUDE
++)
+ 
+-	install(
+-		FILES ${HEADER_FILES_FOUNDATION}
+-		DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/raw_pdb/Foundation"
+-	)
+-endif (UNIX)
++install(
++	EXPORT raw_pdb-targets
++	FILE unofficial-raw-pdb-config.cmake
++	NAMESPACE unofficial::raw_pdb::
++	DESTINATION "${CMAKE_INSTALL_DATADIR}/unofficial-raw-pdb"
++)
