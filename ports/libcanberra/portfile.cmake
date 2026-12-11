@@ -73,6 +73,14 @@ vcpkg_install_make()
 vcpkg_fixup_pkgconfig()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
+# GNOME and GDM session hooks playing the login, ready and logout sounds with the
+# absolute path of canberra-gtk-play: only meaningful in a system installation
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/share/${PORT}/gnome"
+    "${CURRENT_PACKAGES_DIR}/share/${PORT}/gdm"
+    "${CURRENT_PACKAGES_DIR}/lib/gnome-settings-daemon-3.0"
+    "${CURRENT_PACKAGES_DIR}/debug/lib/gnome-settings-daemon-3.0"
+)
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/tools") # empty folder
 
 file(INSTALL "${SOURCE_PATH}/LGPL" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
