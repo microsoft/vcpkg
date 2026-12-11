@@ -1,9 +1,9 @@
-set(OTL_VERSION 40509)
+set(OTL_VERSION 40515)
 
 vcpkg_download_distfile(ARCHIVE
     URLS "http://otl.sourceforge.net/otlv4_${OTL_VERSION}.zip"
     FILENAME "otlv4_${OTL_VERSION}.zip"
-    SHA512 235536b9f49fb05016bf118c610fd1f078bde961a69ba56f6d746c30ec2ee1753c1d0d72948fd73c7aa5a38ec8e605c133544789ccdee0d678751bb62872d3c2
+    SHA512 b64457e7b57a2be15117a5ec47c2eedcd369b05eb304c5f4dab14de662056822d1307edec0c871263c73a13fe65aeba3e8f0c8c73bcf45b3504d9b6c2c6af1b0
 )
 
 vcpkg_extract_source_archive(
