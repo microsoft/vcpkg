@@ -9485,7 +9485,7 @@
       "port-version": 0
     },
     "sentry-native": {
-      "baseline": "0.17.7",
+      "baseline": "0.17.8",
       "port-version": 0
     },
     "septag-dmon": {
