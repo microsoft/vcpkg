@@ -7,6 +7,7 @@ vcpkg_from_github(
     PATCHES
         dependencies.patch
         android-cpu-features.patch
+        android-find-root-path.patch
         ffmpeg.diff
         fix-aom-target.patch
         fix-cjson-config.patch
