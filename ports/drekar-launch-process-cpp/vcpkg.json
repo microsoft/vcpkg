@@ -1,6 +1,6 @@
 {
   "name": "drekar-launch-process-cpp",
-  "version-semver": "0.1.2",
+  "version-semver": "0.1.3",
   "description": "Companion library for drekar-launch for C++",
   "homepage": "https://github.com/johnwason/drekar-launch-process-cpp",
   "license": "Apache-2.0",
