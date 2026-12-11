@@ -1,0 +1,27 @@
+diff --git a/language/c/CMakeLists.txt b/language/c/CMakeLists.txt
+--- a/language/c/CMakeLists.txt
++++ b/language/c/CMakeLists.txt
+@@ -41,7 +41,8 @@ target_include_directories(praxo_core PUBLIC
+     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+ if(NOT WIN32)
+-    target_link_libraries(praxo_core PUBLIC m)
++    find_package(Threads REQUIRED)
++    target_link_libraries(praxo_core PUBLIC m Threads::Threads)
+ else()
+     target_link_libraries(praxo_core PUBLIC bcrypt)
+ endif()
+diff --git a/language/c/cmake/praxo-core-config.cmake.in b/language/c/cmake/praxo-core-config.cmake.in
+--- a/language/c/cmake/praxo-core-config.cmake.in
++++ b/language/c/cmake/praxo-core-config.cmake.in
+@@ -1,5 +1,10 @@
+ @PACKAGE_INIT@
+ 
++include(CMakeFindDependencyMacro)
++if(NOT WIN32)
++    find_dependency(Threads)
++endif()
++
+ include("${CMAKE_CURRENT_LIST_DIR}/praxo-core-targets.cmake")
+ 
+ check_required_components(praxo-core)
