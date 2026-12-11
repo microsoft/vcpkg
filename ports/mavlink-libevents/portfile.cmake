@@ -22,6 +22,10 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME libevents CONFIG_PATH lib/cmake/libevents)
 
+file(INSTALL "${SOURCE_PATH}/libs/cpp/generated/events_generated.h"
+    DESTINATION "${CURRENT_PACKAGES_DIR}/include/libevents/generated"
+)
+
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
     "${CURRENT_PACKAGES_DIR}/debug/share"
