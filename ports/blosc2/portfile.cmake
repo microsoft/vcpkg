@@ -7,6 +7,7 @@ vcpkg_from_github(
     PATCHES
         pkgconfig-dependencies.patch
         remove-wheel-targets.patch
+        android-statx.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BLOSC2_STATIC)
