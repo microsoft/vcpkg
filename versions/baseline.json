@@ -7505,8 +7505,8 @@
       "port-version": 0
     },
     "oboe": {
-      "baseline": "1.10.0",
-      "port-version": 1
+      "baseline": "1.11.2",
+      "port-version": 0
     },
     "observer-ptr-lite": {
       "baseline": "0.4.0",
