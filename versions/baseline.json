@@ -4313,7 +4313,7 @@
       "port-version": 1
     },
     "kalshi-cpp": {
-      "baseline": "0.12.0",
+      "baseline": "0.14.0",
       "port-version": 0
     },
     "kangaru": {
