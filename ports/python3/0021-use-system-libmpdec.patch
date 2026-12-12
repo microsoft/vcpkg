@@ -2,7 +2,7 @@ diff --git a/PCbuild/_decimal.vcxproj b/PCbuild/_decimal.vcxproj
 index ee74214..e9be238 100644
 --- a/PCbuild/_decimal.vcxproj
 +++ b/PCbuild/_decimal.vcxproj
-@@ -93,61 +93,15 @@
+@@ -93,60 +93,12 @@
    </PropertyGroup>
    <ItemDefinitionGroup>
      <ClCompile>
@@ -16,14 +16,13 @@ index ee74214..e9be238 100644
 +      <AdditionalIncludeDirectories>..\Modules\_decimal;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
      </ClCompile>
    </ItemDefinitionGroup>
-   <ItemGroup>
+-  <ItemGroup>
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\basearith.h" />
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\bits.h" />
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\constants.h" />
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\convolute.h" />
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\crt.h" />
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\difradix2.h" />
-     <ClInclude Include="..\Modules\_decimal\docstrings.h" />
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\fnt.h" />
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\fourstep.h" />
 -    <ClInclude Include="..\Modules\_decimal\windows\mpdecimal.h" />
@@ -37,7 +36,7 @@ index ee74214..e9be238 100644
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\typearith.h" />
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\umodarith.h" />
 -    <ClInclude Include="$(mpdecimalDir)\libmpdec\vccompat.h" />
-   </ItemGroup>
+-  </ItemGroup>
    <ItemGroup>
      <ClCompile Include="..\Modules\_decimal\_decimal.c" />
 -    <ClCompile Include="$(mpdecimalDir)\libmpdec\basearith.c" />
