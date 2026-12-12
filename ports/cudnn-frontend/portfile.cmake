@@ -3,8 +3,8 @@ set(VCPKG_BUILD_TYPE release) # header only, INTERFACE library
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO NVIDIA/cudnn-frontend
-    REF "v${VERSION}"
-    SHA512 e2036d058a858f5cf44ec2fda7895da6fca8c18c28c1cd93702cbb449a58200a3128eff5819421c84cef02409cbe31359c479dfd592dc1e3391c9bb63b4ce277
+    REF "${VERSION}"
+    SHA512 731253d96d7e3d147a13bb2edb61fb5e3c807e1a04cdce171da481f8bc720e3a9c23283b4154c1b9775d1f81483e492c5e3e42df4a5bb7f019f4698bbfb017b4
     HEAD_REF main
     PATCHES
         fix-dependencies.patch
