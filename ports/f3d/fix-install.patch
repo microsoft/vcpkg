@@ -171,22 +171,27 @@ index 287eb58..bfa0395 100644
  
  endif()
 diff --git a/plugins/CMakeLists.txt b/plugins/CMakeLists.txt
-index 9549852..ab8cd13 100644
+index 9549852..b5bf65a 100644
 --- a/plugins/CMakeLists.txt
 +++ b/plugins/CMakeLists.txt
-@@ -45,3 +45,13 @@ endif()
+@@ -45,3 +45,18 @@ endif()
  if (F3D_PLUGIN_BUILD_PDAL)
    add_subdirectory(pdal)
  endif()
 +
 +if(NOT BUILD_SHARED_LIBS)
-+  set(targets f3d-plugin-native vtkextNative)
-+  foreach(target IN ITEMS f3d-plugin-alembic vtkextAlembic f3d-plugin-assimp vtkextAssimp f3d-plugin-draco vtkextDraco f3d-plugin-hdf)
++  set(targets
++    f3d-plugin-native  vtkextNative
++    f3d-plugin-alembic vtkextAlembic
++    f3d-plugin-assimp  vtkextAssimp
++    f3d-plugin-draco   vtkextDraco
++    f3d-plugin-hdf
++  )
++  foreach(target IN LISTS targets)
 +    if(TARGET ${target})
-+      list(APPEND targets ${target})
++      install(TARGETS ${target} EXPORT f3dLibraryTargets)
 +    endif()
 +  endforeach()
-+  install(TARGETS ${targets} EXPORT f3dLibraryTargets)
 +endif()
 diff --git a/vtkext/private/CMakeLists.txt b/vtkext/private/CMakeLists.txt
 index ae748f0..771ef87 100644
