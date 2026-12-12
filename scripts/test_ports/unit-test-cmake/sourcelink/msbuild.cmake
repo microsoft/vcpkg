@@ -111,11 +111,21 @@ if(missing_reported EQUAL -1)
     message(FATAL_ERROR "Expected a warning for the missing fragment:\n${msbuild_output}")
 endif()
 
-# Explicitly disabled integration must neither read fragments nor add a linker option or output.
-file(REMOVE "${output}")
-file(WRITE "${fragments}/invalid.json" "{invalid")
-run_msbuild(-t:WriteLinkOptions -p:VcpkgEnabled=false)
+# Explicit false preserves the default Source Link behavior.
+run_msbuild(-t:WriteLinkOptions -p:VCPKG_DISABLE_SOURCELINK=false)
+check_documents(0)
 file(READ "${TEST_ROOT}/obj/link-options.txt" link_options)
-if(EXISTS "${output}" OR link_options MATCHES "SOURCELINK" OR msbuild_output MATCHES "Source Link file")
-    message(FATAL_ERROR "Disabled vcpkg integration must not process SourceLink")
+if(NOT link_options MATCHES "SOURCELINK")
+    message(FATAL_ERROR "VCPKG_DISABLE_SOURCELINK=false must preserve Source Link")
 endif()
+
+# Explicitly disabled integration must neither read fragments nor add a linker option or output.
+foreach(disable_property IN ITEMS VcpkgEnabled=false VCPKG_DISABLE_SOURCELINK=true)
+    file(REMOVE "${output}")
+    file(WRITE "${fragments}/invalid.json" "{invalid")
+    run_msbuild(-t:WriteLinkOptions "-p:${disable_property}")
+    file(READ "${TEST_ROOT}/obj/link-options.txt" link_options)
+    if(EXISTS "${output}" OR link_options MATCHES "SOURCELINK" OR msbuild_output MATCHES "Source Link file")
+        message(FATAL_ERROR "${disable_property} must not process Source Link")
+    endif()
+endforeach()
