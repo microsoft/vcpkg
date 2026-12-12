@@ -1,0 +1,7 @@
+The package artery-font provides CMake targets:
+
+find_package(artery-font CONFIG REQUIRED)
+target_link_libraries(main PRIVATE unofficial-artery-font::artery-font)
+
+
+Alternatively, the compatibility target artery-font-lib is also available.

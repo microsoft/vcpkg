@@ -308,6 +308,10 @@
       "baseline": "2.1.1",
       "port-version": 0
     },
+    "artery-font": {
+      "baseline": "1.1.1",
+      "port-version": 0
+    },
     "arun11299-cpp-subprocess": {
       "baseline": "2.5",
       "port-version": 0
@@ -7034,6 +7038,10 @@
     },
     "ms-ifc-sdk": {
       "baseline": "0.43.5",
+      "port-version": 0
+    },
+    "msdf-atlas-gen": {
+      "baseline": "1.4",
       "port-version": 0
     },
     "msdfgen": {
