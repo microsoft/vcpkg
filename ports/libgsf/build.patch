@@ -188,135 +188,52 @@ index 121015e..f80b746 100644
  if WITH_WIN32
    libgsf_1_la_LDFLAGS += -no-undefined
 diff --git a/gsf/gsf-input-stdio.c b/gsf/gsf-input-stdio.c
-index 465c6ad..aa2df5c 100644
+index 465c6ad..8572e08 100644
 --- a/gsf/gsf-input-stdio.c
 +++ b/gsf/gsf-input-stdio.c
-@@ -34,6 +34,26 @@
- 
- static GObjectClass *parent_class;
- 
-+static gboolean
-+gsf_input_stdio_stat (FILE *file, struct stat *st, gsf_off_t *size)
-+{
-+#ifdef _MSC_VER
-+	struct _stat64 st64;
-+
-+	if (_fstat64 (fileno (file), &st64) < 0)
-+		return FALSE;
-+	*size = st64.st_size;
-+	/* Keep the public struct stat ABI while obtaining a 64-bit file size. */
-+	st->st_mode = st64.st_mode;
-+	st->st_mtime = st64.st_mtime;
-+#else
-+	if (fstat (fileno (file), st) < 0)
-+		return FALSE;
-+	*size = st->st_size;
-+#endif
-+	return S_ISREG (st->st_mode);
-+}
-+
- struct _GsfInputStdio {
- 	GsfInput input;
- 
-@@ -112,7 +132,7 @@ GsfInput *
+@@ -112,7 +112,11 @@ GsfInput *
  gsf_input_stdio_new (char const *filename, GError **err)
  {
  	GsfInputStdio *input;
--	struct stat st;
-+	struct stat st = { 0 };
++#ifdef _MSC_VER
++	struct _stat64 st;
++#else
+ 	struct stat st;
++#endif
  	FILE *file;
  	gsf_off_t size;
  
-@@ -136,13 +156,12 @@ gsf_input_stdio_new (char const *filename, GError **err)
+@@ -136,7 +140,11 @@ gsf_input_stdio_new (char const *filename, GError **err)
  		return NULL;
  	}
  
--	if (fstat (fileno (file), &st) < 0 || !S_ISREG (st.st_mode)) {
-+	if (!gsf_input_stdio_stat (file, &st, &size)) {
++#ifdef _MSC_VER
++	if (_fstat64 (_fileno (file), &st) < 0 || !S_ISREG (st.st_mode)) {
++#else
+ 	if (fstat (fileno (file), &st) < 0 || !S_ISREG (st.st_mode)) {
++#endif
  		GsfInput *res = make_local_copy (file, filename, err);
  		fclose (file);
  		return res;
- 	}
- 
--	size = st.st_size;
- 	input = (GsfInputStdio *)g_object_new (GSF_INPUT_STDIO_TYPE, NULL);
- 	input->file = file;
- 	input->filename = g_strdup (filename);
-@@ -172,13 +191,13 @@ GsfInput *
- gsf_input_stdio_new_FILE (char const *filename, FILE *file, gboolean keep_open)
- {
- 	GsfInputStdio *stdio;
--	struct stat st;
-+	struct stat st = { 0 };
- 	gsf_off_t size;
- 
- 	g_return_val_if_fail (filename != NULL, NULL);
- 	g_return_val_if_fail (file != NULL, NULL);
- 
--	if (fstat (fileno (file), &st) < 0 || !S_ISREG (st.st_mode)) {
-+	if (!gsf_input_stdio_stat (file, &st, &size)) {
- 		GsfInput *copy = make_local_copy (file, filename, NULL);
- 		/* make_local_copy only reads the stream; we own @file and
- 		 * must not leak it.  */
-@@ -186,8 +205,6 @@ gsf_input_stdio_new_FILE (char const *filename, FILE *file, gboolean keep_open)
- 		return copy;
- 	}
- 
--	size = st.st_size;
--
- 	stdio = g_object_new (GSF_INPUT_STDIO_TYPE, NULL);
- 	stdio->file = file;
- 	stdio->keep_open = keep_open;
-@@ -261,7 +278,9 @@ gsf_input_stdio_seek (GsfInput *input, gsf_off_t offset, GSeekType whence)
- 	GsfInputStdio const *stdio = GSF_INPUT_STDIO (input);
- 	int stdio_whence = SEEK_SET;
- 
--#ifndef HAVE_FSEEKO
+@@ -151,7 +159,18 @@ gsf_input_stdio_new (char const *filename, GError **err)
+ 	input->keep_open = FALSE;
+ 	gsf_input_set_size (GSF_INPUT (input), size);
+ 	gsf_input_set_name_from_filename (GSF_INPUT (input), filename);
 +#ifdef _MSC_VER
-+	gsf_off_t loffset;
-+#elif !defined (HAVE_FSEEKO)
- 	long loffset;
- #else
- 	off_t loffset;
-@@ -288,7 +307,10 @@ gsf_input_stdio_seek (GsfInput *input, gsf_off_t offset, GSeekType whence)
- 	}
++	/* _stat64 cannot be passed to the struct stat-based helper. */
++	if (st.st_mtime != -1) {
++		GDateTime *modtime = g_date_time_new_from_unix_utc (st.st_mtime);
++		if (modtime != NULL) {
++			gsf_input_set_modtime (GSF_INPUT (input), modtime);
++			g_date_time_unref (modtime);
++		}
++	}
++#else
+ 	gsf_input_set_modtime_from_stat (GSF_INPUT (input), &st);
++#endif
  
- 	errno = 0;
--#ifdef HAVE_FSEEKO
-+#ifdef _MSC_VER
-+	if (0 == _fseeki64 (stdio->file, loffset, stdio_whence))
-+		return FALSE;
-+#elif defined (HAVE_FSEEKO)
- 	if (0 == fseeko (stdio->file, loffset, stdio_whence))
- 		return FALSE;
- #else
-diff --git a/gsf/gsf-output-stdio.c b/gsf/gsf-output-stdio.c
-index b18e502..3ace681 100644
---- a/gsf/gsf-output-stdio.c
-+++ b/gsf/gsf-output-stdio.c
-@@ -334,7 +334,9 @@ gsf_output_stdio_seek (GsfOutput *output, gsf_off_t offset, GSeekType whence)
- 	GsfOutputStdio const *stdio = GSF_OUTPUT_STDIO (output);
- 	int stdio_whence = 0;	/* make compiler shut up */
- 
--#ifndef HAVE_FSEEKO
-+#ifdef _MSC_VER
-+	gsf_off_t loffset;
-+#elif !defined (HAVE_FSEEKO)
- 	long loffset;
- #else
- 	off_t loffset;
-@@ -361,7 +363,10 @@ gsf_output_stdio_seek (GsfOutput *output, gsf_off_t offset, GSeekType whence)
- 	}
- 
- 	errno = 0;
--#ifdef HAVE_FSEEKO
-+#ifdef _MSC_VER
-+	if (0 == _fseeki64 (stdio->file, loffset, stdio_whence))
-+		return TRUE;
-+#elif defined (HAVE_FSEEKO)
- 	if (0 == fseeko (stdio->file, loffset, stdio_whence))
- 		return TRUE;
- #else
+ 	return GSF_INPUT (input);
+ }
 diff --git a/libgsf-1.pc.in b/libgsf-1.pc.in
 index dcc6595..a10c97c 100644
 --- a/libgsf-1.pc.in
