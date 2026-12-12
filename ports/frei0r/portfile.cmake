@@ -6,14 +6,14 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO dyne/frei0r
     REF "v${VERSION}"
-    SHA512 23b5caf50a041764d7c3f21cff31d1c424ef4bcec66108848500c74c8e556187501662092f12a223abe4641512e821db3a119689c5249cf97e6624c2dc09d24e
+    SHA512 673a02b81f3d4619c3883f43d04cbf50f16008a73d2797140a3dc8eb0111d40f320e57af5046a10ca8a450015038cf878844d95246949776f6430e3f37a07539
     HEAD_REF master
     PATCHES
         001-fix-defs.patch
         002-install-dlls-to-bin.patch
-        m_pi.patch
         optional-opengl.patch
         use-system-stb.patch
+        only-install-bundle-h-with-bundle.patch # https://github.com/dyne/frei0r/pull/356
 )
 
 vcpkg_check_features(
@@ -43,6 +43,7 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 set(copyright_files
     "${SOURCE_PATH}/COPYING"
     "${SOURCE_PATH}/src/filter/3dperspective/3dperspective.c"
+    "${SOURCE_PATH}/src/filter/flarefx/flarefx.c"
     "${SOURCE_PATH}/src/filter/kaleid0sc0pe/sse_mathfun.h"
 )
 if("opengl" IN_LIST FEATURES)

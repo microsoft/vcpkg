@@ -1,0 +1,18 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9e4fc98..1afc9a8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -126,7 +126,12 @@ set (FREI0R_1_2_DEF "${CMAKE_SOURCE_DIR}/msvc/frei0r_1_2.def")
+ # --- custom targets: ---
+ INCLUDE( cmake/modules/TargetDistclean.cmake OPTIONAL)
+ 
+-install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
++  PATTERN "bundle.h" EXCLUDE)
++if(FREI0R_BUILD_BUNDLE)
++  install(FILES "${CMAKE_SOURCE_DIR}/include/frei0r/bundle.h"
++    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/frei0r")
++endif()
+ 
+ # For code documentation run: doxygen doc/Doxyfile
+ # add_subdirectory (doc)
