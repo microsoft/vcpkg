@@ -1,10 +1,10 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index ca6285a..9e15830 100644
+index 7991497..f3ba4c9 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -17,8 +17,8 @@ find_package(ZLIB REQUIRED)
  
- set(SLICK_NET_MIN_VERSION 4.1.1)
+ set(SLICK_NET_MIN_VERSION 4.3.1)
  
 -find_package(slick-net ${SLICK_NET_MIN_VERSION} CONFIG QUIET)
 -if (NOT slick-net_FOUND)
