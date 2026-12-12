@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/asio
     REF boost-${VERSION}
-    SHA512 9660b986c164597d571c0acbf5b2de98f8c3876b748a7053c32ad04bfd5e2e6d2f216edeec9f92298522ea7004fd0911bfbc75e868fa9e22a949821dc7378442
+    SHA512 ad446c0284efa99ae9466b6a6ee17880cde9a058913a59e99906e646bab6aef9ba3eddbd06712f5b3086d5720f4ebb2143be0e797ed4afda92d15fc2207eeb9c
     HEAD_REF master
     PATCHES
         0001-add-options.patch

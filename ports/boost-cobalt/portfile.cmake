@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/cobalt
     REF boost-${VERSION}
-    SHA512 a12b0758f464cda4a2b3e9a4ac6961ad662a2e058ec3be3e72a7a1a7759926499150081abef130c53a974e3f839a2407158b017412e97a305a9cd19af7bf8a87
+    SHA512 b749a4d143fd086638d64a45b463cc4a788018f2bc48c0df3b29a69bc1071e1bcf5b16ae1f0d84ff4d625fc8bb63880958ea7abf100081887b6873ab9dfa10cb
     HEAD_REF master
     PATCHES
         fail-on-compiler-not-supported.patch

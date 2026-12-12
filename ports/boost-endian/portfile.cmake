@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/endian
     REF boost-${VERSION}
-    SHA512 1a451b9e918af3b29f30079a518b5ab3f82e8a2b1c1ec6a5874e9d22fe625e48c7cc4b5af87cceaa3a8416edec93aa38d96849041c293213a0e9deea4f4731ca
+    SHA512 ad7adfac68999e1ee44de46a2e7a35e91e93093b4a7bba653e4b5d44648d1cc03818cbdb6d6e0448b610412af07afead8aa43f36bfe0a19bfa83e30f57e3454c
     HEAD_REF master
 )
 

@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/gil
     REF boost-${VERSION}
-    SHA512 57336b8d6a73271517eb36975ecb5704ab9547d8e5e64db38837c6c4df47e31c87f5ccbb6e4e61429cdaf38827e2711f6c223583c4f1d9701e047dc1e4f0472b
+    SHA512 b2df7fcdee4f4e9a6c3fcea2ccd070f8f5959400f40b97501fb6d7b5a982d779c89f88be5a5dd1444f442cb14d4a32e050a051f4b3af93e084e01debebe24df5
     HEAD_REF master
     PATCHES
         remove-boost-filesystem-dep.diff

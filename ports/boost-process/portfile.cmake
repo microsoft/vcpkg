@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/process
     REF boost-${VERSION}
-    SHA512 bc15c4cfc9cb24d46457e16e44352e569b638b99e1c88220cf51131c4d18c4e74e3629ae06dc405a1872f7042704c7e76da4e38637e1fbf528c478caefb4b0e5
+    SHA512 2ee8d2d844a0d50d46144b2ead58a39a67c347241339725f4fdf3dd7bc090b2490b8c88fb30db6012bcfd072c612a7e004a7fe3902b9e1ba785f9e47e4d89754
     HEAD_REF master
     PATCHES
         fix-filesystem.patch

@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/tokenizer
     REF boost-${VERSION}
-    SHA512 0af3c38bf9c72a7c624d37fbb32ea0b081f2d5cff55ee595803d0515a6a6564ce8e42bb83fccbc59a7e755ba60fe1f01b573c71bd09e8ec11a1d930fb2812687
+    SHA512 742dcddf4af90468de8e817a04a01db7fa8ae8888cef9dbdd4c9af843d7abec232967c02c364a7b16a294a1af443be0313b09220f8d99cf838ebb139a631b767
     HEAD_REF master
 )
 
