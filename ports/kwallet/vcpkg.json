@@ -1,6 +1,7 @@
 {
   "name": "kwallet",
   "version": "6.32.0",
+  "port-version": 1,
   "description": "Safe desktop-wide storage for passwords",
   "homepage": "https://invent.kde.org/frameworks/kwallet",
   "documentation": "https://api.kde.org/kwallet-index.html",
