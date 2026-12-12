@@ -2,18 +2,13 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO microsoft/mimalloc
     REF "v${VERSION}"
-    SHA512 03090fbcfe16aff6b640ef64f8d26551f0347c9e49fbca4efc48d6874ec87c109227fa05157e21e2031d58fe9374a8af9a5e34cf67a2255806f32e39ce4ca3ed
+    SHA512 9dedab0a2a6e84b62302006c639edc6788636c88e7dcc19450bae51623073288789d15f951cbe559a3e2e4e06f189a09267c383040bc6813c0c3b2eb9425e42f
     HEAD_REF dev3
-    PATCHES
-        pkgconfig-cxx.diff
-        # Backport of https://github.com/microsoft/mimalloc/commit/23fced334cb0c3fbe43a847c895e1c0ebf20c873
-        fix-backtrace-detection.patch
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
-        override    MI_OVERRIDE
-        secure      MI_SECURE
+        secure       MI_SECURE
 )
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" MI_BUILD_STATIC)
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "dynamic" MI_BUILD_SHARED)
@@ -22,6 +17,7 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
+        -DMI_OVERRIDE=OFF
         -DMI_USE_CXX=ON
         -DMI_BUILD_OBJECT=OFF
         -DMI_BUILD_TESTS=OFF

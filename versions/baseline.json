@@ -6809,7 +6809,7 @@
       "port-version": 3
     },
     "mimalloc": {
-      "baseline": "3.6.1",
+      "baseline": "3.7.2",
       "port-version": 0
     },
     "mimicpp": {
