@@ -23,4 +23,9 @@ file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/share"
 )
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE.txt"
+        "${SOURCE_PATH}/src/sig/sdith/sdith_sdith_common/LICENSE.txt"
+        "${SOURCE_PATH}/src/sig/sqisign/the-sqisign_sqisign_common/LICENSE"
+)
