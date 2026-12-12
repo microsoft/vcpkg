@@ -13,6 +13,7 @@ vcpkg_from_github(
         002-install-dlls-to-bin.patch
         optional-opengl.patch
         use-system-stb.patch
+        only-install-bundle-h-with-bundle.patch # https://github.com/dyne/frei0r/pull/356
 )
 
 vcpkg_check_features(
@@ -42,6 +43,7 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 set(copyright_files
     "${SOURCE_PATH}/COPYING"
     "${SOURCE_PATH}/src/filter/3dperspective/3dperspective.c"
+    "${SOURCE_PATH}/src/filter/flarefx/flarefx.c"
     "${SOURCE_PATH}/src/filter/kaleid0sc0pe/sse_mathfun.h"
 )
 if("opengl" IN_LIST FEATURES)
