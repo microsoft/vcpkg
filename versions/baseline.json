@@ -9789,7 +9789,7 @@
       "port-version": 0
     },
     "soapysdr": {
-      "baseline": "0.8.1",
+      "baseline": "0.9.0",
       "port-version": 0
     },
     "sobjectizer": {
