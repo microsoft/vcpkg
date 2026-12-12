@@ -1318,7 +1318,7 @@
     },
     "boost-redis": {
       "baseline": "1.92.0",
-      "port-version": 0
+      "port-version": 1
     },
     "boost-regex": {
       "baseline": "1.92.0",
