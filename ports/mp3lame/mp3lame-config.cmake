@@ -12,7 +12,7 @@ if(NOT TARGET mp3lame::mp3lame)
         IMPORTED_CONFIGURATIONS RELEASE
         IMPORTED_LOCATION_RELEASE "${_mp3lame_rel_lib}"
     )
-    if(_mp3lame_lib_debug)
+    if(_mp3lame_dbg_lib)
         set_target_properties(mp3lame::mp3lame PROPERTIES IMPORTED_LOCATION_DEBUG "${_mp3lame_dbg_lib}")
         set_property(TARGET mp3lame::mp3lame APPEND PROPERTY IMPORTED_CONFIGURATIONS DEBUG)
     endif()
@@ -20,22 +20,25 @@ if(NOT TARGET mp3lame::mp3lame)
     unset(_mp3lame_dbg_lib)
     unset(_mp3lame_lib_names)
 
-    set(_mp3lame_mpghip_rel_lib "${_mp3lame_root}/lib/libmpghip-static.lib")
-    set(_mp3lame_mpghip_dbg_lib "${_mp3lame_root}/debug/lib/libmpghip-static.lib")
-    if(EXISTS "${_mp3lame_mpghip_rel_lib}")
-        add_library(#[[skip-usage-heuristics]] mp3lame::mpghip UNKNOWN IMPORTED)
-        set_target_properties(mp3lame::mpghip PROPERTIES
-            IMPORTED_CONFIGURATIONS RELEASE
-            IMPORTED_LOCATION_RELEASE "${_mp3lame_mpghip_rel_lib}"
-        )
-        if (EXISTS "${_mp3lame_dbg_lib}")
-            set_target_properties(mp3lame::mpghip PROPERTIES IMPORTED_LOCATION_DEBUG "${_mp3lame_mpghip_dbg_lib}")
-            set_property(TARGET mp3lame::mpghip APPEND PROPERTY IMPORTED_CONFIGURATIONS DEBUG)
+    if(EXISTS "${_mp3lame_root}/include/mpg123.h")
+        find_library(_mpg123_rel_lib NAMES mpg123
+            PATHS "${_mp3lame_root}/lib" NO_CACHE NO_DEFAULT_PATH)
+        find_library(_mpg123_dbg_lib NAMES mpg123
+            PATHS "${_mp3lame_root}/debug/lib" NO_CACHE NO_DEFAULT_PATH)
+        if(NOT _mpg123_rel_lib)
+            message(FATAL_ERROR "mpg123 is required by the mp3lame decoder feature, but its library was not found")
         endif()
-        set_target_properties(mp3lame::mp3lame PROPERTIES INTERFACE_LINK_LIBRARIES mp3lame::mpghip)
+
+        if(_mpg123_dbg_lib)
+            set(_mpg123_link_libs
+                "$<$<CONFIG:Debug>:${_mpg123_dbg_lib}>;$<$<NOT:$<CONFIG:Debug>>:${_mpg123_rel_lib}>")
+        else()
+            set(_mpg123_link_libs "${_mpg123_rel_lib}")
+        endif()
+        set_property(TARGET mp3lame::mp3lame APPEND PROPERTY
+            INTERFACE_LINK_LIBRARIES "${_mpg123_link_libs}")
+        unset(_mpg123_link_libs)
     endif()
-    unset(_mp3lame_mpghip_rel_lib)
-    unset(_mp3lame_mpghip_dbg_lib)
 endif()
 
 unset(_mp3lame_root)
