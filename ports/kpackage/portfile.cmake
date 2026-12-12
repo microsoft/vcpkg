@@ -44,11 +44,7 @@ file(REMOVE_RECURSE
 )
 
 file(GLOB LICENSE_FILES "${SOURCE_PATH}/LICENSES/*")
-# LICENSES/ lacks the text of the license of src/kpackage/private/utils.h
-vcpkg_download_distfile(LGPL_2_1_LICENSE
-    URLS "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
-    FILENAME "kpackage-LGPL-2.1.txt"
-    SHA512 e7e968ad0983d03f6bea8b35de580ce6d717fd4ade95e32ed26807d8ae89631c0f188a7a18f9eefba9a2eba46c31aa8b1f2aaa56621dea1df5140919b441ba39
+vcpkg_install_copyright(
+    FILE_LIST ${LICENSE_FILES}
+    COMMENT "src/kpackage/private/utils.h is licensed under LGPL-2.1-or-later, whose full text is not included in the upstream release. It can be obtained from https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt."
 )
-list(APPEND LICENSE_FILES "${LGPL_2_1_LICENSE}")
-vcpkg_install_copyright(FILE_LIST ${LICENSE_FILES})

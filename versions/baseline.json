@@ -4614,7 +4614,7 @@
     },
     "kholidays": {
       "baseline": "6.32.0",
-      "port-version": 0
+      "port-version": 1
     },
     "ki18n": {
       "baseline": "6.32.0",
@@ -4710,7 +4710,7 @@
     },
     "kpackage": {
       "baseline": "6.32.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kparts": {
       "baseline": "6.32.0",
@@ -4782,7 +4782,7 @@
     },
     "kwallet": {
       "baseline": "6.32.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kwidgetsaddons": {
       "baseline": "6.32.0",
