@@ -1,0 +1,16 @@
+{
+  "name": "openaudio",
+  "version": "1.0.0",
+  "description": "MIT-licensed, OpenCV-style C++17 speech/audio library: dsp, features, analysis, codecs, a stable C API and highgui rendering. In-tree algorithms, no third-party dependencies in the default build.",
+  "homepage": "https://github.com/wangqiqi/OpenAudio",
+  "license": "MIT",
+  "dependencies": [
+    { "name": "vcpkg-cmake", "host": true },
+    { "name": "vcpkg-cmake-config", "host": true }
+  ],
+  "default-features": [],
+  "features": {
+    "audioio": { "description": "Device playback/capture (ALSA via dlopen at runtime; WASAPI/CoreAudio linked on their platforms)" },
+    "highgui": { "description": "Rendering + PNG/PPM writing" }
+  }
+}
