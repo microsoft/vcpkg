@@ -11477,7 +11477,7 @@
       "port-version": 0
     },
     "xlsxio": {
-      "baseline": "0.2.37",
+      "baseline": "0.2.38",
       "port-version": 0
     },
     "xmlsec": {
