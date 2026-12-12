@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kwidgetsaddons
     REF "v${VERSION}"
-    SHA512 47714de92bbcc7d22b82cb96b5b954cfbd854a91e6e3f1bde895e2b835bac14862b837e74a4625f7311a4d8cdf0066530ca97c14c93d864e0cf97f794b0612b8
+    SHA512 bbffe9b35f50864b29ed45acad4f1d87b02685861df5cb13068a83d8e9f84e1aa9aebc68a431c9d5a044b04fcbd6d5e45be06405a0839c16db819fce91ddc7ae
     HEAD_REF master
 )
 

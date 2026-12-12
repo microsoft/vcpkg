@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kpackage
     REF "v${VERSION}"
-    SHA512 0687f71ccdfa3b36f72e1473b6b832e425c692e7a727c129e665ed90ad87a6b7a0c32f8a1835025dc44599f708bc79f75f8b0f39f5e6792665e4555ee2807b55
+    SHA512 ca29c652715bff3fb574f18fca3d8c1ef78462c89f4e404ddd2904e598914bed67181f3fef58f8384b8633149db43ddc9c54f32ee4d75d4b54ee626f33cbffbd
     HEAD_REF master
     PATCHES
         remove-stale-static-install.patch

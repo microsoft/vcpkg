@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kirigami
     REF "v${VERSION}"
-    SHA512 7163daab7af09afee6568d839243161b1027d50c642593460a5131922a1d7eecd3e33a3d35cc3a19076b66a24911094e6481490fbb2d3ef192d104cd5d2a37ca
+    SHA512 28d1fb88d28b5757b8cc515ab1ba2ccde18a1472ffab85ae56c96e0cbb2af0810ac988dab32181c3d828a15a286b82d542f2f3b9147ef3968486a687abad5d7e
     HEAD_REF master
     PATCHES
         fix-static-dependencies.patch

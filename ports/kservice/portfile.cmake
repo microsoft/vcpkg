@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kservice
     REF "v${VERSION}"
-    SHA512 6868638a921a25e23ec871e080c801c4d4fd24ba6b0fe9b663e27a4efb35fbe96db122815b9c3522ba9a83c6db36906bba70e0aea8e7815d142ab989b153ea7e
+    SHA512 a375bf326d6e15df79bc5d33845b17ac092b7accf46ef32cd3309f63126f6ebbb80c4afb5b0256dbd340b5002b40d2c28ce9c52a97927a688247eed48912997d
     HEAD_REF master
     PATCHES
         fix-static-dependencies.patch

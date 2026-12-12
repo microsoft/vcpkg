@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/modemmanager-qt
     REF "v${VERSION}"
-    SHA512 d157baf8a29ccfa3ccb61a08962e285640e071a637fc10e932ec043e1c781dd846758698c98afbea056aafec69e967f4aae0dfe8deabecd298db571857e2ab21
+    SHA512 9f04890b02727bcb3a2356a02f1decc79b5bf57db38c41ad9a49dbcf50291d5bffa01ae660b49e341e2ecdd12d39682322b98c377f635ffea57a3086f70b0eed
     HEAD_REF master
     PATCHES
         fix-static-library.patch

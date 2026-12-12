@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 180abe0..c76f724 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -102,7 +102,7 @@ set_package_properties(
+ )
+ 
+ if(FLEX_FOUND AND NOT FLEX_INCLUDE_DIRS)
+-    if(NOT ANDROID)
++    if(0)
+         message(
+             FATAL_ERROR
+             "FlexLexer.h of the flex installation was not found. Install the flex development files (e.g. libfl-dev) or set FLEX_INCLUDE_DIR."

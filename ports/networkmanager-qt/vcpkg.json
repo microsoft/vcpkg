@@ -1,6 +1,6 @@
 {
   "name": "networkmanager-qt",
-  "version": "6.32.0",
+  "version": "6.33.0",
   "description": "Qt wrapper for NetworkManager DBus API",
   "homepage": "https://invent.kde.org/frameworks/networkmanager-qt",
   "documentation": "https://api.kde.org/networkmanager-qt-index.html",

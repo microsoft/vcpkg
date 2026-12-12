@@ -1,6 +1,6 @@
 {
   "name": "kcmutils",
-  "version": "6.32.0",
+  "version": "6.33.0",
   "description": "Utilities for interacting with KCModules",
   "homepage": "https://invent.kde.org/frameworks/kcmutils",
   "documentation": "https://api.kde.org/kcmutils-index.html",
