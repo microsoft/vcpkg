@@ -9905,7 +9905,7 @@
       "port-version": 1
     },
     "spglib": {
-      "baseline": "2.7.0",
+      "baseline": "2.8.0",
       "port-version": 0
     },
     "spimpl": {
