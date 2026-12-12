@@ -10,8 +10,8 @@ vcpkg_download_distfile(ARCHIVE
     FILENAME "openaudio-1.0.0.tar.gz"
     SHA512 b8386ea2b868d8844b0ae47f63dcaf9b2808fe712efd764518da3de6a5ea7c270c38bbf16c9a2e9317b3bca71c8eab10d1251d32953c3c6910040be4ef2e297a
 )
-vcpkg_extract_source_archive_ex(
-    OUT_SOURCE_PATH SOURCE_PATH
+vcpkg_extract_source_archive(
+    SOURCE_PATH
     ARCHIVE "${ARCHIVE}"
 )
 
@@ -21,6 +21,9 @@ vcpkg_cmake_configure(
         -DBUILD_OA_TESTS=OFF
         -DBUILD_OA_SAMPLES=OFF
         -DBUILD_OA_BENCH=OFF
+        # Static triplets get a static C API; dynamic triplets still build
+        # the shared one through BUILD_SHARED_LIBS.
+        -DOPENAUDIO_CAPI_SHARED=OFF
         # Modules: the default list minus tests; audioio/highgui behind features.
         -DOPENAUDIO_BUILD_LIST=core,dsp,audiocodecs,features,analysis,capi
 )
@@ -28,4 +31,4 @@ vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME OpenAudio CONFIG_PATH lib/cmake/OpenAudio)
 vcpkg_copy_pdbs()
 
-file(INSTALL "${SOURCE_PATH}/LICENSE" DESTINATION "${CURRENT_PACKAGES_DIR}/share/openaudio" RENAME copyright)
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
