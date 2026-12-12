@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index b946637..d3c063c 100644
+index b946637..4140809 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -118,7 +118,9 @@ if (F3D_USE_EXTERNAL_NLOHMANN_JSON)
@@ -13,18 +13,7 @@ index b946637..d3c063c 100644
  endif ()
  if (F3D_USE_EXTERNAL_IMGUI)
    find_package(imgui REQUIRED)
-@@ -269,6 +271,10 @@ add_subdirectory(plugins)
- # libf3d target
- add_subdirectory(library)
- 
-+install(TARGETS vtkext vtkextPrivate vtkextNative
-+    EXPORT f3dLibraryTargets
-+)
-+
- if (F3D_BUILD_APPLICATION)
-   add_subdirectory(application)
- endif()
-@@ -310,10 +316,12 @@ if (UNIX AND NOT APPLE AND NOT ANDROID)
+@@ -310,10 +312,12 @@ if (UNIX AND NOT APPLE AND NOT ANDROID)
  endif()
  
  install(FILES LICENSE.md
@@ -116,24 +105,8 @@ index 543a118..668c14d 100644
  # When this file is run by CMake through the find_package command
  #
  # The following variables will be defined:
-diff --git a/cmake/f3dPlugin.cmake b/cmake/f3dPlugin.cmake
-index 96d3d3b..7efa82c 100644
---- a/cmake/f3dPlugin.cmake
-+++ b/cmake/f3dPlugin.cmake
-@@ -363,9 +363,9 @@ macro(f3d_plugin_build)
-     ${F3D_PLUGIN_VTK_MODULES}
-     ${modules})
- 
--  if(NOT F3D_PLUGIN_IS_STATIC)
-+  if(1)
-     install(TARGETS f3d-plugin-${F3D_PLUGIN_NAME}
--      EXPORT f3dTargets
-+      EXPORT f3dLibraryTargets
-       ARCHIVE DESTINATION ${_f3d_plugins_install_dir} COMPONENT plugin
-       LIBRARY DESTINATION ${_f3d_plugins_install_dir} COMPONENT plugin)
-   endif()
 diff --git a/library/CMakeLists.txt b/library/CMakeLists.txt
-index 287eb58..abebe43 100644
+index 287eb58..bfa0395 100644
 --- a/library/CMakeLists.txt
 +++ b/library/CMakeLists.txt
 @@ -252,16 +252,16 @@ install(
@@ -173,7 +146,7 @@ index 287eb58..abebe43 100644
  
    # Install library cmake files
    install(
-@@ -295,7 +295,7 @@ if(BUILD_SHARED_LIBS)
+@@ -295,13 +295,13 @@ if(BUILD_SHARED_LIBS)
      DESTINATION
        "${CMAKE_INSTALL_LIBDIR}/cmake/f3d"
      COMPONENT sdk
@@ -182,25 +155,93 @@ index 287eb58..abebe43 100644
  
    # Install plugin headers
    install(FILES ${F3D_PLUGIN_HEADERS}
+     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/f3d"
+     COMPONENT plugin_sdk
+-    EXCLUDE_FROM_ALL)
++  )
+ 
+   # Install pluginsdk cmake and source files
+   install(
+@@ -316,6 +316,6 @@ if(BUILD_SHARED_LIBS)
+     DESTINATION
+       "${CMAKE_INSTALL_LIBDIR}/cmake/f3d"
+     COMPONENT plugin_sdk
+-    EXCLUDE_FROM_ALL)
++  )
+ 
+ endif()
 diff --git a/plugins/CMakeLists.txt b/plugins/CMakeLists.txt
-index 9549852..fcafba7 100644
+index 9549852..ab8cd13 100644
 --- a/plugins/CMakeLists.txt
 +++ b/plugins/CMakeLists.txt
-@@ -12,14 +12,17 @@ add_subdirectory(native)
+@@ -45,3 +45,13 @@ endif()
+ if (F3D_PLUGIN_BUILD_PDAL)
+   add_subdirectory(pdal)
+ endif()
++
++if(NOT BUILD_SHARED_LIBS)
++  set(targets f3d-plugin-native vtkextNative)
++  foreach(target IN ITEMS f3d-plugin-alembic vtkextAlembic f3d-plugin-assimp vtkextAssimp f3d-plugin-draco vtkextDraco f3d-plugin-hdf)
++    if(TARGET ${target})
++      list(APPEND targets ${target})
++    endif()
++  endforeach()
++  install(TARGETS ${targets} EXPORT f3dLibraryTargets)
++endif()
+diff --git a/vtkext/private/CMakeLists.txt b/vtkext/private/CMakeLists.txt
+index ae748f0..771ef87 100644
+--- a/vtkext/private/CMakeLists.txt
++++ b/vtkext/private/CMakeLists.txt
+@@ -6,10 +6,20 @@ vtk_module_scan(
+   WANT_BY_DEFAULT   ON
+   ENABLE_TESTS      ${BUILD_TESTING})
  
- if (F3D_PLUGIN_BUILD_ALEMBIC)
-   add_subdirectory(alembic)
-+  install(TARGETS vtkextAlembic EXPORT f3dLibraryTargets)
++set(export_options INSTALL_HEADERS OFF)
++set(f3d_vtk_no_install "")
++set(f3d_vtk_force_static "")
++if(BUILD_SHARED_LIBS)
++  set(f3d_vtk_no_install "NO_INSTALL")
++  set(f3d_vtk_force_static "FORCE_STATIC")
++else()
++  set(export_options INSTALL_EXPORT "f3d_vtkext" INSTALL_HEADERS OFF)
++endif()
++
+ vtk_module_build(
+   MODULES ${modules}
+   ENABLE_WRAPPING OFF
+-  INSTALL_HEADERS OFF
++  ${export_options}
+   PACKAGE "f3d_vtkext_private")
+ 
+ foreach (module IN LISTS modules)
+diff --git a/vtkext/private/module/CMakeLists.txt b/vtkext/private/module/CMakeLists.txt
+index 55484dc..3b564f3 100644
+--- a/vtkext/private/module/CMakeLists.txt
++++ b/vtkext/private/module/CMakeLists.txt
+@@ -145,8 +145,8 @@ if(F3D_MODULE_UI AND NOT F3D_USE_EXTERNAL_IMGUI)
  endif()
  
- if (F3D_PLUGIN_BUILD_ASSIMP)
-   add_subdirectory(assimp)
-+  install(TARGETS vtkextAssimp EXPORT f3dLibraryTargets)
+ vtk_module_add_module(f3d::vtkextPrivate
+-  NO_INSTALL
+-  FORCE_STATIC
++  ${f3d_vtk_no_install}
++  ${f3d_vtk_force_static}
+   CLASSES ${classes}
+   SOURCES ${sources}
+   PRIVATE_HEADERS ${private_headers}
+diff --git a/vtkext/public/CMakeLists.txt b/vtkext/public/CMakeLists.txt
+index 92f1946..7c27a55 100644
+--- a/vtkext/public/CMakeLists.txt
++++ b/vtkext/public/CMakeLists.txt
+@@ -24,8 +24,9 @@ if(BUILD_SHARED_LIBS AND NOT f3d_vtk_target_type STREQUAL STATIC_LIBRARY)
+   set(export_name "f3d_vtkext")
+   set(headers_component "plugin_sdk")
+ else()
+-  # When building as a static lib or against a static VTK, the module is not installed at all
+-  set(f3d_vtk_no_install "NO_INSTALL")
++  # static f3d::libf3d needs exported static dependencies
++  set(export_name "f3d_vtkext")
++  set(headers_component "plugin_sdk")
+   set(f3d_vtk_force_static "FORCE_STATIC")
  endif()
  
- if (F3D_PLUGIN_BUILD_DRACO)
-   add_subdirectory(draco)
-+  install(TARGETS vtkextDraco EXPORT f3dLibraryTargets)
- endif()
- 
- if (F3D_PLUGIN_BUILD_HDF)

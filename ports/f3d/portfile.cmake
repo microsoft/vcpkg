@@ -1,4 +1,3 @@
-vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO f3d-app/f3d
@@ -16,7 +15,6 @@ file(REMOVE_RECURSE ${external_sources})
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         application F3D_BUILD_APPLICATION
-        application F3D_WINDOWS_BUILD_CONSOLE_APPLICATION
         application F3D_USE_EXTERNAL_CXXOPTS        # avoid REQUIRED
         application F3D_USE_EXTERNAL_DMON           # avoid REQUIRED
         application F3D_USE_EXTERNAL_NLOHMANN_JSON  # avoid REQUIRED
@@ -42,15 +40,12 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 vcpkg_copy_pdbs()
-vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/f3d)
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/f3d_vtkext" PACKAGE_NAME "f3d_vtkext" DO_NOT_DELETE_PARENT_CONFIG_PATH)
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/f3d")
 
 # If the application feature is enabled, install it as a tool
 if("application" IN_LIST FEATURES)
-    set(tools f3d)
-    if(VCPKG_TARGET_IS_WINDOWS)
-        list(APPEND tools f3d-console)
-    endif()
-    vcpkg_copy_tools(TOOL_NAMES ${tools} AUTO_CLEAN)
+    vcpkg_copy_tools(TOOL_NAMES f3d AUTO_CLEAN)
 endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")

@@ -35,6 +35,7 @@
     },
     "application": {
       "description": "Build the application",
+      "supports": "!android & !emscripten",
       "dependencies": [
         "cxxopts",
         "septag-dmon",
