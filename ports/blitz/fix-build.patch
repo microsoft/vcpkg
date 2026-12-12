@@ -1,0 +1,39 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f8fd9cd..1c0c161 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1,5 +1,6 @@
+ set(blitz_LIB_SRCS globals.cpp)
+-add_library(blitz SHARED ${blitz_LIB_SRCS})
++add_library(blitz ${blitz_LIB_SRCS})
++target_include_directories(blitz INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+ 
+ if (ENABLE_SERIALISATION)
+ 	set(Boost_USE_STATIC_LIBS        ON) # only find static libs
+@@ -23,24 +24,12 @@ set_target_properties(blitz PROPERTIES
+                       VERSION ${blitz_VERSION}
+                       SOVERSION 0
+                       CLEAN_DIRECT_OUTPUT 1)
+-if (WIN32 AND NOT MINGW)
+-	set_target_properties(blitz PROPERTIES
+-						  IMPORT_SUFFIX ".dll.lib")
+-endif()
+ 
+ set(BLITZ_LIBS blitz)
+ 
+-add_library(blitz-static STATIC ${blitz_LIB_SRCS})
+-add_dependencies(blitz-static generated-headers)
+-set(BLITZ_LIBS ${BLITZ_LIBS} blitz-static)
+-set_target_properties(blitz-static PROPERTIES
+-					  OUTPUT_NAME blitz
+-					  ${BLITZ-STATIC-DEFS}
+-					  CLEAN_DIRECT_OUTPUT 1)
+-
+ # Under Windows and MinGW, set BZ_STATIC_LIB flag during compilation
+-if (WIN32 OR MINGW)
+-	target_compile_options(blitz-static PUBLIC -DBZ_STATIC_LIB)
++if (NOT BUILD_SHARED_LIBS AND (WIN32 OR MINGW))
++	target_compile_definitions(blitz PUBLIC BZ_STATIC_LIB)
+ endif()
+ 
+ install(TARGETS ${BLITZ_LIBS}
