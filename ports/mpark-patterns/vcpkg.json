@@ -1,6 +1,6 @@
 {
   "name": "mpark-patterns",
-  "version-date": "2019-10-03",
+  "version-date": "2024-11-27",
   "description": "MPark.Patterns is an experimental pattern matching library for C++17.",
   "homepage": "https://github.com/mpark/patterns",
   "license": "BSL-1.0",
