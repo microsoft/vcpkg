@@ -1,5 +1,5 @@
-cmake_minimum_required (VERSION 3.4)
-project (opencsg)
+cmake_minimum_required(VERSION 3.10)
+project(opencsg)
 
 set(HEADERS
   include/opencsg.h
@@ -21,15 +21,13 @@ set(SRCS
 	src/renderSCS.cpp
 	src/scissorMemo.cpp
 	src/settings.cpp
+	src/glad/src/gl.cpp
 )
-
 
 add_library(opencsg ${SRCS} ${HEADERS})
 
-include_directories(src include RenderTexture ".")
-find_package(GLEW REQUIRED)
-include_directories(${GLEW_INCLUDE_DIRS})
-target_link_libraries(opencsg PRIVATE GLEW::GLEW)
+target_include_directories(opencsg PRIVATE src src/glad/include include RenderTexture ".")
+target_link_libraries(opencsg PRIVATE ${CMAKE_DL_LIBS})
 
 install(
   TARGETS opencsg

@@ -832,7 +832,6 @@ opencascade:arm64-windows=fail
 opencascade[vtk]:arm64-linux=cascade
 opencc:arm64-windows=fail # opencc/deps/rapidjson-1.1.0/rapidjson.h: Unknown machine endianess detected
 opencc:x64-android=fail
-opencsg:arm64-linux=cascade
 opencv:arm64-linux=cascade
 opencv4[ade,aravis,calib3d,carotene,contrib,eigen,ffmpeg,freetype,fs,gapi,gdcm,gstreamer,hdf,highgui,intrinsics](!linux & !(arm64 & android))=no-separate-feature-test # a-i
 opencv4[aravis]:arm64-linux=cascade
