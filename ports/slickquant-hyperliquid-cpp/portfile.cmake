@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO SlickQuant/hyperliquid-cpp
     REF "v${VERSION}"
-    SHA512 f677e51a1c6277d54ff338a2851e88754bc6fef1d07923226e1fb50d26d86dc8aa763ce91ea99b53d22052f058528930eea56336ba6cb27aa70dbb14c0e30577
+    SHA512 7006b5280a16050b5458c9fe5b1c4c495dc5beee72c8baf02e87af7fa2760a4519d06149be5489c2a39616178668c0bd9faf672d0f201bed07f0eb38545f0c4b
     HEAD_REF main
     PATCHES
         slick-net.patch
