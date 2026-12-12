@@ -204,7 +204,7 @@ SHA is in the history. For example, you may be able to fix this error by changin
     #   - gitlab:    "${arg_GITLAB_URL}/${arg_REPO}/-/raw/${arg_REF}/*"
     #   - bitbucket: "https://bitbucket.com/${org_name}/${repo_name}/raw/${ref_to_use}/*"
     #   - self-hosted bitbucket: "${baseUrl}/projects/${project_name}/repos/${repo_name}/raw/*?at=${arg_REF}"
-    # 
+    #
     if(DEFINED arg_RAW_ACCESS_URL)
         string(FIND "${arg_RAW_ACCESS_URL}" "*" found_wildcard)
         if (${found_wildcard} EQUAL "-1")

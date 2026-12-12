@@ -76,7 +76,7 @@ Below is a sample output from the `fmt` project that illustrates several things:
   - If no substitution is done, then these embedded paths are harmlessly ignored by the eventual consumer because none of the embedded filenames actually start with the string `__VCPKG_INSTALLED_TRIPLET_DIR__`
 
 ```json
-{"documents":{ 
+{"documents":{
  "D:\\mydev\\vcpkg\\buildtrees\\fmt\\src\\10.2.1-a991065f88.clean\\*": "https://raw.githubusercontent.com/fmtlib/fmt/10.2.1/*",
  "__VCPKG_INSTALLED_TRIPLET_DIR__\\include\\fmt\\*": "https://raw.githubusercontent.com/fmtlib/fmt/10.2.1/include/fmt/*"
 }}
@@ -109,7 +109,7 @@ function(vcpkg_write_sourcelink_file)
         #
         # For example if `src` is found in the local clone, then the mapping will look like:
         #   From:
-        #     (INSTALLED_TRIPLET)\include\${PORT}\* 
+        #     (INSTALLED_TRIPLET)\include\${PORT}\*
         #   To:
         #     (SERVER_PATH)/include/src/*
 
@@ -133,9 +133,9 @@ function(vcpkg_write_sourcelink_file)
 
         # If the common patterns above do not find any matching directories, then the mapping for installed headers
         # will be omitted. While it is possible to have a fallback mapping to the top of the repo from include/${PORT}/,
-        # it was not found to be useful in practice. 
+        # it was not found to be useful in practice.
         #    list(APPEND raw_include_mapping "${PORT}/*" "*")
-        # 
+        #
         # Port maintainers are encouraged to provide suitable mappings via RAW_INCLUDE_MAPPING as needed.
 
     endif()
