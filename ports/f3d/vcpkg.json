@@ -3,7 +3,7 @@
   "version": "3.5.0",
   "description": "A fast and minimalist 3D viewer",
   "homepage": "https://f3d.app",
-  "license": "BSD-3-Clause",
+  "license": "BSD-3-Clause AND OFL-1.1",
   "supports": "!(windows & (arm | uwp))",
   "dependencies": [
     "imgui",

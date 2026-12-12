@@ -88,18 +88,30 @@ index 572a4dd..4f9c4a3 100644
      DESTINATION "share/applications" COMPONENT assets)
    install(FILES "${F3D_SOURCE_DIR}/resources/logo16.png"
 diff --git a/cmake/f3dConfig.cmake.in b/cmake/f3dConfig.cmake.in
-index 543a118..4205689 100644
+index 543a118..668c14d 100644
 --- a/cmake/f3dConfig.cmake.in
 +++ b/cmake/f3dConfig.cmake.in
-@@ -1,3 +1,12 @@
+@@ -1,3 +1,24 @@
 +include(CMakeFindDependencyMacro)
 +find_dependency(imgui)
 +find_dependency(nlohmann_json)
 +find_dependency(VTK)
-+if("@F3D_USE_EXTERNAL_DMON@" AND NOT TARGET dmon::dmon) 
++if("@F3D_USE_EXTERNAL_DMON@" AND NOT TARGET dmon::dmon)
 +  find_path(SEPTAG_DMON_INCLUDE_DIR "dmon.h" REQUIRED)
 +  add_library(dmon::dmon INTERFACE IMPORTED)
 +  target_include_directories(dmon::dmon INTERFACE "${SEPTAG_DMON_INCLUDE_DIR}")
++endif()
++if("@F3D_MODULE_EXR@")
++  find_dependency(OpenEXR CONFIG)
++endif()
++if("@F3D_PLUGIN_BUILD_ALEMBIC@")
++  find_dependency(Alembic CONFIG)
++endif()
++if("@F3D_PLUGIN_BUILD_ASSIMP@")
++  find_dependency(assimp CONFIG)
++endif()
++if("@F3D_PLUGIN_BUILD_DRACO@")
++  find_dependency(draco CONFIG)
 +endif()
  # When this file is run by CMake through the find_package command
  #
@@ -121,7 +133,7 @@ index 96d3d3b..7efa82c 100644
        LIBRARY DESTINATION ${_f3d_plugins_install_dir} COMPONENT plugin)
    endif()
 diff --git a/library/CMakeLists.txt b/library/CMakeLists.txt
-index 287eb58..bfa0395 100644
+index 287eb58..abebe43 100644
 --- a/library/CMakeLists.txt
 +++ b/library/CMakeLists.txt
 @@ -252,16 +252,16 @@ install(
@@ -161,7 +173,7 @@ index 287eb58..bfa0395 100644
  
    # Install library cmake files
    install(
-@@ -295,13 +295,13 @@ if(BUILD_SHARED_LIBS)
+@@ -295,7 +295,7 @@ if(BUILD_SHARED_LIBS)
      DESTINATION
        "${CMAKE_INSTALL_LIBDIR}/cmake/f3d"
      COMPONENT sdk
@@ -170,21 +182,6 @@ index 287eb58..bfa0395 100644
  
    # Install plugin headers
    install(FILES ${F3D_PLUGIN_HEADERS}
-     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/f3d"
-     COMPONENT plugin_sdk
--    EXCLUDE_FROM_ALL)
-+  )
- 
-   # Install pluginsdk cmake and source files
-   install(
-@@ -316,6 +316,6 @@ if(BUILD_SHARED_LIBS)
-     DESTINATION
-       "${CMAKE_INSTALL_LIBDIR}/cmake/f3d"
-     COMPONENT plugin_sdk
--    EXCLUDE_FROM_ALL)
-+  )
- 
- endif()
 diff --git a/plugins/CMakeLists.txt b/plugins/CMakeLists.txt
 index 9549852..fcafba7 100644
 --- a/plugins/CMakeLists.txt
