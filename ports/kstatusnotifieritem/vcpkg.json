@@ -1,6 +1,6 @@
 {
   "name": "kstatusnotifieritem",
-  "version": "6.32.0",
+  "version": "6.33.0",
   "description": "Implementation of Status Notifier Items",
   "homepage": "https://invent.kde.org/frameworks/kstatusnotifieritem",
   "documentation": "https://api.kde.org/kstatusnotifieritem-index.html",
