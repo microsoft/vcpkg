@@ -3,7 +3,7 @@ vcpkg_from_github(
     REPO google/oboe
     REF "${VERSION}"
     SHA512 c15d23ec7fc68a957ccef8871da3f71fff4911379662cb98acdbddca65a28fa9a12ca74b90866253bb9c7fc9c88256dc40556e205111c6adcbc6d99703d86cb1
-    HEAD_REF master
+    HEAD_REF main
     PATCHES
         fix_install.patch
 )
