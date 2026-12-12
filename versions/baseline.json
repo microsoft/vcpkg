@@ -3650,7 +3650,7 @@
     },
     "graphicsmagick": {
       "baseline": "1.3.49",
-      "port-version": 0
+      "port-version": 1
     },
     "graphite2": {
       "baseline": "1.3.15",
