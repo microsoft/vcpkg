@@ -6469,7 +6469,7 @@
       "port-version": 1
     },
     "luau": {
-      "baseline": "0.749",
+      "baseline": "0.750",
       "port-version": 0
     },
     "lunarg-vulkantools": {
