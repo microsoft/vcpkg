@@ -3285,7 +3285,7 @@
       "port-version": 0
     },
     "freerdp": {
-      "baseline": "3.34.0",
+      "baseline": "3.34.1",
       "port-version": 0
     },
     "freetds": {

@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO FreeRDP/FreeRDP
     REF "${VERSION}"
-    SHA512 2b0a01974201120dc9bc9e5935fb6f9f9339d8176b49f9dd1e56c5f991ac913d784e18bfaf3f662e6adfe5d1b64201de4c99e047bef2d81545ca71d2215ac9e4
+    SHA512 5687e8c5d217f2444cca2778130a362d5a8e0ac6e24c6edf0ca587b2e7de8c07ae4af141b59f3ebf1b4b67d1cc257aabe5ff1eedae8337c8ae2d9ac75cad5d33
     HEAD_REF master
     PATCHES
         dependencies.patch
