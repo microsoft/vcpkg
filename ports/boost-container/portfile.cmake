@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/container
     REF boost-${VERSION}
-    SHA512 f28ed9808b0ff143b979704fb2e432b9e22e86ebc1ceb3f6e7f9ed6be0d686b77e664193ace6bdeaffd6dfa20187bf0a4ae15d6c246040c92732268c0adabe56
+    SHA512 e74707144bea89a5d944b897407f9dabc0720c0faf6aaeec47f9b1ce278e4d8d8c508c55a58fbc16b4334429665993d7a4bc9a1d3dc5780d50c7fd095a272181
     HEAD_REF master
     PATCHES
         posix-threads.diff

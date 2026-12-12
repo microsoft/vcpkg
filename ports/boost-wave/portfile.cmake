@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/wave
     REF boost-${VERSION}
-    SHA512 b92210aefa222a47a4dc6ee47bd08a132b7f7d47ac21276ece6edf28abb71944d438e7aefcdd6f7574bc05187dcdc1cf8c566943e1d752348b6cd6f3db45649c
+    SHA512 bd523dd8c584485542515fe5c34204687ceae03aa40eab32d5bb63d85278966699e252eea31aa2e302bc1ba92341c9e9f0fa7f9df3d1ed4bbef71f991d7b9ba2
     HEAD_REF master
 )
 
