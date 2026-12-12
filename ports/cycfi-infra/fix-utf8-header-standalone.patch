@@ -1,0 +1,12 @@
+diff --git a/include/infra/utf8_utils.hpp b/include/infra/utf8_utils.hpp
+index 2107841..18dfa08 100644
+--- a/include/infra/utf8_utils.hpp
++++ b/include/infra/utf8_utils.hpp
+@@ -9,6 +9,7 @@
+ #include <string>
+ #include <string_view>
+ #include <cctype>
++#include <stdint.h>
+ 
+ namespace cycfi
+ {
