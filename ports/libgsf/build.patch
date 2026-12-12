@@ -1,0 +1,329 @@
+diff --git a/Makefile.am b/Makefile.am
+index 952c827..5a5e5e5 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -7,7 +7,7 @@ if WITH_WIN32
+   pkgconfig_DATA += libgsf-win32-1.pc
+ endif
+ 
+-SUBDIRS = po gsf gsf-win32 doc tools tests thumbnailer python
++SUBDIRS = po gsf gsf-win32
+ 
+ EXTRA_DIST = BUGS HACKING	\
+ 	msvc/dumpdef.pl
+diff --git a/configure.ac b/configure.ac
+index 05fcec5..c66a99d 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -250,7 +250,11 @@ AC_MSG_CHECKING([whether struct timeval is available])
+ for try in 1 2; do
+ 	AC_COMPILE_IFELSE(
+ 		[AC_LANG_PROGRAM(
+-			[[#include <sys/time.h>]],
++			[[#ifdef _WIN32
++#include <winsock2.h>
++#else
++#include <sys/time.h>
++#endif]],
+ 			[[struct timeval tv;]])],
+ 		struct_timeval_works=yes,
+ 		struct_timeval_works=no)
+@@ -325,7 +329,10 @@ LIBS=$SAVE_LIBS
+ AC_MSG_CHECKING([whether macro S_ISREG is available])
+ AC_COMPILE_IFELSE([AC_LANG_PROGRAM(
+ [[#include <sys/types.h>
+-#include <sys/stat.h>]],
++#include <sys/stat.h>
++#ifndef S_ISREG
++#error S_ISREG is not defined
++#endif]],
+ [[S_ISREG(S_IFMT);]])],
+ 	[macro_s_isreg=yes],
+ 	[AH_TEMPLATE([S_ISREG], [Define S_ISREG if stat.h doesn't])
+@@ -361,98 +368,17 @@ GTK_DOC_CHECK([1.12])
+ AM_CONDITIONAL(GTK_DOC_INSTALLED, $gtk_doc_installed)
+ 
+ dnl ***********************************************************************************
+-# Check for zlib.
+-_cppflags=$CPPFLAGS
+-_ldflags=$LDFLAGS
+-
+-Z_DIR= Z_LIBS= Z_CPPFLAGS=
+-
+-AC_ARG_WITH(zlib,
+-        [[  --with-zlib=DIR       use libz in DIR]],
+-        [case $withval in
+-         yes|no) ;;
+-         *)     Z_DIR=$withval
+-                CPPFLAGS="${CPPFLAGS} -I$withval/include"
+-                LDFLAGS="${LDFLAGS} -L$withval/lib"
+-                ;;
+-         esac])
+-
+-if test "x$with_zlib" != xno; then
+-        with_zlib=no
+-        AC_CHECK_HEADER(zlib.h, [AC_CHECK_LIB(z, gzread, [with_zlib=yes])])
+-fi
+-if test "$with_zlib" = no; then
+-        AC_MSG_ERROR([*** zlib is required])
+-fi
+-if test "x$Z_DIR" != "x"; then
+-        Z_CPPFLAGS="-I$Z_DIR/include"
+-        case $host in
+-        *-*-solaris*)   Z_LIBS="-L$Z_DIR/lib -R$Z_DIR/lib -lz" ;;
+-        *)              Z_LIBS="-L$Z_DIR/lib -lz" ;;
+-        esac
+-else
+-        Z_LIBS="-lz"
+-fi
++# Check for zlib through pkg-config, including its platform-specific library name.
++PKG_CHECK_MODULES(ZLIB, zlib)
++Z_CPPFLAGS="$ZLIB_CFLAGS"
++Z_LIBS="$ZLIB_LIBS"
+ AC_SUBST(Z_CPPFLAGS)
+ AC_SUBST(Z_LIBS)
+ 
+-CPPFLAGS=${_cppflags}
+-LDFLAGS=${_ldflags}
+-
+ dnl ***********************************************************************************
+ 
+-dnl bz2
+-dnl
+-BZ2_LIBS=
+-test_bz2=true
+-AC_ARG_WITH(bz2,
+-	[--{with,without}-bz2   Build additional wrappers for BZ2],
+-	if test "x$withval" = xno; then
+-		test_bz2=false
+-	fi
+-)
+-
+-with_bz2=false
+-if test "x$test_bz2" = xtrue ; then
+-   AC_MSG_CHECKING([usable libbz2])
+-
+-   dnl AC_CHECK_LIB doesn't work with the Windows port of libbz2 because
+-   dnl it uses the __stdcall calling convention where the callee cleans
+-   dnl up the stack.  You have to include <bzlib.h> in order to get the
+-   dnl right calling convention, and the link fails if not.  Since we
+-   dnl require both -lbz2 and <bzlib.h>, just test if a program which
+-   dnl uses both can be compiled.
+-
+-   old_LIBS="$LIBS"
+-   LIBS="-lbz2 $LIBS"
+-   AC_LINK_IFELSE(
+-     [AC_LANG_SOURCE(
+-	[[#include <stdio.h>
+-	  #undef PACKAGE
+-	  #undef VERSION
+-	  #undef HAVE_STDLIB_H
+-	  #include <bzlib.h>
+-          int main (void)
+-          {
+-            return BZ2_bzDecompressInit (NULL, 0, 0);
+-          }
+-        ]])],
+-     bz2_ok=yes,
+-     bz2_ok=no)
+-   LIBS="$old_LIBS"
+-
+-   if test "$bz2_ok" = yes; then
+-	AC_DEFINE(HAVE_BZ2, 1, [Is bzip2 available and enabled])
+-	BZ2_LIBS="-lbz2"
+-	AC_MSG_RESULT($bz2_ok)
+-   else
+-	AC_MSG_WARN(*** BZ2 support disabled (BZ2 header or library not found) ***)
+-   fi
+-else
+-   AC_MSG_WARN([BZ2 support disabled, as requested (Use --with-bz2 to enable)])
+-fi
+-
+-AC_SUBST(BZ2_LIBS)
++PKG_CHECK_MODULES(BZ2, bzip2)
++AC_DEFINE(HAVE_BZ2, 1, [Is bzip2 available and enabled])
+ 
+ dnl ****************************************************************************
+ 
+diff --git a/gsf.mk b/gsf.mk
+index 2173dfb..a4ed66d 100644
+--- a/gsf.mk
++++ b/gsf.mk
+@@ -17,14 +17,14 @@ stamp-lib.def: $(LIB_PUBLIC_HDRS) Makefile $(top_srcdir)/msvc/dumpdef.pl
+ 	  fi; \
+ 	done; \
+ 	cat $(top_builddir)/gsf-config.h $$hdrs_list | \
+-		sed -e 's/^#[ \t]*include[ \t]\+.*$$//g' | \
+-		$(CPP) $(AM_CPPFLAGS) $(CPP_CFLAGS) -P - > xgen-libdef.1 && \
++		sed -e 's/^#[ \t]*include[ \t]\+.*$$//g' > xgen-libdef.c && \
++		$(CPP) $(AM_CPPFLAGS) $(CPP_CFLAGS) xgen-libdef.c > xgen-libdef.1 && \
+ 	echo EXPORTS> xgen-libdef.2 && \
+ 	perl $(top_srcdir)/msvc/dumpdef.pl \
+ 		xgen-libdef.1 >> xgen-libdef.2 \
+ 	&& (cmp -s xgen-libdef.2 lib.def || \
+ 		cp xgen-libdef.2 lib.def) \
+-	&& rm -f xgen-libdef.1 xgen-libdef.2 \
++	&& rm -f xgen-libdef.c xgen-libdef.1 xgen-libdef.2 \
+ 	&& echo timestamp > $@	
+ 
+ CLEANFILES += lib.def stamp-lib.def
+diff --git a/gsf/Makefile.am b/gsf/Makefile.am
+index 121015e..f80b746 100644
+--- a/gsf/Makefile.am
++++ b/gsf/Makefile.am
+@@ -1,5 +1,5 @@
+ AM_CPPFLAGS = -I$(top_srcdir) $(LIBGSF_CFLAGS) \
+-	$(Z_CPPFLAGS) \
++	$(Z_CPPFLAGS) $(BZ2_CFLAGS) \
+ 	-DGSFLOCALEDIR=\"$(datadir)/locale\"
+ lib_LTLIBRARIES = libgsf-1.la
+ 
+@@ -15,7 +15,7 @@ INTROSPECTION_COMPILER_ARGS = \
+ 
+ EXTRA_DIST = libgsf.syms
+ 
+-libgsf_1_la_LIBADD  = $(LIBGSF_LIBS) $(Z_LIBS) $(BZ2_LIBS)
++libgsf_1_la_LIBADD  = $(LIBGSF_LIBS) $(Z_LIBS) $(BZ2_LIBS) $(LTLIBINTL)
+ libgsf_1_la_LDFLAGS = -version-info $(VERSION_INFO) -export-symbols $(srcdir)/libgsf.syms
+ if WITH_WIN32
+   libgsf_1_la_LDFLAGS += -no-undefined
+diff --git a/gsf/gsf-input-stdio.c b/gsf/gsf-input-stdio.c
+index b74b933..8f3a2ef 100644
+--- a/gsf/gsf-input-stdio.c
++++ b/gsf/gsf-input-stdio.c
+@@ -34,6 +34,26 @@
+ 
+ static GObjectClass *parent_class;
+ 
++static gboolean
++gsf_input_stdio_stat (FILE *file, struct stat *st, gsf_off_t *size)
++{
++#ifdef _MSC_VER
++	struct _stat64 st64;
++
++	if (_fstat64 (fileno (file), &st64) < 0)
++		return FALSE;
++	*size = st64.st_size;
++	/* Keep the public struct stat ABI while obtaining a 64-bit file size. */
++	st->st_mode = st64.st_mode;
++	st->st_mtime = st64.st_mtime;
++#else
++	if (fstat (fileno (file), st) < 0)
++		return FALSE;
++	*size = st->st_size;
++#endif
++	return S_ISREG (st->st_mode);
++}
++
+ struct _GsfInputStdio {
+ 	GsfInput input;
+ 
+@@ -112,7 +132,7 @@ GsfInput *
+ gsf_input_stdio_new (char const *filename, GError **err)
+ {
+ 	GsfInputStdio *input;
+-	struct stat st;
++	struct stat st = { 0 };
+ 	FILE *file;
+ 	gsf_off_t size;
+ 
+@@ -136,13 +156,12 @@ gsf_input_stdio_new (char const *filename, GError **err)
+ 		return NULL;
+ 	}
+ 
+-	if (fstat (fileno (file), &st) < 0 || !S_ISREG (st.st_mode)) {
++	if (!gsf_input_stdio_stat (file, &st, &size)) {
+ 		GsfInput *res = make_local_copy (file, filename, err);
+ 		fclose (file);
+ 		return res;
+ 	}
+ 
+-	size = st.st_size;
+ 	input = (GsfInputStdio *)g_object_new (GSF_INPUT_STDIO_TYPE, NULL);
+ 	input->file = file;
+ 	input->filename = g_strdup (filename);
+@@ -172,18 +191,16 @@ GsfInput *
+ gsf_input_stdio_new_FILE (char const *filename, FILE *file, gboolean keep_open)
+ {
+ 	GsfInputStdio *stdio;
+-	struct stat st;
++	struct stat st = { 0 };
+ 	gsf_off_t size;
+ 
+ 	g_return_val_if_fail (filename != NULL, NULL);
+ 	g_return_val_if_fail (file != NULL, NULL);
+ 
+-	if (fstat (fileno (file), &st) < 0 || !S_ISREG (st.st_mode)) {
++	if (!gsf_input_stdio_stat (file, &st, &size)) {
+ 		return make_local_copy (file, filename, NULL);
+ 	}
+ 
+-	size = st.st_size;
+-
+ 	stdio = g_object_new (GSF_INPUT_STDIO_TYPE, NULL);
+ 	stdio->file = file;
+ 	stdio->keep_open = keep_open;
+@@ -257,7 +274,9 @@ gsf_input_stdio_seek (GsfInput *input, gsf_off_t offset, GSeekType whence)
+ 	GsfInputStdio const *stdio = GSF_INPUT_STDIO (input);
+ 	int stdio_whence = SEEK_SET;
+ 
+-#ifndef HAVE_FSEEKO
++#ifdef _MSC_VER
++	gsf_off_t loffset;
++#elif !defined (HAVE_FSEEKO)
+ 	long loffset;
+ #else
+ 	off_t loffset;
+@@ -284,7 +303,10 @@ gsf_input_stdio_seek (GsfInput *input, gsf_off_t offset, GSeekType whence)
+ 	}
+ 
+ 	errno = 0;
+-#ifdef HAVE_FSEEKO
++#ifdef _MSC_VER
++	if (0 == _fseeki64 (stdio->file, loffset, stdio_whence))
++		return FALSE;
++#elif defined (HAVE_FSEEKO)
+ 	if (0 == fseeko (stdio->file, loffset, stdio_whence))
+ 		return FALSE;
+ #else
+diff --git a/gsf/gsf-output-stdio.c b/gsf/gsf-output-stdio.c
+index 6ca015c..27378a2 100644
+--- a/gsf/gsf-output-stdio.c
++++ b/gsf/gsf-output-stdio.c
+@@ -326,7 +326,9 @@ gsf_output_stdio_seek (GsfOutput *output, gsf_off_t offset, GSeekType whence)
+ 	GsfOutputStdio const *stdio = GSF_OUTPUT_STDIO (output);
+ 	int stdio_whence = 0;	/* make compiler shut up */
+ 
+-#ifndef HAVE_FSEEKO
++#ifdef _MSC_VER
++	gsf_off_t loffset;
++#elif !defined (HAVE_FSEEKO)
+ 	long loffset;
+ #else
+ 	off_t loffset;
+@@ -353,7 +355,10 @@ gsf_output_stdio_seek (GsfOutput *output, gsf_off_t offset, GSeekType whence)
+ 	}
+ 
+ 	errno = 0;
+-#ifdef HAVE_FSEEKO
++#ifdef _MSC_VER
++	if (0 == _fseeki64 (stdio->file, loffset, stdio_whence))
++		return TRUE;
++#elif defined (HAVE_FSEEKO)
+ 	if (0 == fseeko (stdio->file, loffset, stdio_whence))
+ 		return TRUE;
+ #else
+diff --git a/libgsf-1.pc.in b/libgsf-1.pc.in
+index dcc6595..a10c97c 100644
+--- a/libgsf-1.pc.in
++++ b/libgsf-1.pc.in
+@@ -6,6 +6,8 @@ includedir=@includedir@
+ Name: libgsf-1
+ Description: A library for reading and writing structured files (eg MS OLE and Zip)
+ Version: @VERSION@
+-Requires: glib-2.0 gobject-2.0 libxml-2.0
++Requires: glib-2.0 gobject-2.0 gio-2.0 libxml-2.0
++Requires.private: zlib bzip2
+ Libs: -L${libdir} -lgsf-1
++Libs.private: @LTLIBINTL@
+ Cflags: -I${includedir}/libgsf-1
