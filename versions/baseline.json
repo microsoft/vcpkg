@@ -6953,8 +6953,8 @@
       "port-version": 0
     },
     "mp3lame": {
-      "baseline": "3.100",
-      "port-version": 17
+      "baseline": "3.101",
+      "port-version": 0
     },
     "mpark-patterns": {
       "baseline": "2019-10-03",

@@ -1,14 +1,12 @@
 vcpkg_from_sourceforge(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO lame/lame
-    REF ${VERSION}
+    REF "${VERSION}"
     FILENAME "lame-${VERSION}.tar.gz"
-    SHA512 0844b9eadb4aacf8000444621451277de365041cc1d97b7f7a589da0b7a23899310afd4e4d81114b9912aa97832621d20588034715573d417b2923948c08634b
+    SHA512 d3d68a081c3ae4111b65d46b82568a4a51cd955319de2d0a8056e578bc4fc27c4ca5812d50098d4102e310d8e64ad8d96d0a79d296675419dbdc12de49e3b9ce
     PATCHES
         00001-msvc-upgrade-solution-up-to-vc11.patch
-        remove_lame_init_old_from_symbol_list.patch # deprecated https://github.com/zlargon/lame/blob/master/include/lame.h#L169
         add-macos-universal-config.patch
-        fix-mingw-w64-compatibility.patch
 )
 
 if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
@@ -32,11 +30,10 @@ if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
     string(REPLACE "\"vc11_" "\"${machine}_vc11_" sln_con "${sln_con}")
     file(WRITE "${SOURCE_PATH}/vc_solution/${machine}_vc11_lame.sln" "${sln_con}")
 
-    
     file(GLOB vcxprojs RELATIVE "${SOURCE_PATH}/vc_solution" "${SOURCE_PATH}/vc_solution/vc11_*.vcxproj")
     foreach(vcxproj ${vcxprojs})
         file(READ "${SOURCE_PATH}/vc_solution/${vcxproj}" vcxproj_con)
-        
+
         if(NOT VCPKG_CRT_LINKAGE STREQUAL "dynamic")
             string(REPLACE "DLL</RuntimeLibrary>" "</RuntimeLibrary>" vcxproj_con "${vcxproj_con}")
         endif()
@@ -45,37 +42,47 @@ if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
         string(REPLACE "<Platform>Win32</Platform>" "<Platform>${platform}</Platform>" vcxproj_con "${vcxproj_con}")
         string(REPLACE "|Win32" "|${platform}" vcxproj_con "${vcxproj_con}")
         string(REPLACE "Include=\"vc11_" "Include=\"${machine}_vc11_" vcxproj_con "${vcxproj_con}")
- 
+
         if(NOT VCPKG_TARGET_IS_UWP)
             string(REPLACE "/APPCONTAINER" "" vcxproj_con "${vcxproj_con}")
         endif()
-        
+
         file(WRITE "${SOURCE_PATH}/vc_solution/${machine}_${vcxproj}" "${vcxproj_con}")
     endforeach()
 
     if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
-        vcpkg_msbuild_install(
-            SOURCE_PATH "${SOURCE_PATH}"
-            PROJECT_SUBPATH "vc_solution/${machine}_vc11_lame.sln"
-            TARGET "libmp3lame-static"
-            PLATFORM "${platform}"
-        )
+        set(msbuild_target "libmp3lame-static")
     else()
-        vcpkg_msbuild_install(
-            SOURCE_PATH "${SOURCE_PATH}"
-            PROJECT_SUBPATH "vc_solution/${machine}_vc11_lame.sln"
-            TARGET "libmp3lame"
-            PLATFORM "${platform}"
-        )
+        set(msbuild_target "libmp3lame")
     endif()
+
     if("frontend" IN_LIST FEATURES)
-        vcpkg_msbuild_install(
-            SOURCE_PATH "${SOURCE_PATH}"
-            PROJECT_SUBPATH "vc_solution/${machine}_vc11_lame.sln"
-            TARGET "lame"
-            PLATFORM "${platform}"
+        string(APPEND msbuild_target "\\;lame")
+    endif()
+
+    vcpkg_list(SET msbuild_decoder_options)
+    if("decoder" IN_LIST FEATURES)
+        set(props_file "${SOURCE_PATH}/vc_solution/vc11_lame_config.props")
+        file(READ "${props_file}" props_content)
+        string(REPLACE
+            "<PreprocessorDefinitions>"
+            "<PreprocessorDefinitions>HAVE_MPG123;"
+            props_content
+            "${props_content}"
+        )
+        file(WRITE "${props_file}" "${props_content}")
+        vcpkg_list(APPEND msbuild_decoder_options
+            DEPENDENT_PKGCONFIG libmpg123
         )
     endif()
+
+    vcpkg_msbuild_install(
+        SOURCE_PATH "${SOURCE_PATH}"
+        PROJECT_SUBPATH "vc_solution/${machine}_vc11_lame.sln"
+        TARGET "${msbuild_target}"
+        PLATFORM "${platform}"
+        ${msbuild_decoder_options}
+    )
 
     file(COPY "${SOURCE_PATH}/include/lame.h" DESTINATION "${CURRENT_PACKAGES_DIR}/include/lame")
 
@@ -89,15 +96,18 @@ if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
     else()
         file(REMOVE
             "${CURRENT_PACKAGES_DIR}/lib/libmp3lame-static.lib"
-            "${CURRENT_PACKAGES_DIR}/lib/libmpghip-static.lib"
             "${CURRENT_PACKAGES_DIR}/debug/lib/libmp3lame-static.lib"
-            "${CURRENT_PACKAGES_DIR}/debug/lib/libmpghip-static.lib"
         )
     endif()
 
 else()
 
     vcpkg_list(SET OPTIONS)
+    if("decoder" IN_LIST FEATURES)
+        list(APPEND OPTIONS --enable-decoder)
+    else()
+        list(APPEND OPTIONS --disable-decoder)
+    endif()
     if("frontend" IN_LIST FEATURES)
         list(APPEND OPTIONS --enable-frontend)
     else()
@@ -114,6 +124,7 @@ else()
             ${OPTIONS}
     )
     vcpkg_make_install()
+    vcpkg_fixup_pkgconfig()
 
     file(REMOVE_RECURSE
         "${CURRENT_PACKAGES_DIR}/debug/include"
