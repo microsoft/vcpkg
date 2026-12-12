@@ -3185,7 +3185,7 @@
       "port-version": 0
     },
     "flatbuffers": {
-      "baseline": "25.12.19",
+      "baseline": "26.12.11",
       "port-version": 0
     },
     "flatbush": {
