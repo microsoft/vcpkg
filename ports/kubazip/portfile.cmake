@@ -2,12 +2,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO kuba--/zip
     REF "v${VERSION}"
-    SHA512 f445120d03c9d21b91784a12fd2ae33357a7d116270158ff8e5a88eade586a534d69c50de059d4a9399610720b2076a39117721ca6cd16bade60c676197f2e9c
+    SHA512 022e7a5bd7fd38c410089b1bfbfe322a75e221c722e78e5bfdbd65f4da1e1b490ee879b7dfdcca0ce62fc055d586fb8686b3ab081e44086e5bd1fd0c1de73341
     HEAD_REF master
     PATCHES
         fix-name-conflict.diff
         disable-werror.patch
-        fix-project-version.patch # https://github.com/kuba--/zip/commit/dd80aeab4293d1e11e31af20fabfd538d88625ef
 )
 
 vcpkg_cmake_configure(
