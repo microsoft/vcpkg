@@ -5885,8 +5885,8 @@
       "port-version": 0
     },
     "libsoup": {
-      "baseline": "3.8.1",
-      "port-version": 1
+      "baseline": "3.8.2",
+      "port-version": 0
     },
     "libspatialindex": {
       "baseline": "2.1.0",
