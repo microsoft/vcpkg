@@ -1,4 +1,0 @@
-spy is header-only and can be used from CMake via:
-
-    find_path(SPY_INCLUDE_DIRS "spy/spy.hpp")
-    target_include_directories(main PRIVATE ${SPY_INCLUDE_DIRS})
