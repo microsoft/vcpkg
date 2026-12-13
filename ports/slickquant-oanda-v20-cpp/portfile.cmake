@@ -19,7 +19,7 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 
-vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/oanda-v20-cpp)
+vcpkg_cmake_config_fixup(PACKAGE_NAME oanda-v20-cpp CONFIG_PATH lib/cmake/oanda-v20-cpp)
 
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
