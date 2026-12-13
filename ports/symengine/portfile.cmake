@@ -2,10 +2,8 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO symengine/symengine
     REF "v${VERSION}"
-    SHA512 4d9945e13274c8115864836dec08382d8e925e299df32a2745feb58c721cff109aed12cdab92f3f0fcd41e18df022ad1b05d8e279de6adaec467f4c94de057d4
-    HEAD_REF master
-    PATCHES
-        fix-series-division.patch
+    SHA512 2b4b9d387d0724c0c8900cbd5a827d6a421d64031398431049f3267a7cc1ed6ad61c1a1b64aeacc21fe6ac4137a04dcf7cf811c0d1f27a6af2ff0e6bb046dd32
+    HEAD_REF main
 )
 
 vcpkg_check_features(
