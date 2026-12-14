@@ -5472,6 +5472,10 @@
       "baseline": "0.3.0",
       "port-version": 0
     },
+    "libmavlike": {
+      "baseline": "2026-09-28",
+      "port-version": 0
+    },
     "libmaxminddb": {
       "baseline": "1.14.0",
       "port-version": 0
