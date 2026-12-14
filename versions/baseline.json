@@ -2598,7 +2598,7 @@
     },
     "directxsdk": {
       "baseline": "jun10",
-      "port-version": 9
+      "port-version": 10
     },
     "directxtex": {
       "baseline": "2026-05-07",
