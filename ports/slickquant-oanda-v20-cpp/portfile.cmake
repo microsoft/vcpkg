@@ -24,7 +24,7 @@ vcpkg_cmake_config_fixup(PACKAGE_NAME oanda-v20-cpp CONFIG_PATH lib/cmake/oanda-
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
     "${CURRENT_PACKAGES_DIR}/debug/share"
-    "${CURRENT_PACKAGES_DIR}/share/${PORT}/licenses"
+    "${CURRENT_PACKAGES_DIR}/share/oanda-v20-cpp/licenses"
 )
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE" "${SOURCE_PATH}/spec/LICENSE.txt")
