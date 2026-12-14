@@ -193,7 +193,7 @@ function Read-PrResult {
         throw [System.IO.InvalidDataException]::new("Invalid containers array in ${Path} for PR #${Number}.")
     }
     if ($null -ne $data.blockingRules -and ($data.blockingRules -isnot [array] -or
-        @($data.blockingRules | Where-Object { $_ -isnot [string] -or $_ -cnotmatch '^[A-Z]+-[0-9]+$' }).Count)) {
+        @($data.blockingRules | Where-Object { $_ -isnot [string] -or $_ -cnotmatch '^[A-Z]{2,3}-[A-Z]{3,4}$' }).Count)) {
         throw [System.IO.InvalidDataException]::new("Invalid blockingRules array in ${Path} for PR #${Number}.")
     }
     return $data

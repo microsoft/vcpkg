@@ -27,7 +27,7 @@ foreach ($status in ($sticky + $clear)) {
         reviewedHeadSha = 'a' * 40
         ports = @()
         containers = @()
-        blockingRules = @('LAY-005', 'DEP-003', 'LAY-005')
+        blockingRules = @('LAY-HLAY', 'DEP-NADD', 'LAY-HLAY')
     }
     [IO.File]::WriteAllText((Join-Path $prDir 'result.json'), ($result | ConvertTo-Json))
     $row = @{
@@ -94,7 +94,7 @@ $number = 900
 foreach ($status in ($sticky + $clear)) {
     ++$number
     $statusEntry = @($snapshot | Where-Object { $_ -match "^- \([^)]+\) (?:✨ )?\[#$number\]\(" })[-1]
-    $hasRules = $statusEntry.EndsWith(' - blocking rules: `DEP-003`, `LAY-005`', [StringComparison]::Ordinal)
+    $hasRules = $statusEntry.EndsWith(' - blocking rules: `DEP-NADD`, `LAY-HLAY`', [StringComparison]::Ordinal)
     if ($hasRules -ne ($status -in $verdicts)) {
         throw "Unexpected blocking rules display for ${status}: $statusEntry"
     }
@@ -210,17 +210,19 @@ if (Test-Path -LiteralPath $marker) {
     throw 'Failed fix start left its new marker behind.'
 }
 
-[IO.File]::WriteAllText((Join-Path $reviews 'pr-901' 'result.json'), (@{
-    verdict = 'approve'
-    reviewedHeadSha = 'a' * 40
-    blockingRules = @('F2 (DEP-003)')
-} | ConvertTo-Json))
-try {
-    & $writer -ReviewsRoot $reviews -ResultsPath $resultsPath -DiscoveryDate '2026-01-01'
-    throw 'Expected invalid blockingRules failure.'
-}
-catch {
-    if ($_.Exception.Message -notmatch 'Invalid blockingRules array') { throw }
+foreach ($invalidRule in @('F2 (DEP-NADD)', 'DEP-003')) {
+    [IO.File]::WriteAllText((Join-Path $reviews 'pr-901' 'result.json'), (@{
+        verdict = 'approve'
+        reviewedHeadSha = 'a' * 40
+        blockingRules = @($invalidRule)
+    } | ConvertTo-Json))
+    try {
+        & $writer -ReviewsRoot $reviews -ResultsPath $resultsPath -DiscoveryDate '2026-01-01'
+        throw "Expected invalid blockingRules failure for $invalidRule."
+    }
+    catch {
+        if ($_.Exception.Message -notmatch 'Invalid blockingRules array') { throw }
+    }
 }
 
 Write-Output "Passed index refresh tests: $root"
