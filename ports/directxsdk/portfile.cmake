@@ -10,10 +10,17 @@ vcpkg_download_distfile(ARCHIVE
     SHA512 24e1e9bda319b780124b865f4640822cfc44e4d18fbdcc8456d48fe54081652ce4ddb63d3bd8596351057cbae50fc824b8297e99f0f7c97547153162562ba73f
 )
 
-vcpkg_extract_source_archive(
-    SOURCE_PATH
-    ARCHIVE ${ARCHIVE}
+set(EXTRACT_PATH "${CURRENT_BUILDTREES_DIR}/src/${PORT}")
+file(REMOVE_RECURSE "${EXTRACT_PATH}")
+file(MAKE_DIRECTORY "${EXTRACT_PATH}")
+
+vcpkg_find_acquire_program(7Z)
+vcpkg_execute_required_process(
+    COMMAND "${7Z}" x "${ARCHIVE}" "-o${EXTRACT_PATH}" -y -bso0 -bsp0
+    WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
+    LOGNAME extract
 )
+set(SOURCE_PATH "${EXTRACT_PATH}/DXSDK")
 
 # See https://walbourn.github.io/the-zombie-directx-sdk/
 set(INC_DIR "${SOURCE_PATH}/Include")
