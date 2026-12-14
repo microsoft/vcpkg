@@ -6,12 +6,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO abseil/abseil-cpp
     REF "${VERSION}"
-    SHA512 f5012885d6b6844a9cf5ed92ad5468b8757db33dfe1364bfb232fff928e06c550c7eb4557f45186a8ac4d18b178df9be267681abab4a6de40823b574afbe9960
+    SHA512 27e2db9269aff1c114c3fd26e501fcc186678102326f580a81c4c04392175523eb13967ffa36a43acfdf92498377d80d849558cf0c341fae1f83e677ab87a08e
     HEAD_REF master
     PATCHES
         003-force-cxx-17.patch
-        fix-heterogeneous_lookup_testing-target.patch
-        fix-mingw-dll.patch
         fix-gcc13-constexpr-function-pointer.patch
         fix-nvcc-lookup.patch
 )
