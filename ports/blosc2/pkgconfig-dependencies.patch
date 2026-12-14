@@ -1,3 +1,22 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1b2f579..2733678 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -910,6 +910,14 @@ if(BLOSC_INSTALL)
+     )
+ 
+     # pkg-config .pc file
++    if(ZFP_WITH_OPENMP)
++        foreach(lib IN LISTS OpenMP_C_LIB_NAMES)
++            string(APPEND BLOSC2_PC_LIBS_PRIVATE " -l${lib}")
++        endforeach()
++    endif()
++    if(UNIX AND NOT APPLE)
++        string(APPEND BLOSC2_PC_LIBS_PRIVATE " -lm")
++    endif()
+     configure_file(
+          "${CMAKE_CURRENT_SOURCE_DIR}/blosc2.pc.in"
+          "${CMAKE_CURRENT_BINARY_DIR}/blosc2.pc"
 diff --git a/blosc2.pc.in b/blosc2.pc.in
 index 380c956..c231515 100644
 --- a/blosc2.pc.in

@@ -5,9 +5,10 @@ vcpkg_from_github(
     SHA512 2e69a9092b7977a6bcfa87f453fc1c43148e10bcb3d57adb431754b68a0c10424eee45d269899c80376df7e7ec4baa99a07e392e25345a373885f8cd6bbc475a
     HEAD_REF main
     PATCHES
-        pkgconfig-dependencies.patch
-        remove-wheel-targets.patch
-        android-statx.patch
+        pkgconfig-dependencies.patch # https://github.com/Blosc/c-blosc2/pull/902
+        remove-wheel-targets.patch # https://github.com/Blosc/c-blosc2/pull/901
+        android-statx.patch # https://github.com/Blosc/c-blosc2/pull/900
+        android-librt.patch # https://github.com/Blosc/c-blosc2/pull/899
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BLOSC2_STATIC)
