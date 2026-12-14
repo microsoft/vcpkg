@@ -15,15 +15,16 @@ if(NOT _VCPKG_EDITABLE)
     string(APPEND EXTRACT_PATH ".clean")
 endif()
 if(NOT _VCPKG_EDITABLE OR NOT EXISTS "${EXTRACT_PATH}/DXSDK")
-    file(REMOVE_RECURSE "${EXTRACT_PATH}")
-    file(MAKE_DIRECTORY "${EXTRACT_PATH}")
+    file(REMOVE_RECURSE "${EXTRACT_PATH}" "${EXTRACT_PATH}.tmp")
+    file(MAKE_DIRECTORY "${EXTRACT_PATH}.tmp")
 
     vcpkg_find_acquire_program(7Z)
     vcpkg_execute_required_process(
-        COMMAND "${7Z}" x "${ARCHIVE}" "-o${EXTRACT_PATH}" -y -bso0 -bsp0
+        COMMAND "${7Z}" x "${ARCHIVE}" "-o${EXTRACT_PATH}.tmp" -y -bso0 -bsp0
         WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
         LOGNAME extract
     )
+    file(RENAME "${EXTRACT_PATH}.tmp" "${EXTRACT_PATH}")
 endif()
 set(SOURCE_PATH "${EXTRACT_PATH}/DXSDK")
 
