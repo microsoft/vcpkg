@@ -910,7 +910,7 @@
     },
     "boost-cmake": {
       "baseline": "1.92.0",
-      "port-version": 0
+      "port-version": 1
     },
     "boost-cobalt": {
       "baseline": "1.92.0",
