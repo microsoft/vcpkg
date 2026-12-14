@@ -1,5 +1,5 @@
 {
-  "name": "julianoes-libmavlike",
+  "name": "libmavlike",
   "version-date": "2026-09-28",
   "description": "MAVLink message library with a message set defined at runtime from XML; the fork of libmav used by MAVSDK.",
   "homepage": "https://github.com/julianoes/libmavlike",
