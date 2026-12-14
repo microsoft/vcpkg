@@ -5,15 +5,17 @@ vcpkg_from_github(
     SHA512 5687e8c5d217f2444cca2778130a362d5a8e0ac6e24c6edf0ca587b2e7de8c07ae4af141b59f3ebf1b4b67d1cc257aabe5ff1eedae8337c8ae2d9ac75cad5d33
     HEAD_REF master
     PATCHES
-        dependencies.patch
         android-cpu-features.patch
+        # Keep host NDK libraries out of the target search: https://github.com/SunBlack/vcpkg/pull/234
         android-find-root-path.patch
         ffmpeg.diff
+        # Upstream's static export helper skips unnamespaced targets: https://github.com/FreeRDP/FreeRDP/pull/13766
         fix-aom-target.patch
         fix-cjson-config.patch
-        fix-windows-pkgconfig.patch
+        fix-pkgconfig.patch
+        # Reuse the discovery from FreeRDP's AAudio backend: https://github.com/FreeRDP/FreeRDP/pull/13483
+        fix-android-exports.patch
         install-layout.patch
-        windows-linkage.patch
 )
 file(WRITE "${SOURCE_PATH}/.source_version" "${VERSION}-vcpkg")
 file(WRITE "${SOURCE_PATH}/CMakeCPack.cmake" "")
@@ -91,6 +93,7 @@ vcpkg_cmake_configure(
         -DWITH_CLIENT_WINDOWS=OFF
         -DWITH_WAYLAND=OFF
         # Uncontrolled dependencies w.r.t. vcpkg ports, system libs, or tools
+        # FindFeature probes RECOMMENDED and OPTIONAL dependencies only when enabled.
         # Can be overriden in custom triplet file
         -DUSE_UNWIND=OFF
         -DWITH_ALSA=OFF
