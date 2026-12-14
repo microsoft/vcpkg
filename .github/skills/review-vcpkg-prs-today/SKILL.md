@@ -67,7 +67,7 @@ Write only final deliverables under the fixed `reviews-root`, not under `investi
 1. `index.md` at `reviews-root`.
 2. `report.md` and `result.json` in each worker's `{{REPORT_DIR}}`, following the shared guide's output schema.
 
-The index shows an age before each PR link (`<1h`, whole hours, or whole days).
+The index shows an age before each PR link (`<1h`, whole hours, or whole days) and lists PRs within each category oldest first by the underlying timestamp, with unknown ages last.
 For SLA-required rows it measures from the most recent actionable event used in triage: opening the PR, updating its commits, a non-bot contributor reply, or a current maintainer approval that still needs action. All other rows, including `waiting-for-contributor` and `draft`, measure from the latest PR activity. Preserve the snapshot's activity timestamps when updating row statuses; each render recalculates the display age.
 
 Do not stop until the index and every reviewed PR's report and `result.json` exist at these absolute destinations and are complete.
