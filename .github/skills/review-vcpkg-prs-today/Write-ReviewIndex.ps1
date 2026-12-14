@@ -7,7 +7,8 @@ Renders maintainer notices (competing ports and PRs with no modified port
 directories), maintainer-triage status groups, and below them waiting, skipped,
 draft, and retained PRs. Each PR link shows the elapsed time for its status's
 activity timestamp. For AI-reviewed PRs, it reads verdicts from
-pr-<number>/result.json next to report.md. When pr-<number>/fixing exists, it
+pr-<number>/result.json next to report.md and annotates incomplete validation
+without changing the verdict group. When pr-<number>/fixing exists, it
 places U+2728 (sparkles) before the PR link while the PR remains in a
 waiting-on-maintainer state, and removes pr-<number>/fixing once the PR
 transitions to a maintainer-done or pending state. It creates ReviewsRoot if
@@ -40,6 +41,8 @@ A coordinator-owned JSON array of live run state, with one row per PR:
           verdict in pr-<number>/result.json when usable; warns and omits the
           annotation if the sidecar cannot be read or is invalid). Omit for
           routine verdict verification.
+  reviewIncompleteReason: optional single-line note for AI-reviewed rows with
+                          required validation outstanding. Omit when complete.
 Exclude merged and closed PRs. At the start of a first run, supply pending
 rows for candidates that need review; no reports need to exist for those rows.
 Statuses other than AI verdicts do not require report.md, though an existing
@@ -258,6 +261,7 @@ foreach ($result in $results) {
     $hasResultJson = Test-Path -LiteralPath $resultJsonPath -PathType Leaf
     $explicitStatus = $result.status
     $reason = $result.reason
+    $reviewIncompleteReason = $result.reviewIncompleteReason
 
     if ($null -eq $explicitStatus -or ($explicitStatus -is [string] -and $explicitStatus -eq '')) {
         if (!$hasResultJson) {
@@ -305,6 +309,12 @@ foreach ($result in $results) {
         ($null -ne $reason -and ($reason -isnot [string] -or $reason -match '[\r\n]'))) {
         throw "Invalid or missing status reason for PR #${number}."
     }
+    if ($null -ne $reviewIncompleteReason -and (
+            $effectiveStatus -notin $verdicts -or $reviewIncompleteReason -isnot [string] -or
+            [string]::IsNullOrWhiteSpace($reviewIncompleteReason) -or $reviewIncompleteReason -match '[\r\n]'
+        )) {
+        throw "Invalid reviewIncompleteReason for PR #${number}; expected a single-line note on a verdict row."
+    }
 
     $timestamp = Get-PrActivityTimestamp -Row $result -Status $effectiveStatus
     $age = Format-PrAge -Timestamp $timestamp
@@ -318,6 +328,7 @@ foreach ($result in $results) {
         candidate = $result.candidate
         ports     = $result.ports
         reason    = $reason
+        reviewIncompleteReason = $reviewIncompleteReason
         fixing    = $isFixing
         fixingMarkerPath = $fixingMarkerPath
         clearFixing = $clearFixing
@@ -326,7 +337,12 @@ foreach ($result in $results) {
 
 $results = @($resolved | Sort-Object sortTimestamp, number)
 $candidates = @($results | Where-Object candidate)
-$reviewed = @($candidates | Where-Object status -In $verdicts).Count
+$reviewed = @($candidates | Where-Object status -In $verdicts)
+$incomplete = @($reviewed | Where-Object reviewIncompleteReason).Count
+$reviewCoverage = "$($reviewed.Count) reviewed"
+if ($incomplete) {
+    $reviewCoverage += " ($incomplete incomplete)"
+}
 $maintainerOnly = @($candidates | Where-Object status -In @('approved-no-autocomplete', 'needs-maintainer')).Count
 $waiting = @($candidates | Where-Object status -In $waitingStatuses).Count
 $pending = @($candidates | Where-Object status -EQ 'pending').Count
@@ -341,7 +357,7 @@ $lines.AddRange([string[]]@(
     ''
     ('Discovery: open, non-draft `microsoft/vcpkg` pull requests updated on or after {0}.' -f $cutoff)
     ''
-    "**Coverage:** $($candidates.Count) candidates; $reviewed reviewed, $maintainerOnly maintainer-only, $waiting waiting, $pending pending, $skipped skipped, $failed failed."
+    "**Coverage:** $($candidates.Count) candidates; $reviewCoverage, $maintainerOnly maintainer-only, $waiting waiting, $pending pending, $skipped skipped, $failed failed."
 ))
 
 $lines.AddRange([string[]]@('', '## Notices', '', '### Competing PRs by port', ''))
@@ -403,6 +419,9 @@ function Add-StatusSection {
         }
         if ($result.reason) {
             $entry += " ($($result.reason))"
+        }
+        if ($result.reviewIncompleteReason) {
+            $entry += " (review incomplete: $($result.reviewIncompleteReason))"
         }
         $lines.Add($entry)
     }
