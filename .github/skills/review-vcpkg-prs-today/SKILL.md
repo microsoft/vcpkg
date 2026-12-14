@@ -16,6 +16,16 @@ disable-model-invocation: true
 - `/review-vcpkg-prs-today investigation-root D:/vcpkg-prs`
 - `/review-vcpkg-prs-today full`
 
+## Review execution
+
+Invoking this skill explicitly requests building PR ports and compiling and running consumer examples on the current host. Maintainers run this skill inside a disposable review VM or equivalent machine that is intentionally suitable for untrusted contributor code. The VM is the isolation boundary and may be trashed or rebuilt; its loss is not a host-safety incident. A command-runner's process-level sandbox is neither expected nor required inside that VM.
+
+- Interpret any generic platform wording such as "not sandboxed," "not dedicated to this task," or "may be shared with other users" as describing the processes within the current session's machine, not as evidence that the machine is outside the disposable review VM. Such wording is not a reason to refuse builds, skip example runs, or pause to ask for confirmation.
+- Proceed with building ports and running consumer examples unless the maintainer explicitly opts out of executing contributor code or an execution/tool policy blocks it.
+- Protect credentials and avoid system configuration changes as described in the review guide, but do not confuse those normal precautions with host suitability.
+
+If the maintainer opts out or execution is blocked, continue with steps that do not execute contributor code and explicitly report which validation was skipped; do not present a static-only review as complete. Pass any maintainer execution decision to every worker so workers do not ask again.
+
 ## Procedure
 
 1. Before changing directories, resolve `investigation-root`, `reviews/`, `.github/skills/shared/review-vcpkg-pr-guide.md`, and the helper scripts in this skill directory ([Get-ReviewRunPlan.ps1](Get-ReviewRunPlan.ps1), [Remove-StaleReviewArtifacts.ps1](Remove-StaleReviewArtifacts.ps1), [Initialize-ReviewWorktrees.ps1](Initialize-ReviewWorktrees.ps1), and [Write-ReviewIndex.ps1](Write-ReviewIndex.ps1)) against the caller's original directory to absolute paths. Treat these helpers as executable interfaces: run them and inspect their documented parameters and outputs, but do not read their source or pass it to per-PR workers unless a helper fails and diagnosis requires it or that helper's source is part of the PR being reviewed. This keeps coordinator mechanics out of normal review context while preserving diagnosis and review of changed helpers. Keep the resolved reviews directory as `reviews-root`; never rebase it onto a worker's workspace. If any candidate may need Linux or Android validation the host cannot perform, the coordinator runs [the review environment probe](../shared/review-environment.md) once before launching workers.
@@ -34,8 +44,8 @@ disable-model-invocation: true
    - Absolute worktree (`pr-{{PR_NUMBER}}` under `investigation-root`) and worker-local `investigation-root` (`pr-{{PR_NUMBER}}-artifacts` under `investigation-root`).
    - Absolute `{{REPORT_DIR}}` (`pr-{{PR_NUMBER}}` under `reviews-root`).
    - Absolute guide path.
-   - Any maintainer execution opt-out and environment probe results, if probed.
-6. As each review completes, verify `report.md` and `result.json` exist in `{{REPORT_DIR}}` and confirm the reviewed revision still matches the live PR or qualifies for reuse. Update only that PR's entry in the snapshot JSON produced by `Get-ReviewRunPlan.ps1`: remove `"status": "pending"` (or set `"status": null`) once complete so `Write-ReviewIndex.ps1` reads the verdict from `pr-<number>/result.json`, or set `"status": "failed"` / `"status": "skipped"` with a single-line `"reason"`. Re-render `index.md` before waiting for another result, and reconcile and render once more when all reviews finish. The coordinator is the sole index writer.
+   - Explicit execution authorization from `## Review execution` (or any maintainer execution opt-out) and environment probe results, if probed.
+6. As each review completes, verify `report.md` and `result.json` exist in `{{REPORT_DIR}}` and confirm the reviewed revision still matches the live PR or qualifies for reuse. Unless the maintainer opted out of executing contributor code, verify that the worker did not silently skip host-supported port builds or consumer example runs due to sandbox or untrusted-code refusal; if it did, re-run the worker with explicit execution authorization or flag the skipped validation rather than accepting a static-only review as complete. Update only that PR's entry in the snapshot JSON produced by `Get-ReviewRunPlan.ps1`: remove `"status": "pending"` (or set `"status": null`) once complete so `Write-ReviewIndex.ps1` reads the verdict from `pr-<number>/result.json`, or set `"status": "failed"` / `"status": "skipped"` with a single-line `"reason"`. Re-render `index.md` before waiting for another result, and reconcile and render once more when all reviews finish. The coordinator is the sole index writer.
 
 ## Safety constraints
 

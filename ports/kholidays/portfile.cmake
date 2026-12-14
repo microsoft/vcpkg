@@ -57,40 +57,11 @@ file(REMOVE_RECURSE
 )
 
 file(GLOB LICENSE_FILES "${SOURCE_PATH}/LICENSES/*")
-# LICENSES/ lacks the texts of the licenses of SunEvents, of the Hebrew calendar converter,
-# and of the week number routine in qcalendarsystem.cpp
-vcpkg_download_distfile(GPL_2_0_LICENSE
-    URLS "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt"
-    FILENAME "kholidays-GPL-2.0.txt"
-    SHA512 7a1dba2c878f7a2395175da465a20103ac7e33b145c662373114cd84a29b2b1f0a45e04e6140cdcdf56c11e2e0260dab90a2cc29babc0e6cbf1676b1dd377af2
-)
-vcpkg_download_distfile(LGPL_2_1_LICENSE
-    URLS "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
-    FILENAME "kholidays-LGPL-2.1.txt"
-    SHA512 e7e968ad0983d03f6bea8b35de580ce6d717fd4ade95e32ed26807d8ae89631c0f188a7a18f9eefba9a2eba46c31aa8b1f2aaa56621dea1df5140919b441ba39
-)
-vcpkg_download_distfile(LGPL_3_0_LICENSE
-    URLS "https://www.gnu.org/licenses/lgpl-3.0.txt"
-    FILENAME "kholidays-LGPL-3.0.txt"
-    SHA512 6a21e9f6706dacb99162dd4c70ec704e3fdf283b93ca2cc1521e08e55e0727db4c7384d027d54739f100cd26c8d3d5be717715c6b21086a9bb22efb893c34fcf
-)
-vcpkg_download_distfile(KDE_ACCEPTED_LGPL_LICENSE
-    URLS "https://raw.githubusercontent.com/KDE/kcoreaddons/v6.31.0/LICENSES/LicenseRef-KDE-Accepted-LGPL.txt"
-    FILENAME "kholidays-LicenseRef-KDE-Accepted-LGPL.txt"
-    SHA512 21d3e707d34089ab8d9b5f91e747dc8546c1bc398c71f0957b385469d6d9dc7d2d2f68013fae03829ad395a769668e9061eac88e02036b5959f3e4b762ed12d9
-)
-vcpkg_download_distfile(BSD_3_CLAUSE_LICENSE
-    URLS "https://raw.githubusercontent.com/KDE/kcoreaddons/v6.31.0/LICENSES/BSD-3-Clause.txt"
-    FILENAME "kholidays-BSD-3-Clause.txt"
-    SHA512 a4a301dc9c6af57586e26a112fa3cf449b147b1dd8d6879b6042efbe2e8a985fed635ce43734fbad2f6bbf570c4677cf7eeb4abea4ff361c15c0dfc371bad426
-)
 list(APPEND LICENSE_FILES
     "${SOURCE_PATH}/src/sunevents.h"
     "${SOURCE_PATH}/src/hebrewconverter.h"
-    "${GPL_2_0_LICENSE}"
-    "${LGPL_2_1_LICENSE}"
-    "${LGPL_3_0_LICENSE}"
-    "${KDE_ACCEPTED_LGPL_LICENSE}"
-    "${BSD_3_CLAUSE_LICENSE}"
 )
-vcpkg_install_copyright(FILE_LIST ${LICENSE_FILES})
+vcpkg_install_copyright(
+    FILE_LIST ${LICENSE_FILES}
+    COMMENT "SunEvents (src/sunevents.h) is licensed under (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL), the Hebrew calendar converter (src/hebrewconverter.h) is licensed under GPL-2.0-or-later, and the week number routine in src/parsers/qcalendarsystem.cpp is licensed under BSD-3-Clause. Their full license texts are not included in the upstream release and can be obtained from https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt, https://www.gnu.org/licenses/lgpl-3.0.txt, https://invent.kde.org/frameworks/kcoreaddons/-/raw/master/LICENSES/LicenseRef-KDE-Accepted-LGPL.txt, https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt, and https://spdx.org/licenses/BSD-3-Clause.html."
+)

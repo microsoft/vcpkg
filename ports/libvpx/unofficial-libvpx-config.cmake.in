@@ -12,6 +12,11 @@ if(NOT TARGET unofficial::libvpx::libvpx)
     INTERFACE_INCLUDE_DIRECTORIES "${_IMPORT_PREFIX}/include"
     IMPORTED_LINK_INTERFACE_LANGUAGES "C"
   )
+  if(UNIX)
+    include(CMakeFindDependencyMacro)
+    find_dependency(Threads)
+    set_property(TARGET unofficial::libvpx::libvpx APPEND PROPERTY INTERFACE_LINK_LIBRARIES m Threads::Threads)
+  endif()
   list(APPEND _IMPORT_CHECK_FILES "${_IMPORT_PREFIX}/include/vpx/vpx_codec.h")
 
   # Add release configuration properties.

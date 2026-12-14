@@ -1,0 +1,32 @@
+{
+  "name": "cpp-rotor",
+  "version": "0.41",
+  "description": "Event loop friendly C++ actor micro-framework, supervisable",
+  "homepage": "https://github.com/basiliscos/cpp-rotor",
+  "license": "MIT",
+  "dependencies": [
+    "boost-core",
+    "boost-date-time",
+    "boost-lockfree",
+    "boost-regex",
+    "boost-smart-ptr",
+    "boost-system",
+    "boost-unordered",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "asio": {
+      "description": "Build the Boost.Asio event loop backend",
+      "dependencies": [
+        "boost-asio"
+      ]
+    }
+  }
+}

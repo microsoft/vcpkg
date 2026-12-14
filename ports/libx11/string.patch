@@ -1,0 +1,17 @@
+diff --git a/modules/im/ximcp/imDefIm.c b/modules/im/ximcp/imDefIm.c
+index 38d2d994..a180129f 100644
+--- a/modules/im/ximcp/imDefIm.c
++++ b/modules/im/ximcp/imDefIm.c
+@@ -64,7 +64,12 @@ PERFORMANCE OF THIS SOFTWARE.
+ 
+ #include <limits.h>
+ #include <stdlib.h>
++#ifndef _MSC_VER
+ #include <strings.h>
++#else
++#include <string.h>
++#define strncasecmp _strnicmp
++#endif
+ 
+ int
+ _XimCheckDataSize(

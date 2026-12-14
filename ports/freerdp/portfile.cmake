@@ -2,11 +2,12 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO FreeRDP/FreeRDP
     REF "${VERSION}"
-    SHA512 2f036908fc96650fcec0810c05cf7fbad08f7c47a27aa7951b25e4bc1f390eb47223eaeaf622715bf2df6bd056e7f245502a3af57e606fd53d214c121a862a7e
+    SHA512 2b0a01974201120dc9bc9e5935fb6f9f9339d8176b49f9dd1e56c5f991ac913d784e18bfaf3f662e6adfe5d1b64201de4c99e047bef2d81545ca71d2215ac9e4
     HEAD_REF master
     PATCHES
         dependencies.patch
         android-cpu-features.patch
+        android-find-root-path.patch
         ffmpeg.diff
         fix-aom-target.patch
         fix-cjson-config.patch

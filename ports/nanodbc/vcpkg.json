@@ -1,6 +1,6 @@
 {
   "name": "nanodbc",
-  "version": "3.0.8",
+  "version": "3.0.9",
   "description": "A small C++ wrapper for the native C ODBC API.",
   "homepage": "https://github.com/nanodbc/nanodbc",
   "license": "MIT",
