@@ -11400,6 +11400,10 @@
       "baseline": "1.1.4",
       "port-version": 0
     },
+    "xbuffer": {
+      "baseline": "2.1.1",
+      "port-version": 0
+    },
     "xbyak": {
       "baseline": "7.28",
       "port-version": 0
@@ -11451,10 +11455,6 @@
     "xframe": {
       "baseline": "0.3.0",
       "port-version": 3
-    },
-    "ximicpp-xbuffer": {
-      "baseline": "2.1.1",
-      "port-version": 0
     },
     "xlnt": {
       "baseline": "1.7.0",

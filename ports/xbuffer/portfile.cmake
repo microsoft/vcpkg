@@ -20,14 +20,14 @@ vcpkg_cmake_configure(
         -DXBUFFER_BUILD_TESTS=OFF
         -DXBUFFER_BUILD_TOOLS=OFF
         -DXBUFFER_BUILD_EXAMPLES=OFF
-        "-DCMAKE_INSTALL_DATADIR=share/XBuffer"
+        "-DCMAKE_INSTALL_DATADIR=share/${PORT}"
 )
 vcpkg_cmake_install()
-vcpkg_cmake_config_fixup(PACKAGE_NAME XBuffer CONFIG_PATH lib/cmake/XBuffer)
+vcpkg_cmake_config_fixup(PACKAGE_NAME ${PORT} CONFIG_PATH lib/cmake/XBuffer)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib")
 # The project also installs its changelog, compatibility notes and a copy of the license under
-# share/XBuffer/XBuffer; vcpkg keeps the license as share/ximicpp-xbuffer/copyright, and nothing reads the rest.
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/XBuffer/XBuffer")
+# share/xbuffer/XBuffer; vcpkg keeps the license as share/xbuffer/copyright, and nothing reads the rest.
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/${PORT}/XBuffer")
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
