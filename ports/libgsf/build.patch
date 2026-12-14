@@ -187,53 +187,6 @@ index 121015e..f80b746 100644
  libgsf_1_la_LDFLAGS = -version-info $(VERSION_INFO) -export-symbols $(srcdir)/libgsf.syms
  if WITH_WIN32
    libgsf_1_la_LDFLAGS += -no-undefined
-diff --git a/gsf/gsf-input-stdio.c b/gsf/gsf-input-stdio.c
-index 465c6ad..8572e08 100644
---- a/gsf/gsf-input-stdio.c
-+++ b/gsf/gsf-input-stdio.c
-@@ -112,7 +112,11 @@ GsfInput *
- gsf_input_stdio_new (char const *filename, GError **err)
- {
- 	GsfInputStdio *input;
-+#ifdef _MSC_VER
-+	struct _stat64 st;
-+#else
- 	struct stat st;
-+#endif
- 	FILE *file;
- 	gsf_off_t size;
- 
-@@ -136,7 +140,11 @@ gsf_input_stdio_new (char const *filename, GError **err)
- 		return NULL;
- 	}
- 
-+#ifdef _MSC_VER
-+	if (_fstat64 (_fileno (file), &st) < 0 || !S_ISREG (st.st_mode)) {
-+#else
- 	if (fstat (fileno (file), &st) < 0 || !S_ISREG (st.st_mode)) {
-+#endif
- 		GsfInput *res = make_local_copy (file, filename, err);
- 		fclose (file);
- 		return res;
-@@ -151,7 +159,18 @@ gsf_input_stdio_new (char const *filename, GError **err)
- 	input->keep_open = FALSE;
- 	gsf_input_set_size (GSF_INPUT (input), size);
- 	gsf_input_set_name_from_filename (GSF_INPUT (input), filename);
-+#ifdef _MSC_VER
-+	/* _stat64 cannot be passed to the struct stat-based helper. */
-+	if (st.st_mtime != -1) {
-+		GDateTime *modtime = g_date_time_new_from_unix_utc (st.st_mtime);
-+		if (modtime != NULL) {
-+			gsf_input_set_modtime (GSF_INPUT (input), modtime);
-+			g_date_time_unref (modtime);
-+		}
-+	}
-+#else
- 	gsf_input_set_modtime_from_stat (GSF_INPUT (input), &st);
-+#endif
- 
- 	return GSF_INPUT (input);
- }
 diff --git a/libgsf-1.pc.in b/libgsf-1.pc.in
 index dcc6595..a10c97c 100644
 --- a/libgsf-1.pc.in
