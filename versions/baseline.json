@@ -9313,7 +9313,7 @@
       "port-version": 0
     },
     "s2n": {
-      "baseline": "1.7.15",
+      "baseline": "1.7.16",
       "port-version": 0
     },
     "safeint": {
