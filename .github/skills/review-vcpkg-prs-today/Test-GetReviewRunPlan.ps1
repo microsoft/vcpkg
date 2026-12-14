@@ -199,9 +199,57 @@ try {
             throw "PR #${number}: expected maintainerAttentionAt $($expected[$number][2]) in a full run, got $($approvedRow.maintainerAttentionAt)"
         }
     }
+
+    $reviews = Join-Path $root 'reviews'
+    $legacyIndex = Join-Path $reviews 'index.md'
+    $retryNumbers = 8..11
+    foreach ($number in $retryNumbers) {
+        $dir = Join-Path $reviews "pr-$number"
+        [IO.Directory]::CreateDirectory($dir) | Out-Null
+        Set-Content -LiteralPath (Join-Path $dir 'report.md') -Value 'Review report'
+        $result = @{
+            verdict = 'approve-with-notes'
+            reviewedHeadSha = if ($number -eq 11) { 'b' * 40 } else { 'a' * 40 }
+        }
+        if ($number -eq 8) { $result.reviewIncompleteReason = 'Android consumer was not run' }
+        if ($number -eq 10) { $result.reviewIncompleteReason = $null }
+        $result | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $dir 'result.json')
+    }
+    @(
+        '### approve-with-notes'
+        ''
+        foreach ($number in 9..11) {
+            "- (1d) [#$number](https://github.com/microsoft/vcpkg/pull/$number) - [report](pr-$number/report.md) (review incomplete: Linux build timed out (Debug))"
+        }
+    ) | Set-Content -LiteralPath $legacyIndex
+    $prs = foreach ($number in $retryNumbers) {
+        @{ number = $number; state = 'OPEN'; headRefOid = 'a' * 40; updatedAt = '2026-12-09T08:00:00Z' }
+    }
+    @{ candidates = @($retryNumbers); prs = @($prs) } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $fixture
+    $plan = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot $reviews `
+        -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
+        -PreFetchedDataPath $fixture -SnapshotOutPath $snapshot | ConvertFrom-Json
+    if (($plan.followUp.number -join ',') -ne '8,9' -or ($plan.reuse.number -join ',') -ne '10' -or
+        ($plan.review.number -join ',') -ne '11') {
+        throw 'Expected only exact-head incomplete reviews in followUp, explicit completion in reuse, and changed head in review.'
+    }
+    $rows = Get-Content -LiteralPath $snapshot -Raw | ConvertFrom-Json
+    $expectedNotes = @{ 8 = 'Android consumer was not run'; 9 = 'Linux build timed out (Debug)' }
+    foreach ($row in ($rows | Where-Object number -in @(8, 9))) {
+        if ($null -ne $row.status -or $row.reviewIncompleteReason -cne $expectedNotes[[int]$row.number]) {
+            throw "PR $($row.number) lost its verdict categorization or incomplete note during planning."
+        }
+    }
+    $changed = $rows | Where-Object number -eq 11
+    if ($changed.status -ne 'pending' -or $changed.reviewIncompleteReason) {
+        throw 'A previously incomplete report must not keep its verdict on an unverified new head.'
+    }
 }
 finally {
     Remove-Item -LiteralPath $fixture, $snapshot -ErrorAction SilentlyContinue
+    if ($reviews -and (Test-Path -LiteralPath $reviews)) {
+        [IO.Directory]::Delete($reviews, $true)
+    }
     [IO.Directory]::Delete($root)
 }
 
