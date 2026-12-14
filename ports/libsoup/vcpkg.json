@@ -3,7 +3,7 @@
   "version": "3.8.2",
   "description": "HTTP Library for GLib",
   "homepage": "https://libsoup.gnome.org",
-  "license": "LGPL-2.0-or-later",
+  "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later",
   "supports": "!uwp & !xbox",
   "dependencies": [
     "glib",

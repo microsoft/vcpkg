@@ -53,4 +53,9 @@ vcpkg_fixup_pkgconfig()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/libsoup/websocket/soup-websocket.h"
+    COMMENT "The shipped WebSocket header and implementation are licensed under LGPL-2.1-or-later. The upstream release does not include the full LGPL-2.1 text; it can be obtained from https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt."
+)
