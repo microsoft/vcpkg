@@ -2,7 +2,7 @@ vcpkg_from_github(
   OUT_SOURCE_PATH SOURCE_PATH
   REPO eclipse/paho.mqtt.c
   REF "v${VERSION}"
-  SHA512 a69cb4fdd9c56d7ed7b2275610b680bd9830d9e5b5d5151edf30db052da234b0ccce93e6b9e687be3f515699b79721d9282b5a77bf7a00e1719e5264e0ad9a4a
+  SHA512 c7fb1b7657a6bdbd5465dd442c355e8a06ff286c635edf761350617cde64f487e0bfedbf4e731c0f34ffdcff9d12ff2e57c5f12f692af6d2271837e02f6d641a
   HEAD_REF master
   PATCHES
     fix-unresolvedsymbol-arm.patch
