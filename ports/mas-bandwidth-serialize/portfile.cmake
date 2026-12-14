@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mas-bandwidth/serialize
     REF "v${VERSION}"
-    SHA512 10ee9e79eb7bd0bbb9c7f43e5ba1a0e392143f05ee716518014d8df2bd08d59babf98f6ddb381efcee8d300f097f7ac53ddddc0975502e4efb143fc5362482b1
+    SHA512 996a6a6f37d2970d7d96947f55d2678158ca883222b39261aaaa15ccbf011936ce71a9b9c6e5003fc31c8be2b857830c90e9a7bd9cf3b21236e8eff36d5b3036
     HEAD_REF main
 )
 
