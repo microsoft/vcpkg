@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/knewstuff
     REF "v${VERSION}"
-    SHA512 2ea4e27a5d69516e99277665d1ac5d9a9ae60fc8ed63f3050bf233af46d5787bc5cfcc93b61c45cc236fb664c99df77bd60377c8ed460f7747e4d6c930c9b8c9
+    SHA512 4cbff8e5e11575de4a3745b9fb89f58def0af0fa4f530be6df30a80aaae71fac7665881c9a3cbde7fb7eb1c8a0fcd3fc1f9b1db5cc38cf2038893c0f1b96ea3d
     HEAD_REF master
     PATCHES
         export-qml-modules.patch

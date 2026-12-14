@@ -401,7 +401,7 @@
       "port-version": 0
     },
     "attica": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "attr": {
@@ -821,7 +821,7 @@
       "port-version": 0
     },
     "bluez-qt": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "boinc": {
@@ -2829,7 +2829,7 @@
       "port-version": 0
     },
     "ecm": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "ecos": {
@@ -4329,23 +4329,23 @@
       "port-version": 0
     },
     "karchive": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kauth": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kbookmarks": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kbreezeicons": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kcalendarcore": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kcenon-common-system": {
@@ -4353,31 +4353,31 @@
       "port-version": 0
     },
     "kcmutils": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kcodecs": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kcolorscheme": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kcompletion": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kconfig": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kconfigwidgets": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kcoreaddons": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kcp": {
@@ -4385,7 +4385,7 @@
       "port-version": 0
     },
     "kcrash": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kdalgorithms": {
@@ -4397,7 +4397,7 @@
       "port-version": 0
     },
     "kdbusaddons": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kddockwidgets": {
@@ -4405,7 +4405,7 @@
       "port-version": 0
     },
     "kdeclarative": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kdgpu": {
@@ -4605,7 +4605,7 @@
       "port-version": 0
     },
     "kf6-solid": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kfr": {
@@ -4613,27 +4613,27 @@
       "port-version": 0
     },
     "kglobalaccel": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kguiaddons": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kholidays": {
-      "baseline": "6.32.0",
-      "port-version": 1
+      "baseline": "6.33.0",
+      "port-version": 0
     },
     "ki18n": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kiconthemes": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kidletime": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kinectsdk1": {
@@ -4649,11 +4649,11 @@
       "port-version": 0
     },
     "kio": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kirigami": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kissfft": {
@@ -4665,15 +4665,15 @@
       "port-version": 0
     },
     "kitemmodels": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kitemviews": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kjobwidgets": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kleidiai": {
@@ -4689,7 +4689,7 @@
       "port-version": 1
     },
     "knewstuff": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "knncolle": {
@@ -4709,7 +4709,7 @@
       "port-version": 1
     },
     "knotifications": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "komihash": {
@@ -4717,19 +4717,19 @@
       "port-version": 0
     },
     "kpackage": {
-      "baseline": "6.32.0",
-      "port-version": 1
+      "baseline": "6.33.0",
+      "port-version": 0
     },
     "kparts": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kplotting": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kquickcharts": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "krabsetw": {
@@ -4749,19 +4749,19 @@
       "port-version": 0
     },
     "kservice": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kstatusnotifieritem": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "ktexttemplate": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "ktextwidgets": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "ktx": {
@@ -4789,15 +4789,15 @@
       "port-version": 0
     },
     "kwallet": {
-      "baseline": "6.32.0",
-      "port-version": 1
+      "baseline": "6.33.0",
+      "port-version": 0
     },
     "kwidgetsaddons": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kwindowsystem": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kwsys": {
@@ -4805,7 +4805,7 @@
       "port-version": 1
     },
     "kxmlgui": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "lager": {
@@ -6909,8 +6909,8 @@
       "port-version": 1
     },
     "modemmanager-qt": {
-      "baseline": "6.32.0",
-      "port-version": 1
+      "baseline": "6.33.0",
+      "port-version": 0
     },
     "modern-cpp-kafka": {
       "baseline": "2024.07.03",
@@ -7313,7 +7313,7 @@
       "port-version": 0
     },
     "networkmanager-qt": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "ng-log": {
@@ -7873,7 +7873,7 @@
       "port-version": 0
     },
     "oxygen-icons": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "p-ranav-csv": {
@@ -8285,7 +8285,7 @@
       "port-version": 0
     },
     "prison": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "proj": {
@@ -9833,7 +9833,7 @@
       "port-version": 0
     },
     "sonnet": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "sophus": {
@@ -10281,7 +10281,7 @@
       "port-version": 0
     },
     "syntax-highlighting": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "syscalls-cpp": {
@@ -10425,7 +10425,7 @@
       "port-version": 0
     },
     "threadweaver": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "thrift": {

@@ -2,13 +2,13 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kholidays
     REF "v${VERSION}"
-    SHA512 0fce532be081dc2a241b36d42f865fc1a5be2702ffc2cd21c6f618d581bfffa7073582fff2bc138c2f3b00e658061cdac85a04b2ef8bfbfab080f0299507d54d
+    SHA512 f5245b2f31878a0d7928545d7521797a55a1ef1352f6deeb7788e44330d25a08766e376060b1a1ed8a96bcf420a4250b096cfc24c146fe6ed2e020a507413631
     HEAD_REF master
     PATCHES
         optional-qml.patch
-        generate-flexlexer-header.patch
         detect-flex-types.patch
         export-qml-modules.patch
+        use-fallback-flexlexer.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure

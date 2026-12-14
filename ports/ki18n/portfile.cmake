@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/ki18n
     REF "v${VERSION}"
-    SHA512 13fde8892500f14eccddad49cc3fd3e6974fa80eed4ee886712e8cf6be6bcd3bc2307df37f73c3098d3130adc38f014e65ea54888c880b50bf8e2352c31de56f
+    SHA512 c164b07490d83138885bebe358c7d0237953ba2e202a0ce009560adae6b29f35716aeccd657d54e24f5a37a8b36a1b11863bfcdf8e546cdfd32e8272ece2e431
     HEAD_REF master
     PATCHES
         use-cmake-intl.patch

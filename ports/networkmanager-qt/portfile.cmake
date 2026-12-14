@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/networkmanager-qt
     REF "v${VERSION}"
-    SHA512 458467f4349b7f3fffaef1c26448cead42eb860c8540dbaf8569a6670125876655191d47bd763dc9ebbd79872305594f27c50f2af0fed55c5ad951e96c7c8ac0
+    SHA512 9a8ac10e13909ad20af6940bb519d48311c2338ee9811d57bd77c73e525cd8193aaa55a0258b404d3cf7fb8f37c96db66e9635b87140cbe5259f7a053c5b29bf
     HEAD_REF master
     PATCHES
         export-qml-modules.patch
