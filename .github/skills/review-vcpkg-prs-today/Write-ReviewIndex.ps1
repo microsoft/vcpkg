@@ -194,7 +194,7 @@ function Read-PrResult {
     return $data
 }
 
-function Get-PrAge {
+function Get-PrActivityTimestamp {
     param($Row, [string]$Status)
 
     $field = if ($Status -in $slaStatuses) {
@@ -206,7 +206,7 @@ function Get-PrAge {
     $property = $Row.PSObject.Properties[$field]
     if (-not $property -or $null -eq $property.Value) {
         Write-Warning "Missing $field for PR #$($Row.number)."
-        return 'age unknown'
+        return $null
     }
 
     $value = $property.Value
@@ -221,7 +221,14 @@ function Get-PrAge {
         throw "Invalid $field for PR #$($Row.number): $value"
     }
 
-    $age = $AsOf - $timestamp
+    return $timestamp
+}
+
+function Format-PrAge {
+    param($Timestamp)
+
+    if ($null -eq $Timestamp) { return 'age unknown' }
+    $age = $AsOf - $Timestamp
     if ($age.TotalDays -ge 1) { return "$([int][Math]::Floor($age.TotalDays))d" }
     if ($age.TotalHours -ge 1) { return "$([int][Math]::Floor($age.TotalHours))h" }
     return '<1h'
@@ -299,9 +306,11 @@ foreach ($result in $results) {
         throw "Invalid or missing status reason for PR #${number}."
     }
 
-    $age = Get-PrAge -Row $result -Status $effectiveStatus
+    $timestamp = Get-PrActivityTimestamp -Row $result -Status $effectiveStatus
+    $age = Format-PrAge -Timestamp $timestamp
     $resolved.Add([pscustomobject]@{
         number    = $number
+        sortTimestamp = $timestamp ?? [datetimeoffset]::MaxValue
         age       = $age
         link      = "[#$number](https://github.com/microsoft/vcpkg/pull/$number)"
         agedLink  = "($age) [#$number](https://github.com/microsoft/vcpkg/pull/$number)"
@@ -315,7 +324,7 @@ foreach ($result in $results) {
     })
 }
 
-$results = @($resolved | Sort-Object number)
+$results = @($resolved | Sort-Object sortTimestamp, number)
 $candidates = @($results | Where-Object candidate)
 $reviewed = @($candidates | Where-Object status -In $verdicts).Count
 $maintainerOnly = @($candidates | Where-Object status -In @('approved-no-autocomplete', 'needs-maintainer')).Count
@@ -338,7 +347,7 @@ $lines.AddRange([string[]]@(
 $lines.AddRange([string[]]@('', '## Notices', '', '### Competing PRs by port', ''))
 $ports = foreach ($result in $candidates) {
     foreach ($port in ($result.ports | Sort-Object -Unique)) {
-        [pscustomobject]@{ Port = $port; Number = $result.number; Link = $result.agedLink }
+        [pscustomobject]@{ Port = $port; Link = $result.agedLink }
     }
 }
 $groups = @($ports | Group-Object Port | Where-Object Count -GT 1 | Sort-Object Name)
@@ -346,8 +355,7 @@ if (!$groups.Count) {
     $lines.Add('None.')
 }
 foreach ($group in $groups) {
-    $links = ($group.Group | Sort-Object Number).Link
-    $lines.Add(('- `{0}`: {1}' -f $group.Name, ($links -join ', ')))
+    $lines.Add(('- `{0}`: {1}' -f $group.Name, ($group.Group.Link -join ', ')))
 }
 
 $lines.AddRange([string[]]@('', '### No modified port directories', ''))

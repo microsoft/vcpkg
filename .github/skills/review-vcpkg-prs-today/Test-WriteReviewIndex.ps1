@@ -40,6 +40,9 @@ foreach ($status in ($sticky + $clear)) {
     if ($number -in @(901, 902)) {
         $row.ports = @('shared-port')
     }
+    if ($number -eq 902) {
+        $row.maintainerAttentionAt = '2026-01-01T18:59:00Z'
+    }
     if ($status -notin $verdicts) {
         $row.status = $status
         if ($status -in @('needs-maintainer', 'failed', 'skipped')) {
@@ -54,8 +57,9 @@ $results += @{
     ports = @()
     status = 'draft'
     lastReplyAt = $null
-    lastActivityAt = '2026-01-01T22:00:00Z'
+    lastActivityAt = '2026-01-01T21:30:00Z'
 }
+$results += @{ number = 997; candidate = $false; ports = @(); status = 'draft'; lastActivityAt = '2026-01-01T21:45:00Z' }
 $resultsPath = Join-Path $root 'results.json'
 [IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
 $indexPath = Join-Path $reviews 'index.md'
@@ -77,8 +81,11 @@ $render = @{
 if ([IO.File]::ReadAllText($indexPath) -notmatch '\(2h\) \[#998\]\([^)]+\)') {
     throw 'Draft age must use the latest PR activity even when it has no replies.'
 }
-if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^- `shared-port`: \(5h\) \[#901\]\([^)]+\), \(5h\) \[#902\]\([^)]+\)$') {
-    throw 'Competing PR notices must place an age before each PR link.'
+if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^- `shared-port`: \(5h\) \[#902\]\([^)]+\), \(5h\) \[#901\]\([^)]+\)$') {
+    throw 'Competing PR notices must list the older PR first even when displayed ages match.'
+}
+if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^### draft\n\n- \(2h\) \[#998\]\([^)]+\)\n- \(2h\) \[#997\]\([^)]+\)\n- \(<1h\) \[#913\]\(') {
+    throw 'Drafts must sort oldest first by exact activity timestamp.'
 }
 
 $number = 900
