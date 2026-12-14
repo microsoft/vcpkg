@@ -4,7 +4,7 @@
   "port-version": 1,
   "description": "Image processing library",
   "homepage": "http://www.graphicsmagick.org/",
-  "license": "MIT",
+  "license": null,
   "dependencies": [
     "bzip2",
     {

@@ -66,4 +66,8 @@ endforeach()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/Copyright.txt")
+# pixel_wand.c also carries the ImageMagick Studio LLC notice shared by magick_wand.c.
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/Copyright.txt"
+    "${SOURCE_PATH}/wand/pixel_wand.c"
+)
