@@ -7,8 +7,8 @@
   "dependencies": [
     "asio",
     "fmt",
-    "libmavlike",
     "liblzma",
+    "libmavlike",
     "mavlink",
     "mavlink-libevents",
     "nlohmann-json",
