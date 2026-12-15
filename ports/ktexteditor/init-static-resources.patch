@@ -1,0 +1,26 @@
+diff --git a/src/utils/kateglobal.cpp b/src/utils/kateglobal.cpp
+index 6f541b8..89aa179 100644
+--- a/src/utils/kateglobal.cpp
++++ b/src/utils/kateglobal.cpp
+@@ -54,6 +54,12 @@
+ #include <QTextToSpeech>
+ #include <QTimer>
+
++static void initResources()
++{
++    Q_INIT_RESOURCE(ktexteditor);
++    Q_INIT_RESOURCE(script);
++}
++
+ KTextEditor::EditorPrivate::EditorPrivate(QPointer<KTextEditor::EditorPrivate> &staticInstance)
+     : KTextEditor::Editor(this)
+     , m_aboutData(QStringLiteral("katepart"),
+@@ -73,6 +80,8 @@ KTextEditor::EditorPrivate::EditorPrivate(QPointer<KTextEditor::EditorPrivate> &
+     // remember this
+     staticInstance = this;
+ 
++    initResources();
++
+     // register some datatypes
+     qRegisterMetaType<KTextEditor::Cursor>("KTextEditor::Cursor");
+     qRegisterMetaType<KTextEditor::Document *>("KTextEditor::Document*");

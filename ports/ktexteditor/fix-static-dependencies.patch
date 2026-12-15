@@ -1,0 +1,22 @@
+diff --git a/KF6TextEditorConfig.cmake.in b/KF6TextEditorConfig.cmake.in
+index 582b662..ed00a50 100644
+--- a/KF6TextEditorConfig.cmake.in
++++ b/KF6TextEditorConfig.cmake.in
+@@ -5,4 +5,17 @@ include(CMakeFindDependencyMacro)
+ find_dependency(KF6Parts "@KF_DEP_VERSION@")
+ find_dependency(KF6SyntaxHighlighting "@KF_DEP_VERSION@")
+ 
++if (NOT @BUILD_SHARED_LIBS@)
++    find_dependency(Qt6Qml "@REQUIRED_QT_VERSION@")
++    find_dependency(Qt6PrintSupport "@REQUIRED_QT_VERSION@")
++    find_dependency(Qt6TextToSpeech "@REQUIRED_QT_VERSION@")
++    find_dependency(KF6Archive "@KF_DEP_VERSION@")
++    find_dependency(KF6Codecs "@KF_DEP_VERSION@")
++    find_dependency(KF6ColorScheme "@KF_DEP_VERSION@")
++    find_dependency(KF6GuiAddons "@KF_DEP_VERSION@")
++    find_dependency(KF6I18n "@KF_DEP_VERSION@")
++    find_dependency(KF6ItemViews "@KF_DEP_VERSION@")
++    find_dependency(KF6Sonnet "@KF_DEP_VERSION@")
++endif()
++
+ include("${CMAKE_CURRENT_LIST_DIR}/KF6TextEditorTargets.cmake")
