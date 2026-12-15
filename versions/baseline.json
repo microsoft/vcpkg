@@ -6700,6 +6700,10 @@
       "baseline": "2026-09-28",
       "port-version": 0
     },
+    "mavlink-libevents": {
+      "baseline": "2026-09-28",
+      "port-version": 0
+    },
     "mbedtls": {
       "baseline": "3.6.5",
       "port-version": 1
