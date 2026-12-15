@@ -58,6 +58,7 @@ PORT_LIST = [
     "kstatusnotifieritem",
     "ktexttemplate",
     "ktextwidgets",
+    "kuserfeedback",
     "kwallet",
     "kwidgetsaddons",
     "kwindowsystem",

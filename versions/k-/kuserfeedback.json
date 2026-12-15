@@ -1,0 +1,9 @@
+{
+  "versions": [
+    {
+      "git-tree": "fe4ab7c28cefc8aaf8134587f2a2ad6c59c80b52",
+      "version": "6.32.0",
+      "port-version": 0
+    }
+  ]
+}
