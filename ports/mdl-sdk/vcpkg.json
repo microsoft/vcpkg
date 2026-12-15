@@ -3,7 +3,7 @@
   "version": "2026.1.0",
   "description": "NVIDIA Material Definition Language SDK",
   "homepage": "https://github.com/NVIDIA/MDL-SDK",
-  "license": "BSD-3-Clause",
+  "license": "BSD-3-Clause AND MIT",
   "supports": "!x86 & !(windows & (arm | uwp)) & !(osx & arm) & !android",
   "dependencies": [
     "boost-algorithm",
