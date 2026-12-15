@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO tree-sitter/tree-sitter
     REF "v${VERSION}"
-    SHA512 6df0885813d9f3e7d1e71703dec2eb223c15eb4ec360e9d8eb1458dc12d0ba582db8d164fb39d1bcadbe6c8d38ce3bb26895208afe6affe6d697640831ace333
+    SHA512 85e1c82543b34355d96fef4ebc6bd1e4063b8c16527bb96ea0391312a2f6f3204b90671d4a8ffa153b84bdb5b9294e6ca48ed5e5e89421fb7a92bee9e9257e4d
     HEAD_REF master
     PATCHES
         unofficial-cmake.diff

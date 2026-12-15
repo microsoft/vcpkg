@@ -10649,7 +10649,7 @@
       "port-version": 1
     },
     "tree-sitter": {
-      "baseline": "0.27.2",
+      "baseline": "0.27.3",
       "port-version": 0
     },
     "tree-sitter-c": {
