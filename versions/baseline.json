@@ -8913,8 +8913,8 @@
       "port-version": 5
     },
     "ragel": {
-      "baseline": "6.10",
-      "port-version": 7
+      "baseline": "6.11",
+      "port-version": 0
     },
     "random123": {
       "baseline": "1.14.0",
