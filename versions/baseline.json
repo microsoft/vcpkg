@@ -6312,6 +6312,10 @@
       "baseline": "1.2.0",
       "port-version": 0
     },
+    "lidaixingchen-randx": {
+      "baseline": "2.1.0",
+      "port-version": 0
+    },
     "lief": {
       "baseline": "0.17.6",
       "port-version": 1

@@ -1,0 +1,7 @@
+lidaixingchen-randx provides the RandX header-only library.
+
+    find_package(RandX CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE RandX::Cpp17)
+
+Use RandX::Cpp17 with <RandX_Cpp17.hpp> or RandX::Cpp23 with <RandX.hpp>.
+For UTF-8 source files, use /utf-8 with MSVC.
