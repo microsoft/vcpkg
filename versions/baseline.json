@@ -8954,7 +8954,7 @@
     },
     "rapidhash": {
       "baseline": "3",
-      "port-version": 1
+      "port-version": 2
     },
     "rapidjson": {
       "baseline": "2025-02-26",
