@@ -1,6 +1,6 @@
 vcpkg_from_github(
   OUT_SOURCE_PATH SOURCE_PATH
-  REPO eclipse/paho.mqtt.c
+  REPO eclipse-paho/paho.mqtt.c
   REF "v${VERSION}"
   SHA512 c7fb1b7657a6bdbd5465dd442c355e8a06ff286c635edf761350617cde64f487e0bfedbf4e731c0f34ffdcff9d12ff2e57c5f12f692af6d2271837e02f6d641a
   HEAD_REF master
