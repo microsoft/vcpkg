@@ -8413,7 +8413,7 @@
       "port-version": 7
     },
     "python3": {
-      "baseline": "3.14.11",
+      "baseline": "3.15.3",
       "port-version": 0
     },
     "qca": {
@@ -11134,7 +11134,7 @@
     },
     "vtk": {
       "baseline": "9.3.0-pv5.12.1",
-      "port-version": 18
+      "port-version": 19
     },
     "vtk-compile-tools": {
       "baseline": "9.3.0-pv5.12.1",

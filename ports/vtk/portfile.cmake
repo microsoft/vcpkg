@@ -52,6 +52,7 @@ vcpkg_from_github(
         avoid-stdext.diff
         fix-fmt-header.patch
         python313-module-init.patch # https://github.com/Kitware/VTK/commit/675929762a09ad0b40cb2667918a7061c47a418c
+        python313-getprogramname.diff # https://gitlab.kitware.com/vtk/vtk/-/commit/718db8b7b95b1f75be4491c50f0ac41b58d1174a
 )
 
 if("python" IN_LIST FEATURES)
@@ -179,8 +180,8 @@ list(TRANSFORM VTK_FEATURE_OPTIONS REPLACE "=OFF" "=DONT_WANT")
 if("qt" IN_LIST FEATURES)
     file(READ "${CURRENT_INSTALLED_DIR}/share/qtbase/vcpkg_abi_info.txt" qtbase_abi_info)
     if(qtbase_abi_info MATCHES "(^|;)gles2(;|$)")
-        message(FATAL_ERROR "VTK assumes qt to be build with desktop opengl. As such trying to build vtk with qt using GLES will fail.") 
-        # This should really be a configure error but using this approach doesn't require patching. 
+        message(FATAL_ERROR "VTK assumes qt to be build with desktop opengl. As such trying to build vtk with qt using GLES will fail.")
+        # This should really be a configure error but using this approach doesn't require patching.
     endif()
 
     if(NOT EXISTS "${CURRENT_HOST_INSTALLED_DIR}/tools/Qt6/bin/qmlplugindump${VCPKG_HOST_EXECUTABLE_SUFFIX}")

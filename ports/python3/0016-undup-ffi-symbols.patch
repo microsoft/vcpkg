@@ -3,8 +3,8 @@ index bb4f8f2..57cc8b6 100644
 --- a/Modules/_ctypes/malloc_closure.c
 +++ b/Modules/_ctypes/malloc_closure.c
 @@ -15,6 +15,9 @@
- #endif
  #include "ctypes.h"
+ #include "pycore_mmap.h"          // _PyAnnotateMemoryMap()
  
 +#undef Py_ffi_closure_alloc
 +#undef Py_ffi_closure_free
