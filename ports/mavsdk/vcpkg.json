@@ -7,7 +7,7 @@
   "dependencies": [
     "asio",
     "fmt",
-    "julianoes-libmavlike",
+    "libmavlike",
     "liblzma",
     "mavlink",
     "mavlink-libevents",
