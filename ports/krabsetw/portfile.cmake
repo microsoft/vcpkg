@@ -9,3 +9,4 @@ vcpkg_from_github(
 file(INSTALL "${SOURCE_PATH}/krabs/krabs/" DESTINATION "${CURRENT_PACKAGES_DIR}/include/krabs")
 file(INSTALL "${SOURCE_PATH}/krabs/krabs.hpp" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
