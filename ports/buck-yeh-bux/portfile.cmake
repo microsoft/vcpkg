@@ -2,8 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO buck-yeh/bux
     REF "${VERSION}"
-    SHA512 2c681ec3aad968aea03ca12e88662e41b40e7fc5f258355fe8f65f3abfe8327e2826283a48a54ecbb3e4e8de7cd065994f026bacb319cc61151971b5e757fc83
+    SHA512 df7f2218169ec0e11de17e5e82bc8cf3b63c8a710286e457d2f02c89c342963bb0446548f8083cba3828b9a987499bfe5fa4d5c0f31b0bdc7dcd113eb8e260cb
     HEAD_REF main
+    PATCHES
+        android-expand-env.patch
 )
 
 vcpkg_cmake_configure(
