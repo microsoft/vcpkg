@@ -6,12 +6,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO dyne/frei0r
     REF "v${VERSION}"
-    SHA512 c9bef5ea05108a4a6c16ac20690b7f83febda5b88fb3fd9547a92a764810edc305c273d671d85a253130eebbf7c8611a676b32a2075b991f0ffb47428c8c4245
+    SHA512 869ed4b0559449ac799610685d05aa7c9b48dde61ed858ef3941b5e4aa5941b55a6c968f13b3d1716a4613c351f4aa74eb2a94bc72355ed359f6d33675a2c363
     HEAD_REF master
     PATCHES
         001-fix-defs.patch
         002-install-dlls-to-bin.patch
-        optional-opengl.patch
         use-system-stb.patch
         only-install-bundle-h-with-bundle.patch # https://github.com/dyne/frei0r/pull/356
 )
