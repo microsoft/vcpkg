@@ -7633,7 +7633,7 @@
       "port-version": 1
     },
     "opencc": {
-      "baseline": "1.4.1",
+      "baseline": "1.4.2",
       "port-version": 0
     },
     "opencensus-cpp": {
