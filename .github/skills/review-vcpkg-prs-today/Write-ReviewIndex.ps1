@@ -11,7 +11,7 @@ pr-<number>/result.json next to report.md and annotates incomplete validation
 without changing the verdict group. When pr-<number>/fixing exists, it
 places U+2728 (sparkles) before the PR link while the PR remains in a
 waiting-on-maintainer state, and removes pr-<number>/fixing once the PR
-transitions to a maintainer-done or pending state. It creates ReviewsRoot if
+transitions to a maintainer-done state or a fresh review is pending. It creates ReviewsRoot if
 needed and does not read an existing index or query GitHub.
 
 .PARAMETER ReviewsRoot
@@ -41,8 +41,9 @@ A coordinator-owned JSON array of live run state, with one row per PR:
           verdict in pr-<number>/result.json when usable; warns and omits the
           annotation if the sidecar cannot be read or is invalid). Omit for
           routine verdict verification.
-  reviewIncompleteReason: optional single-line note for AI-reviewed rows with
-                          required validation outstanding. Omit when complete.
+  reviewIncompleteReason: optional single-line note for verdict rows or pending
+                          validation retries with a retained report and result.
+                          Omit when complete.
 Exclude merged and closed PRs. At the start of a first run, supply pending
 rows for candidates that need review; no reports need to exist for those rows.
 Statuses other than AI verdicts do not require report.md, though an existing
@@ -287,13 +288,14 @@ foreach ($result in $results) {
     }
 
     $fixingMarkerPath = Join-Path $ReviewsRoot "pr-$number" 'fixing'
+    $pendingValidation = $effectiveStatus -eq 'pending' -and $null -ne $reviewIncompleteReason
     $isFixing = $false
     $clearFixing = $false
     if (Test-Path -LiteralPath $fixingMarkerPath -PathType Leaf) {
         if ($effectiveStatus -in $fixingStickyStatuses) {
             $isFixing = $true
         }
-        elseif ($effectiveStatus -in $fixingClearStatuses) {
+        elseif ($effectiveStatus -in $fixingClearStatuses -and !$pendingValidation) {
             $clearFixing = $true
         }
     }
@@ -310,10 +312,13 @@ foreach ($result in $results) {
         throw "Invalid or missing status reason for PR #${number}."
     }
     if ($null -ne $reviewIncompleteReason -and (
-            $effectiveStatus -notin $verdicts -or $reviewIncompleteReason -isnot [string] -or
+            ($effectiveStatus -notin $verdicts -and !$pendingValidation) -or $reviewIncompleteReason -isnot [string] -or
             [string]::IsNullOrWhiteSpace($reviewIncompleteReason) -or $reviewIncompleteReason -match '[\r\n]'
         )) {
-        throw "Invalid reviewIncompleteReason for PR #${number}; expected a single-line note on a verdict row."
+        throw "Invalid reviewIncompleteReason for PR #${number}; expected a single-line note on a verdict or pending validation row."
+    }
+    $previousVerdict = if ($pendingValidation) {
+        (Read-PrResult -Number $number -Path $resultJsonPath).verdict
     }
 
     $timestamp = Get-PrActivityTimestamp -Row $result -Status $effectiveStatus
@@ -329,6 +334,7 @@ foreach ($result in $results) {
         ports     = $result.ports
         reason    = $reason
         reviewIncompleteReason = $reviewIncompleteReason
+        previousVerdict = $previousVerdict
         fixing    = $isFixing
         fixingMarkerPath = $fixingMarkerPath
         clearFixing = $clearFixing
@@ -398,10 +404,10 @@ function Add-StatusSection {
         $number = $result.number
         $relative = "pr-$number/report.md"
         $hasReport = Test-Path -LiteralPath (Join-Path $ReviewsRoot "pr-$number" 'report.md') -PathType Leaf
-        if ($Status -in $verdicts -and !$hasReport) {
+        if (($Status -in $verdicts -or $result.previousVerdict) -and !$hasReport) {
             throw "Missing report for PR #${number}: $relative"
         }
-        $reportLink = $hasReport -and $Status -notin @('pending', 'failed')
+        $reportLink = $hasReport -and ($Status -notin @('pending', 'failed') -or $result.previousVerdict)
         # PRs /fix-reviewed-vcpkg-pr are working on fixing get a "sparkles" emoji
         $prefix = if ($result.fixing) { "`u{2728} " } else { '' }
         $entry = "- ($($result.age)) $prefix$($result.link)"
@@ -419,6 +425,9 @@ function Add-StatusSection {
         }
         if ($result.reason) {
             $entry += " ($($result.reason))"
+        }
+        if ($result.previousVerdict) {
+            $entry += " (previous verdict: $($result.previousVerdict))"
         }
         if ($result.reviewIncompleteReason) {
             $entry += " (review incomplete: $($result.reviewIncompleteReason))"

@@ -155,6 +155,26 @@ foreach ($status in ($sticky + $clear)) {
 }
 
 $incompleteRow = $results | Where-Object { $_.number -eq 904 }
+$priorResult = Join-Path $reviews 'pr-904' 'result.json'
+$priorReport = Join-Path $reviews 'pr-904' 'report.md'
+$priorResultText = [IO.File]::ReadAllText($priorResult)
+$priorReportText = [IO.File]::ReadAllText($priorReport)
+$incompleteRow.status = 'pending'
+[IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
+& $writer @render
+$pendingIndex = [IO.File]::ReadAllText($indexPath)
+$pendingSection = ($pendingIndex -split '(?m)^### pending\n\n', 2)[1] -split '(?m)^### ', 2
+if ($pendingSection[0] -notmatch '(?m)^- \(5h\) \[#904\]\([^)]+\) - \[report\]\(pr-904/report\.md\) \(previous verdict: request-changes\) \(review incomplete: Android consumer could not run without a device\)$' -or
+    -not (Test-Path -LiteralPath (Join-Path $reviews 'pr-904' 'fixing') -PathType Leaf) -or
+    [IO.File]::ReadAllText($priorResult) -cne $priorResultText -or [IO.File]::ReadAllText($priorReport) -cne $priorReportText) {
+    throw 'Pending validation must show the previous verdict and report without modifying review artifacts.'
+}
+$incompleteRow.Remove('status')
+[IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
+& $writer @render
+if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^### request-changes\n\n- .* \[#904\].* \(review incomplete: Android consumer could not run without a device\)$') {
+    throw 'An incomplete retry must return to the verdict category with its note.'
+}
 $incompleteRow.Remove('reviewIncompleteReason')
 [IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
 & $writer @render
