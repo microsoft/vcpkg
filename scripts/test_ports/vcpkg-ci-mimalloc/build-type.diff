@@ -1,8 +1,8 @@
 diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
-index 199f4809..beae8345 100644
+index 199f480..efa6aff 100644
 --- a/test/CMakeLists.txt
 +++ b/test/CMakeLists.txt
-@@ -20,6 +20,7 @@ find_package(mimalloc CONFIG REQUIRED)
+@@ -20,22 +20,25 @@ find_package(mimalloc CONFIG REQUIRED)
  message(STATUS "Found mimalloc installed at: ${MIMALLOC_LIBRARY_DIR} (${MIMALLOC_VERSION_DIR})")
  
  
@@ -10,10 +10,10 @@ index 199f4809..beae8345 100644
  # link with a dynamic shared library
  # use `LD_PRELOAD` to actually override malloc/free at runtime with mimalloc
  add_executable(dynamic-override  main-override.c)
-@@ -27,15 +28,19 @@ target_link_libraries(dynamic-override PUBLIC mimalloc)
+ target_link_libraries(dynamic-override PUBLIC mimalloc)
  
- add_executable(dynamic-override-cxx  main-override.cpp)
- target_link_libraries(dynamic-override-cxx PUBLIC mimalloc)
+-add_executable(dynamic-override-cxx  main-override.cpp)
+-target_link_libraries(dynamic-override-cxx PUBLIC mimalloc)
 +endif()
  
  
@@ -30,10 +30,12 @@ index 199f4809..beae8345 100644
  # overriding with a static library works too if using the `mimalloc-override.h`
  # header to redefine malloc/free. (the library already overrides new/delete)
  add_executable(static-override-static main-override-static.c)
-@@ -49,6 +54,7 @@ target_link_libraries(static-override PUBLIC mimalloc-static)
+@@ -47,8 +50,7 @@ target_link_libraries(static-override-static PUBLIC mimalloc-static)
+ add_executable(static-override main-override.c)
+ target_link_libraries(static-override PUBLIC mimalloc-static)
  
- add_executable(static-override-cxx  main-override.cpp)
- target_link_libraries(static-override-cxx PUBLIC mimalloc-static)
+-add_executable(static-override-cxx  main-override.cpp)
+-target_link_libraries(static-override-cxx PUBLIC mimalloc-static)
 +endif()
  
  

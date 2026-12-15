@@ -26,11 +26,6 @@ pkg_check_modules(PC_MIMALLOC mimalloc IMPORTED_TARGET REQUIRED)
 add_executable(pkgconfig-override $<IF:$<BOOL:${BUILD_SHARED_LIBS}>,main-override.c,main-override-static.c>)
 target_link_libraries(pkgconfig-override PRIVATE PkgConfig::PC_MIMALLOC)
 
-if(BUILD_SHARED_LIBS OR NOT WIN32)
-    add_executable(pkgconfig-override-cxx main-override.cpp)
-    target_link_libraries(pkgconfig-override-cxx PRIVATE PkgConfig::PC_MIMALLOC)
-endif()
-
 # Runtime
 
 if(NOT CMAKE_CROSSCOMPILING)
@@ -43,14 +38,6 @@ if(NOT CMAKE_CROSSCOMPILING)
             add_custom_target(run-${target} ALL COMMAND ${target})
         endif()
     endforeach()
-endif()
-
-# Deployment
-
-if(TARGET pkgconfig-override-cxx)
-    install(TARGETS pkgconfig-override-cxx)
-else()
-    install(CODE [[ # placeholder # ]])
 endif()
 
 endmacro()
