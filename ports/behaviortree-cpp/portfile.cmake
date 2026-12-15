@@ -7,6 +7,7 @@ vcpkg_from_github(
     PATCHES
         remove-source-charset.diff # because vcpkg's default toolchain uses /utf-8 which is incompatible with /source-charset
         fix-dependencies.patch
+        use-system-dependencies.patch
 		warning_as_error.patch # Maintainer rejected an option for this: https://github.com/BehaviorTree/BehaviorTree.CPP/pull/1293
 )
 
@@ -34,6 +35,8 @@ vcpkg_cmake_configure(
         -DBTCPP_SHARED_LIBS=${BTCPP_SHARED_LIBS}
         -DUSE_VENDORED_CPPZMQ=OFF
         -DUSE_VENDORED_FLATBUFFERS=OFF
+        -DUSE_VENDORED_JSON=OFF
+        -DUSE_VENDORED_MAGIC_ENUM=OFF
         -DUSE_VENDORED_MINITRACE=OFF
         -DUSE_VENDORED_TINYXML2=OFF
         ${FEATURE_OPTIONS}
@@ -47,7 +50,6 @@ vcpkg_install_copyright(
     COMMENT [[
 The installed headers contain embedded copies of the following libraries:
 - linb::any and expected-lite, licensed under BSL-1.0. Copyright notices are retained in the headers; see https://www.boost.org/LICENSE_1_0.txt.
-- nlohmann/json and magic_enum, licensed under MIT. Copyright and SPDX notices are retained in the headers.
 ]]
     FILE_LIST
         "${SOURCE_PATH}/LICENSE"

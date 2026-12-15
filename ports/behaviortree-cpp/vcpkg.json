@@ -7,7 +7,9 @@
   "supports": "!uwp",
   "dependencies": [
     "flatbuffers",
+    "magic-enum",
     "minitrace",
+    "nlohmann-json",
     "tinyxml2",
     {
       "name": "vcpkg-cmake",
