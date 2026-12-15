@@ -9,7 +9,10 @@
     "ecm",
     {
       "name": "qtbase",
-      "default-features": false
+      "default-features": false,
+      "features": [
+        "concurrent"
+      ]
     },
     {
       "name": "qtbase",
