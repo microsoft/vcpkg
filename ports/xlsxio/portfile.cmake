@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO brechtsanders/xlsxio
     REF "${VERSION}"
-    SHA512 81b6d25728ba14a2cee72ff196751a47f4399b45a993f5f91f970b76eb13a235a7c43bb7fb389205d5867cc7efc25654375fb9f341dc97c44542d88f3420af83
+    SHA512 866d911dbac28cc451e72b3bffe2fc5601c58db829fb0cb4f48f79d0179a6ea99cb135e9ea63bccb2d594e3ea8d9e4c719a9a2cdd13c44eb0013570a16aa7db2
     HEAD_REF master
     PATCHES
         fix-dependencies.patch

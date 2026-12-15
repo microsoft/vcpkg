@@ -1,0 +1,21 @@
+diff --git a/lib/CMakeLists.txt b/lib/CMakeLists.txt
+index 14d9a12..74a80e9 100644
+--- a/lib/CMakeLists.txt
++++ b/lib/CMakeLists.txt
+@@ -352,11 +352,15 @@ target_sources(artist
+    PUBLIC ${ARTIST_HEADERS}
+ )
+ 
++if (NOT ARTIST_INFRA_INCLUDE_DIR)
++   set(ARTIST_INFRA_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/infra/include")
++endif()
++
+ target_include_directories(
+    artist
+    PUBLIC
+       include
+-      infra/include
++      "${ARTIST_INFRA_INCLUDE_DIR}"
+ )
+ 
+ if (ARTIST_SKIA)

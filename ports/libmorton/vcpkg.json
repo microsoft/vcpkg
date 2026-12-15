@@ -1,7 +1,8 @@
 {
   "name": "libmorton",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "description": "Header-only library for encoding/decoding Morton codes in/from 2D/3D coordinates",
+  "license": "MIT",
   "dependencies": [
     {
       "name": "vcpkg-cmake",

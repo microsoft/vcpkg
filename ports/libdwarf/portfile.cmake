@@ -2,10 +2,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO davea42/libdwarf-code
     REF "v${VERSION}"
-    SHA512 ff856a53aca16c8389e34974d5f852dc46dec5ebd1731d8dc0f675eb981d7024d772ab03285107a1849a2df626da705e7e4a971225fb4b1709d305d956d49989
+    SHA512 1332fba4e3c4533e298d325dbbb0fa06ca31579d0e1c1598e4a49c6b7fe45992c082bfde7152e2d6e5e84ddd6345404431cd5a886ce4c5db2bf08eb86320a307
     HEAD_REF main
     PATCHES
         include-dir.diff # avoid dwarf.h conflict with elfutils
+        library-linkage.diff
         dependencies.diff
         msvc-runtime.diff
         dwarfdump-conf.diff # no absolute paths
@@ -38,6 +39,8 @@ file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/share/libdwarf/Findzstd.cmake"
 )
 
+file(COPY "${CURRENT_PORT_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+
 file(COPY_FILE "${SOURCE_PATH}/src/lib/libdwarf/COPYING" "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/libdwarf COPYING")
 file(COPY_FILE "${SOURCE_PATH}/src/bin/dwarfdump/COPYING" "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/dwarfdump COPYING")
 file(COPY_FILE "${SOURCE_PATH}/src/bin/dwarfgen/COPYING" "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/dwarfgen COPYING")
@@ -50,5 +53,6 @@ vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/src/bin/dwarfdump/DWARFDUMPCOPYRIGHT"
     "${SOURCE_PATH}/src/bin/dwarfdump/GPL.txt"
     "${SOURCE_PATH}/src/bin/dwarfdump/dd_getopt.h"
+    "${SOURCE_PATH}/src/bin/dwarfdump/dd_elf_naming.h"
     "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/dwarfgen COPYING"
 )

@@ -1,0 +1,76 @@
+diff --git a/include/behaviortree_cpp/blackboard.h b/include/behaviortree_cpp/blackboard.h
+index 2fd0f82..91f3a17 100644
+--- a/include/behaviortree_cpp/blackboard.h
++++ b/include/behaviortree_cpp/blackboard.h
+@@ -1,11 +1,7 @@
+ #pragma once
+ 
+ #include "behaviortree_cpp/basic_types.h"
+-#ifdef BTCPP_SYSTEM_JSON
+ #include <nlohmann/json.hpp>
+-#else
+-#include "behaviortree_cpp/contrib/json.hpp"
+-#endif
+ #include "behaviortree_cpp/exceptions.h"
+ #include "behaviortree_cpp/utils/locked_reference.hpp"
+ #include "behaviortree_cpp/utils/polymorphic_cast_registry.hpp"
+diff --git a/include/behaviortree_cpp/bt_factory.h b/include/behaviortree_cpp/bt_factory.h
+index b8a048e..fb09274 100644
+--- a/include/behaviortree_cpp/bt_factory.h
++++ b/include/behaviortree_cpp/bt_factory.h
+@@ -15,21 +15,13 @@
+ #define BT_FACTORY_H
+ 
+ #include "behaviortree_cpp/behavior_tree.h"
+-#ifdef BTCPP_SYSTEM_JSON
+ #include <nlohmann/json.hpp>
+-#else
+-#include "behaviortree_cpp/contrib/json.hpp"
+-#endif
+-#ifdef BTCPP_SYSTEM_MAGIC_ENUM
+ // magic_enum 0.9.6 moved its headers into a magic_enum/ subdirectory
+ #if __has_include(<magic_enum/magic_enum.hpp>)
+ #include <magic_enum/magic_enum.hpp>
+ #else
+ #include <magic_enum.hpp>
+ #endif
+-#else
+-#include "behaviortree_cpp/contrib/magic_enum.hpp"
+-#endif
+ #include "behaviortree_cpp/utils/polymorphic_cast_registry.hpp"
+ 
+ #include <filesystem>
+diff --git a/include/behaviortree_cpp/json_export.h b/include/behaviortree_cpp/json_export.h
+index b8a7e38..395888d 100644
+--- a/include/behaviortree_cpp/json_export.h
++++ b/include/behaviortree_cpp/json_export.h
+@@ -6,13 +6,7 @@
+ #include <limits>
+ #include <type_traits>
+ 
+-// Use the version of nlohmann::json embedded in BT.CPP,
+-// or the system one if BT.CPP was built with USE_VENDORED_JSON=OFF
+-#ifdef BTCPP_SYSTEM_JSON
+ #include <nlohmann/json.hpp>
+-#else
+-#include "behaviortree_cpp/contrib/json.hpp"
+-#endif
+ 
+ namespace BT
+ {
+diff --git a/include/behaviortree_cpp/loggers/groot2_protocol.h b/include/behaviortree_cpp/loggers/groot2_protocol.h
+index 67afd27..264de7d 100644
+--- a/include/behaviortree_cpp/loggers/groot2_protocol.h
++++ b/include/behaviortree_cpp/loggers/groot2_protocol.h
+@@ -2,11 +2,7 @@
+ 
+ #include "behaviortree_cpp/basic_types.h"
+ #include "behaviortree_cpp/json_export.h"
+-#ifdef BTCPP_SYSTEM_JSON
+ #include <nlohmann/json.hpp>
+-#else
+-#include "behaviortree_cpp/contrib/json.hpp"
+-#endif
+ 
+ #include <array>
+ #include <condition_variable>

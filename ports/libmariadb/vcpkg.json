@@ -1,9 +1,9 @@
 {
   "name": "libmariadb",
-  "version-semver": "3.4.11",
+  "version-semver": "3.4.12",
   "description": "MariaDB Connector/C is used to connect C/C++ applications to MariaDB and MySQL databases",
   "homepage": "https://github.com/mariadb-corporation/mariadb-connector-c",
-  "license": "LGPL-2.1-or-later",
+  "license": "LGPL-2.1-or-later AND dtoa AND PHP-3.0 AND PHP-3.01",
   "supports": "!uwp & !xbox",
   "dependencies": [
     {

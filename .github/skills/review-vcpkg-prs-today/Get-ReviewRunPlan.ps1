@@ -8,6 +8,8 @@ microsoft/vcpkg PRs updated in the last 30 days plus any PRs tracked locally
 under ReviewsRoot, InvestigationRoot, or local pr-<N>-* git branches/worktrees.
 Classifies each PR against the vcpkg PR SLA state machine and optionally writes
 an initial snapshot JSON for Write-ReviewIndex.ps1.
+An author reply after maintainer feedback sends the PR back to maintainer
+triage when there are no new commits; bot replies do not count.
 
 .PARAMETER ReviewsRoot
 Directory containing per-PR review reports (pr-<N>/result.json, report.md).
@@ -844,7 +846,8 @@ function Test-IsBot {
     if ($Author.PSObject.Properties['__typename'] -and $Author.__typename -eq 'Bot') { return $true }
     $login = [string]$Author.login
     if ([string]::IsNullOrWhiteSpace($login)) { return $true }
-    if ($login -like '*[bot]' -or $login -in @('copilot-pull-request-reviewer', 'github-actions', 'vcpkg-pr-bot', 'dependabot')) {
+    if ($login.EndsWith('[bot]', [StringComparison]::OrdinalIgnoreCase) -or
+        $login -in @('copilot-pull-request-reviewer', 'github-actions', 'vcpkg-pr-bot', 'dependabot')) {
         return $true
     }
     return $false
@@ -875,7 +878,8 @@ function Test-IsMasterOrFixupMergeCommit {
     $parentCount = if ($Commit.parents) { [int]$Commit.parents.totalCount } else { 1 }
     if ($parentCount -le 1) { return $false }
 
-    if ($headline -match "^Merge (branch|remote-tracking branch) ['`"]?(origin/|upstream/)?$([regex]::Escape($BaseRefName))['`"]?") {
+    $baseMergePattern = '^Merge (?:branch|remote-tracking branch) ([''"]?)(?:origin/|upstream/)?{0}\1(?:$| (?:into|of) )' -f [regex]::Escape($BaseRefName)
+    if ($headline -cmatch $baseMergePattern) {
         return $true
     }
     if ($headline -match "^Merge pull request #\d+ from ([^/\s]+)/") {

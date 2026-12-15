@@ -1,13 +1,15 @@
 {
   "name": "behaviortree-cpp",
-  "version": "4.11.1",
+  "version": "4.11.2",
   "description": "Behavior Trees Library in C++.",
   "homepage": "https://www.behaviortree.dev",
   "license": null,
   "supports": "!uwp",
   "dependencies": [
     "flatbuffers",
+    "magic-enum",
     "minitrace",
+    "nlohmann-json",
     "tinyxml2",
     {
       "name": "vcpkg-cmake",

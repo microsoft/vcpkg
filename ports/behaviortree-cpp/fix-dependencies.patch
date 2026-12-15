@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 44254038..5523830c 100644
+index fcb8aa3d..6262b685 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -245,10 +245,10 @@ target_link_libraries(${BTCPP_LIBRARY}
+@@ -250,10 +250,10 @@ target_link_libraries(${BTCPP_LIBRARY}
      PRIVATE
          Threads::Threads
          ${CMAKE_DL_LIBS}
@@ -16,7 +16,7 @@ index 44254038..5523830c 100644
      PUBLIC
          ${BTCPP_EXTRA_LIBRARIES}
  )
-@@ -256,14 +256,14 @@ target_link_libraries(${BTCPP_LIBRARY}
+@@ -261,14 +261,14 @@ target_link_libraries(${BTCPP_LIBRARY}
  if(BTCPP_GROOT_INTERFACE)
      target_link_libraries(${BTCPP_LIBRARY}
          PUBLIC
@@ -34,14 +34,13 @@ index 44254038..5523830c 100644
  endif()
  
 diff --git a/cmake/Config.cmake.in b/cmake/Config.cmake.in
-index 8c0e0a25..02e23933 100644
+index 6963caac..fe06e5e9 100644
 --- a/cmake/Config.cmake.in
 +++ b/cmake/Config.cmake.in
-@@ -1,5 +1,18 @@
- @PACKAGE_INIT@
+@@ -2,6 +2,17 @@
  
-+include(CMakeFindDependencyMacro)
-+
+ include(CMakeFindDependencyMacro)
+ 
 +find_dependency(Threads)
 +find_dependency(flatbuffers CONFIG)
 +find_dependency(minitrace CONFIG)
@@ -54,5 +53,5 @@ index 8c0e0a25..02e23933 100644
 +endif()
 +
  if(NOT "@USE_VENDORED_JSON@")
-     include(CMakeFindDependencyMacro)
      find_dependency(nlohmann_json 3.10)
+ endif()

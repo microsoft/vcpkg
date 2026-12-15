@@ -36,7 +36,9 @@ $semverVersion = ($version -replace '(\d+(\.\d+){1,3}).*', '$1')
 
 # Clear this array when moving to a new boost version
 $defaultPortVersion = 0
-$portVersions = @{}
+$portVersions = @{
+    'boost-redis' = 1;
+}
 
 function Get-PortVersion {
     param (
@@ -226,6 +228,12 @@ $suppressPlatformForDependency = @{
     'boost-wave'                  = @('boost-filesystem');
 }
 
+$dependencyFeatures = @{
+    'boost-redis' = @{
+        'boost-asio' = @('ssl');
+    };
+}
+
 # boost/static_assert.hpp is provided by Boost.Config since 1.91.0.
 # However, these Boost libraries still link the CMake target
 # Boost::static_assert in their upstream CMakeLists.txt, so they still need
@@ -319,10 +327,10 @@ function GeneratePortDependency() {
     }
     $forPortName = GeneratePortName $ForLibrary
     if ($suppressPlatformForDependency.Contains($forPortName) -and $suppressPlatformForDependency[$forPortName].Contains($PortName)) {
-        $PortName
+        $dependency = $PortName
     }
     elseif ($portData.Contains($PortName) -and $portData[$PortName].Contains('supports')) {
-        @{name = $PortName; platform = $portData[$PortName]['supports'] }
+        $dependency = @{name = $PortName; platform = $portData[$PortName]['supports'] }
     }
     elseif ($ForLibrary -eq '' -and $suppressPlatformForDependency.Contains($PortName)) {
         # For 'boost'.
@@ -331,15 +339,23 @@ function GeneratePortDependency() {
         | Group-Object -NoElement `
         | Join-String -Property Name -Separator ' & '
         if ($platform -ne '') {
-            @{name = $PortName; platform = $platform }
+            $dependency = @{name = $PortName; platform = $platform }
         }
         else {
-            $PortName
+            $dependency = $PortName
         }
     }
     else {
-        $PortName
+        $dependency = $PortName
     }
+
+    if ($dependencyFeatures.Contains($forPortName) -and $dependencyFeatures[$forPortName].Contains($PortName)) {
+        if ($dependency -is [string]) {
+            $dependency = @{name = $dependency}
+        }
+        $dependency['features'] = $dependencyFeatures[$forPortName][$PortName]
+    }
+    $dependency
 }
 
 function AddBoostVersionConstraints() {
