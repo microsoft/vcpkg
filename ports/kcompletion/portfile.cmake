@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kcompletion
     REF "v${VERSION}"
-    SHA512 c4b38dcefb734eaaa07cc063e6b3e6c8c035defc514400bf434e6a5209bb426c4ffced86c1b38ed033262cf3237fdfcaa3f0fb7a0897d216ad32eaeab2f1ed48
+    SHA512 2fbda054cc757c6fdd374e1845c7188fd3c51a0f608b79ae5a003913202d38794788f5a3388260d7f6ffc7931f3a8c4cf3b4d4b266078e5df12facd811a07d17
     HEAD_REF master
 )
 

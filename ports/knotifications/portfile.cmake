@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/knotifications
     REF "v${VERSION}"
-    SHA512 5168cae0c2de69d88d8452cf9b4140a1723d608705ef17dfe07a9856e7400dcf20023e89f9c9332b7366e6f3f6656038b0c864361a2f8dc6507b8e6915bc7379
+    SHA512 4a46d80780ee26c1850947cd385d27659156faf09df11d2e8378d8c0bd0f05611c0abc3e5bb2b703fb5222c24a8c95d6a78e11a7db6e20ec5a9bfeecbb07338b
     HEAD_REF master
     PATCHES
         export-qml-modules.patch

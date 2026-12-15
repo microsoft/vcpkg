@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kconfig
     REF "v${VERSION}"
-    SHA512 efcdde76afc47fe73964bfcedd73576c6371592759c5c71c54d4ca036a0bb0641303057c3a89b47db1d74a22cbeda4f871d197cf0d1a79bce090b198e5a92da1
+    SHA512 859e49daca223aad1ad8c15dde21f6322efe3fe27a2044c6fdcfa957df718912b02160931f060e35ba3c71f69ff46d0e5bad225dfaba4569b23963b5f818f304
     HEAD_REF master
 )
 
@@ -51,8 +51,15 @@ vcpkg_copy_tools(
     AUTO_CLEAN
 )
 
+set(KCONFIG_TOOLS
+    kconfig_compiler_kf6
+)
+if(NOT VCPKG_TARGET_IS_ANDROID AND NOT VCPKG_TARGET_IS_IOS)
+    list(APPEND KCONFIG_TOOLS kconf_update)
+endif()
+
 vcpkg_copy_tools(
-    TOOL_NAMES kconf_update kconfig_compiler_kf6
+    TOOL_NAMES ${KCONFIG_TOOLS}
     AUTO_CLEAN
 )
 
