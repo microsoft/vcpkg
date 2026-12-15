@@ -22,10 +22,14 @@ vcpkg_extract_source_archive(
          ${PATCHES}
 )
 
-vcpkg_install_msbuild(
+# The MSBuild helper also supplies /utf-8, which conflicts with /source-charset.
+vcpkg_replace_string("${SOURCE_PATH}/win32/Scintilla.vcxproj" "/source-charset:utf-8" "/utf-8")
+
+vcpkg_msbuild_install(
     SOURCE_PATH "${SOURCE_PATH}"
     PROJECT_SUBPATH Win32/Scintilla.vcxproj
 )
+
 file(INSTALL "${SOURCE_PATH}/include/" DESTINATION "${CURRENT_PACKAGES_DIR}/include/${PORT}" FILES_MATCHING PATTERN "*.*")
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/License.txt")
