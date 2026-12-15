@@ -3,11 +3,13 @@
   "version": "0.16.0",
   "description": "SymEngine is a fast symbolic manipulation library",
   "homepage": "https://github.com/symengine/symengine",
-  "license": "BSD-3-Clause",
+  "license": "MIT AND BSD-3-Clause AND GPL-3.0-or-later WITH Bison-exception-2.2",
   "supports": "!uwp",
   "dependencies": [
     "boost-math",
     "boost-random",
+    "cereal",
+    "fast-float",
     {
       "name": "symengine",
       "default-features": false,
