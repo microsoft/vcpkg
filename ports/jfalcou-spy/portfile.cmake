@@ -24,6 +24,7 @@ vcpkg_cmake_configure(
         -DSPY_BUILD_DOCUMENTATION=OFF
         -DSPY_ENABLE_SANITIZERS=OFF
         -DSPY_ENABLE_COVERAGE=OFF
+        -DCMAKE_DISABLE_FIND_PACKAGE_Python=ON
 )
 
 vcpkg_cmake_install()
@@ -31,4 +32,7 @@ vcpkg_cmake_config_fixup(PACKAGE_NAME spy)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/doc")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")
+vcpkg_install_copyright(
+    COMMENT "The installed spy-config.cmake includes content Copyright Copacabana Project Contributors."
+    FILE_LIST "${SOURCE_PATH}/LICENSE.md" "${COPACABANA_SOURCE_PATH}/LICENSE"
+)
