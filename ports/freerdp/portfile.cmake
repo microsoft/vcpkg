@@ -176,3 +176,5 @@ vcpkg_install_copyright(
         "${SOURCE_PATH}/winpr/libwinpr/crypto/md4.c"
         "${SOURCE_PATH}/winpr/libwinpr/crypto/md5.c"
 )
+
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")

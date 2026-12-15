@@ -1,0 +1,21 @@
+freerdp provides CMake targets:
+
+  find_package(FreeRDP CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE freerdp)
+
+  find_package(FreeRDP-Client CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE freerdp-client)
+
+  find_package(WinPR CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE winpr)
+
+freerdp provides pkg-config modules:
+
+  # FreeRDP: A Remote Desktop Protocol Implementation
+  freerdp-client3
+
+  # FreeRDP: A Remote Desktop Protocol Implementation
+  freerdp3
+
+  # WinPR: Windows Portable Runtime
+  winpr3

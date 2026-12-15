@@ -1,5 +1,5 @@
 diff --git a/client/CMakeLists.txt b/client/CMakeLists.txt
-index 1a6fefb6..cd47f9a9 100644
+index 1a6fefb..6ad9265 100644
 --- a/client/CMakeLists.txt
 +++ b/client/CMakeLists.txt
 @@ -95,7 +95,11 @@ if(WITH_FUSE)
@@ -9,14 +9,14 @@ index 1a6fefb6..cd47f9a9 100644
 -freerdp_client_pc_add_library_private("dl;pthread")
 +if(ANDROID)
 +  freerdp_client_pc_add_library_private("dl")
-+else()
++elseif(NOT WIN32)
 +  freerdp_client_pc_add_library_private("dl;pthread")
 +endif()
  
  list(REMOVE_DUPLICATES FREERDP_CLIENT_PC_REQUIRES_PRIVATE)
  list(JOIN FREERDP_CLIENT_PC_REQUIRES_PRIVATE " " FREERDP_CLIENT_PC_REQUIRES_PRIVATE)
 diff --git a/winpr/CMakeLists.txt b/winpr/CMakeLists.txt
-index 0aa24626..21042f54 100644
+index 0aa2462..21042f5 100644
 --- a/winpr/CMakeLists.txt
 +++ b/winpr/CMakeLists.txt
 @@ -492,10 +492,16 @@ list(JOIN WINPR_PC_REQUIRES_PRIVATE " " WINPR_PC_REQUIRES_PRIVATE)
