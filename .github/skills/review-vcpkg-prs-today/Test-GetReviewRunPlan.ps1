@@ -103,6 +103,19 @@ try {
         }
     }
     if ($failures) { throw ($failures -join "`n") }
+
+    $fullPlan = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot (Join-Path $root 'reviews') `
+        -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
+        -PreFetchedDataPath $fixture -SnapshotOutPath $snapshot -Full | ConvertFrom-Json
+    $approvedRow = Get-Content -LiteralPath $snapshot -Raw | ConvertFrom-Json | Where-Object number -eq 6
+    $approvedReview = $fullPlan.review | Where-Object number -eq 6
+    if ($approvedRow.status -ne 'pending' -or $approvedReview.reason -ne 'full') {
+        throw 'PR #6: expected the current approval not to prevent a full review.'
+    }
+    if ($null -eq $approvedRow.maintainerAttentionAt -or
+        ([datetime]$approvedRow.maintainerAttentionAt).ToUniversalTime() -ne ([datetime]$expected[6][2]).ToUniversalTime()) {
+        throw "PR #6: expected maintainerAttentionAt $($expected[6][2]) in a full run, got $($approvedRow.maintainerAttentionAt)"
+    }
 }
 finally {
     Remove-Item -LiteralPath $fixture, $snapshot -ErrorAction SilentlyContinue

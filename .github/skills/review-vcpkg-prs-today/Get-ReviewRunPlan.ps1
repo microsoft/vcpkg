@@ -1287,19 +1287,6 @@ foreach ($num in $sortedNumbers) {
         if ($latestContributorComment) { $latestContributorComment.at }
     )
 
-    if ($Full) {
-        $review.Add([pscustomobject]@{
-            number                  = $num
-            ports                   = $ports
-            headRefOid              = $pr.headRefOid
-            baseRefName             = $pr.baseRefName
-            previousReviewedHeadSha = if ($local.valid) { $local.data.reviewedHeadSha } else { $null }
-            reason                  = 'full'
-        })
-        $entry.status = 'pending'
-        continue
-    }
-
     # Check whether maintainer approval is current (not superseded by CHANGES_REQUESTED or unseen commits)
     $approvalActive = $false
     $approvalHasFixupOrMasterOnly = $false
@@ -1330,11 +1317,25 @@ foreach ($num in $sortedNumbers) {
         }
     }
 
+    # A current approval can leave a maintainer action outstanding even in a full run.
+    if ($approvalActive -and $latestApproval.at -gt $entry.maintainerAttentionAt) {
+        $entry.maintainerAttentionAt = $latestApproval.at
+    }
+
+    if ($Full) {
+        $review.Add([pscustomobject]@{
+            number                  = $num
+            ports                   = $ports
+            headRefOid              = $pr.headRefOid
+            baseRefName             = $pr.baseRefName
+            previousReviewedHeadSha = if ($local.valid) { $local.data.reviewedHeadSha } else { $null }
+            reason                  = 'full'
+        })
+        $entry.status = 'pending'
+        continue
+    }
+
     if ($approvalActive) {
-        # A current approval itself can leave a maintainer action outstanding.
-        if ($latestApproval.at -gt $entry.maintainerAttentionAt) {
-            $entry.maintainerAttentionAt = $latestApproval.at
-        }
         $blockers = [System.Collections.Generic.List[string]]::new()
         if ($pr.mergeStateStatus -eq 'DIRTY') {
             $blockers.Add('merge conflict')
