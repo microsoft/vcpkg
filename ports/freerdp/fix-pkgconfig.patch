@@ -1,0 +1,40 @@
+diff --git a/client/CMakeLists.txt b/client/CMakeLists.txt
+index 1a6fefb6..cd47f9a9 100644
+--- a/client/CMakeLists.txt
++++ b/client/CMakeLists.txt
+@@ -95,7 +95,11 @@ if(WITH_FUSE)
+ endif()
+ 
+ freerdp_client_pc_add_requires_private("freerdp${FREERDP_API_VERSION}")
+-freerdp_client_pc_add_library_private("dl;pthread")
++if(ANDROID)
++  freerdp_client_pc_add_library_private("dl")
++else()
++  freerdp_client_pc_add_library_private("dl;pthread")
++endif()
+ 
+ list(REMOVE_DUPLICATES FREERDP_CLIENT_PC_REQUIRES_PRIVATE)
+ list(JOIN FREERDP_CLIENT_PC_REQUIRES_PRIVATE " " FREERDP_CLIENT_PC_REQUIRES_PRIVATE)
+diff --git a/winpr/CMakeLists.txt b/winpr/CMakeLists.txt
+index 0aa24626..21042f54 100644
+--- a/winpr/CMakeLists.txt
++++ b/winpr/CMakeLists.txt
+@@ -492,10 +492,16 @@ list(JOIN WINPR_PC_REQUIRES_PRIVATE " " WINPR_PC_REQUIRES_PRIVATE)
+ 
+ set(WINPR_PC_LIBRARY_PRIVATE "")
+ include(PkgConfigAddThreads)
+-if(OPENBSD)
++if(WIN32)
++  set(WINPR_PC_LIBRARY_PRIVATE "")
++elseif(OPENBSD)
+   pkg_config_add_threads(WINPR_PC_LIBRARY_PRIVATE m)
+ else()
+-  pkg_config_add_threads(WINPR_PC_LIBRARY_PRIVATE ${CMAKE_DL_LIBS} rt m)
++  set(WINPR_PC_SYSTEM_LIBS ${CMAKE_DL_LIBS} rt m)
++  if(ANDROID)
++    list(APPEND WINPR_PC_SYSTEM_LIBS log)
++  endif()
++  pkg_config_add_threads(WINPR_PC_LIBRARY_PRIVATE ${WINPR_PC_SYSTEM_LIBS})
+ endif()
+ 
+ if(ANDROID)
