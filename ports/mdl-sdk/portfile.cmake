@@ -83,6 +83,8 @@ vcpkg_from_github(
     REF 2026.1.0
     SHA512 916bca0d97a82db4946b0a2f3effdfe4f6686f83e79313d1c30a86ea907f9dd32c68397ccc1eb02aa1c6e6684dcd12515b3c9f376ef2832594a5cd07efb36010
     HEAD_REF master
+    PATCHES
+        fix-zlib-include.patch
 )
 
 vcpkg_find_acquire_program(PYTHON3)
