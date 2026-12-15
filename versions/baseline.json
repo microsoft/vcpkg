@@ -2481,11 +2481,11 @@
       "port-version": 0
     },
     "daw-header-libraries": {
-      "baseline": "2.136.0",
+      "baseline": "2.139.3",
       "port-version": 0
     },
     "daw-json-link": {
-      "baseline": "3.38.1",
+      "baseline": "3.44.2",
       "port-version": 0
     },
     "daw-utf-range": {
