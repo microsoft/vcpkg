@@ -10293,7 +10293,7 @@
       "port-version": 0
     },
     "symengine": {
-      "baseline": "0.15.0",
+      "baseline": "0.16.0",
       "port-version": 0
     },
     "syntax-highlighting": {
