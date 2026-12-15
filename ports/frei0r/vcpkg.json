@@ -1,6 +1,6 @@
 {
   "name": "frei0r",
-  "version": "3.8.1",
+  "version": "3.9.0",
   "description": "A large collection of free and portable video plugins",
   "homepage": "https://dyne.org/frei0r/",
   "license": "GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND Zlib",
