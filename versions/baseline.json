@@ -11129,8 +11129,8 @@
       "port-version": 0
     },
     "x265": {
-      "baseline": "4.3",
-      "port-version": 1
+      "baseline": "4.4",
+      "port-version": 0
     },
     "x509cert-banned": {
       "baseline": "2022-04-19",

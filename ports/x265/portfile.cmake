@@ -1,9 +1,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Multicorewareinc/x265
-    # master, contains ENABLE_MULTILIB (Multicorewareinc/x265#955); not released yet
-    REF f2ba2bcc009d99c8e2ee5a7d73f0190728cd47db
-    SHA512 0cc690dcbf3dca224533bab273df15f3dc3bd5f273f981a18a1c1f3c8f3ec2b98029b4cac9782a3a9934279b2a17c3ae6a9e0874495c169d26de0c7b3a976c40
+    REF "${VERSION}"
+    SHA512 59e95fbadcd7c665d6c677f25c4392af15f28b33398a881eb0570a737cea0c850ca4964c77aef2042db4f88376982c9ee1757d600514b04f2a6187ca39fa30ce
     HEAD_REF master
     PATCHES
         disable-install-pdb.patch
