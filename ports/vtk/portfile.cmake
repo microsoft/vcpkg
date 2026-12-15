@@ -52,6 +52,7 @@ vcpkg_from_github(
         avoid-stdext.diff
         fix-fmt-header.patch
         python313-module-init.patch # https://github.com/Kitware/VTK/commit/675929762a09ad0b40cb2667918a7061c47a418c
+        python313-getprogramname.diff # https://gitlab.kitware.com/vtk/vtk/-/commit/718db8b7b95b1f75be4491c50f0ac41b58d1174a
 )
 
 if("python" IN_LIST FEATURES)

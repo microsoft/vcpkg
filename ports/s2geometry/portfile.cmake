@@ -10,6 +10,7 @@ vcpkg_from_github(
     HEAD_REF main
     PATCHES
         fix-msvc-build.patch
+        fix-abseil-throw-delegate.patch
 )
 
 vcpkg_cmake_configure(

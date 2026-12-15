@@ -92,6 +92,30 @@ function Test-WorktreeDirty {
     return (@($status | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }).Count -gt 0)
 }
 
+function Get-TreeChanges {
+    param(
+        [string]$Base,
+        [string]$Tip
+    )
+
+    $changes = & git -C $RepoRoot diff --raw --no-abbrev --no-renames $Base $Tip -- 2>$null
+    if ($LASTEXITCODE -ne 0) { return $null }
+    return @($changes)
+}
+
+function Test-TreeChangesEqual {
+    param(
+        [object[]]$Left,
+        [object[]]$Right
+    )
+
+    if ($Left.Count -eq 0 -or $Left.Count -ne $Right.Count) { return $false }
+    for ($i = 0; $i -lt $Left.Count; ++$i) {
+        if ([string]$Left[$i] -cne [string]$Right[$i]) { return $false }
+    }
+    return $true
+}
+
 function Test-BranchVerifiedReachable {
     param(
         [string]$Branch,
@@ -107,19 +131,43 @@ function Test-BranchVerifiedReachable {
         return $true
     }
 
-    # 2. Check squash-merge equivalence against origin/<TargetBranch>
-    if (-not [string]::IsNullOrWhiteSpace($TargetBranch)) {
-        $remoteTarget = "refs/remotes/origin/$TargetBranch"
-        & git -C $RepoRoot rev-parse --verify $remoteTarget 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) {
-            # git cherry returns lines starting with '-' for patch-equivalent commits and '+' for unapplied ones
-            $cherry = & git -C $RepoRoot cherry $remoteTarget $sha 2>$null
-            if ($LASTEXITCODE -eq 0) {
-                $unapplied = @($cherry | Where-Object { $_ -match '^\+' })
-                if ($unapplied.Count -eq 0) {
-                    return $true
-                }
+    # 2. Check exact cherry-pick or squash equivalence against origin/<TargetBranch>.
+    # The raw blob transitions preserve whitespace and other meaningful content differences
+    # that patch-id based checks discard.
+    if ([string]::IsNullOrWhiteSpace($TargetBranch)) { return $false }
+    $remoteTarget = "refs/remotes/origin/$TargetBranch"
+    & git -C $RepoRoot rev-parse --verify $remoteTarget 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) { return $false }
+
+    $mergeBase = (& git -C $RepoRoot merge-base $remoteTarget $sha 2>$null)
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($mergeBase)) { return $false }
+    $mergeBase = $mergeBase.Trim()
+
+    $branchCommits = @(& git -C $RepoRoot rev-list --reverse "$mergeBase..$sha" 2>$null)
+    if ($LASTEXITCODE -ne 0 -or $branchCommits.Count -eq 0) { return $false }
+    $targetCommits = @(& git -C $RepoRoot rev-list --reverse "$mergeBase..$remoteTarget" 2>$null)
+    if ($LASTEXITCODE -ne 0 -or $targetCommits.Count -eq 0) { return $false }
+
+    $aggregateChanges = @(Get-TreeChanges -Base $mergeBase -Tip $sha)
+    $branchChanges = [System.Collections.Generic.List[object[]]]::new()
+    foreach ($branchCommit in $branchCommits) {
+        $branchChanges.Add([object[]]@(Get-TreeChanges -Base "${branchCommit}^1" -Tip $branchCommit))
+    }
+
+    $matchedBranchChanges = [bool[]]::new($branchChanges.Count)
+    foreach ($targetCommit in $targetCommits) {
+        $targetChanges = @(Get-TreeChanges -Base "${targetCommit}^1" -Tip $targetCommit)
+        if (Test-TreeChangesEqual -Left $aggregateChanges -Right $targetChanges) {
+            return $true
+        }
+        for ($i = 0; $i -lt $branchChanges.Count; ++$i) {
+            if (-not $matchedBranchChanges[$i] -and
+                (Test-TreeChangesEqual -Left $branchChanges[$i] -Right $targetChanges)) {
+                $matchedBranchChanges[$i] = $true
             }
+        }
+        if (-not ($matchedBranchChanges -contains $false)) {
+            return $true
         }
     }
 

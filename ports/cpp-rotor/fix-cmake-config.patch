@@ -1,0 +1,13 @@
+diff --git a/cmake/rotor-config.cmake.in b/cmake/rotor-config.cmake.in
+index 09a2559..3fe1782 100644
+--- a/cmake/rotor-config.cmake.in
++++ b/cmake/rotor-config.cmake.in
+@@ -1,3 +1,7 @@
+ @PACKAGE_INIT@
+ 
+-include(${CMAKE_CURRENT_LIST_DIR}/rotor-targets.cmake)
++include(CMakeFindDependencyMacro)
++find_dependency(Boost COMPONENTS date_time system regex)
++find_dependency(Threads)
++
++include("${CMAKE_CURRENT_LIST_DIR}/rotor-@type@-targets.cmake")

@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO pupnp/pupnp
     REF "release-${VERSION}"
-    SHA512 6722203da1c93d91a52ac5679eaad99ba222afd7e9b200959fa838bfdbafdae5ace55734628cf1ec7aff0bc52ed4c1a44cb80cc728d9dfd760979f91ff217e0f
+    SHA512 8efd0f70386b5de59cf08492e6fa163f80a4378467c5732323c3b90027f9fdd7b9064ba7554ae021b1704ab07a5c6d8ab6b091b7f13e8a20556984329bb27227
     PATCHES
         fix-pthreads4w-targets.patch
 )

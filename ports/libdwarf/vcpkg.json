@@ -1,6 +1,7 @@
 {
   "name": "libdwarf",
-  "version": "2.3.3",
+  "version": "2.3.4",
+  "port-version": 1,
   "description": "A library for reading DWARF2 and later DWARF.",
   "homepage": "https://github.com/davea42/libdwarf-code",
   "license": null,

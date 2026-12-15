@@ -8,6 +8,7 @@ vcpkg_from_github(
         fix-build.patch
         fix-warnings.patch
         disable-ubshm-without-ubring.patch
+        support-protobuf-37.patch
 )
 
 vcpkg_cmake_configure(

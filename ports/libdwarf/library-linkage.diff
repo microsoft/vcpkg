@@ -1,0 +1,31 @@
+diff --git a/src/lib/libdwarf/CMakeLists.txt b/src/lib/libdwarf/CMakeLists.txt
+index e55c4ad..75e411a 100644
+--- a/src/lib/libdwarf/CMakeLists.txt
++++ b/src/lib/libdwarf/CMakeLists.txt
+@@ -178,10 +178,16 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libdwarfConfig.cmake" "${CMAKE_CURREN
+ 
+ if(INSTALL_STATIC_LIBRARIES)
+   set(DWARF_STATIC_LIB "dwarf-static")
++  set(DWARF_INSTALL_TARGET dwarf-static)
++  set_target_properties(dwarf-static PROPERTIES OUTPUT_NAME dwarf)
++  set_target_properties(dwarf-shared PROPERTIES ARCHIVE_OUTPUT_NAME dwarf-shared)
++else()
++  set(DWARF_INSTALL_TARGET dwarf-shared)
+ endif()
+ 
+-install(TARGETS dwarf-shared ${DWARF_STATIC_LIB}
++install(TARGETS ${DWARF_INSTALL_TARGET}
+         EXPORT libdwarfTargets
++        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+         ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+         LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+         PUBLIC_HEADER DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/libdwarf")
+@@ -190,7 +196,7 @@ install(EXPORT libdwarfTargets
+         NAMESPACE libdwarf::
+         DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/libdwarf")
+ export(
+-  TARGETS dwarf-shared ${DWARF_STATIC_LIB}
++  TARGETS ${DWARF_INSTALL_TARGET}
+   NAMESPACE libdwarf::
+   FILE "${CMAKE_CURRENT_BINARY_DIR}/libdwarf-targets.cmake"
+ )

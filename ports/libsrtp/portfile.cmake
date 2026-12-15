@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO cisco/libsrtp
     REF "v${VERSION}"
-    SHA512 aa7fc4a3ca8cdb9b0dddfe927e80deb5e0973a6b36bb5684a53ea54897ed7d261cb638688466e22f0b5b1bab81a6aba9b363d190b82c11118a9ebdeaa72a460a
+    SHA512 3de17fac1960370e8ab9cd85e6addc543136012e6c4a28e44ecf14ad9274702fe04ca5819142e8b54c68fce37d4dd51e4171820dd68fb020a2d08a86bc03b584
     PATCHES
         cmake-config.diff
         fix-runtime-destination.patch

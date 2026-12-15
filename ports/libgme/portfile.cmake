@@ -1,8 +1,8 @@
-vcpkg_from_bitbucket(
+vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
-    REPO mpyne/game-music-emu
+    REPO libgme/game-music-emu
     REF "${VERSION}"
-    SHA512 3d5e0dafb7ba239fb1c4cebf47c7e195a350bfe7a43606deff1ecff1ab21a0aac47343205004c0aba06ae249a0e186122c1b7dec06fc52272d4baaea9a480796
+    SHA512 fb4e8026f7b1565ef7884fabfcdedd97546bbe30d3047f06f0487dc752963ea37e5e4320cb0311eabe8fb7ed122f7958c388c7873ccff812fa3b612c9523491e
     PATCHES
         disable-player-and-demo.patch
         disable-static-zlib-hack.patch
@@ -11,6 +11,11 @@ vcpkg_from_bitbucket(
 
 # This file is generated during the CMake build
 file(REMOVE "${SOURCE_PATH}/gme/gme_types.h")
+
+vcpkg_replace_string("${SOURCE_PATH}/gme/libgme.pc.in"
+    "https://bitbucket.org/mpyne/game-music-emu/wiki/Home"
+    "https://github.com/libgme/game-music-emu"
+)
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
@@ -59,9 +64,8 @@ vcpkg_fixup_pkgconfig()
 
 vcpkg_copy_pdbs()
 
-file(REMOVE_RECURSE 
+file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
 )
 
-file(GLOB LICENSE_FILES "${SOURCE_PATH}/license*")
-vcpkg_install_copyright(FILE_LIST ${LICENSE_FILES})
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/license.txt" "${SOURCE_PATH}/readme.txt")

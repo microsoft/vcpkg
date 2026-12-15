@@ -6,8 +6,11 @@ Writes index.md for an initial review run or a refresh.
 Renders maintainer notices (competing ports and PRs with no modified port
 directories), maintainer-triage status groups, and below them waiting, skipped,
 draft, and retained PRs. For AI-reviewed PRs, it reads verdicts from
-pr-<number>/result.json next to report.md. It creates ReviewsRoot if needed and
-does not read an existing index or query GitHub.
+pr-<number>/result.json next to report.md. When pr-<number>/fixing exists, it
+prefixes the entry with U+2728 (sparkles) while the PR remains in a
+waiting-on-maintainer state, and removes pr-<number>/fixing once the PR
+transitions to a maintainer-done or pending state. It creates ReviewsRoot if
+needed and does not read an existing index or query GitHub.
 
 .PARAMETER ReviewsRoot
 The fixed directory for the index and per-PR reports.
@@ -20,15 +23,15 @@ A coordinator-owned JSON array of live run state, with one row per PR:
   ports: array of changed port names; use [] if no ports changed.
   status: optional; omit (or null) for AI-reviewed candidates so the verdict is
           read from pr-<number>/result.json. Otherwise supply one of
-          approved-no-autocomplete, needs-maintainer, fixing, pending, failed,
+          approved-no-autocomplete, needs-maintainer, pending, failed,
           auto-complete, waiting-for-contributor, team-review, skipped, draft,
           or retained.
   reason: required for needs-maintainer, skipped, and failed; optional for
-          approved-no-autocomplete, fixing, auto-complete,
-          waiting-for-contributor, team-review, draft, and retained (for
-          retained, defaults to the verdict in pr-<number>/result.json when
-          usable; warns and omits the annotation if the sidecar cannot be read
-          or is invalid). Omit for routine verdict verification.
+          approved-no-autocomplete, auto-complete, waiting-for-contributor,
+          team-review, draft, and retained (for retained, defaults to the
+          verdict in pr-<number>/result.json when usable; warns and omits the
+          annotation if the sidecar cannot be read or is invalid). Omit for
+          routine verdict verification.
 Exclude merged and closed PRs. At the start of a first run, supply pending
 rows for candidates that need review; no reports need to exist for those rows.
 Statuses other than AI verdicts do not require report.md, though an existing
@@ -41,19 +44,97 @@ The date used to calculate the 30-day GitHub search cutoff.
 #Requires -Version 7.0
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'Snapshot')]
     [string]$ReviewsRoot,
 
-    [Parameter(Mandatory)]
+    [Parameter(Mandatory, ParameterSetName = 'Snapshot')]
     [string]$ResultsPath,
 
+    [Parameter(Mandatory, ParameterSetName = 'RefreshFixing')]
+    [string]$RefreshFixingReviewsRoot,
+
+    [Parameter(Mandatory, ParameterSetName = 'RefreshFixing')]
+    [ValidateRange(1, [int]::MaxValue)]
+    [int]$FixingPrNumber,
+
+    [Parameter(ParameterSetName = 'Snapshot')]
     [datetime]$DiscoveryDate = (Get-Date)
 )
 
 $ErrorActionPreference = 'Stop'
+$fixingStickyStatuses = @(
+    'approve', 'approve-with-notes', 'needs-maintainer', 'request-changes', 'unknown', 'failed'
+)
+$fixingClearStatuses = @(
+    'approved-no-autocomplete', 'pending', 'auto-complete', 'waiting-for-contributor',
+    'team-review', 'skipped', 'draft', 'retained'
+)
+if ($PSCmdlet.ParameterSetName -eq 'RefreshFixing') {
+    $indexPath = Join-Path $RefreshFixingReviewsRoot 'index.md'
+    $markerPath = Join-Path $RefreshFixingReviewsRoot "pr-$FixingPrNumber" 'fixing'
+    if (-not (Test-Path -LiteralPath $markerPath -PathType Leaf)) {
+        throw "Missing fixing marker: $markerPath"
+    }
+    if (-not (Test-Path -LiteralPath $indexPath)) {
+        return
+    }
+
+    $lines = [System.Collections.Generic.List[string]]::new(
+        [string[]](Get-Content -LiteralPath $indexPath)
+    )
+    $entryCount = 0
+    $inStatusSections = $false
+    $status = $null
+    $changed = $false
+    $sparkles = [char]::ConvertFromUtf32(0x2728)
+    for ($i = 0; $i -lt $lines.Count; ++$i) {
+        if ($lines[$i].StartsWith('## ')) {
+            $inStatusSections = $lines[$i] -in @(
+                '## SLA-required (Maintainer Triage)', '## Not SLA-required (Waiting / Retained)'
+            )
+            $status = $null
+            continue
+        }
+        if ($inStatusSections -and $lines[$i].StartsWith('### ')) {
+            $status = $lines[$i].Substring(4)
+            continue
+        }
+        if ($inStatusSections -and $lines[$i] -match ("^- (?:✨ )?\[#$FixingPrNumber\]\(")) {
+            if ($status -notin ($fixingStickyStatuses + $fixingClearStatuses)) {
+                throw "Invalid index status for PR #${FixingPrNumber}: $status"
+            }
+            if ($status -in $fixingStickyStatuses -and -not $lines[$i].StartsWith("- $sparkles ")) {
+                $lines[$i] = $lines[$i].Insert(2, "$sparkles ")
+                $changed = $true
+            }
+            elseif ($status -in $fixingClearStatuses -and $lines[$i].StartsWith("- $sparkles ")) {
+                $lines[$i] = $lines[$i].Remove(2, $sparkles.Length + 1)
+                $changed = $true
+            }
+            ++$entryCount
+        }
+    }
+    if ($entryCount -ne 1) {
+        throw "Expected exactly one index entry for PR #${FixingPrNumber}; found $entryCount."
+    }
+    if (-not $changed) {
+        return
+    }
+
+    $tempPath = "$indexPath.$([guid]::NewGuid().ToString('N')).tmp"
+    try {
+        [IO.File]::WriteAllText($tempPath, ($lines -join "`n") + "`n")
+        Move-Item -LiteralPath $tempPath -Destination $indexPath -Force
+    }
+    finally {
+        Remove-Item -LiteralPath $tempPath -Force -ErrorAction SilentlyContinue
+    }
+    return
+}
+
 $ReviewsRoot = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($ReviewsRoot)
 $verdicts = @('approve', 'approve-with-notes', 'request-changes', 'unknown')
-$triageOverrideStatuses = @('approved-no-autocomplete', 'needs-maintainer', 'fixing', 'pending', 'failed')
+$triageOverrideStatuses = @('approved-no-autocomplete', 'needs-maintainer', 'pending', 'failed')
 $waitingStatuses = @('auto-complete', 'waiting-for-contributor', 'team-review')
 $otherStatuses = @('skipped', 'draft', 'retained')
 $overrideStatuses = $triageOverrideStatuses + $waitingStatuses + $otherStatuses
@@ -61,7 +142,7 @@ $nonCandidateStatuses = @('draft', 'retained')
 $reasonRequiredStatuses = @('needs-maintainer', 'skipped', 'failed')
 $slaStatuses = @(
     'approve', 'approve-with-notes', 'approved-no-autocomplete', 'needs-maintainer',
-    'request-changes', 'unknown', 'fixing', 'pending', 'failed'
+    'request-changes', 'unknown', 'pending', 'failed'
 )
 $nonSlaStatuses = @(
     'auto-complete', 'waiting-for-contributor', 'team-review', 'skipped', 'draft', 'retained'
@@ -145,6 +226,18 @@ foreach ($result in $results) {
         }
     }
 
+    $fixingMarkerPath = Join-Path $ReviewsRoot "pr-$number" 'fixing'
+    $isFixing = $false
+    $clearFixing = $false
+    if (Test-Path -LiteralPath $fixingMarkerPath -PathType Leaf) {
+        if ($effectiveStatus -in $fixingStickyStatuses) {
+            $isFixing = $true
+        }
+        elseif ($effectiveStatus -in $fixingClearStatuses) {
+            $clearFixing = $true
+        }
+    }
+
     if ($effectiveStatus -in $nonCandidateStatuses -and $result.candidate) {
         throw "PR #${number} with status '$effectiveStatus' must have candidate=false."
     }
@@ -163,6 +256,9 @@ foreach ($result in $results) {
         candidate = $result.candidate
         ports     = $result.ports
         reason    = $reason
+        fixing    = $isFixing
+        fixingMarkerPath = $fixingMarkerPath
+        clearFixing = $clearFixing
     })
 }
 
@@ -170,7 +266,6 @@ $results = @($resolved | Sort-Object number)
 $candidates = @($results | Where-Object candidate)
 $reviewed = @($candidates | Where-Object status -In $verdicts).Count
 $maintainerOnly = @($candidates | Where-Object status -In @('approved-no-autocomplete', 'needs-maintainer')).Count
-$fixing = @($candidates | Where-Object status -EQ 'fixing').Count
 $waiting = @($candidates | Where-Object status -In $waitingStatuses).Count
 $pending = @($candidates | Where-Object status -EQ 'pending').Count
 $skipped = @($candidates | Where-Object status -EQ 'skipped').Count
@@ -184,7 +279,7 @@ $lines.AddRange([string[]]@(
     ''
     ('Discovery: open, non-draft `microsoft/vcpkg` pull requests updated on or after {0}.' -f $cutoff)
     ''
-    "**Coverage:** $($candidates.Count) candidates; $reviewed reviewed, $maintainerOnly maintainer-only, $fixing fixing, $waiting waiting, $pending pending, $skipped skipped, $failed failed."
+    "**Coverage:** $($candidates.Count) candidates; $reviewed reviewed, $maintainerOnly maintainer-only, $waiting waiting, $pending pending, $skipped skipped, $failed failed."
 ))
 
 $lines.AddRange([string[]]@('', '## Notices', '', '### Competing PRs by port', ''))
@@ -234,7 +329,9 @@ function Add-StatusSection {
             throw "Missing report for PR #${number}: $relative"
         }
         $reportLink = $hasReport -and $Status -notin @('pending', 'failed')
-        $entry = "- [#$number]($prLink)"
+        # PRs /fix-reviewed-vcpkg-pr are working on fixing get a "sparkles" emoji
+        $prefix = if ($result.fixing) { "`u{2728} " } else { '' }
+        $entry = "- $prefix[#$number]($prLink)"
         if ($result.ports.Count) {
             $ports = ($result.ports | Sort-Object -Unique) -join ', '
             if ($reportLink) {
@@ -266,3 +363,6 @@ foreach ($status in $nonSlaStatuses) {
 
 [IO.Directory]::CreateDirectory($ReviewsRoot) | Out-Null
 [IO.File]::WriteAllText((Join-Path $ReviewsRoot 'index.md'), ($lines -join "`n") + "`n")
+foreach ($result in ($results | Where-Object clearFixing)) {
+    Remove-Item -LiteralPath $result.fixingMarkerPath -Force -ErrorAction Stop
+}

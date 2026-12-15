@@ -1,0 +1,7 @@
+{
+  "name": "signalsmith-linear",
+  "version-semver": "0.6.6",
+  "description": "Signalsmith Audio's C++ linear algebra and FFT support library",
+  "homepage": "https://github.com/Signalsmith-Audio/linear",
+  "license": "MIT"
+}

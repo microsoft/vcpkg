@@ -1,0 +1,96 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index e216c4b..6179a61 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -3,6 +3,9 @@
+ set(EXTRA_DEFINES)
+ set(EXTRA_INCLUDES)
+ 
++find_package(Stb REQUIRED)
++list(APPEND EXTRA_INCLUDES "${Stb_INCLUDE_DIR}")
++
+ SET(HEADER_PATH ${VSGXCHANGE_SOURCE_DIR}/include/vsgXchange)
+ 
+ set(HEADERS
+diff --git a/src/dds/tinyddsloader.h b/src/dds/tinyddsloader.h
+index a4e8109..2cbeb1f 100644
+--- a/src/dds/tinyddsloader.h
++++ b/src/dds/tinyddsloader.h
+@@ -9,6 +9,8 @@
+ #include <iostream>
+ #include <vector>
+ 
++namespace
++{
+ namespace tinyddsloader
+ {
+ 
+@@ -386,6 +388,7 @@ namespace tinyddsloader
+     };
+ 
+ } // namespace tinyddsloader
++} // namespace
+ 
+ #ifdef TINYDDSLOADER_IMPLEMENTATION
+ 
+@@ -397,6 +400,8 @@ namespace tinyddsloader
+ #    include <algorithm>
+ #    include <fstream>
+ 
++namespace
++{
+ namespace tinyddsloader
+ {
+ 
+@@ -1726,6 +1731,7 @@ namespace tinyddsloader
+     }
+ 
+ } // namespace tinyddsloader
++} // namespace
+ 
+ #endif // !TINYDDSLOADER_IMPLEMENTATION
+ 
+diff --git a/src/stbi/stbi.cpp b/src/stbi/stbi.cpp
+index 5d81f7c..c954a3d 100644
+--- a/src/stbi/stbi.cpp
++++ b/src/stbi/stbi.cpp
+@@ -23,6 +23,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
+ 
+ #define STB_IMAGE_STATIC
+ #define STB_IMAGE_IMPLEMENTATION
++#define STB_IMAGE_WRITE_STATIC
+ #define STB_IMAGE_WRITE_IMPLEMENTATION
+ 
+ #if defined(__GNUC__)
+@@ -33,17 +34,17 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
+ #    pragma GCC diagnostic ignored "-Wunused-function"
+ #endif
+ 
+-void* cpp_malloc(size_t size)
++static void* cpp_malloc(size_t size)
+ {
+     return vsg::allocate(size, vsg::ALLOCATOR_AFFINITY_DATA);
+ }
+ 
+-void cpp_free(void* ptr)
++static void cpp_free(void* ptr)
+ {
+     vsg::deallocate(ptr);
+ }
+ 
+-void* cpp_realloc_sized(void* old_ptr, size_t old_size, size_t new_size)
++static void* cpp_realloc_sized(void* old_ptr, size_t old_size, size_t new_size)
+ {
+     if (!old_ptr) return cpp_malloc(new_size);
+ 
+@@ -64,8 +65,8 @@ void* cpp_realloc_sized(void* old_ptr, size_t old_size, size_t new_size)
+ #define STBI_REALLOC_SIZED(p, oldsz, newsz) cpp_realloc_sized(p, oldsz, newsz)
+ #define STBI_FREE(p) cpp_free(p)
+ 
+-#include "stb_image.h"
+-#include "stb_image_write.h"
++#include <stb_image.h>
++#include <stb_image_write.h>
+ 
+ #if defined(__GNUC__)
+ #    pragma GCC diagnostic pop

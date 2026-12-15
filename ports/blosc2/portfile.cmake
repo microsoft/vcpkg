@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Blosc/c-blosc2
     REF "v${VERSION}"
-    SHA512 43b680320bedd9e3eaca143633afe43c574128a6dae3903b1931f91fbd7ab7eed6931fd05a51f41e394f2ce61ed0ccaf4a74ba74a08c45571050da137eb9d68c
+    SHA512 1c5246806649ac6d67a298c07e54e523c49af94caa6294da93288092fc136437102144a52e02ef6ce251af5b009a1529bde8b3a2395a8c09814c093fe7fba92e
     HEAD_REF main
     PATCHES
         pkgconfig-dependencies.patch
