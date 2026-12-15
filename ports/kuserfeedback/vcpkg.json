@@ -1,6 +1,6 @@
 {
   "name": "kuserfeedback",
-  "version": "6.32.0",
+  "version": "6.33.0",
   "description": "Framework for collecting user feedback for applications via telemetry and surveys",
   "homepage": "https://invent.kde.org/frameworks/kuserfeedback",
   "documentation": "https://api.kde.org/kuserfeedback-index.html",
