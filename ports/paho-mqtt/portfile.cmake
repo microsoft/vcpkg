@@ -50,4 +50,11 @@ endif()
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/doc")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE" "${SOURCE_PATH}/edl-v10" "${SOURCE_PATH}/epl-v20")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE"
+        "${SOURCE_PATH}/edl-v10"
+        "${SOURCE_PATH}/epl-v20"
+        "${SOURCE_PATH}/src/MQTTProperties.h"
+    COMMENT "AI-generated portions of this project are licensed under CC0-1.0. The legal text is available at https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt."
+)
