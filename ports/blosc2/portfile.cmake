@@ -2,10 +2,13 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Blosc/c-blosc2
     REF "v${VERSION}"
-    SHA512 1c5246806649ac6d67a298c07e54e523c49af94caa6294da93288092fc136437102144a52e02ef6ce251af5b009a1529bde8b3a2395a8c09814c093fe7fba92e
+    SHA512 2e69a9092b7977a6bcfa87f453fc1c43148e10bcb3d57adb431754b68a0c10424eee45d269899c80376df7e7ec4baa99a07e392e25345a373885f8cd6bbc475a
     HEAD_REF main
     PATCHES
-        pkgconfig-dependencies.patch
+        pkgconfig-dependencies.patch # https://github.com/Blosc/c-blosc2/pull/902
+        remove-wheel-targets.patch # https://github.com/Blosc/c-blosc2/pull/901
+        android-statx.patch # https://github.com/Blosc/c-blosc2/pull/900
+        android-librt.patch # https://github.com/Blosc/c-blosc2/pull/899
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BLOSC2_STATIC)
@@ -61,6 +64,12 @@ else()
     vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/Blosc2")
 endif()
 vcpkg_fixup_pkgconfig()
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/blosc2.pc" " -lblosc2" " -llibblosc2")
+    if(NOT VCPKG_BUILD_TYPE)
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/blosc2.pc" " -lblosc2" " -llibblosc2")
+    endif()
+endif()
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 vcpkg_install_copyright(
     FILE_LIST
