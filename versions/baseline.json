@@ -5190,7 +5190,7 @@
     },
     "libfabric": {
       "baseline": "2.7.0",
-      "port-version": 0
+      "port-version": 1
     },
     "libffi": {
       "baseline": "3.8.2",
