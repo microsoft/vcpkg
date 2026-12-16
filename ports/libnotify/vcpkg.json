@@ -3,7 +3,7 @@
   "version": "0.8.9",
   "description": "A library for sending desktop notifications",
   "homepage": "https://gitlab.gnome.org/GNOME/libnotify",
-  "license": "LGPL-2.1-or-later",
+  "license": "LGPL-2.1-or-later AND LGPL-3.0-or-later",
   "supports": "linux",
   "dependencies": [
     {

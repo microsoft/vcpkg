@@ -47,4 +47,9 @@ file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
     "${CURRENT_PACKAGES_DIR}/debug/share"
 )
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/libnotify/launch-context.h"
+    COMMENT "libnotify/launch-context.c and libnotify/launch-context.h are licensed under LGPL-3.0-or-later. The upstream release does not include the full license text; see https://www.gnu.org/licenses/lgpl-3.0.html."
+)
