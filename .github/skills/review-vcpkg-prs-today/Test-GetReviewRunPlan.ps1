@@ -73,8 +73,85 @@ try {
             created_at = '2026-12-06T17:00:00Z'
             updated_at = '2026-12-09T08:00:00Z'
         }
+        @{
+            number = 8
+            state = 'OPEN'
+            created_at = '2026-12-06T17:00:00Z'
+            updated_at = '2026-12-09T08:00:00Z'
+            headRefOid = '8' * 40
+            author = @{ login = 'contributor'; __typename = 'User' }
+            autoMergeRequest = @{ enabledAt = '2026-12-07T20:00:00Z' }
+            commits = @(@{
+                sha = '8' * 40
+                committedDate = '2026-12-07T21:00:00Z'
+                messageHeadline = 'update package'
+                parents = @{ totalCount = 1 }
+                author = @{ login = 'contributor' }
+            })
+            reviews = @(@{
+                author = @{ login = 'maintainer' }
+                authorAssociation = 'MEMBER'
+                state = 'APPROVED'
+                submittedAt = '2026-12-07T20:00:00Z'
+                commit = @{ oid = '8' * 40 }
+            })
+            check_runs = @(@{
+                name = 'build'
+                status = 'completed'
+                conclusion = 'failure'
+                completed_at = '2026-12-08T15:00:00Z'
+            }, @{
+                name = 'passing check'
+                status = 'completed'
+                conclusion = 'success'
+                completed_at = '2026-12-08T16:00:00Z'
+            })
+        }
+        @{
+            number = 9
+            state = 'OPEN'
+            created_at = '2026-12-06T17:00:00Z'
+            updated_at = '2026-12-09T08:00:00Z'
+            headRefOid = '9' * 40
+            commits = @(@{
+                sha = '9' * 40
+                committedDate = '2026-12-07T10:00:00Z'
+                messageHeadline = 'update package'
+                parents = @{ totalCount = 1 }
+                author = @{ login = 'contributor' }
+            })
+            headCommit = @{ nodes = @(@{
+                commit = @{ checkSuites = @{ nodes = @(
+                    @{ createdAt = '2026-12-08T18:30:00Z' }
+                    @{ createdAt = '2026-12-08T18:00:00Z' }
+                ) } }
+            }) }
+            check_runs = @(@{
+                name = 'build'
+                status = 'completed'
+                conclusion = 'success'
+                completed_at = '2026-12-08T19:00:00Z'
+                check_suite = @{ id = 123 }
+            })
+        }
+        @{
+            number = 10
+            state = 'OPEN'
+            created_at = '2026-12-06T17:00:00Z'
+            updated_at = '2026-12-09T08:00:00Z'
+            timelineItems = @{ nodes = @(
+                @{
+                    __typename = 'ReadyForReviewEvent'
+                    createdAt = '2026-12-08T12:00:00Z'
+                }
+                @{
+                    event = 'ready_for_review'
+                    created_at = '2026-12-08T11:00:00Z'
+                }
+            ) }
+        }
     )
-    @{ candidates = @(1, 2, 3, 4, 6, 7); prs = $prs } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $fixture
+    @{ candidates = @(1, 2, 3, 4, 6, 7, 8, 9, 10); prs = $prs } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $fixture
     & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot (Join-Path $root 'reviews') `
         -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
         -PreFetchedDataPath $fixture -SnapshotOutPath $snapshot | Out-Null
@@ -88,6 +165,9 @@ try {
         5 = @('draft', 'lastActivityAt', '2026-12-09T08:00:00Z')
         6 = @('approved-no-autocomplete', 'maintainerAttentionAt', '2026-12-07T20:00:00Z')
         7 = @('pending', 'maintainerAttentionAt', '2026-12-06T17:00:00Z')
+        8 = @('needs-maintainer', 'maintainerAttentionAt', '2026-12-08T15:00:00Z')
+        9 = @('pending', 'maintainerAttentionAt', '2026-12-08T18:00:00Z')
+        10 = @('pending', 'maintainerAttentionAt', '2026-12-08T12:00:00Z')
     }
     $failures = foreach ($number in ($expected.Keys | Sort-Object)) {
         $status, $field, $timestamp = $expected[$number]
@@ -107,14 +187,17 @@ try {
     $fullPlan = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot (Join-Path $root 'reviews') `
         -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
         -PreFetchedDataPath $fixture -SnapshotOutPath $snapshot -Full | ConvertFrom-Json
-    $approvedRow = Get-Content -LiteralPath $snapshot -Raw | ConvertFrom-Json | Where-Object number -eq 6
-    $approvedReview = $fullPlan.review | Where-Object number -eq 6
-    if ($approvedRow.status -ne 'pending' -or $approvedReview.reason -ne 'full') {
-        throw 'PR #6: expected the current approval not to prevent a full review.'
-    }
-    if ($null -eq $approvedRow.maintainerAttentionAt -or
-        ([datetime]$approvedRow.maintainerAttentionAt).ToUniversalTime() -ne ([datetime]$expected[6][2]).ToUniversalTime()) {
-        throw "PR #6: expected maintainerAttentionAt $($expected[6][2]) in a full run, got $($approvedRow.maintainerAttentionAt)"
+    $fullRows = Get-Content -LiteralPath $snapshot -Raw | ConvertFrom-Json
+    foreach ($number in @(6, 8)) {
+        $approvedRow = $fullRows | Where-Object number -eq $number
+        $approvedReview = $fullPlan.review | Where-Object number -eq $number
+        if ($approvedRow.status -ne 'pending' -or $approvedReview.reason -ne 'full') {
+            throw "PR #${number}: expected the current approval not to prevent a full review."
+        }
+        if ($null -eq $approvedRow.maintainerAttentionAt -or
+            ([datetime]$approvedRow.maintainerAttentionAt).ToUniversalTime() -ne ([datetime]$expected[$number][2]).ToUniversalTime()) {
+            throw "PR #${number}: expected maintainerAttentionAt $($expected[$number][2]) in a full run, got $($approvedRow.maintainerAttentionAt)"
+        }
     }
 }
 finally {

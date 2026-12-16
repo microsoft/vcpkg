@@ -399,6 +399,7 @@ function Convert-RestPrToNormalized {
         isDraft          = $isDraft
         createdAt        = Get-PrMetadataTimestamp -Item $Item -Name 'createdAt' -RestName 'created_at'
         updatedAt        = Get-PrMetadataTimestamp -Item $Item -Name 'updatedAt' -RestName 'updated_at'
+        readyForReviewAt = $null
         baseRefName      = $baseRefName
         headRefOid       = $headRefOid
         mergeStateStatus = $mergeStateStatus
@@ -575,6 +576,20 @@ function Invoke-UnauthenticatedRestFallback {
         $restSucceeded = $false
     }
 
+    foreach ($num in ($candidateSet | Sort-Object)) {
+        $timelineUri = "https://api.github.com/repos/microsoft/vcpkg/issues/$num/timeline?per_page=100"
+        try {
+            $pages = Invoke-RestMethod -Uri $timelineUri -Headers $headers -FollowRelLink -ErrorAction Stop
+        }
+        catch [Microsoft.PowerShell.Commands.HttpResponseException] {
+            Write-Warning "Unable to fetch ready-for-review events for PR #${num}: $($_.Exception.Message)"
+            if ([int]$_.Exception.Response.StatusCode -in @(403, 429)) { break }
+            continue
+        }
+        $events = @($pages | ForEach-Object { $_ })
+        $prDetails[$num].readyForReviewAt = Get-PrReadyForReviewTimestamp -Pr ([pscustomobject]@{ timelineItems = $events })
+    }
+
     $prsNeedingBasicInfo = @($TrackedNumbers | Where-Object { -not $prDetails.ContainsKey($_) } | Sort-Object)
     $candidateList = @($candidateSet | Sort-Object)
 
@@ -668,6 +683,17 @@ function Merge-McpPrEntry {
     }
 
     $target = $PrDetails[$num]
+    if ($Entry.PSObject.Properties['headCommit'] -and $Entry.headCommit -and
+        $Entry.headCommit.PSObject.Properties['nodes'] -and $Entry.headCommit.nodes.Count -gt 0) {
+        $target.headCommit = $Entry.headCommit
+    }
+    $readyForReviewAt = Get-PrReadyForReviewTimestamp -Pr $Entry
+    if ($readyForReviewAt) {
+        $previousReadyForReviewAt = Get-PrReadyForReviewTimestamp -Pr $target
+        $target | Add-Member -NotePropertyName readyForReviewAt -NotePropertyValue (
+            Get-LatestPrTimestamp @($previousReadyForReviewAt, $readyForReviewAt)
+        ) -Force
+    }
 
     # Merge files
     if ($Entry.PSObject.Properties['files'] -and $Entry.files) {
@@ -796,6 +822,10 @@ function Merge-McpPrEntry {
         $target.comments = [pscustomobject]@{ nodes = @($commentNodes) }
     }
 
+    # Restore check-suite metadata when it was fetched independently of check runs.
+    $headCommit = if ($target.headCommit.nodes.Count -gt 0) { $target.headCommit.nodes[0].commit } else { $null }
+    $checkSuites = if ($headCommit -and $headCommit.PSObject.Properties['checkSuites']) { $headCommit.checkSuites } else { $null }
+
     # Merge check_runs and statuses into headCommit.statusCheckRollup.contexts
     $contexts = [System.Collections.Generic.List[pscustomobject]]::new()
     if ($Entry.PSObject.Properties['check_runs'] -and $Entry.check_runs) {
@@ -807,6 +837,7 @@ function Merge-McpPrEntry {
                 name       = [string]$cr.name
                 status     = if ($cr.PSObject.Properties['status'] -and $cr.status) { ([string]$cr.status).ToUpperInvariant() } else { '' }
                 conclusion = if ($cr.PSObject.Properties['conclusion'] -and $cr.conclusion) { ([string]$cr.conclusion).ToUpperInvariant() } else { '' }
+                completedAt = Get-PrMetadataTimestamp -Item $cr -Name 'completedAt' -RestName 'completed_at'
             })
         }
     }
@@ -818,6 +849,7 @@ function Merge-McpPrEntry {
                 __typename = 'StatusContext'
                 context    = [string]$st.context
                 state      = if ($st.PSObject.Properties['state'] -and $st.state) { ([string]$st.state).ToUpperInvariant() } else { '' }
+                createdAt  = Get-PrMetadataTimestamp -Item $st -Name 'createdAt' -RestName 'created_at'
             })
         }
     }
@@ -826,6 +858,7 @@ function Merge-McpPrEntry {
             nodes = @(
                 [pscustomobject]@{
                     commit = [pscustomobject]@{
+                        checkSuites = $checkSuites
                         statusCheckRollup = [pscustomobject]@{
                             state    = $null
                             contexts = [pscustomobject]@{ nodes = @($contexts) }
@@ -872,6 +905,37 @@ function Get-LatestPrTimestamp {
         }
     }
     return $latest
+}
+
+function Get-EarliestPrTimestamp {
+    param([object[]]$Timestamps)
+
+    $earliest = $null
+    foreach ($timestamp in $Timestamps) {
+        if (-not $timestamp) { continue }
+        $at = ([datetime]$timestamp).ToUniversalTime()
+        if ($null -eq $earliest -or $at -lt $earliest) {
+            $earliest = $at
+        }
+    }
+    return $earliest
+}
+
+function Get-PrReadyForReviewTimestamp {
+    param($Pr)
+
+    return Get-LatestPrTimestamp @(
+        Get-PrMetadataTimestamp -Item $Pr -Name 'readyForReviewAt' -RestName 'ready_for_review_at'
+        if ($Pr.PSObject.Properties['timelineItems'] -and $Pr.timelineItems) {
+            $events = if ($Pr.timelineItems.PSObject.Properties['nodes']) { $Pr.timelineItems.nodes } else { $Pr.timelineItems }
+            foreach ($event in $events) {
+                if (($event.PSObject.Properties['__typename'] -and $event.__typename -eq 'ReadyForReviewEvent') -or
+                    ($event.PSObject.Properties['event'] -and $event.event -eq 'ready_for_review')) {
+                    Get-PrMetadataTimestamp -Item $event -Name 'createdAt' -RestName 'created_at'
+                }
+            }
+        }
+    )
 }
 
 function Test-IsMaintainer {
@@ -1081,17 +1145,26 @@ query($q: String!, $cursor: String) {
       headCommit: commits(last: 1) {
         nodes {
           commit {
+            checkSuites(first: 100) {
+              nodes { createdAt }
+            }
             statusCheckRollup {
               state
               contexts(first: 100) {
                 nodes {
                   __typename
-                  ... on CheckRun { name status conclusion }
-                  ... on StatusContext { context state }
+                  ... on CheckRun { name status conclusion completedAt }
+                  ... on StatusContext { context state createdAt }
                 }
               }
             }
           }
+        }
+      }
+      timelineItems(itemTypes: [READY_FOR_REVIEW_EVENT], last: 1) {
+        nodes {
+          __typename
+          ... on ReadyForReviewEvent { createdAt }
         }
       }
       reviews(last: 30) {
@@ -1165,6 +1238,7 @@ foreach ($num in $sortedNumbers) {
         foreach ($rev in $pr.reviews.nodes) { $rev.submittedAt }
         foreach ($comment in $pr.comments.nodes) { $comment.createdAt }
     )
+    $readyForReviewAt = Get-PrReadyForReviewTimestamp -Pr $pr
     $entry = [pscustomobject]@{
         number                = $num
         candidate             = $isCandidate
@@ -1173,7 +1247,7 @@ foreach ($num in $sortedNumbers) {
         reason                = $null
         maintainerAttentionAt = $null
         lastReplyAt           = $lastReplyAt
-        lastActivityAt        = Get-LatestPrTimestamp @($pr.updatedAt, $lastReplyAt)
+        lastActivityAt        = Get-LatestPrTimestamp @($pr.updatedAt, $lastReplyAt, $readyForReviewAt)
     }
     $snapshot.Add($entry)
 
@@ -1202,20 +1276,30 @@ foreach ($num in $sortedNumbers) {
     $commits = @($pr.commits.nodes | ForEach-Object { $_.commit })
     $latestCommit = if ($commits.Count -gt 0) { $commits[$commits.Count - 1] } else { $null }
     $latestCommitAt = if ($latestCommit -and $latestCommit.committedDate) { ([datetime]$latestCommit.committedDate).ToUniversalTime() } else { [datetime]::MinValue }
+    $headCommitNode = if ($pr.headCommit -and $pr.headCommit.nodes.Count -gt 0) { $pr.headCommit.nodes[0].commit } else { $null }
+    # Suite creation approximates the push time; it is not used to decide whether an approval is current.
+    $headCommitArrivalAt = if ($headCommitNode -and $headCommitNode.PSObject.Properties['checkSuites'] -and $headCommitNode.checkSuites) {
+        Get-EarliestPrTimestamp @($headCommitNode.checkSuites.nodes | ForEach-Object { $_.createdAt })
+    }
     if ($latestCommitAt -ne [datetime]::MinValue -and $latestCommitAt -gt $entry.lastActivityAt) {
         $entry.lastActivityAt = $latestCommitAt
     }
 
     # Failed checks summary on latest commit
     $failedChecks = [System.Collections.Generic.List[string]]::new()
-    $headCommitNode = if ($pr.headCommit -and $pr.headCommit.nodes.Count -gt 0) { $pr.headCommit.nodes[0].commit } else { $null }
-    if ($headCommitNode -and $headCommitNode.statusCheckRollup -and $headCommitNode.statusCheckRollup.contexts) {
+    $failedCheckTimes = [System.Collections.Generic.List[datetime]]::new()
+    if ($headCommitNode -and $headCommitNode.PSObject.Properties['statusCheckRollup'] -and
+        $headCommitNode.statusCheckRollup -and $headCommitNode.statusCheckRollup.contexts) {
         foreach ($ctx in $headCommitNode.statusCheckRollup.contexts.nodes) {
             if ($ctx.__typename -eq 'CheckRun' -and $ctx.conclusion -in @('FAILURE', 'TIMED_OUT', 'ACTION_REQUIRED')) {
                 $failedChecks.Add([string]$ctx.name)
+                $at = Get-PrMetadataTimestamp -Item $ctx -Name 'completedAt' -RestName 'completed_at'
+                if ($at) { $failedCheckTimes.Add($at) }
             }
             elseif ($ctx.__typename -eq 'StatusContext' -and $ctx.state -in @('FAILURE', 'ERROR')) {
                 $failedChecks.Add([string]$ctx.context)
+                $at = Get-PrMetadataTimestamp -Item $ctx -Name 'createdAt' -RestName 'created_at'
+                if ($at) { $failedCheckTimes.Add($at) }
             }
         }
     }
@@ -1283,8 +1367,10 @@ foreach ($num in $sortedNumbers) {
 
     $entry.maintainerAttentionAt = Get-LatestPrTimestamp @(
         if ($pr.PSObject.Properties['createdAt']) { $pr.createdAt }
-        if ($latestCommitAt -ne [datetime]::MinValue) { $latestCommitAt }
+        if ($headCommitArrivalAt) { $headCommitArrivalAt }
+        elseif ($latestCommitAt -ne [datetime]::MinValue) { $latestCommitAt }
         if ($latestContributorComment) { $latestContributorComment.at }
+        $readyForReviewAt
     )
 
     # Check whether maintainer approval is current (not superseded by CHANGES_REQUESTED or unseen commits)
@@ -1318,8 +1404,12 @@ foreach ($num in $sortedNumbers) {
     }
 
     # A current approval can leave a maintainer action outstanding even in a full run.
-    if ($approvalActive -and $latestApproval.at -gt $entry.maintainerAttentionAt) {
-        $entry.maintainerAttentionAt = $latestApproval.at
+    if ($approvalActive) {
+        $entry.maintainerAttentionAt = Get-LatestPrTimestamp @(
+            $entry.maintainerAttentionAt
+            $latestApproval.at
+            $failedCheckTimes
+        )
     }
 
     if ($Full) {
