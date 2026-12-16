@@ -1,6 +1,6 @@
 {
   "name": "symengine",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "SymEngine is a fast symbolic manipulation library",
   "homepage": "https://github.com/symengine/symengine",
   "license": "MIT AND BSD-3-Clause AND GPL-3.0-or-later WITH Bison-exception-2.2",
