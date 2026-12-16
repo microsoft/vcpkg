@@ -9941,7 +9941,7 @@
       "port-version": 0
     },
     "sqlcipher": {
-      "baseline": "4.21.0",
+      "baseline": "4.22.0",
       "port-version": 0
     },
     "sqlgen": {
