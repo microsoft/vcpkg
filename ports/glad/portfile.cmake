@@ -135,9 +135,9 @@ vcpkg_cmake_configure(
         -DPYTHON_EXECUTABLE=${PYTHON3}
         ${FEATURE_OPTIONS}
     OPTIONS_DEBUG
-        -DGLAD_GENERATOR="c-debug"
+        -DGLAD_GENERATOR=c-debug
     OPTIONS_RELEASE
-        -DGLAD_GENERATOR="c"
+        -DGLAD_GENERATOR=c
 )
 
 vcpkg_cmake_install()

@@ -15,7 +15,7 @@ endif()
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DPM_USE_STATIC_RUNTIME="${PM_USE_STATIC_RUNTIME}"
+        "-DPM_USE_STATIC_RUNTIME=${PM_USE_STATIC_RUNTIME}"
 )
 
 vcpkg_cmake_install()

@@ -2282,7 +2282,7 @@
     },
     "cryptopp": {
       "baseline": "2026-03-02",
-      "port-version": 0
+      "port-version": 1
     },
     "cserialport": {
       "baseline": "4.3.3",
@@ -2790,7 +2790,7 @@
     },
     "easyloggingpp": {
       "baseline": "9.97.1",
-      "port-version": 1
+      "port-version": 2
     },
     "eathread": {
       "baseline": "1.32.09",
@@ -2802,7 +2802,7 @@
     },
     "ecal": {
       "baseline": "6.1.1",
-      "port-version": 0
+      "port-version": 1
     },
     "ecaludp": {
       "baseline": "0.1.2",
@@ -3510,7 +3510,7 @@
     },
     "glad": {
       "baseline": "0.1.36",
-      "port-version": 0
+      "port-version": 1
     },
     "glaze": {
       "baseline": "9.1.0",
@@ -4318,7 +4318,7 @@
     },
     "karchive": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kauth": {
       "baseline": "6.33.0",
@@ -4546,7 +4546,7 @@
     },
     "kf5parts": {
       "baseline": "5.116.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kf5plotting": {
       "baseline": "5.116.0",
@@ -4554,7 +4554,7 @@
     },
     "kf5service": {
       "baseline": "5.116.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kf5solid": {
       "baseline": "5.116.0",
@@ -5498,7 +5498,7 @@
     },
     "libmikmod": {
       "baseline": "3.3.11.1",
-      "port-version": 13
+      "port-version": 14
     },
     "libmodbus": {
       "baseline": "3.2.0",
@@ -6070,7 +6070,7 @@
     },
     "libuvc": {
       "baseline": "0.0.7",
-      "port-version": 1
+      "port-version": 2
     },
     "libva": {
       "baseline": "2.24.1",
@@ -6470,7 +6470,7 @@
     },
     "luafilesystem": {
       "baseline": "1.9.0",
-      "port-version": 0
+      "port-version": 1
     },
     "luajit": {
       "baseline": "2026-11-19",
@@ -6606,7 +6606,7 @@
     },
     "mapnik": {
       "baseline": "4.0.7",
-      "port-version": 0
+      "port-version": 1
     },
     "marble": {
       "baseline": "24.08.2",
@@ -7042,7 +7042,7 @@
     },
     "msdfgen": {
       "baseline": "1.13.1",
-      "port-version": 0
+      "port-version": 1
     },
     "msgpack": {
       "baseline": "9.0.0",
@@ -8246,7 +8246,7 @@
     },
     "portmidi": {
       "baseline": "2.0.8",
-      "port-version": 0
+      "port-version": 1
     },
     "portsmf": {
       "baseline": "239",
@@ -8990,7 +8990,7 @@
     },
     "rdma-core": {
       "baseline": "62.0",
-      "port-version": 2
+      "port-version": 3
     },
     "re2": {
       "baseline": "2025-11-05",
@@ -9426,7 +9426,7 @@
     },
     "sdl2-mixer": {
       "baseline": "2.8.2",
-      "port-version": 0
+      "port-version": 1
     },
     "sdl2-mixer-ext": {
       "baseline": "2.6.0",
@@ -9642,7 +9642,7 @@
     },
     "simonbrunel-qtpromise": {
       "baseline": "0.7.0",
-      "port-version": 1
+      "port-version": 2
     },
     "simple-fft": {
       "baseline": "2020-06-14",
@@ -10170,7 +10170,7 @@
     },
     "subversion": {
       "baseline": "2025-12-23",
-      "port-version": 1
+      "port-version": 2
     },
     "suitesparse": {
       "baseline": "7.14.1",
@@ -11374,7 +11374,7 @@
     },
     "wt": {
       "baseline": "4.15.1",
-      "port-version": 0
+      "port-version": 1
     },
     "wtl": {
       "baseline": "10.0.10320",
