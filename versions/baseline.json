@@ -10537,7 +10537,7 @@
       "port-version": 0
     },
     "tinyobjloader": {
-      "baseline": "2.0.0rc13",
+      "baseline": "2.0.1",
       "port-version": 0
     },
     "tinyorm": {
