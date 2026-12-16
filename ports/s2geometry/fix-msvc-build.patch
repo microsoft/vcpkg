@@ -4,6 +4,8 @@ https://github.com/google/s2geometry/commit/6763160dbd71828b5afeffbef3e1c2ac3caf
 https://github.com/google/s2geometry/pull/609
 https://github.com/google/s2geometry/commit/1a58cb4e484ec6dd3c7ce24aff112243f1c030d3
 
+Also expose MSVC math constants to downstream public headers (vcpkg-specific).
+
 diff --git a/src/s2/util/math/exactfloat/bignum.cc b/src/s2/util/math/exactfloat/bignum.cc
 --- a/src/s2/util/math/exactfloat/bignum.cc
 +++ b/src/s2/util/math/exactfloat/bignum.cc
@@ -101,3 +103,31 @@ diff --git a/src/s2/s2point_array.h b/src/s2/s2point_array.h
    return UniqueS2PointArray(p);
  }
  
+diff --git a/src/s2/s1interval.h b/src/s2/s1interval.h
+index cbc0115..7ed69ff 100644
+--- a/src/s2/s1interval.h
++++ b/src/s2/s1interval.h
+@@ -25,6 +25,7 @@
+ 
+ #include "absl/log/absl_check.h"
+ #include "s2/_fp_contract_off.h"  // IWYU pragma: keep
++#include "s2/util/math/mathutil.h"
+ #include "s2/util/math/vector.h"  // IWYU pragma: export
+ 
+ // An S1Interval represents a closed interval on a unit circle (also known
+diff --git a/src/s2/util/math/mathutil.h b/src/s2/util/math/mathutil.h
+index 0deaaf5..1c3ad86 100644
+--- a/src/s2/util/math/mathutil.h
++++ b/src/s2/util/math/mathutil.h
+@@ -24,6 +24,11 @@
+ #include <cstdint>
+ #include <type_traits>
+ 
++#if defined(_MSC_VER)
++// /Zc:cmath ignores _USE_MATH_DEFINES; this header exposes the constants.
++#include <corecrt_math_defines.h>
++#endif
++
+ // Returns the sign of x:
+ //   -1 if x < 0,
+ //   +1 if x > 0,

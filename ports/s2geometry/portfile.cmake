@@ -13,6 +13,8 @@ vcpkg_from_github(
         fix-abseil-throw-delegate.patch
 )
 
+vcpkg_replace_string("${SOURCE_PATH}/CMakeLists.txt" "VERSION 0.12.0" "VERSION ${VERSION}")
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
@@ -25,5 +27,5 @@ vcpkg_cmake_config_fixup(PACKAGE_NAME s2)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-file(INSTALL "${SOURCE_PATH}/LICENSE" DESTINATION "${CURRENT_PACKAGES_DIR}/share/s2geometry" RENAME copyright)
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE" "${SOURCE_PATH}/NOTICE")
 file(INSTALL "${CURRENT_PORT_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/s2geometry")
