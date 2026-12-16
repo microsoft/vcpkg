@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO symengine/symengine
     REF "v${VERSION}"
-    SHA512 2b4b9d387d0724c0c8900cbd5a827d6a421d64031398431049f3267a7cc1ed6ad61c1a1b64aeacc21fe6ac4137a04dcf7cf811c0d1f27a6af2ff0e6bb046dd32
+    SHA512 a0e748a58c227939cf1d3a3104fe19270cfd95781b28ef83fae587ead053d176a6413a00424e884b625c836f9c86e9781d70973485f93cf3081aa337967a959d
     HEAD_REF main
     PATCHES
         fix-cmake-config.patch
