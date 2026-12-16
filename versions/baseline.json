@@ -6701,8 +6701,8 @@
       "port-version": 0
     },
     "mbedtls": {
-      "baseline": "3.6.5",
-      "port-version": 1
+      "baseline": "3.6.8",
+      "port-version": 0
     },
     "mcap": {
       "baseline": "2.2.0",
