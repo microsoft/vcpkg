@@ -9,4 +9,4 @@ Version: @SQLCIPHER_VERSION@
 Requires.private: libcrypto >= 3.0
 Libs: -L${libdir} -lsqlcipher
 Libs.private: @SQLCIPHER_PRIVATE_LIBS@
-Cflags: -I${includedir}/sqlcipher -DSQLITE_HAS_CODEC
+Cflags: -I${includedir}/sqlcipher -DSQLITE_HAS_CODEC@SQLCIPHER_PC_CFLAGS@

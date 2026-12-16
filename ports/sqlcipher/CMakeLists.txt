@@ -74,8 +74,15 @@ endif()
 
 set(prefix "${CMAKE_INSTALL_PREFIX}")
 set(exec_prefix "\${prefix}")
-set(libdir "\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}")
+# Keep the alternative SQLite implementation out of automatic linking.
+set(SQLCIPHER_INSTALL_LIBDIR "${CMAKE_INSTALL_LIBDIR}/manual-link")
+set(libdir "\${exec_prefix}/${SQLCIPHER_INSTALL_LIBDIR}")
 set(includedir "\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
+set(SQLCIPHER_PC_CFLAGS "")
+if(WIN32 AND BUILD_SHARED_LIBS)
+    # Match the imported CMake target for consumers of the Windows DLL.
+    set(SQLCIPHER_PC_CFLAGS " -DSQLITE_API=__declspec\\(dllimport\\)")
+endif()
 set(SQLCIPHER_PRIVATE_LIBS "")
 if(NOT WIN32)
     if(CMAKE_THREAD_LIBS_INIT)
@@ -94,8 +101,8 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/sqlcipher.pc" DESTINATION "${CMAKE_IN
 
 install(TARGETS sqlcipher EXPORT sqlcipher-targets
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    LIBRARY DESTINATION "${SQLCIPHER_INSTALL_LIBDIR}"
+    ARCHIVE DESTINATION "${SQLCIPHER_INSTALL_LIBDIR}"
 )
 install(FILES sqlite3.h sqlite3ext.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/sqlcipher")
 install(EXPORT sqlcipher-targets NAMESPACE sqlcipher::
