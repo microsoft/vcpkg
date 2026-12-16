@@ -3,7 +3,7 @@
   "version": "4.4.0",
   "description": "C++ library with a high-level API to drones, cameras and ground systems that speak MAVLink.",
   "homepage": "https://mavsdk.mavlink.io/",
-  "license": "BSD-3-Clause",
+  "license": "BSD-3-Clause AND Zlib",
   "dependencies": [
     "asio",
     "fmt",
