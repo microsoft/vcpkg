@@ -1,8 +1,8 @@
 {
   "name": "proj",
-  "version": "9.9.0",
+  "version": "9.9.1",
   "description": "PROJ library for cartographic projections",
-  "homepage": "https://proj.org/",
+  "homepage": "https://proj.org",
   "license": "MIT",
   "dependencies": [
     "nlohmann-json",

@@ -1,8 +1,48 @@
+Backport upstream MSVC build fixes:
+https://github.com/google/s2geometry/pull/637
+https://github.com/google/s2geometry/commit/6763160dbd71828b5afeffbef3e1c2ac3cafc88d
+https://github.com/google/s2geometry/pull/609
+https://github.com/google/s2geometry/commit/1a58cb4e484ec6dd3c7ce24aff112243f1c030d3
+
+Also expose MSVC math constants to downstream public headers (vcpkg-specific).
+
+diff --git a/src/s2/util/math/exactfloat/bignum.cc b/src/s2/util/math/exactfloat/bignum.cc
+--- a/src/s2/util/math/exactfloat/bignum.cc
++++ b/src/s2/util/math/exactfloat/bignum.cc
+@@ -83,7 +83,7 @@ int Bignum::Compare(const Bignum& b) const {
+ 
+ std::optional<Bignum> Bignum::FromString(absl::string_view s) {
+   // A chunk is up to 19 decimal digits, which can always fit into a Bigit.
+-  constexpr size_t kMaxChunkDigits = std::numeric_limits<Bigit>::digits10;
++  static constexpr size_t kMaxChunkDigits = std::numeric_limits<Bigit>::digits10;
+ 
+   // NOTE: We use a simple multiply-and-add (aka Horner's) method here for the
+   // sake of simplicity. This isn't the fastest algorithm, being quadratic in
+@@ -110,16 +110,16 @@ std::optional<Bignum> Bignum::FromString(absl::string_view s) {
+   bool negative = false;
+ 
+   // Consume optional +/- at the front.
+-  auto begin = s.cbegin();
++  const char* begin = s.data();  // std::from_chars needs pointers, not iterators
+   if ((*begin == '+' || *begin == '-')) {
+     negative = (s[0] == '-');
+     ++begin;
+   }
+ 
+-  const auto end = s.cend();
++  const char* end = s.data() + s.size();
+   while (begin < end) {
+-    size_t chunk_len = std::min(static_cast<size_t>(std::distance(begin, end)),
+-                                kMaxChunkDigits);
++    size_t chunk_len =
++        std::min(static_cast<size_t>(end - begin), kMaxChunkDigits);
+     Bigit chunk = 0;
+     auto result = std::from_chars(begin, begin + chunk_len, chunk);
+     if (result.ec != std::errc() ||
 diff --git a/src/s2/util/math/exactfloat/exactfloat.cc b/src/s2/util/math/exactfloat/exactfloat.cc
-index bd807e2..27aee43 100644
 --- a/src/s2/util/math/exactfloat/exactfloat.cc
 +++ b/src/s2/util/math/exactfloat/exactfloat.cc
-@@ -151,8 +151,8 @@ ExactFloat::ExactFloat(double v) {
+@@ -56,8 +56,8 @@ ExactFloat::ExactFloat(double v) {
      // by the number of mantissa bits in a double (53, including the leading
      // "1") then the result is always an integer.
      int exp;
@@ -10,37 +50,28 @@ index bd807e2..27aee43 100644
 -    uint64_t m = static_cast<uint64_t>(ldexp(f, kDoubleMantissaBits));
 +    double f = std::frexp(std::fabs(v), &exp);
 +    uint64_t m = static_cast<uint64_t>(std::ldexp(f, kDoubleMantissaBits));
-     BN_ext_set_uint64(bn_.get(), m);
+     bn_ = Bignum(m);
      bn_exp_ = exp - kDoubleMantissaBits;
      Canonicalize();
-@@ -163,7 +163,7 @@ ExactFloat::ExactFloat(int v) {
-   sign_ = (v >= 0) ? 1 : -1;
-   // Note that this works even for INT_MIN because the parameter type for
-   // BN_set_word() is unsigned.
--  ABSL_CHECK(BN_set_word(bn_.get(), abs(v)));
-+  ABSL_CHECK(BN_set_word(bn_.get(), std::abs(v)));
-   bn_exp_ = 0;
-   Canonicalize();
- }
-@@ -239,7 +239,7 @@ ExactFloat::operator double() const {
+@@ -146,7 +146,7 @@ ExactFloat::operator double() const {
  double ExactFloat::ToDoubleHelper() const {
-   ABSL_DCHECK_LE(BN_num_bits(bn_.get()), kDoubleMantissaBits);
+   ABSL_DCHECK_LE(bit_width(bn_), kDoubleMantissaBits);
    if (!isnormal(*this)) {
 -    if (is_zero()) return copysign(0, sign_);
 +    if (is_zero()) return std::copysign(0, sign_);
      if (isinf(*this)) {
        return std::copysign(std::numeric_limits<double>::infinity(), sign_);
      }
-@@ -248,7 +248,7 @@ double ExactFloat::ToDoubleHelper() const {
-   uint64_t d_mantissa = BN_ext_get_uint64(bn_.get());
+@@ -157,7 +157,7 @@ double ExactFloat::ToDoubleHelper() const {
+ 
    // We rely on ldexp() to handle overflow and underflow.  (It will return a
    // signed zero or infinity if the result is too small or too large.)
--  return sign_ * ldexp(static_cast<double>(d_mantissa), bn_exp_);
-+  return sign_ * std::ldexp(static_cast<double>(d_mantissa), bn_exp_);
+-  return sign_ * ldexp(d_mantissa, bn_exp_);
++  return sign_ * std::ldexp(d_mantissa, bn_exp_);
  }
  
  ExactFloat ExactFloat::RoundToMaxPrec(int max_prec, RoundingMode mode) const {
-@@ -336,7 +336,7 @@ int ExactFloat::NumSignificantDigitsForPrec(int prec) {
+@@ -244,7 +244,7 @@ int ExactFloat::NumSignificantDigitsForPrec(int prec) {
    //
    // Since either of these bounds can be too large by 0, 1, or 2 digits, we
    // stick with the simpler first bound.
@@ -49,3 +80,54 @@ index bd807e2..27aee43 100644
  }
  
  // Numbers are always formatted with at least this many significant digits.
+diff --git a/src/s2/s2point_array.h b/src/s2/s2point_array.h
+--- a/src/s2/s2point_array.h
++++ b/src/s2/s2point_array.h
+@@ -32,7 +32,7 @@ namespace s2internal {
+ 
+ struct S2PointArrayDeleter {
+   void operator()(S2Point* p) const {
+-    ::operator delete(p, std::align_val_t(alignof(*p)));
++    ::operator delete(p, std::align_val_t(alignof(S2Point)));
+   }
+ };
+ 
+@@ -45,8 +45,8 @@ inline UniqueS2PointArray MakeS2PointArrayForOverwrite(int32_t size) {
+   // Note that even `std::make_unique_for_overwrite<S2Point[]>(size)`
+   // zero-initializes the memory, so we use `::operator new` directly.
+   ABSL_DCHECK_GE(size, 0);
+-  S2Point* p = static_cast<S2Point*>(
+-      ::operator new(size * sizeof(*p), std::align_val_t(alignof(*p))));
++  S2Point* p = static_cast<S2Point*>(::operator new(
++      size * sizeof(S2Point), std::align_val_t(alignof(S2Point))));
+   return UniqueS2PointArray(p);
+ }
+ 
+diff --git a/src/s2/s1interval.h b/src/s2/s1interval.h
+index cbc0115..7ed69ff 100644
+--- a/src/s2/s1interval.h
++++ b/src/s2/s1interval.h
+@@ -25,6 +25,7 @@
+ 
+ #include "absl/log/absl_check.h"
+ #include "s2/_fp_contract_off.h"  // IWYU pragma: keep
++#include "s2/util/math/mathutil.h"
+ #include "s2/util/math/vector.h"  // IWYU pragma: export
+ 
+ // An S1Interval represents a closed interval on a unit circle (also known
+diff --git a/src/s2/util/math/mathutil.h b/src/s2/util/math/mathutil.h
+index 0deaaf5..1c3ad86 100644
+--- a/src/s2/util/math/mathutil.h
++++ b/src/s2/util/math/mathutil.h
+@@ -24,6 +24,11 @@
+ #include <cstdint>
+ #include <type_traits>
+ 
++#if defined(_MSC_VER)
++// /Zc:cmath ignores _USE_MATH_DEFINES; this header exposes the constants.
++#include <corecrt_math_defines.h>
++#endif
++
+ // Returns the sign of x:
+ //   -1 if x < 0,
+ //   +1 if x > 0,

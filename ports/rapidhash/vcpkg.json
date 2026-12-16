@@ -1,8 +1,8 @@
 {
   "name": "rapidhash",
   "version": "3",
-  "port-version": 1,
+  "port-version": 2,
   "description": "Very fast, high quality, platform independent hashing algorithm.",
   "homepage": "https://github.com/Nicoshev/rapidhash",
-  "license": "BSD-2-Clause"
+  "license": "MIT"
 }
