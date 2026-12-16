@@ -1,0 +1,39 @@
+diff --git a/src/plugins/intel_gpu/src/graph/CMakeLists.txt b/src/plugins/intel_gpu/src/graph/CMakeLists.txt
+index 12b5773835..1ebc3c3eaa 100644
+--- a/src/plugins/intel_gpu/src/graph/CMakeLists.txt
++++ b/src/plugins/intel_gpu/src/graph/CMakeLists.txt
+@@ -100,7 +100,7 @@ macro(ov_gpu_add_backend_target)
+ 
+     # We use onednn headers all over the graph module, so we have to append includes to all backends and add a dependency between targets
+     if (ENABLE_ONEDNN_FOR_GPU)
+-        target_include_directories(${ARG_NAME} SYSTEM BEFORE PRIVATE $<TARGET_PROPERTY:onednn_gpu_tgt${OV_GPU_SUFFIX},INTERFACE_INCLUDE_DIRECTORIES>)
++        target_include_directories(${ARG_NAME} BEFORE PRIVATE $<TARGET_PROPERTY:onednn_gpu_tgt${OV_GPU_SUFFIX},INTERFACE_INCLUDE_DIRECTORIES>)
+         add_dependencies(openvino_intel_gpu_${IMPL_TYPE}_obj${OV_GPU_SUFFIX} onednn_gpu_tgt${OV_GPU_SUFFIX})
+     endif()
+ 
+@@ -157,6 +157,11 @@ ov_add_target(
+ 
+ ov_build_target_faster(${TARGET_NAME} PCH)
+ 
++if (ENABLE_ONEDNN_FOR_GPU)
++    target_include_directories(${TARGET_NAME} BEFORE PRIVATE
++        $<TARGET_PROPERTY:onednn_gpu_tgt,INTERFACE_INCLUDE_DIRECTORIES>)
++endif()
++
+ target_compile_options(${TARGET_NAME} PRIVATE ${COMMON_COMPILE_OPTIONS})
+ 
+ ov_set_threading_interface_for(${TARGET_NAME})
+diff --git a/src/plugins/intel_gpu/src/kernel_selector/CMakeLists.txt b/src/plugins/intel_gpu/src/kernel_selector/CMakeLists.txt
+index 35fbdd6747..e09a2712c1 100644
+--- a/src/plugins/intel_gpu/src/kernel_selector/CMakeLists.txt
++++ b/src/plugins/intel_gpu/src/kernel_selector/CMakeLists.txt
+@@ -84,6 +84,9 @@ target_compile_options(${TARGET_NAME} PRIVATE
+   $<$<CONFIG:Release>:$<IF:$<CXX_COMPILER_ID:MSVC>,/Os,-Os>>)
+ 
+ if (ENABLE_ONEDNN_FOR_GPU)
++    # Prefer this private oneDNN revision over oneDNN headers from the consumer prefix.
++    target_include_directories(${TARGET_NAME} BEFORE PRIVATE
++        $<TARGET_PROPERTY:onednn_gpu_tgt,INTERFACE_INCLUDE_DIRECTORIES>)
+     target_link_libraries(${TARGET_NAME} PRIVATE onednn_gpu_tgt${OV_GPU_SUFFIX})
+ endif()
+ 

@@ -1,12 +1,12 @@
 {
   "name": "libheif",
-  "version": "1.23.2",
+  "version": "1.23.7",
+  "port-version": 1,
   "description": "libheif is an HEIF and AVIF file format decoder and encoder.",
   "homepage": "http://www.libheif.org/",
-  "license": "LGPL-3.0-only",
+  "license": "LGPL-3.0-or-later AND MIT",
   "supports": "!xbox",
   "dependencies": [
-    "libde265",
     {
       "name": "vcpkg-cmake",
       "host": true
@@ -17,7 +17,8 @@
     }
   ],
   "default-features": [
-    "hevc"
+    "hevc",
+    "libde265"
   ],
   "features": {
     "aom": {
@@ -27,6 +28,16 @@
         "aom"
       ]
     },
+    "dav1d": {
+      "description": "AVIF decoding via dav1d",
+      "license": "BSD-2-Clause AND ISC",
+      "dependencies": [
+        "dav1d"
+      ]
+    },
+    "enable-plugin-loading": {
+      "description": "Enable loading external plugins."
+    },
     "gdk-pixbuf": {
       "description": "Plugin for gdk-pixbuf",
       "supports": "!windows | mingw",
@@ -35,10 +46,18 @@
       ]
     },
     "h264-decoder": {
-      "description": "OpenH264 decoder",
+      "description": "OpenH264 AVC decoder",
       "license": "BSD-2-Clause",
       "dependencies": [
         "openh264"
+      ]
+    },
+    "header-compression": {
+      "description": "Support for HEIF header compression",
+      "license": "LGPL-3.0-or-later",
+      "dependencies": [
+        "brotli",
+        "zlib"
       ]
     },
     "hevc": {
@@ -49,9 +68,10 @@
       ]
     },
     "iso23001-17": {
-      "description": "Support for ISO23001-17 (uncompressed) codec (experimental)",
-      "license": "LGPL-3.0-only",
+      "description": "Support for ISO23001-17 (uncompressed) codec",
+      "license": "LGPL-3.0-or-later",
       "dependencies": [
+        "brotli",
         "zlib"
       ]
     },
@@ -62,11 +82,46 @@
         "libjpeg-turbo"
       ]
     },
+    "kvazaar": {
+      "description": "HEVC encoding via kvazaar",
+      "license": "BSD-3-Clause AND ISC AND LicenseRef-Public-Domain",
+      "dependencies": [
+        "kvazaar"
+      ]
+    },
+    "libde265": {
+      "description": "libde265 HEVC decoder",
+      "dependencies": [
+        "libde265"
+      ]
+    },
     "openjpeg": {
       "description": "JPEG-2000 decoding and encoding via OpenJPEG",
       "license": "BSD-2-Clause",
       "dependencies": [
         "openjpeg"
+      ]
+    },
+    "uvg266": {
+      "description": "uvg266 VVC encoder",
+      "supports": "!x86",
+      "license": "BSD-3-Clause",
+      "dependencies": [
+        "uvg266"
+      ]
+    },
+    "vvdec": {
+      "description": "vvdec VVC decoder",
+      "license": "BSD-3-Clause-Clear",
+      "dependencies": [
+        "vvdec"
+      ]
+    },
+    "vvenc": {
+      "description": "vvenc VVC encoder",
+      "license": "BSD-3-Clause-Clear",
+      "dependencies": [
+        "vvenc"
       ]
     },
     "x264": {

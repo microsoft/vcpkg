@@ -1,0 +1,43 @@
+diff --git a/winpr/CMakeLists.txt b/winpr/CMakeLists.txt
+index 7a199f6a9..59358f45d 100644
+--- a/winpr/CMakeLists.txt
++++ b/winpr/CMakeLists.txt
+@@ -484,6 +484,10 @@ else()
+   pkg_config_add_threads(WINPR_PC_LIBRARY_PRIVATE ${CMAKE_DL_LIBS} rt m)
+ endif()
+ 
++if(ANDROID)
++  string(APPEND WINPR_PC_LIBRARY_PRIVATE " -lndk_compat")
++endif()
++
+ # Do not set Requires.Private if not a static build
+ if(BUILD_SHARED_LIBS)
+   set(WINPR_PC_REQUIRES_PRIVATE "")
+diff --git a/winpr/libwinpr/sysinfo/CMakeLists.txt b/winpr/libwinpr/sysinfo/CMakeLists.txt
+index 3c09be05d..3335be762 100644
+--- a/winpr/libwinpr/sysinfo/CMakeLists.txt
++++ b/winpr/libwinpr/sysinfo/CMakeLists.txt
+@@ -16,7 +16,9 @@
+ # limitations under the License.
+ 
+ if(ANDROID)
+-  add_subdirectory(cpufeatures)
++  find_package(CpuFeaturesNdkCompat CONFIG REQUIRED GLOBAL)
++  set_property(TARGET CpuFeatures::ndk_compat PROPERTY PACKAGE_CONFIG_NAME CpuFeaturesNdkCompat)
++  winpr_library_add_private(CpuFeatures::ndk_compat)
+ endif()
+ 
+ winpr_module_add(sysinfo.c)
+diff --git a/winpr/libwinpr/sysinfo/sysinfo.c b/winpr/libwinpr/sysinfo/sysinfo.c
+index 966fe1630..16a4f421d 100644
+--- a/winpr/libwinpr/sysinfo/sysinfo.c
++++ b/winpr/libwinpr/sysinfo/sysinfo.c
+@@ -25,7 +25,7 @@
+ #include <winpr/platform.h>
+ 
+ #if defined(ANDROID)
+-#include "cpufeatures/cpu-features.h"
++#include <cpu-features.h>
+ #endif
+ 
+ #if defined(__linux__)

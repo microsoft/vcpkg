@@ -1,0 +1,17 @@
+{
+  "name": "lidaixingchen-randx",
+  "version": "2.1.0",
+  "description": "Header-only C++17 and C++23 library for pseudorandom number generation, distributions and sampling.",
+  "homepage": "https://github.com/lidaixingchen/RandX",
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}

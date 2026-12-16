@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO grpc/grpc
     REF "v${VERSION}"
-    SHA512 2fcc219bf91de49607ed1f74243c2d43c0fb0def4944e48fbd4b382033d648f0e0b8551426993d04db49b9cae8d8b9efe20a817f6985ed3c72f086bf8ea2e26e 
+    SHA512 177c5ecb2a4b1462226560b24756803c7d682c08ad3f97917f8af60306792240c86fa91cae2a676589aa90c7f39791c4357503637fdcfb17e6b1e5aad26a36b0
     HEAD_REF master
     PATCHES
         00001-fix-uwp.patch
@@ -17,6 +17,16 @@ vcpkg_from_github(
         00015-disable-download-archive.patch
         00016-fix-plugin-targets.patch
 )
+
+vcpkg_from_github(
+    OUT_SOURCE_PATH GRPC_PROTO_SOURCE_PATH
+    REPO grpc/grpc-proto
+    REF dd549fc4ed04b60b0fdd3866b82ef0a7c87c6e4f
+    SHA512 0ef851d29d6a39e2dee16c7b5b6ae12bbac0199a45be82cdb73105684fb9543f61ca439bf52cc7982c98ff186d85a53e4814bce08236735f97e4c6c9610d9bda
+    HEAD_REF master
+)
+file(REMOVE_RECURSE "${SOURCE_PATH}/third_party/grpc-proto")
+file(COPY "${GRPC_PROTO_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/third_party/grpc-proto")
 file(REMOVE_RECURSE
     "${SOURCE_PATH}/third_party/abseil-cpp"
     "${SOURCE_PATH}/third_party/cares"
@@ -45,9 +55,15 @@ vcpkg_check_features(
         systemd     gRPC_USE_SYSTEMD
 )
 
+set(msvc_pdb_options "")
+if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
+    set(msvc_pdb_options "-DCMAKE_PROJECT_grpc_INCLUDE=${CMAKE_CURRENT_LIST_DIR}/cmake-project-include.cmake")
+endif()
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS ${FEATURE_OPTIONS}
+        ${msvc_pdb_options}
         -DgRPC_INSTALL=ON
         -DgRPC_BUILD_TESTS=OFF
         -DgRPC_STATIC_LINKING=${gRPC_STATIC_LINKING}

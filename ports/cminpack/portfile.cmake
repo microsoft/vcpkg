@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO devernay/cminpack
     REF "v${VERSION}"
-    SHA512 3a3879cd396b9a6665eae2edd6976ab465173881341de350f77c4af9cee73f6d77d5eaf60a5666674b50181031aae661e9711e9dbaa9e20f90e21b4ef91151e7
+    SHA512 cb2fb9538697d5e62216926c06391d5d9a91fe67f44cb92ac3bab6fee0be44fde312280e8c774b273c0a1698e9d4cdad8748e15fdf7d225025aa9e4cdf156a95
 )
 
 vcpkg_cmake_configure(

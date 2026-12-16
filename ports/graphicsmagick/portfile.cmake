@@ -5,10 +5,10 @@ vcpkg_from_gitlab(
     GITLAB_URL https://foss.heptapod.net/
     REPO graphicsmagick/graphicsmagick
     REF ${graphicsmagick_version}
-    SHA512 e64842dbbe2026e7d75b4004f615f32b4e2d57ce8dbd9bc90f87ee6e180d7e2feb61da6c25d404c43ac8d7661f94f7be3bd2882928dbd0e276b5c9040690f6f4
+    SHA512 ab512ed1c7a64c4e8ef46a8ae27b2ec8275ea78950954759f389054419b47daa9eb061cdd1ee9817c4b0a6d296eef451e8387d4ae8a4b402fec31d6883310112
     PATCHES
         dependencies.diff
-        magick-types.diff
+        msvc-static-coders.diff
 )
 
 set(options "")
@@ -66,4 +66,8 @@ endforeach()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/Copyright.txt")
+# pixel_wand.c also carries the ImageMagick Studio LLC notice shared by magick_wand.c.
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/Copyright.txt"
+    "${SOURCE_PATH}/wand/pixel_wand.c"
+)

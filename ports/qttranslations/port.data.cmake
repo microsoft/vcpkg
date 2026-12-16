@@ -1,3 +1,3 @@
-set(qttranslations_HASH "e09c2be4ce6160c9cc853a96051a5f1a7d1bc8ba407cba781db48d3f6bc658c1d9fdb999ca3c41f26b3cb3a26ece62e7439437f4445cfc71afccb5dc3987dff4")
-set(qttranslations_URL "https://download.qt.io/archive/qt/6.11/6.11.1/submodules/qttranslations-everywhere-src-6.11.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.1/submodules/qttranslations-everywhere-src-6.11.1.tar.xz")
-set(qttranslations_FILENAME "qttranslations-everywhere-src-6.11.1.tar.xz")
+set(qttranslations_HASH "e2e9761c02da67a722d577b947c1b5a09f923b4493e4c58d5a6a230ea0df39d556d3af3bcf84512a2b529ff4b7aaead181cadf98172296430647ccdd86a42c42")
+set(qttranslations_URL "https://download.qt.io/archive/qt/6.12/6.12.1/submodules/qttranslations-everywhere-src-6.12.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.12/6.12.1/submodules/qttranslations-everywhere-src-6.12.1.tar.xz")
+set(qttranslations_FILENAME "qttranslations-everywhere-src-6.12.1.tar.xz")

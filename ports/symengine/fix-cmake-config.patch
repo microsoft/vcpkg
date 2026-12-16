@@ -1,0 +1,247 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index a8c2cfd..56d3b66 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -267,7 +267,8 @@ endif()
+ 
+ set(WITH_SYSTEM_CEREAL no CACHE BOOL "Build with system cereal instead of vendored files")
+ if (WITH_SYSTEM_CEREAL)
+-    find_package(CEREAL REQUIRED)
++    find_package(cereal CONFIG REQUIRED)
++    set(LIBS ${LIBS} cereal::cereal)
+     set(PKGS ${PKGS} "CEREAL")
+ else()
+     set(CEREAL_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/symengine/utilities/cereal/include")
+@@ -602,6 +603,8 @@ else()
+ endif()
+ set(INSTALL_CMAKE_DIR ${DEF_INSTALL_CMAKE_DIR} CACHE STRING
+     "Installation directory for CMake files")
++file(RELATIVE_PATH DEF_INSTALL_CMAKE_DIR_REL "${CMAKE_INSTALL_PREFIX}/${INSTALL_CMAKE_DIR}" "${CMAKE_INSTALL_PREFIX}")
++string(REGEX REPLACE "/$" "" DEF_INSTALL_CMAKE_DIR_REL "${DEF_INSTALL_CMAKE_DIR_REL}")
+ 
+ if (TARGET teuchos)
+     set(SYMENGINE_TARGETS symengine teuchos)
+@@ -633,6 +636,20 @@ configure_file(cmake/SymEngineConfig.cmake.in
+     "${PROJECT_BINARY_DIR}/SymEngineConfig.cmake" @ONLY)
+ 
+ # ... for the install tree
++set(SYMENGINE_PKG_FINDS "")
++foreach(PKG ${PKGS})
++    if (PKG STREQUAL "CEREAL")
++        set(SYMENGINE_PKG_FINDS "${SYMENGINE_PKG_FINDS}\nfind_dependency(cereal CONFIG)")
++    elseif (PKG STREQUAL "GMP")
++        set(SYMENGINE_PKG_FINDS "${SYMENGINE_PKG_FINDS}\nset(WITH_GMPXX ${WITH_GMPXX})\nfind_dependency(GMP)")
++    elseif (PKG STREQUAL "LLVM")
++        # Handled below via SYMENGINE_LLVM_COMPONENTS
++    elseif (NOT "${${PKG}_TARGETS}" STREQUAL "")
++        set(SYMENGINE_PKG_FINDS "${SYMENGINE_PKG_FINDS}\nfind_dependency(${PKG})")
++    endif()
++    set(SYMENGINE_PKG_FINDS "${SYMENGINE_PKG_FINDS}\nset(HAVE_SYMENGINE_${PKG} True)")
++endforeach()
++set(CONF_INCLUDE_DIRS "")
+ set(SYMENGINE_BUILD_TREE no)
+ configure_file(cmake/SymEngineConfig.cmake.in
+     "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/SymEngineConfig.cmake" @ONLY)
+@@ -648,20 +665,12 @@ configure_file(cmake/SymEngineConfigVersion.cmake.in SymEngineConfigVersion.cmak
+ 
+ install(FILES "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/SymEngineConfig.cmake"
+               ${PROJECT_BINARY_DIR}/SymEngineConfigVersion.cmake
+-              #cmake/FindFLINT.cmake
+-              #cmake/FindARB.cmake
+-              #cmake/FindBFD.cmake
+-              #cmake/FindECM.cmake
+-              #cmake/FindEXECINFO.cmake
+-              #cmake/FindFLINT.cmake
+-              #cmake/FindGMP.cmake
+-              #cmake/FindLINKH.cmake
+-              #cmake/FindMPC.cmake
+-              #cmake/FindMPFR.cmake
+-              #cmake/FindPIRANHA.cmake
+-              #cmake/FindPRIMESIEVE.cmake
+-              #cmake/FindTCMALLOC.cmake
+-              #cmake/LibFindMacros.cmake
++              cmake/FindARB.cmake
++              cmake/FindFLINT.cmake
++              cmake/FindGMP.cmake
++              cmake/FindMPFR.cmake
++              cmake/FindTCMALLOC.cmake
++              cmake/LibFindMacros.cmake
+         DESTINATION ${INSTALL_CMAKE_DIR})
+ install(EXPORT SymEngineTargets DESTINATION ${INSTALL_CMAKE_DIR})
+ 
+diff --git a/cmake/FindFLINT.cmake b/cmake/FindFLINT.cmake
+index e7c30e0..42a1108 100644
+--- a/cmake/FindFLINT.cmake
++++ b/cmake/FindFLINT.cmake
+@@ -8,6 +8,9 @@ set(FLINT_LIBRARIES ${FLINT_LIBRARY})
+ set(FLINT_INCLUDE_DIRS ${FLINT_INCLUDE_DIR} ${FLINT_INCLUDE_DIR}/flint)
+ 
+ set(FLINT_TARGETS flint)
++if (TARGET flint AND FLINT_INCLUDE_DIRS)
++    set_target_properties(flint PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${FLINT_INCLUDE_DIRS}")
++endif()
+ 
+ file(READ "${FLINT_INCLUDE_DIR}/flint/flint.h" FLINT_H)
+ string(REGEX MATCH "#define FLINT_VERSION \"([0-9.]*)" _ ${FLINT_H})
+diff --git a/cmake/LibFindMacros.cmake b/cmake/LibFindMacros.cmake
+index 06aa3f5..996a483 100644
+--- a/cmake/LibFindMacros.cmake
++++ b/cmake/LibFindMacros.cmake
+@@ -22,18 +22,57 @@
+ #     set(LIBS ${LIBS} ${GMP_LIBRARIES})
+ #     # LIBS is later used in target_link_libraries()
+ 
++include(SelectLibraryConfigurations)
++
+ function (libfind_library libname pkg)
+     string(TOUPPER ${pkg} PKG)
+     string(TOUPPER ${libname} LIBNAME)
+ 
+-    find_library(${LIBNAME}_LIBRARY
+-        NAMES
+-            ${libname} ${ARGN}
+-    )
++    if (DEFINED _SYMENGINE_PREFIX)
++        find_library(${LIBNAME}_LIBRARY_RELEASE
++            NAMES ${libname} ${ARGN}
++            PATHS "${_SYMENGINE_PREFIX}/lib"
++            NO_DEFAULT_PATH
++        )
++        find_library(${LIBNAME}_LIBRARY_DEBUG
++            NAMES ${libname}d ${libname} ${ARGN}
++            PATHS "${_SYMENGINE_PREFIX}/debug/lib"
++            NO_DEFAULT_PATH
++        )
++    endif()
++    if (NOT ${LIBNAME}_LIBRARY_RELEASE)
++        find_library(${LIBNAME}_LIBRARY_RELEASE
++            NAMES ${libname} ${ARGN}
++        )
++    endif()
++    if (NOT ${LIBNAME}_LIBRARY_DEBUG)
++        find_library(${LIBNAME}_LIBRARY_DEBUG
++            NAMES ${libname}d ${libname} ${ARGN}
++            PATH_SUFFIXES debug/lib
++        )
++    endif()
++    select_library_configurations(${LIBNAME})
++    set(${LIBNAME}_LIBRARY "${${LIBNAME}_LIBRARY}" PARENT_SCOPE)
+ 
+     if (NOT TARGET ${libname})
+         add_library(${libname} UNKNOWN IMPORTED)
+-        set_property(TARGET ${libname} PROPERTY IMPORTED_LOCATION ${${LIBNAME}_LIBRARY})
++        if (${LIBNAME}_LIBRARY_RELEASE)
++            set_property(TARGET ${libname} APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
++            set_target_properties(${libname} PROPERTIES
++                IMPORTED_LOCATION_RELEASE "${${LIBNAME}_LIBRARY_RELEASE}"
++            )
++        endif()
++        if (${LIBNAME}_LIBRARY_DEBUG)
++            set_property(TARGET ${libname} APPEND PROPERTY IMPORTED_CONFIGURATIONS DEBUG)
++            set_target_properties(${libname} PROPERTIES
++                IMPORTED_LOCATION_DEBUG "${${LIBNAME}_LIBRARY_DEBUG}"
++            )
++        endif()
++        if (NOT ${LIBNAME}_LIBRARY_RELEASE AND NOT ${LIBNAME}_LIBRARY_DEBUG AND ${LIBNAME}_LIBRARY)
++            set_target_properties(${libname} PROPERTIES
++                IMPORTED_LOCATION "${${LIBNAME}_LIBRARY}"
++            )
++        endif()
+     endif()
+ endfunction()
+ 
+diff --git a/cmake/SymEngineConfig.cmake.in b/cmake/SymEngineConfig.cmake.in
+index 649d275..17baa07 100644
+--- a/cmake/SymEngineConfig.cmake.in
++++ b/cmake/SymEngineConfig.cmake.in
+@@ -49,10 +49,30 @@ get_filename_component(SYMENGINE_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" PATH)
+ 
+ set(SYMENGINE_BUILD_TREE @SYMENGINE_BUILD_TREE@)
+ 
++get_filename_component(_SYMENGINE_PREFIX "${SYMENGINE_CMAKE_DIR}/@DEF_INSTALL_CMAKE_DIR_REL@" ABSOLUTE)
++set(_SYMENGINE_PREV_MODULE_PATH "${CMAKE_MODULE_PATH}")
++list(PREPEND CMAKE_MODULE_PATH "${SYMENGINE_CMAKE_DIR}")
++
++@SYMENGINE_PKG_FINDS@
++
++set(SYMENGINE_LLVM_COMPONENTS @SYMENGINE_LLVM_COMPONENTS@)
++
++if (NOT "${SYMENGINE_LLVM_COMPONENTS}" STREQUAL "")
++    find_dependency(LLVM CONFIG)
++endif()
++
++#Use CMake provided find_package(BOOST) module
++if (NOT "@Boost_INCLUDE_DIRS@" STREQUAL "")
++    find_dependency(Boost REQUIRED COMPONENTS @BOOST_COMPONENTS@)
++endif()
++
++set(CMAKE_MODULE_PATH "${_SYMENGINE_PREV_MODULE_PATH}")
++unset(_SYMENGINE_PREV_MODULE_PATH)
++unset(_SYMENGINE_PREFIX)
++
+ if(NOT TARGET symengine)
+     include("${SYMENGINE_CMAKE_DIR}/SymEngineTargets.cmake")
+ endif()
+-set_target_properties(symengine PROPERTIES INTERFACE_LINK_LIBRARIES "")
+ 
+ if(SYMENGINE_BUILD_TREE)
+     set(SYMENGINE_INSTALL_CMAKE_DIR "${SYMENGINE_CMAKE_DIR}")
+@@ -73,50 +93,18 @@ else()
+     endif()
+ endif()
+ 
+-
+-@SYMENGINE_PKG_FINDS@
+-
+-set(SYMENGINE_LLVM_COMPONENTS @SYMENGINE_LLVM_COMPONENTS@)
+-
+-if (NOT "${SYMENGINE_LLVM_COMPONENTS}" STREQUAL "")
+-    find_package(LLVM REQUIRED ${SYMENGINE_LLVM_COMPONENTS} HINTS @LLVM_DIR@)
+-    set(SYMENGINE_LINKED_LLVM_DYLIB @WITH_LLVM_DYLIB@)
+-    if (SYMENGINE_LINKED_LLVM_DYLIB)
+-        set(llvm_libs LLVM)
+-    else()
+-        llvm_map_components_to_libnames(llvm_libs_direct ${SYMENGINE_LLVM_COMPONENTS})
+-        llvm_expand_dependencies(llvm_libs ${llvm_libs_direct})
+-    endif()
+-    set(SYMENGINE_LIBRARIES ${SYMENGINE_LIBRARIES} ${llvm_libs})
+-endif()
+-
+-if (TARGET gmp)
+-    # Avoid defining targets again
+-    set(SYMENGINE_SKIP_DEPENDENCIES yes CACHE BOOL "Skip finding dependencies")
+-else()
+-    set(SYMENGINE_SKIP_DEPENDENCIES no CACHE BOOL "Skip finding dependencies")
+-endif()
+-
+ foreach(PKG @PKGS@)
+-    set(SYMENGINE_INCLUDE_DIRS ${SYMENGINE_INCLUDE_DIRS} ${SYMENGINE_${PKG}_INCLUDE_DIRS})
+-    set(SYMENGINE_LIBRARIES ${SYMENGINE_LIBRARIES} ${SYMENGINE_${PKG}_LIBRARIES})
++    if (DEFINED ${PKG}_INCLUDE_DIRS)
++        set(SYMENGINE_${PKG}_INCLUDE_DIRS ${${PKG}_INCLUDE_DIRS})
++        set(SYMENGINE_INCLUDE_DIRS ${SYMENGINE_INCLUDE_DIRS} ${SYMENGINE_${PKG}_INCLUDE_DIRS})
++    endif()
++    if (DEFINED ${PKG}_LIBRARIES)
++        set(SYMENGINE_${PKG}_LIBRARIES ${${PKG}_LIBRARIES})
++    endif()
+ endforeach()
+ 
+-#Use CMake provided find_package(BOOST) module
+-if (NOT "@Boost_INCLUDE_DIRS@" STREQUAL "")
+-    find_dependency(Boost REQUIRED COMPONENTS @BOOST_COMPONENTS@)
+-    set(SYMENGINE_INCLUDE_DIRS ${SYMENGINE_INCLUDE_DIRS} @Boost_INCLUDE_DIRS@)
+-    set(SYMENGINE_LIBRARIES ${SYMENGINE_LIBRARIES} @Boost_LIBRARIES@)
+-endif()
+-
+ list(REMOVE_DUPLICATES SYMENGINE_INCLUDE_DIRS)
+ 
+-foreach(LIB "@SYMENGINE_TARGETS@")
+-    # Remove linking of dependencies to later add them as targets
+-    set_target_properties(${LIB} PROPERTIES IMPORTED_LINK_INTERFACE_LIBRARIES_RELEASE "")
+-    set_target_properties(${LIB} PROPERTIES IMPORTED_LINK_INTERFACE_LIBRARIES_DEBUG "")
+-endforeach()
+-
+-set(SYMENGINE_LIBRARIES @SYMENGINE_TARGETS@ ${SYMENGINE_LIBRARIES})
++set(SYMENGINE_LIBRARIES @SYMENGINE_TARGETS@)
+ set(SYMENGINE_BUILD_TYPE "@CMAKE_BUILD_TYPE@")
+ set(SYMENGINE_FOUND yes)

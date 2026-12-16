@@ -1,0 +1,36 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ea67725..8041340 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -191,7 +191,6 @@ if (ROTOR_BUILD_ASIO)
+     if (WIN32)
+         list(APPEND ROTOR_ASIO_PRIVATE_FLAGS
+             _SILENCE_CXX17_ALLOCATOR_VOID_DEPRECATION_WARNING
+-            _WIN32_WINNT=0x600
+         )
+     endif()
+     target_compile_definitions(rotor_asio PRIVATE ${ROTOR_ASIO_PRIVATE_FLAGS})
+diff --git a/src/rotor/asio/supervisor_asio.cpp b/src/rotor/asio/supervisor_asio.cpp
+index 4df7e75..7cb721b 100644
+--- a/src/rotor/asio/supervisor_asio.cpp
++++ b/src/rotor/asio/supervisor_asio.cpp
+@@ -68,14 +68,15 @@ void supervisor_asio_t::do_start_timer(const pt::time_duration &interval, timer_
+ 
+ void supervisor_asio_t::do_cancel_timer(request_id_t timer_id) noexcept {
+     auto &timer = timers_map.at(timer_id);
+-    boost::system::error_code ec;
+-    timer->cancel(ec);
++    try {
++        timer->cancel();
++    } catch (const boost::system::system_error &) {
++        // ignore the possible error, caused the case when timer is not cancelleable
++    }
+ 
+     auto &actor_ptr = timer->handler->owner;
+     actor_ptr->access<to::on_timer_trigger, request_id_t, bool>(timer_id, true);
+     timers_map.erase(timer_id);
+-    // ignore the possible error, caused the case when timer is not cancelleable
+-    // if (ec) { ... }
+ }
+ 
+ void supervisor_asio_t::enqueue(rotor::message_ptr_t message) noexcept {
