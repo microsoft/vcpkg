@@ -12,7 +12,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/qca
     REF "v${VERSION}"
-    SHA512 21bbc483f78d8c6b99bf2a4375db6a1bcc8a1a16df01e2295dc6a5b43fa27ccbef39114ee33d456071f712a00aca0ab3bc1bf767df82333c2f98ea35f7d35b45
+    SHA512 a3ee7d378ece7285c1205f117d309e133fa1411be6e17b694c6e80f18e85c6a23bf4c7fd4699844c451af4f76d80d9dc2ffc7d8829bc0da64c13c53ddadf2513
     PATCHES
         0001-fix-path-for-vcpkg.patch
         0002-fix-build-error.patch
@@ -96,7 +96,7 @@ string(REGEX REPLACE "PACKAGE_PREFIX_DIR \"(.*)\" ABSOLUTE"
 file(WRITE "${CURRENT_PACKAGES_DIR}/share/${PORT}/QcaConfig.cmake" "${QCA_CONFIG_FILE}")
 
 # Remove unneeded dirs
-file(REMOVE_RECURSE 
+file(REMOVE_RECURSE
     "${CURRENT_BUILDTREES_DIR}/share/man"
     "${CURRENT_PACKAGES_DIR}/share/man"
     "${CURRENT_PACKAGES_DIR}/debug/include"
