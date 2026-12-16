@@ -8838,7 +8838,7 @@
     },
     "qtwayland": {
       "baseline": "6.12.1",
-      "port-version": 0
+      "port-version": 1
     },
     "qtwebchannel": {
       "baseline": "6.12.1",
