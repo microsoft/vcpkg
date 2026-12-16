@@ -1,10 +1,9 @@
 {
   "name": "libalkimia",
-  "version": "8.1.72",
-  "port-version": 1,
+  "version": "8.2.1",
   "description": "Common functionality for finance applications.",
   "homepage": "https://community.kde.org/Alkimia/libalkimia",
-  "license": "LGPL-2.1-or-later",
+  "license": "LGPL-2.1-or-later AND GPL-2.0-or-later",
   "supports": "!xbox",
   "dependencies": [
     "ecm",
@@ -16,24 +15,30 @@
       ]
     },
     "gmp",
-    "kf5completion",
-    "kf5config",
-    "kf5coreaddons",
-    "kf5i18n",
-    "kf5iconthemes",
-    "kf5kio",
-    "kf5newstuff",
-    "kf5textwidgets",
-    "kf5xmlgui",
+    "kcodecs",
+    "kcompletion",
+    "kconfig",
+    "kcoreaddons",
+    "ki18n",
+    "kiconthemes",
+    "knewstuff",
+    "ktextwidgets",
+    "kwidgetsaddons",
+    "kxmlgui",
     {
-      "name": "qt5-base",
-      "default-features": false
+      "name": "qtbase",
+      "default-features": false,
+      "features": [
+        "dbus",
+        "network",
+        "testlib",
+        "widgets"
+      ]
     },
     {
-      "name": "qt5-declarative",
+      "name": "qtdeclarative",
       "default-features": false
     },
-    "qt5-tools",
     {
       "name": "vcpkg-cmake",
       "host": true
@@ -45,12 +50,22 @@
   ],
   "features": {
     "tools": {
-      "description": "Enables tools, including Online Quotes Editor"
+      "description": "Build the online quotes editor"
+    },
+    "translations": {
+      "description": "Build translations"
     },
     "webengine": {
-      "description": "Enables JavaScript support for parsing feature-rich websites",
+      "description": "Use Qt WebEngine to download quotes from pages needing JavaScript",
+      "supports": "(linux | osx | (windows & x64)) & !static",
       "dependencies": [
-        "qt5-webengine"
+        {
+          "name": "qtwebengine",
+          "default-features": false,
+          "features": [
+            "webengine"
+          ]
+        }
       ]
     }
   }
