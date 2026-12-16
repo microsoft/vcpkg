@@ -31,7 +31,6 @@ vcpkg_extract_source_archive(SOURCE_PATH
     SOURCE_BASE "v${VERSION}"
     PATCHES
         0002-Config-for-MSVC.patch
-        0003-Add-export.patch
 )
 
 # When targeting *some* MinGW toolchains, the quotes around the version string passed to windres
