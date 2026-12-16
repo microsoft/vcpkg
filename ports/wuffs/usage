@@ -1,0 +1,6 @@
+Wuffs provides a single-file C library. In exactly one source file, use:
+
+    #define WUFFS_IMPLEMENTATION
+    #include <wuffs/wuffs-v0.3.c>
+
+In other source files, include the same file without defining WUFFS_IMPLEMENTATION.

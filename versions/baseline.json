@@ -11380,6 +11380,10 @@
       "baseline": "10.0.10320",
       "port-version": 5
     },
+    "wuffs": {
+      "baseline": "0.3.6",
+      "port-version": 0
+    },
     "wukong-easy-sdk": {
       "baseline": "0.1.0",
       "port-version": 0
