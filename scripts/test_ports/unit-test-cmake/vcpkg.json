@@ -5,6 +5,7 @@
   "license": "MIT",
   "default-features": [
     "backup-restore-env-vars",
+    "configure-cmake-ninja",
     "execute-required-process",
     "fixup-pkgconfig",
     {
@@ -22,6 +23,9 @@
   "features": {
     "backup-restore-env-vars": {
       "description": "Test the vcpkg_backup/restore_env_vars functions"
+    },
+    "configure-cmake-ninja": {
+      "description": "Test the z_vcpkg_configure_cmake_build_cmakecache function"
     },
     "execute-required-process": {
       "description": "Test the vcpkg_execute_required_process function"
