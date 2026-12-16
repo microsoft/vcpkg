@@ -7,6 +7,7 @@ vcpkg_from_github(
     PATCHES
         fix-vla-check.patch
         subdirs.patch
+        CVE-2026-116741.patch # https://gitlab.xiph.org/xiph/speex/-/merge_requests/32
 )
 
 if(VCPKG_TARGET_IS_OSX)
