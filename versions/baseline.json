@@ -5265,7 +5265,7 @@
       "port-version": 0
     },
     "libgit2": {
-      "baseline": "1.9.7",
+      "baseline": "1.9.8",
       "port-version": 0
     },
     "libgme": {
