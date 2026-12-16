@@ -2548,10 +2548,6 @@
       "baseline": "2026-09-29",
       "port-version": 0
     },
-    "devicenameresolver": {
-      "baseline": "2016-06-26",
-      "port-version": 4
-    },
     "devil": {
       "baseline": "1.8.0",
       "port-version": 13
@@ -2630,10 +2626,6 @@
     },
     "dispenso": {
       "baseline": "1.7.0",
-      "port-version": 0
-    },
-    "distorm": {
-      "baseline": "3.5.2b",
       "port-version": 0
     },
     "dlfcn-win32": {
