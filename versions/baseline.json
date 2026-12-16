@@ -6374,7 +6374,7 @@
     },
     "llfio": {
       "baseline": "2026-05-06",
-      "port-version": 0
+      "port-version": 1
     },
     "llgi": {
       "baseline": "2023-12-19",
@@ -10941,7 +10941,7 @@
       "port-version": 1
     },
     "vcpkg-cmake": {
-      "baseline": "2026-11-09",
+      "baseline": "2026-12-15",
       "port-version": 0
     },
     "vcpkg-cmake-config": {

@@ -25,7 +25,13 @@
       "description": "Test the vcpkg_backup/restore_env_vars functions"
     },
     "configure-cmake-ninja": {
-      "description": "Test the z_vcpkg_configure_cmake_build_cmakecache function"
+      "description": "Test parallel vcpkg_cmake_configure argument handling",
+      "dependencies": [
+        {
+          "name": "vcpkg-cmake",
+          "host": true
+        }
+      ]
     },
     "execute-required-process": {
       "description": "Test the vcpkg_execute_required_process function"
