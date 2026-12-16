@@ -39,7 +39,7 @@ index 393bca2..02dcf54 100644
  
  add_executable(udav ${udav_src} ${udav_moc_hdr} ${udav_rc_src})
 -target_link_libraries(udav mgl-qt ${MGL_QT_LIBS})
-+target_link_libraries(udav mgl-qt${link_tye} ${MGL_QT_LIBS})
++target_link_libraries(udav mgl-qt${link_type} ${MGL_QT_LIBS})
  #set_target_properties(udav PROPERTIES COMPILE_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
  mgl_po_src(${udav_src} ${udav_hdr})
  
