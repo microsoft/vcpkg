@@ -1,5 +1,5 @@
 diff --git a/cpp/src/CMakeLists.txt b/cpp/src/CMakeLists.txt
-index b4e4d30..c3f9916 100644
+index b4e4d30..e4d5d4e 100644
 --- a/cpp/src/CMakeLists.txt
 +++ b/cpp/src/CMakeLists.txt
 @@ -112,12 +112,38 @@ configure_file(MAVSDKConfig.cmake.in
@@ -21,7 +21,7 @@ index b4e4d30..c3f9916 100644
 +        list(APPEND pc_libs "-l${lib}")
 +    endforeach()
 +    if(MSVC OR MINGW)
-+        list(APPEND pc_libs -lws2_32)
++        list(APPEND pc_libs -lws2_32 -lshell32 -lole32)
 +    endif()
 +    if(ANDROID)
 +        list(APPEND pc_libs -llog)

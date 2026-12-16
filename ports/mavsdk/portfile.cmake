@@ -37,17 +37,12 @@ vcpkg_copy_pdbs()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-set(copyright_files "${SOURCE_PATH}/LICENSE.md")
-foreach(source IN ITEMS core/px4_custom_mode.hpp plugins/calibration/calibration_messages.hpp)
-    file(READ "${SOURCE_PATH}/cpp/src/mavsdk/${source}" notice)
-    string(REGEX MATCH "Copyright [^\n]* PX4 Development Team.*" notice "${notice}")
-    if(NOT notice)
-        message(FATAL_ERROR "Could not find the PX4 notice in ${source}")
-    endif()
-    string(REGEX REPLACE "[ \n*]*[*]/.*" "" notice "${notice}")
-    string(REGEX REPLACE "\n [*] ?" "\n" notice "${notice}")
-    get_filename_component(name "${source}" NAME)
-    file(WRITE "${CURRENT_BUILDTREES_DIR}/${name}" "${notice}\n")
-    list(APPEND copyright_files "${CURRENT_BUILDTREES_DIR}/${name}")
-endforeach()
-vcpkg_install_copyright(FILE_LIST ${copyright_files})
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE.md"
+        "${SOURCE_PATH}/cpp/src/mavsdk/core/include/mavsdk/base64.hpp"
+        "${SOURCE_PATH}/cpp/src/mavsdk/core/px4_custom_mode.hpp"
+        "${SOURCE_PATH}/cpp/src/mavsdk/plugins/calibration/calibration_messages.hpp"
+    COMMENT
+        "cpp/src/mavsdk/core/timesync.cpp credits MAVROS; the upstream source is Copyright 2014,2015,2016,2017,2021 Vladimir Ermakov, M.H.Kabir. MAVROS offers a BSD-3-Clause option: https://github.com/mavlink/mavros/blob/97314e865f5d0affe9354ac847a73f66527955f2/LICENSE-BSD.txt (copyright 2013-2021 Vladimir Ermakov); see also https://github.com/mavlink/mavros/blob/97314e865f5d0affe9354ac847a73f66527955f2/mavros/src/plugins/sys_time.cpp."
+)
