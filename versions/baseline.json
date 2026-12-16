@@ -7730,7 +7730,7 @@
     },
     "openmpi": {
       "baseline": "5.0.11",
-      "port-version": 0
+      "port-version": 1
     },
     "openmvg": {
       "baseline": "2.1",
