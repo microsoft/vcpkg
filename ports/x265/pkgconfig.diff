@@ -1,5 +1,5 @@
 diff --git a/source/CMakeLists.txt b/source/CMakeLists.txt
-index c9c484b..9fba35d 100644
+index 29daa0f..215ea1e 100644
 --- a/source/CMakeLists.txt
 +++ b/source/CMakeLists.txt
 @@ -1123,6 +1123,11 @@ if(ENABLE_MULTILIB)
@@ -14,7 +14,7 @@ index c9c484b..9fba35d 100644
  # In the normal multilib configuration the merged archive already has the
  # EXTRA_LIB members. Do not also propagate the original archives to every
  # consumer: linking both copies is redundant and can break MSVC debug links.
-@@ -1396,8 +1401,10 @@ if(ENABLE_SHARED)
+@@ -1390,8 +1395,10 @@ if(ENABLE_SHARED)
      endif()
      if(MSVC)
          set_target_properties(x265-shared PROPERTIES OUTPUT_NAME libx265)
@@ -25,7 +25,7 @@ index c9c484b..9fba35d 100644
      endif()
      if(UNIX)
          set_target_properties(x265-shared PROPERTIES VERSION ${X265_BUILD})
-@@ -1434,7 +1441,11 @@ endif()
+@@ -1428,7 +1435,11 @@ endif()
  
  if(X265_LATEST_TAG OR NOT GIT_FOUND)
      # convert lists of link libraries into -lstdc++ -lm etc..
@@ -37,6 +37,24 @@ index c9c484b..9fba35d 100644
          if(LIB MATCHES "^-" OR (IS_ABSOLUTE "${LIB}" AND EXISTS "${LIB}"))
              list(APPEND PLIBLIST "${LIB}")
          else()
+@@ -1440,6 +1451,17 @@ if(X265_LATEST_TAG OR NOT GIT_FOUND)
+         list(REMOVE_ITEM PLIBLIST "-lc" "-lpthread" "-lmingwex" "-lmingwthrd"
+             "-lmingw32" "-lmoldname" "-lmsvcrt" "-ladvapi32" "-lshell32"
+             "-luser32" "-lkernel32")
++        if(UNIX AND CMAKE_THREAD_LIBS_INIT)
++            separate_arguments(_thread_flags NATIVE_COMMAND "${CMAKE_THREAD_LIBS_INIT}")
++            foreach(_flag IN LISTS _thread_flags)
++                if(NOT _flag MATCHES "^-" AND NOT IS_ABSOLUTE "${_flag}")
++                    set(_flag "-l${_flag}")
++                endif()
++                if(NOT _flag IN_LIST PLIBLIST)
++                    list(APPEND PLIBLIST "${_flag}")
++                endif()
++            endforeach()
++        endif()
+         string(REPLACE ";" " " PRIVATE_LIBS "${PLIBLIST}")
+     else()
+         set(PRIVATE_LIBS "")
 diff --git a/source/x265.pc.in b/source/x265.pc.in
 index 0bf99e9..fe76d20 100644
 --- a/source/x265.pc.in
