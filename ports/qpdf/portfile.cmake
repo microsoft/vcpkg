@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO qpdf/qpdf
     REF "v${VERSION}"
-    SHA512 2cd3c520cd43b7ee65e989fef331ab98ab3e23d1d7bc453247d6fb4f0e6d35e0cbd4f5c032eb39555b3a5cd008b9bd1e42b04a7a093df6a48392ebbf2c889e72
+    SHA512 e397addb8f992c0ae4acf6e2647ca0c1285ebbc06a7c4b27380d96ad32672ef28968f5fbd0173e213087b9295de3ab4d4bf008aedf4fa4bc67a9dbb072cd7239
     PATCHES
         cmake-library-only.patch
 )

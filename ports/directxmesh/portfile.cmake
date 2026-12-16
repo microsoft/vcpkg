@@ -6,6 +6,8 @@ vcpkg_from_github(
     REF ${DIRECTXMESH_TAG}
     SHA512 d3e4c7713dfe232a6e02b8f4866f8d6823522a6d32e18d82b19bad77041d74c0e9ae45c11f13616fe23dcfd52cf34d65b946e9f76e30b1637cf064ba88f38be0
     HEAD_REF main
+    PATCHES
+      VS2026Fix.patch
 )
 
 vcpkg_check_features(

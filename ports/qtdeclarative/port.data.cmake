@@ -1,3 +1,3 @@
-set(qtdeclarative_HASH "91d657a33b3bf8fc79f1116561f125b3905b590e94504dcb3e4feead71f209b35b42a9da783d4568f756b22fd7a0e9802e1a9039553d400fe33417562776a1d6")
-set(qtdeclarative_URL "https://download.qt.io/archive/qt/6.11/6.11.1/submodules/qtdeclarative-everywhere-src-6.11.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.1/submodules/qtdeclarative-everywhere-src-6.11.1.tar.xz")
-set(qtdeclarative_FILENAME "qtdeclarative-everywhere-src-6.11.1.tar.xz")
+set(qtdeclarative_HASH "6b821b935ff58d132f6a3a9fed6dfe0c6035b326c18bdf009e66806fad9cc7a522b51f0c4bcaeb2cfd7383d52669edc0ebbe7ec3f2f918ac16400a9fa1c17d2f")
+set(qtdeclarative_URL "https://download.qt.io/archive/qt/6.12/6.12.1/submodules/qtdeclarative-everywhere-src-6.12.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.12/6.12.1/submodules/qtdeclarative-everywhere-src-6.12.1.tar.xz")
+set(qtdeclarative_FILENAME "qtdeclarative-everywhere-src-6.12.1.tar.xz")

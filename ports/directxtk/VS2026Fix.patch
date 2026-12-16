@@ -1,0 +1,17 @@
+diff --git a/build/CompilerAndLinker.cmake b/build/CompilerAndLinker.cmake
+index 9e69cd8..ec43e91 100644
+--- a/build/CompilerAndLinker.cmake
++++ b/build/CompilerAndLinker.cmake
+@@ -133,7 +133,11 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "MSVC")
+     list(APPEND COMPILER_SWITCHES /sdl /fp:fast)
+ 
+     if(WINDOWS_STORE)
+-      list(APPEND COMPILER_SWITCHES /await)
++      if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 19.29)
++        list(APPEND COMPILER_SWITCHES /await:strict)
++      else()
++        list(APPEND COMPILER_SWITCHES /await)
++      endif()
+     endif()
+ 
+     if(CMAKE_INTERPROCEDURAL_OPTIMIZATION)

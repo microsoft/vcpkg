@@ -1,7 +1,6 @@
 {
   "name": "xlnt",
-  "version": "1.6.1",
-  "port-version": 1,
+  "version": "1.7.0",
   "description": "Cross-platform user-friendly xlsx (Microsoft Excel®) library for C++11 (and above)",
   "homepage": "https://github.com/xlnt-community/xlnt",
   "documentation": "https://xlnt-community.gitbook.io/xlnt",

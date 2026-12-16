@@ -1,0 +1,11 @@
+diff --git a/application/CMakeLists.txt b/application/CMakeLists.txt
+index 572a4dd..7ce9b32 100644
+--- a/application/CMakeLists.txt
++++ b/application/CMakeLists.txt
+@@ -1,3 +1,6 @@
++# Fix f3d.lib ambiguity
++set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
++
+ function(f3d_create_exec target_name)
+   # Define f3d target
+   add_executable(${target_name} ${F3D_SOURCE_FILES})

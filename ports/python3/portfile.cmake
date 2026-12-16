@@ -2,9 +2,8 @@ if(VCPKG_TARGET_IS_ANDROID)
     vcpkg_check_linkage(ONLY_DYNAMIC_LIBRARY)
 endif()
 
-if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic" AND VCPKG_CRT_LINKAGE STREQUAL "static")
-    message(STATUS "Warning: Dynamic library with static CRT is not supported. Building static library.")
-    set(VCPKG_LIBRARY_LINKAGE static)
+if(VCPKG_CRT_LINKAGE STREQUAL "static")
+    vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 endif()
 
 if("extensions" IN_LIST FEATURES)
@@ -32,7 +31,9 @@ set(PATCHES
     0016-undup-ffi-symbols.patch # Required for lld-link.
     0018-fix-sysconfig-include.patch
     0019-fix-ssl-linkage.patch
-    0020-Py_NO_LINK_LIB.patch # Remove in 3.14 https://github.com/python/cpython/pull/19740
+    0021-use-system-libmpdec.patch
+    0022-use-system-zstd.patch
+    0023-regenerate-configure.patch # Generated with Autoconf 2.72 after the configure.ac patches.
 )
 
 if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
@@ -61,7 +62,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO python/cpython
     REF v${VERSION}
-    SHA512 39298ac5ee6e751264b196710dff998e4ba530f5ed0cb9ec143c138faf00e32356ff387f71287840e7d0acef855cabd75d71d3d636c23807659e79b1643d891c
+    SHA512 48488fc001404c561585f27911e3dae3899a893f90c8f7a4ac6d3586ad3a1d59d3832d145f026739a2be275ed66e591af083d659e6c2996fe66bceff2d51a3f6
     HEAD_REF master
     PATCHES ${PATCHES}
 )
@@ -101,6 +102,10 @@ if(VCPKG_TARGET_IS_WINDOWS)
         find_library(FFI_DEBUG NAMES ffi PATHS "${CURRENT_INSTALLED_DIR}/debug/lib" NO_DEFAULT_PATH)
         find_library(LZMA_RELEASE NAMES lzma PATHS "${CURRENT_INSTALLED_DIR}/lib" NO_DEFAULT_PATH)
         find_library(LZMA_DEBUG NAMES lzma PATHS "${CURRENT_INSTALLED_DIR}/debug/lib" NO_DEFAULT_PATH)
+        find_library(ZSTD_RELEASE NAMES zstd PATHS "${CURRENT_INSTALLED_DIR}/lib" NO_DEFAULT_PATH)
+        find_library(ZSTD_DEBUG NAMES zstd PATHS "${CURRENT_INSTALLED_DIR}/debug/lib" NO_DEFAULT_PATH)
+        find_library(MPDECIMAL_RELEASE NAMES libmpdec PATHS "${CURRENT_INSTALLED_DIR}/lib" NO_DEFAULT_PATH)
+        find_library(MPDECIMAL_DEBUG NAMES libmpdec PATHS "${CURRENT_INSTALLED_DIR}/debug/lib" NO_DEFAULT_PATH)
         x_vcpkg_pkgconfig_get_modules(PREFIX PC_SQLITE3 MODULES sqlite3 LIBRARIES USE_MSVC_SYNTAX_ON_WINDOWS)
         separate_arguments(SQLITE3_LIBRARIES_DEBUG UNIX_COMMAND "${PC_SQLITE3_LIBRARIES_DEBUG}")
         separate_arguments(SQLITE3_LIBRARIES_RELEASE UNIX_COMMAND "${PC_SQLITE3_LIBRARIES_RELEASE}")
@@ -116,7 +121,6 @@ if(VCPKG_TARGET_IS_WINDOWS)
     list(APPEND add_libs_rel "${ZLIB_RELEASE}")
     list(APPEND add_libs_dbg "${ZLIB_DEBUG}")
 
-    configure_file("${SOURCE_PATH}/PC/pyconfig.h" "${SOURCE_PATH}/PC/pyconfig.h")
     configure_file("${CMAKE_CURRENT_LIST_DIR}/python_vcpkg.props.in" "${SOURCE_PATH}/PCbuild/python_vcpkg.props")
     configure_file("${CMAKE_CURRENT_LIST_DIR}/openssl.props.in" "${SOURCE_PATH}/PCbuild/openssl.props")
     file(WRITE "${SOURCE_PATH}/PCbuild/libffi.props"
@@ -194,6 +198,11 @@ if(VCPKG_TARGET_IS_WINDOWS)
         FILES_MATCHING PATTERN *.h
     )
     file(COPY "${SOURCE_PATH}/Lib" DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}")
+    foreach(launcher IN ITEMS venvlauncher venvwlauncher)
+        file(RENAME "${CURRENT_PACKAGES_DIR}/tools/${PORT}/${launcher}.exe"
+            "${CURRENT_PACKAGES_DIR}/tools/${PORT}/Lib/venv/scripts/nt/${launcher}.exe")
+    endforeach()
+
 
     # Remove any extension libraries and other unversioned binaries that could conflict with the python2 port.
     # You don't need to link against these anyway.
@@ -201,7 +210,7 @@ if(VCPKG_TARGET_IS_WINDOWS)
         "${CURRENT_PACKAGES_DIR}/lib/*.lib"
         "${CURRENT_PACKAGES_DIR}/debug/lib/*.lib"
     )
-    list(FILTER PYTHON_LIBS EXCLUDE REGEX [[python[0-9]*(_d)?\.lib$]])
+    list(FILTER PYTHON_LIBS EXCLUDE REGEX [[python[0-9]*t?(_d)?\.lib$]])
     file(GLOB PYTHON_INSTALLERS "${CURRENT_PACKAGES_DIR}/tools/${PORT}/wininst-*.exe")
     file(REMOVE ${PYTHON_LIBS} ${PYTHON_INSTALLERS})
 
@@ -243,6 +252,7 @@ else()
 
     set(OPTIONS
         "--with-openssl=${CURRENT_INSTALLED_DIR}"
+        "--with-system-libmpdec"
         "--without-ensurepip"
         "--with-suffix="
         "--with-system-expat"
@@ -282,12 +292,19 @@ else()
 
     vcpkg_make_configure(
         SOURCE_PATH "${SOURCE_PATH}"
-        AUTORECONF
         DEFAULT_OPTIONS_EXCLUDE "^--(disable|enable)-static"
         OPTIONS
             ${OPTIONS}
+            "--with-dbmliborder="
+            ac_cv_header_db_h=no
+            ac_cv_header_gdbm_dash_ndbm_h=no
+            ac_cv_header_gdbm_h=no
+            ac_cv_header_gdbm_slash_ndbm_h=no
+            ac_cv_header_ndbm_h=no
             py_cv_module__curses=n/a
             py_cv_module__curses_panel=n/a
+            py_cv_module__dbm=n/a
+            py_cv_module__gdbm=n/a
             py_cv_module__tkinter=n/a
         OPTIONS_DEBUG
             "--with-pydebug"
@@ -315,6 +332,17 @@ else()
     file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/tools/${PORT}/bin")
     file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug")
 
+    if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND VCPKG_TARGET_IS_LINUX)
+        foreach(pc_file IN ITEMS
+            "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/python-${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}-embed.pc"
+            "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/python-${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}d-embed.pc"
+        )
+            if(EXISTS "${pc_file}")
+                vcpkg_replace_string("${pc_file}" "Libs.private:" "Libs.private: -Wl,--export-dynamic")
+            endif()
+        endforeach()
+    endif()
+
     vcpkg_fixup_pkgconfig()
 
     # Perform some post-build checks on modules
@@ -338,7 +366,13 @@ else()
     endif()
 endif()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(
+    COMMENT "The bundled ensurepip pip wheel retains its own third-party license notices inside the wheel archive."
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE"
+        "${SOURCE_PATH}/Modules/_hacl/Hacl_Hash_SHA2.h"
+        "${SOURCE_PATH}/Modules/_hacl/include/krml/internal/target.h"
+)
 
 file(READ "${CMAKE_CURRENT_LIST_DIR}/usage" usage)
 if(VCPKG_TARGET_IS_WINDOWS)
@@ -349,6 +383,9 @@ if(VCPKG_TARGET_IS_WINDOWS)
     endif()
 else()
     file(READ "${CMAKE_CURRENT_LIST_DIR}/usage.unix" usage_extra)
+    if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND VCPKG_TARGET_IS_LINUX)
+        string(APPEND usage_extra "\nWhen embedding static Python on Linux without CMake or pkg-config, link executables with -Wl,--export-dynamic so native extensions can resolve Python symbols.\n")
+    endif()
 endif()
 string(REPLACE "@PYTHON_VERSION_MINOR@" "${PYTHON_VERSION_MINOR}" usage_extra "${usage_extra}")
 file(WRITE "${CURRENT_PACKAGES_DIR}/share/${PORT}/usage" "${usage}\n${usage_extra}")

@@ -1,0 +1,17 @@
+{
+  "name": "svector",
+  "version": "1.4.0",
+  "description": "Compact SVO optimized vector for C++17 or higher",
+  "homepage": "https://github.com/martinus/svector",
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}

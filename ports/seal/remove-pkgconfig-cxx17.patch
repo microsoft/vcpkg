@@ -1,0 +1,20 @@
+diff --git a/pkgconfig/seal.pc.in b/pkgconfig/seal.pc.in
+index 2aad69ad..a14aabeb 100644
+--- a/pkgconfig/seal.pc.in
++++ b/pkgconfig/seal.pc.in
+@@ -12,4 +12,4 @@ Description: An easy-to-use homomorphic encryption library
+ Requires: @SEAL_PKGCONFIG_REQUIRES_STRING@
+ 
+ Libs: -L${libdir} -lseal
+-Cflags: @SEAL_LANG_FLAG@ -I${includedir}@SEAL_PKGCONFIG_THIRDPARTY_CFLAGS@
++Cflags: -I${includedir}@SEAL_PKGCONFIG_THIRDPARTY_CFLAGS@
+diff --git a/pkgconfig/seal_shared.pc.in b/pkgconfig/seal_shared.pc.in
+index a8711f2e..bf350d09 100644
+--- a/pkgconfig/seal_shared.pc.in
++++ b/pkgconfig/seal_shared.pc.in
+@@ -12,4 +12,4 @@ Description: An easy-to-use homomorphic encryption library
+ Requires: @SEAL_PKGCONFIG_REQUIRES_STRING@
+ 
+ Libs: -L${libdir} -lseal
+-Cflags: @SEAL_LANG_FLAG@ -I${includedir}@SEAL_PKGCONFIG_THIRDPARTY_CFLAGS@
++Cflags: -I${includedir}@SEAL_PKGCONFIG_THIRDPARTY_CFLAGS@

@@ -265,7 +265,7 @@ if (USE_ANGLE_EGL OR ENABLE_WEBGL)
         ${libglesv2_sources}
     )
     target_include_directories(GLESv2 PRIVATE ${ANGLE_PRIVATE_INCLUDE_DIRECTORIES})
-    target_compile_definitions(GLESv2 PRIVATE 
+    target_compile_definitions(GLESv2 PRIVATE
         ${no_gl_prototypes}
         LIBGLESV2_IMPLEMENTATION
     )

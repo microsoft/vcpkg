@@ -5,7 +5,7 @@ set(VCPKG_POLICY_DLLS_IN_STATIC_LIBRARY enabled)
 vcpkg_download_distfile(ARCHIVE
     URLS "https://www.nuget.org/api/v2/package/Microsoft.Direct3D.DirectStorage/${VERSION}"
     FILENAME "directstorage.${VERSION}.zip"
-    SHA512 589a83194e9e05654523b9ca10401982d235dbaa991c8535807d5b9f851d877281417d79a0210f77b46c0f65114f805f4a12f04b7bdb3de8a00fe20c78def791
+    SHA512 9405c8d9e03f924428669fa36c34329a9e162a20a9ba1bfbab831c93362701da3e8fc966a8821f78655d1e352c0c6416f07a0d58f8e23a5954957088d3905063
 )
 
 vcpkg_extract_source_archive(
@@ -14,10 +14,12 @@ vcpkg_extract_source_archive(
     NO_REMOVE_ONE_LEVEL
 )
 
-if(VCPKG_TARGET_ARCHITECTURE MATCHES "arm64|arm64ec")
-    set(DS_ARCH arm64)
+if(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm64")
+    set(DS_ARCH ARM64)
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "x86")
+    set(DS_ARCH x86)
 else()
-    set(DS_ARCH ${VCPKG_TARGET_ARCHITECTURE})
+    set(DS_ARCH x64)
 endif()
 
 file(INSTALL "${PACKAGE_PATH}/native/include/dstorage.h" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
@@ -32,6 +34,10 @@ file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/debug")
 file(COPY "${CURRENT_PACKAGES_DIR}/bin" "${CURRENT_PACKAGES_DIR}/lib" DESTINATION "${CURRENT_PACKAGES_DIR}/debug")
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-vcpkg_install_copyright(FILE_LIST "${PACKAGE_PATH}/LICENSE.txt")
+vcpkg_install_copyright(FILE_LIST
+    "${PACKAGE_PATH}/LICENSE.txt"
+    "${PACKAGE_PATH}/LICENSE-CODE.txt"
+    "${PACKAGE_PATH}/NOTICES.txt"
+)
 
 configure_file("${CMAKE_CURRENT_LIST_DIR}/dstorage-config.cmake.in" "${CURRENT_PACKAGES_DIR}/share/${PORT}/${PORT}-config.cmake" COPYONLY)

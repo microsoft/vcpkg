@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO brechtsanders/xlsxio
     REF "${VERSION}"
-    SHA512 6d22aa23290da84fbbf9ed5fbfbc3203b0171b58de14e94283cdd240c65f7f2b0b5b9f7f044d0b0a5d925f645cac305718b338b806004d8f844a525292972d28
+    SHA512 866d911dbac28cc451e72b3bffe2fc5601c58db829fb0cb4f48f79d0179a6ea99cb135e9ea63bccb2d594e3ea8d9e4c719a9a2cdd13c44eb0013570a16aa7db2
     HEAD_REF master
     PATCHES
         fix-dependencies.patch
@@ -24,6 +24,7 @@ vcpkg_cmake_configure(
         -DBUILD_EXAMPLES=OFF
         -DBUILD_PC_FILES=OFF
         -DBUILD_TOOLS=OFF
+        -DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=ON
 )
 
 vcpkg_cmake_install()
@@ -33,5 +34,14 @@ vcpkg_cmake_config_fixup(CONFIG_PATH cmake)
 vcpkg_fixup_pkgconfig()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    foreach(header IN ITEMS xlsxio_read.h xlsxio_write.h)
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/${header}"
+            "#ifndef DLL_EXPORT_XLSXIO"
+            "#ifndef BUILD_XLSXIO_STATIC\n#define BUILD_XLSXIO_STATIC\n#endif\n#ifndef DLL_EXPORT_XLSXIO"
+        )
+    endforeach()
+endif()
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")

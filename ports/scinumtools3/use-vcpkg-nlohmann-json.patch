@@ -1,0 +1,35 @@
+diff --git a/apps/snt-hub/CMakeLists.txt b/apps/snt-hub/CMakeLists.txt
+index ee26ab7..0d80f68 100644
+--- a/apps/snt-hub/CMakeLists.txt
++++ b/apps/snt-hub/CMakeLists.txt
+@@ -1,9 +1,9 @@
+ find_package(CURL REQUIRED)
++find_package(nlohmann_json CONFIG REQUIRED)
+ target_sources(snt PRIVATE
+   "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp"
+   "${CMAKE_CURRENT_SOURCE_DIR}/hub.cpp")
+-target_include_directories(snt PRIVATE "${PROJECT_SOURCE_DIR}/external")
+-target_link_libraries(snt PRIVATE CURL::libcurl)
++target_link_libraries(snt PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)
+ 
+ if(ENABLE_UNIT_TESTS)
+   find_package(Python3 COMPONENTS Interpreter REQUIRED)
+diff --git a/apps/snt-mcp/CMakeLists.txt b/apps/snt-mcp/CMakeLists.txt
+index 8c4e702..043ab27 100644
+--- a/apps/snt-mcp/CMakeLists.txt
++++ b/apps/snt-mcp/CMakeLists.txt
+@@ -1,4 +1,5 @@
+ include("${PROJECT_SOURCE_DIR}/apps/http.cmake")
++find_package(nlohmann_json CONFIG REQUIRED)
+ target_sources(snt PRIVATE
+   "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp"
+   "${CMAKE_CURRENT_SOURCE_DIR}/tools.cpp"
+@@ -7,7 +8,7 @@ target_sources(snt PRIVATE
+   "${CMAKE_CURRENT_SOURCE_DIR}/contracts.cpp"
+   "${CMAKE_CURRENT_SOURCE_DIR}/execution.cpp"
+   "${CMAKE_CURRENT_SOURCE_DIR}/transports.cpp")
+-target_include_directories(snt PRIVATE "${PROJECT_SOURCE_DIR}/external")
++target_link_libraries(snt PRIVATE nlohmann_json::nlohmann_json)
+ 
+ if(ENABLE_UNIT_TESTS)
+   find_package(Python3 REQUIRED COMPONENTS Interpreter)

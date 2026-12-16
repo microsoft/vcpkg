@@ -2,14 +2,20 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO FreeRDP/FreeRDP
     REF "${VERSION}"
-    SHA512 6c331729259d4da657dbd4a475c894cde624fe92fb35821425f5d678f91868c492ab4b921581fbb7410c3c398a86b9af4516f323fb34c855af9743cd23cd654f
+    SHA512 301b4738551ca2d4cfd04a4d6c4490c7e571550fcce763d1631f25b15a45e830e9b3a48242ffb8f6d12994c2241f20e9b5bb1f6d442b5bd875bda8d6669456fd
     HEAD_REF master
     PATCHES
-        dependencies.patch
+        android-cpu-features.patch
+        # Keep host NDK libraries out of the target search: https://github.com/SunBlack/vcpkg/pull/234
+        android-find-root-path.patch
         ffmpeg.diff
+        # Upstream's static export helper skips unnamespaced targets: https://github.com/FreeRDP/FreeRDP/pull/13766
         fix-aom-target.patch
+        fix-cjson-config.patch
+        fix-pkgconfig.patch
+        # Reuse the discovery from FreeRDP's AAudio backend: https://github.com/FreeRDP/FreeRDP/pull/13483
+        fix-android-exports.patch
         install-layout.patch
-        windows-linkage.patch
 )
 file(WRITE "${SOURCE_PATH}/.source_version" "${VERSION}-vcpkg")
 file(WRITE "${SOURCE_PATH}/CMakeCPack.cmake" "")
@@ -79,6 +85,7 @@ vcpkg_cmake_configure(
         -DWITH_MANPAGES=OFF
         -DWITH_OPENSSL=ON
         -DWITH_SAMPLE=OFF
+        -DWITH_SNDIO=OFF
         -DWITH_UNICODE_BUILTIN=ON
         "-DMSVC_RUNTIME=${VCPKG_CRT_LINKAGE}"
         "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
@@ -86,6 +93,7 @@ vcpkg_cmake_configure(
         -DWITH_CLIENT_WINDOWS=OFF
         -DWITH_WAYLAND=OFF
         # Uncontrolled dependencies w.r.t. vcpkg ports, system libs, or tools
+        # FindFeature probes RECOMMENDED and OPTIONAL dependencies only when enabled.
         # Can be overriden in custom triplet file
         -DUSE_UNWIND=OFF
         -DWITH_ALSA=OFF
@@ -109,6 +117,7 @@ vcpkg_cmake_configure(
         USE_UNWIND
         VCPKG_LOCK_FIND_PACKAGE_X11
         WITH_CLIENT_WINDOWS
+        WITH_SNDIO
 )
 
 vcpkg_cmake_install()
@@ -146,6 +155,12 @@ if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
     vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/freerdp3/freerdp/api.h" "#ifdef FREERDP_EXPORTS" "#if 1")
 endif()
 
+file(COPY
+    "${CURRENT_PACKAGES_DIR}/include/freerdp3/"
+    "${CURRENT_PACKAGES_DIR}/include/winpr3/"
+    DESTINATION "${CURRENT_PACKAGES_DIR}/include"
+)
+
 file(GLOB cmakefiles  "${CURRENT_PACKAGES_DIR}/include/*/CMakeFiles")
 file(REMOVE_RECURSE
     ${cmakefiles}
@@ -157,6 +172,9 @@ file(REMOVE_RECURSE
 vcpkg_install_copyright(
     FILE_LIST
         "${SOURCE_PATH}/LICENSE"
-        "${SOURCE_PATH}/winpr/libwinpr/sysinfo/cpufeatures/NOTICE"
-        "${SOURCE_PATH}/winpr/libwinpr/sysinfo/cpufeatures/cpu-features.h"
+        "${SOURCE_PATH}/channels/audin/client/opensles/opensl_io.c"
+        "${SOURCE_PATH}/winpr/libwinpr/crypto/md4.c"
+        "${SOURCE_PATH}/winpr/libwinpr/crypto/md5.c"
 )
+
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")

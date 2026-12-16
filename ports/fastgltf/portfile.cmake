@@ -2,12 +2,15 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO spnda/fastgltf
     REF "v${VERSION}"
-    SHA512 b18162eb8a1631d9a28ed97961ac8f08d6aa2797f2bf035a470660cfd052f25c2bd47b77ce2c3f5367d5006c706cf6e00a710c14a25ad5e02b619430ea076882
+    SHA512 beb387c8e0916504b594da32cdb215463c08c0590ac278ef1350e48d670268d3b448ef5c5c84fbc884966653b5eff6600d59c88c809864d8c6ad25c9ee2ae60e
     HEAD_REF main
 )
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DFASTGLTF_DOWNLOAD_SIMDJSON=OFF
+        -DFASTGLTF_DOWNLOAD_SIMDUTF=OFF
 )
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/${PORT})

@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS https://github.com/jstedfast/gmime/releases/download/${VERSION}/gmime-${VERSION}.tar.xz
     FILENAME "gmime-${VERSION}.tar.xz"
-    SHA512 cafb89854b2441508bf940fd6f991739d30fb137b8928ad33e8e4d2a0293a6460e4d1318e73c3ee9e5a964b692f36e7a4eb5f2930c6998698bd9edf866629655
+    SHA512 70b667329ae54cbcc9b877688ad76ea6b1161d12d3e94621f6df56fc78865cae23dbb847a0df6e13cca072f3ac7e3d785ece844c8df4459889052a445a2a8250
 )
 
 vcpkg_extract_source_archive(

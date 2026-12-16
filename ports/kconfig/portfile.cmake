@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kconfig
     REF "v${VERSION}"
-    SHA512 e288c151bb603485b488a75302a86d529f15951240196b528f28e4071ed33730b94287a9ba61c0c52e4982843ec73c91c7681178380d93199d87ebc4e98fa910
+    SHA512 859e49daca223aad1ad8c15dde21f6322efe3fe27a2044c6fdcfa957df718912b02160931f060e35ba3c71f69ff46d0e5bad225dfaba4569b23963b5f818f304
     HEAD_REF master
 )
 
@@ -17,16 +17,33 @@ vcpkg_check_features(
         translations KF_SKIP_PO_PROCESSING
 )
 
+if(VCPKG_TARGET_IS_LINUX OR VCPKG_TARGET_IS_BSD)
+    list(APPEND FEATURE_OPTIONS -DUSE_DBUS=ON)
+else()
+    list(APPEND FEATURE_OPTIONS -DUSE_DBUS=OFF)
+endif()
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         -DBUILD_TESTING=OFF
-        -DKDE_INSTALL_QMLDIR=qml
+        -DCMAKE_DISABLE_FIND_PACKAGE_Qt6Tools=ON
+        -DCMAKE_DISABLE_FIND_PACKAGE_Qt6ToolsTools=ON
+        -DKDE_INSTALL_QMLDIR=Qt6/qml
         ${FEATURE_OPTIONS}
 )
 
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME kf6config CONFIG_PATH lib/cmake/KF6Config)
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND "qml" IN_LIST FEATURES AND NOT VCPKG_BUILD_TYPE)
+    # The static QML module objects are installed in the QML directory, debug/Qt6/qml for the debug build
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/kf6config/KF6ConfigTargets-debug.cmake"
+        [[${_IMPORT_PREFIX}/Qt6/qml/]]
+        [[${_IMPORT_PREFIX}/debug/Qt6/qml/]]
+    )
+endif()
+
 vcpkg_copy_pdbs()
 
 vcpkg_copy_tools(
@@ -34,8 +51,15 @@ vcpkg_copy_tools(
     AUTO_CLEAN
 )
 
+set(KCONFIG_TOOLS
+    kconfig_compiler_kf6
+)
+if(NOT VCPKG_TARGET_IS_ANDROID AND NOT VCPKG_TARGET_IS_IOS)
+    list(APPEND KCONFIG_TOOLS kconf_update)
+endif()
+
 vcpkg_copy_tools(
-    TOOL_NAMES kconf_update kconfig_compiler_kf6
+    TOOL_NAMES ${KCONFIG_TOOLS}
     AUTO_CLEAN
 )
 

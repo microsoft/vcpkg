@@ -1,0 +1,19 @@
+diff --git a/winpr/WinPRConfig.cmake.in b/winpr/WinPRConfig.cmake.in
+index f1f3d5a05..d99811ce6 100644
+--- a/winpr/WinPRConfig.cmake.in
++++ b/winpr/WinPRConfig.cmake.in
+@@ -1,6 +1,14 @@
+ include(CMakeFindDependencyMacro)
+ @WINPR_CMAKE_FIND_DEPENDENCIES@
+ 
++if(NOT "@BUILD_SHARED_LIBS@")
++  if(NOT "@WITH_JSON_DISABLED@")
++    if("@cJSON_FOUND@" OR "@WITH_CJSON_REQUIRED@")
++      find_dependency(cJSON CONFIG)
++    endif()
++  endif()
++endif()
++
+ @PACKAGE_INIT@
+ 
+ set(WinPR_VERSION_MAJOR "@WINPR_VERSION_MAJOR@")
