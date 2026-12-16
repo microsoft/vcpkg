@@ -18,13 +18,13 @@ if(key STREQUAL "windows-x64")
 		ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-windows-x86_64.zip"
 		FILENAME "slang-${VERSION}-windows-x86_64.zip"
-		SHA512 c3f5d69f6f1c847673e660351731ba9bb6bdab2b8a5b5f05159459c133174d6f132c86edc7f05d8a272789611080b43b0c2abd92e4e52316b543085f3972e851
+		SHA512 7ef8af5432009d162d1c73d96123247fe65f355c5165ca550ec59d2d3ef6bba651205589fed4af9511ccb10c3af8ddb7d32c27ac8a06ecb7b1608e65aa845d4e
 	)
 	vcpkg_download_distfile(
 		DEBUG_INFO_ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-windows-x86_64-debug-info.zip"
 		FILENAME "slang-${VERSION}-windows-x86_64-debug-info.zip"
-		SHA512 9a381a31ab9fb884c1d9ec794757fd143a0a70d31e9da50352458a03e2a9dbbb4703624aadb1846127810a4ce3952419912be2c4367139b9e6f148255ed8e03f
+		SHA512 89df94f674584c10ebcdfbf6454aea61ae89dd12ce49a67e1a92429b6b7b95f8477ea5016350ea5096980cccda766d05503e35c369d3222b7bf20f4bd37c0b9f
 	)
 endif()
 if(key STREQUAL "windows-arm64")
@@ -32,13 +32,13 @@ if(key STREQUAL "windows-arm64")
 		ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-windows-aarch64.zip"
 		FILENAME "slang-${VERSION}-windows-aarch64.zip"
-		SHA512 aa48d4543b3249c755f045f83f4b65a589aff2bee5da282a036f6f54816ca5639dfbcbdc60c7bf5093ad2cf31478a37e0bd42130f40689f6f7741982cc3ae05f
+		SHA512 ab152b0804a7153fc43638d704621c7a59cbe20cf1fa3d145ba38551b4d6173ca6fa0bd2664774d91466f26e0bc0f0dacadb4a1570bd0ed091702b73c37b5c0b
 	)
 	vcpkg_download_distfile(
 		DEBUG_INFO_ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-windows-aarch64-debug-info.zip"
 		FILENAME "slang-${VERSION}-windows-aarch64-debug-info.zip"
-		SHA512 a36441770ae27f70d9dcea8297f9f8eab658110cc3b989f43356100e7f922ff327a3b600879768a1be91969f1f4d3f7fcd6dca91e904e2e1fc5d49506277ef57
+		SHA512 0c1a1fdea9b3965d8771a128479703f10bb63e0a9eb7b5613ffdc5f7f1ffe4d6c30978d173dd61ef17319dc1f4bd09aad050d49a14483b5b09749b0a96bedad8
 	)
 endif()
 if(key STREQUAL "macosx-x64")
@@ -46,13 +46,13 @@ if(key STREQUAL "macosx-x64")
 		ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-macos-x86_64.zip"
 		FILENAME "slang-${VERSION}-macos-x86_64.zip"
-		SHA512 2f2ac46439f415766bd6ac864bac2f25cad8214333bb5de012b5ae6edc0fd76418153f35805fc5a8efcfce64cec7504554e454cd749e471112944a0bfa1df530
+		SHA512 baab6c762e9e1f3e2138019fa7cbf788460fcc8f038ba9bc5933cdebe76c948ae5a10973cc6e8e3801d8d43e708a435c12fc7231966c9522c4901354145f96d1
 	)
 	vcpkg_download_distfile(
 		DEBUG_INFO_ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-macos-x86_64-debug-info.zip"
 		FILENAME "slang-${VERSION}-macos-x86_64-debug-info.zip"
-		SHA512 c015c6dd9f68f67500d627f0f05418e6af19f55fc8dd1e76985d9d5957e2f391d30c84e819073053d63cb274fd9681f4d811315e3718cc6fb45bcda8b5de15b3
+		SHA512 7d23544b0983776ede5267b226a7463f10c6ede029a8806ce38042b82a2d329a656beb29ca068f545a826c67c5274db3a31ba2cc526eeee8ebfd507672cfd55d
 	)
 endif()
 if(key STREQUAL "macosx-arm64")
@@ -60,13 +60,13 @@ if(key STREQUAL "macosx-arm64")
 		ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-macos-aarch64.zip"
 		FILENAME "slang-${VERSION}-macos-aarch64.zip"
-		SHA512 7283ae5e4f3f25b6148ad008eab9e9fa21e8c2133d80dfad8e181ab8a1c7e934f879e0b351273599dc0814353598206868eb10edb60441e526d48acb52bd3205
+		SHA512 04482c64f4d7bde2dce380042a794f46ea89edc360c6904512769c93ac648edce45076a0e250f92051ee0a181364e1fb603c9dd1b0776c39c4b1cf57be337617
 	)
 	vcpkg_download_distfile(
 		DEBUG_INFO_ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-macos-aarch64-debug-info.zip"
 		FILENAME "slang-${VERSION}-macos-aarch64-debug-info.zip"
-		SHA512 3f4cd70739341f88abbc71d7b7a1237ee25c95f734ed02b4a2597332084fd41a409360234b9851469233bae8d18a583658537def903b8eea9882cde69cec128b
+		SHA512 ebd5a1028f328575744d5ead59538ecea167aa2e339162af4edc74bd49b173394c1269218073bb72aa64115e8c62546432459b1abcb01c82bcc624fb224504c5
 	)
 endif()
 if(key STREQUAL "linux-x64")
@@ -74,13 +74,13 @@ if(key STREQUAL "linux-x64")
 		ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-linux-x86_64.zip"
 		FILENAME "slang-${VERSION}-linux-x86_64.zip"
-		SHA512 cc93385635f792afa1263da32c4c8165248e3546bdf62af48ce17fd195818684a78a85af7bbb8715157de99ffb3f29b7db8c57057328c2374801d68ba2edb37d
+		SHA512 77084f2915c13d2ffca6542c9f39f6633e65f5a3b300f83ad07c6610bac19a153a75e1842bcf63cbd3d4c268c9e213a95ab1de7f7e239664abcdf42b3f889276
 	)
 	vcpkg_download_distfile(
 		DEBUG_INFO_ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-linux-x86_64-debug-info.zip"
 		FILENAME "slang-${VERSION}-linux-x86_64-debug-info.zip"
-		SHA512 16367c2ea35505c49dd947f021be371ca74ed165bcb2942da3d54bb9b95b02af62a3ab93bfd8af40ffdbbab294cc664a7979d2326eae4d75a4f61b132cb8aaf2
+		SHA512 0d14140cab041c12faf7756c772392cbb832e998a2321986c85163b018964a08b0dfdebad58dcae79987b4aa19529f1f0e7acf0a214245b6a36cba6d44bec37d
 	)
 endif()
 if(key STREQUAL "linux-arm64")
@@ -88,13 +88,13 @@ if(key STREQUAL "linux-arm64")
 		ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-linux-aarch64.zip"
 		FILENAME "slang-${VERSION}-linux-aarch64.zip"
-		SHA512 73148456f56d1169e45848dbe53b6adcb79a996ebd0742e74f2a892a29760a07784bb2e9749692d18235e99a4e0212ea88986b4979f529fc54c2c375d4fa4886
+		SHA512 fc2be2289fb03e0f55f347871aa1be4216db1a9cb504df96b353c81cf8d8835ebec5b2dc8972ba44f404684da5f4066af9e77125c434cc7f76a88aea20cc5efe
 	)
 	vcpkg_download_distfile(
 		DEBUG_INFO_ARCHIVE
 		URLS "https://github.com/shader-slang/slang/releases/download/v${VERSION}/slang-${VERSION}-linux-aarch64-debug-info.zip"
 		FILENAME "slang-${VERSION}-linux-aarch64-debug-info.zip"
-		SHA512 02e43d9311bf600833665bf76009b8f8e10555af2b547360cf17afe8bd0a198bdc926fa4cef1fde1f9766a4ce2c33246860043f28cdc29df58e27a5ebec72429
+		SHA512 42e48bd14aeabc3fe632ab5e0188763800050c8f4aac7315bc331f2c83ab326b025fd4b8d218cbbb705eff58cca057b6bb882f1d40bf2f79fac25a74617251d8
 	)
 endif()
 if(NOT ARCHIVE)

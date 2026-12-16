@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO martinus/nanobench
     REF "v${VERSION}"
-    SHA512 f5125a6510c43f5c874f03733ebafe92d28445c8084eff53de5d9547139c94a79f13524bfd36eadeed42a56534cdab9b60b57ff55ff08f1bfe06af76c698ec6b
+    SHA512 914b0da870e89edc5e97c55371d8ae360d1d8f0dc63ccfb34dcb17d360e4357d6a2e03d4646340cbe1ef805ccd187b71ace08da1ed5745d0059d084fcb9828f9
     HEAD_REF master
 )
 
