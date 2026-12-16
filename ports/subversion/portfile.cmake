@@ -29,7 +29,7 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 
-vcpkg_copy_tools(TOOL_NAMES 
+vcpkg_copy_tools(TOOL_NAMES
     svn
     svnadmin
     svnbench

@@ -4,7 +4,7 @@ vcpkg_from_sourceforge(
     REF 3.3.11.1
     FILENAME "libmikmod-3.3.11.1.tar.gz"
     SHA512 f2439e2b691613847cd0787dd4e050116683ce7b05c215b8afecde5c6add819ea6c18e678e258c0a80786bef463f406072de15127f64368f694287a5e8e1a9de
-    PATCHES 
+    PATCHES
         fix-missing-dll.patch
         name_conflict.patch
         find-openal.patch
