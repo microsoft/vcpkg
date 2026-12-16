@@ -116,4 +116,20 @@ endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+set(_copyright_files "${SOURCE_PATH}/COPYING")
+if("tool" IN_LIST FEATURES)
+    # Upstream's CLI compiles bundled LGPL GNU getopt when <getopt.h> is absent
+    # (e.g. MSVC), recorded as an empty HAVE_GETOPT_H cache entry.
+    file(STRINGS "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel/CMakeCache.txt" _getopt
+        REGEX "^HAVE_GETOPT_H:INTERNAL=")
+    if(NOT _getopt)
+        message(FATAL_ERROR
+            "x265[tool] did not record HAVE_GETOPT_H in CMakeCache.txt. "
+            "Check upstream source/CMakeLists.txt to see whether bundled GNU getopt "
+            "(source/compat/getopt/) is still used, and update portfile.cmake and vcpkg.json accordingly.")
+    endif()
+    if(_getopt STREQUAL "HAVE_GETOPT_H:INTERNAL=")
+        list(APPEND _copyright_files "${SOURCE_PATH}/source/compat/getopt/LGPL.txt")
+    endif()
+endif()
+vcpkg_install_copyright(FILE_LIST ${_copyright_files})

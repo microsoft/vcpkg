@@ -18,7 +18,8 @@
     },
     "tool": {
       "description": "Build the command line tool",
-      "supports": "!uwp"
+      "supports": "!uwp",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
     }
   }
 }
