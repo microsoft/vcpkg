@@ -225,37 +225,46 @@ This can be resolved by explicitly passing URL/SHA pairs to DIRECT_PACKAGES.")
     set(path_to_root "${DOWNLOADS}/tools/msys2/${total_hash}")
 
     if(NOT EXISTS "${path_to_root}")
-        file(REMOVE_RECURSE "${path_to_root}.tmp")
-        file(MAKE_DIRECTORY "${path_to_root}.tmp/tmp")
+        # Several vcpkg processes can share ${DOWNLOADS} and race to create the same root.
+        # Build the root in a directory private to this process, then publish it with a single rename.
+        # The published root is complete and never modified afterwards.
+        string(RANDOM LENGTH 16 ALPHABET "0123456789abcdef" temp_suffix)
+        set(path_to_temp "${path_to_root}.tmp.${temp_suffix}")
+        file(MAKE_DIRECTORY "${path_to_temp}/tmp")
         foreach(name IN LISTS resolved)
             file(ARCHIVE_EXTRACT
                 INPUT "${Z_VCPKG_MSYS_${name}_ARCHIVE}"
-                DESTINATION "${path_to_root}.tmp"
+                DESTINATION "${path_to_temp}"
             )
             if(Z_VCPKG_MSYS_${name}_PATCHES)
                 z_vcpkg_apply_patches(
-                    SOURCE_PATH "${path_to_root}.tmp"
+                    SOURCE_PATH "${path_to_temp}"
                     PATCHES ${Z_VCPKG_MSYS_${name}_PATCHES}
                 )
             endif()
         endforeach()
-        file(RENAME "${path_to_root}.tmp" "${path_to_root}")
-    endif()
-    # Due to skipping the regular MSYS2 installer,
-    # some config files need to be established explicitly.
-    if(NOT EXISTS "${path_to_root}/etc/fstab")
+        # Due to skipping the regular MSYS2 installer,
+        # some config files need to be established explicitly.
         # This fstab entry removes the cygdrive prefix from paths.
-        file(WRITE "${path_to_root}/etc/fstab" "none  /  cygdrive  binary,posix=0,noacl,user  0  0")
+        file(WRITE "${path_to_temp}/etc/fstab" "none  /  cygdrive  binary,posix=0,noacl,user  0  0")
+        # No pkgconfig hints from msys2 installation
+        file(REMOVE_RECURSE
+            "${path_to_temp}/clangarm64/lib/pkgconfig"
+            "${path_to_temp}/clang64/lib/pkgconfig"
+            "${path_to_temp}/mingw32/lib/pkgconfig"
+            "${path_to_temp}/mingw64/lib/pkgconfig"
+            "${path_to_temp}/ucrt64/lib/pkgconfig"
+            "${path_to_temp}/usr/lib/pkgconfig"
+        )
+        file(RENAME "${path_to_temp}" "${path_to_root}" RESULT rename_result)
+        if(NOT rename_result STREQUAL "0")
+            # Renaming fails if the destination exists, i.e. another process published an identical root first.
+            if(NOT EXISTS "${path_to_root}")
+                message(FATAL_ERROR "Failed to move ${path_to_temp} to ${path_to_root}: ${rename_result}")
+            endif()
+            file(REMOVE_RECURSE "${path_to_temp}")
+        endif()
     endif()
-    # No pkgconfig hints from msys2 installation
-    file(REMOVE_RECURSE
-        "${path_to_root}/clangarm64/lib/pkgconfig"
-        "${path_to_root}/clang64/lib/pkgconfig"
-        "${path_to_root}/mingw32/lib/pkgconfig"
-        "${path_to_root}/mingw64/lib/pkgconfig"
-        "${path_to_root}/ucrt64/lib/pkgconfig"
-        "${path_to_root}/usr/lib/pkgconfig"
-    )
     message(STATUS "Using msys root at ${path_to_root}")
     set("${out_msys_root}" "${path_to_root}" PARENT_SCOPE)
 endfunction()
