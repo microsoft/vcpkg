@@ -8949,7 +8949,7 @@
       "port-version": 0
     },
     "rapidfuzz-cpp": {
-      "baseline": "3.4.0",
+      "baseline": "4.0.0",
       "port-version": 0
     },
     "rapidhash": {
