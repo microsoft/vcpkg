@@ -1,16 +1,18 @@
 {
   "name": "knotifications",
   "version": "6.33.0",
+  "port-version": 1,
   "description": "Desktop notifications",
   "homepage": "https://invent.kde.org/frameworks/knotifications",
   "documentation": "https://api.kde.org/knotifications-index.html",
   "license": "LGPL-2.0-only AND LGPL-2.0-or-later AND (LGPL-2.0-only OR LGPL-3.0-only) AND (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL)",
+  "supports": "!android",
   "dependencies": [
     "ecm",
     "kconfig",
     {
       "name": "libcanberra",
-      "platform": "!(windows | uwp)"
+      "platform": "!windows & !uwp & !osx & !ios"
     },
     {
       "name": "libsnoretoast",
