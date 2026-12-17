@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO d99kris/rapidcsv
     REF "v${VERSION}"
-    SHA512 5fb55ecac8d3f55e6a81ee60b1f72bad1bc6d4ac51b45abacc14b3974b7cc9dd6f015db8b234d112cac1d625db542c603fff17a33765aa91aa43b9567aef696b
+    SHA512 89b2b3f42864355f58759f17aca0594ae6ef78cc6cab23c1d8bb11823b6754b75e49484b12a1cfdea86a4183d468ba2084afdb1489c049bf99be4c895a13b0ee
     HEAD_REF master
 )
 
