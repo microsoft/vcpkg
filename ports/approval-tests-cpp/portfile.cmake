@@ -1,7 +1,7 @@
 vcpkg_download_distfile(single_header
     URLS "https://github.com/approvals/ApprovalTests.cpp/releases/download/v.${VERSION}/ApprovalTests.v.${VERSION}.hpp"
     FILENAME "ApprovalTests.v.${VERSION}.hpp"
-    SHA512 06887b2a7d9c9a18b052065e5a43bb02aeadb31095f655bf65c17f39271c5ede881afa521597a42820fd30d2680cfc2f2f516a9d74880b2d15bedf259c3881b6
+    SHA512 93c2cc7aea3cede45fca45d15d7f59e2a69c81b5b2b6557ea59324b4993103a5766b9832733894e01a417f1f8a1065186d9a2ae22e24ecf5109f8d30a45fd19d
 )
 
 vcpkg_download_distfile(license_file
