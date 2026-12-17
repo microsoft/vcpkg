@@ -246,7 +246,9 @@ This can be resolved by explicitly passing URL/SHA pairs to DIRECT_PACKAGES.")
         # Due to skipping the regular MSYS2 installer,
         # some config files need to be established explicitly.
         # This fstab entry removes the cygdrive prefix from paths.
-        file(WRITE "${path_to_temp}/etc/fstab" "none  /  cygdrive  binary,posix=0,noacl,user  0  0")
+        if(NOT EXISTS "${path_to_temp}/etc/fstab")
+            file(WRITE "${path_to_temp}/etc/fstab" "none  /  cygdrive  binary,posix=0,noacl,user  0  0")
+        endif()
         # No pkgconfig hints from msys2 installation
         file(REMOVE_RECURSE
             "${path_to_temp}/clangarm64/lib/pkgconfig"
@@ -259,10 +261,10 @@ This can be resolved by explicitly passing URL/SHA pairs to DIRECT_PACKAGES.")
         file(RENAME "${path_to_temp}" "${path_to_root}" RESULT rename_result)
         if(NOT rename_result STREQUAL "0")
             # Renaming fails if the destination exists, i.e. another process published an identical root first.
+            file(REMOVE_RECURSE "${path_to_temp}")
             if(NOT EXISTS "${path_to_root}")
                 message(FATAL_ERROR "Failed to move ${path_to_temp} to ${path_to_root}: ${rename_result}")
             endif()
-            file(REMOVE_RECURSE "${path_to_temp}")
         endif()
     endif()
     message(STATUS "Using msys root at ${path_to_root}")
