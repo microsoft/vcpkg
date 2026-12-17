@@ -1660,6 +1660,10 @@
       "baseline": "5.0.9",
       "port-version": 0
     },
+    "capy": {
+      "baseline": "2026-12-16",
+      "port-version": 0
+    },
     "cargs": {
       "baseline": "1.2.0",
       "port-version": 0

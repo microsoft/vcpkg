@@ -1,0 +1,17 @@
+{
+  "name": "capy",
+  "version-date": "2026-12-16",
+  "description": "Coroutine-based I/O library for C++",
+  "homepage": "https://github.com/cppalliance/capy",
+  "license": "BSL-1.0",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}
