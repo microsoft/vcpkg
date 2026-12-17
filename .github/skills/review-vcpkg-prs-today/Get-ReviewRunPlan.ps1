@@ -1203,12 +1203,18 @@ query($q: String!, $cursor: String) {
     }
 }
 
-# Older runs recorded incomplete validation only in the rendered verdict row.
+# Recover incomplete validation recorded only in the previous index.
 $legacyIncomplete = @{}
 $indexPath = Join-Path $ReviewsRoot 'index.md'
 if (Test-Path -LiteralPath $indexPath -PathType Leaf) {
+    $section = ''
+    $reportRow = '^-\s+\([^)]*\) .*\[#(?<number>\d+)\]\(https://github\.com/microsoft/vcpkg/pull/\k<number>\) - .+\(pr-\k<number>/report\.md\)'
     foreach ($line in [IO.File]::ReadLines($indexPath)) {
-        if ($line -cmatch '^-\s+\([^)]*\) .*\[#(?<number>\d+)\]\(https://github\.com/microsoft/vcpkg/pull/\k<number>\) - .+\(pr-\k<number>/report\.md\) \(review incomplete: (?<reason>.+)\)$') {
+        if ($line -cmatch '^#{1,6}\s+(?<section>.+)$') {
+            $section = $Matches.section.Trim()
+        }
+        elseif ($line -cmatch ($reportRow + '(?: \(previous verdict: [^)]+\))? \(review incomplete: (?<reason>.+)\)$') -or
+                ($section -ceq 'skipped' -and $line -cmatch ($reportRow + ' \((?<reason>.+)\)$'))) {
             $legacyIncomplete[[int]$Matches.number] = $Matches.reason
         }
     }
@@ -1439,6 +1445,34 @@ foreach ($num in $sortedNumbers) {
         continue
     }
 
+    $hasReview = $local.valid -and $local.hasReport
+    $incompleteReason = $null
+    if ($hasReview) {
+        $incompleteReason = if ($local.data.PSObject.Properties['reviewIncompleteReason']) {
+            $local.data.reviewIncompleteReason
+        }
+        else {
+            $legacyIncomplete[$num]
+        }
+        if ($null -ne $incompleteReason -and (
+            $incompleteReason -isnot [string] -or [string]::IsNullOrWhiteSpace($incompleteReason) -or $incompleteReason -match '[\r\n]'
+        )) {
+            throw "Invalid reviewIncompleteReason for PR #${num}; expected a single-line reason or null."
+        }
+    }
+
+    $hasCurrentReview = $hasReview -and $local.data.reviewedHeadSha -eq $pr.headRefOid
+    if ($hasCurrentReview -and $incompleteReason) {
+        $followUp.Add([pscustomobject]@{
+            number                 = $num
+            ports                  = $ports
+            headRefOid             = $pr.headRefOid
+            baseRefName            = $pr.baseRefName
+            verdict                = $local.data.verdict
+            reviewIncompleteReason = $incompleteReason
+        })
+    }
+
     if ($approvalActive) {
         $blockers = [System.Collections.Generic.List[string]]::new()
         if ($pr.mergeStateStatus -eq 'DIRTY') {
@@ -1539,33 +1573,9 @@ foreach ($num in $sortedNumbers) {
         }
     }
 
-    $hasReview = $local.valid -and $local.hasReport
-    $incompleteReason = $null
-    if ($hasReview) {
-        $incompleteReason = if ($local.data.PSObject.Properties['reviewIncompleteReason']) {
-            $local.data.reviewIncompleteReason
-        }
-        else {
-            $legacyIncomplete[$num]
-        }
-        if ($null -ne $incompleteReason -and (
-            $incompleteReason -isnot [string] -or [string]::IsNullOrWhiteSpace($incompleteReason) -or $incompleteReason -match '[\r\n]'
-        )) {
-            throw "Invalid reviewIncompleteReason for PR #${num}; expected a single-line reason or null."
-        }
-    }
-
-    if ($hasReview -and $local.data.reviewedHeadSha -eq $pr.headRefOid) {
+    if ($hasCurrentReview) {
         if ($incompleteReason) {
             $entry | Add-Member -NotePropertyName reviewIncompleteReason -NotePropertyValue $incompleteReason
-            $followUp.Add([pscustomobject]@{
-                number                 = $num
-                ports                  = $ports
-                headRefOid             = $pr.headRefOid
-                baseRefName            = $pr.baseRefName
-                verdict                = $local.data.verdict
-                reviewIncompleteReason = $incompleteReason
-            })
             continue
         }
         $reuse.Add([pscustomobject]@{
