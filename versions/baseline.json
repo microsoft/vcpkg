@@ -298,7 +298,7 @@
     },
     "arrow": {
       "baseline": "26.0.1",
-      "port-version": 0
+      "port-version": 1
     },
     "arrow-adbc": {
       "baseline": "23",
