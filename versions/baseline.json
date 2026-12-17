@@ -5585,7 +5585,7 @@
       "port-version": 0
     },
     "libnotify": {
-      "baseline": "0.8.8",
+      "baseline": "0.8.9",
       "port-version": 0
     },
     "libnsgif": {
