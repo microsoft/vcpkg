@@ -1,0 +1,35 @@
+{
+  "name": "tomh500-ninaui",
+  "version-semver": "1.0.0",
+  "description": "C++17 native desktop UI library for Win32 and GTK 4",
+  "homepage": "https://github.com/tomh500/NinaUI",
+  "license": "MIT",
+  "supports": "(windows & x64 & !uwp & !mingw & !xbox) | (linux & (x64 | arm64))",
+  "dependencies": [
+    {
+      "name": "cairo",
+      "platform": "linux"
+    },
+    {
+      "name": "gtk",
+      "platform": "linux"
+    },
+    {
+      "name": "pango",
+      "platform": "linux"
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "modern": {
+      "description": "Build the optional NinaUI::Modern styles for native controls"
+    }
+  }
+}
