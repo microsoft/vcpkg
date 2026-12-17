@@ -30,6 +30,30 @@ index 606a4ac..16edef7 100644
  extern long mgl_omp_thr;	// threshold for use OpenMP in CalcV(). NOTE: default value is 10000 for 8...12 cores CPU
  /// Wrapper class for expression evaluating
  class MGL_EXPORT mglExpr
+diff --git a/scripts/MathGLConfig.cmake.in b/scripts/MathGLConfig.cmake.in
+index 3eaa2de..ea7d838 100644
+--- a/scripts/MathGLConfig.cmake.in
++++ b/scripts/MathGLConfig.cmake.in
+@@ -32,6 +32,19 @@ if(MathGL2_HAVE_FLTK)
+   find_dependency(FLTK CONFIG)
+ endif()
+ 
++if("@enable-gsl@")
++  find_dependency(GSL)
++endif()
++if("@enable-hdf5@")
++  find_dependency(HDF5 CONFIG)
++endif()
++if("@enable-qt5@")
++  find_dependency(Qt5 COMPONENTS @mgl_qt5_components@)
++endif()
++if("@enable-wx@")
++  find_dependency(NanoSVG CONFIG)
++endif()
++
+ # Compute paths
+ get_filename_component(MathGL2_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" PATH)
+ 
 diff --git a/scripts/qt.cmake b/scripts/qt.cmake
 index ff1533b..8bd3846 100644
 --- a/scripts/qt.cmake
@@ -66,7 +90,7 @@ index 393bca2..51fcb7d 100644
  mgl_po_src(${udav_src} ${udav_hdr})
  
 diff --git a/widgets/CMakeLists.txt b/widgets/CMakeLists.txt
-index 0111247..d263a9f 100644
+index 0111247..2f65bd3 100644
 --- a/widgets/CMakeLists.txt
 +++ b/widgets/CMakeLists.txt
 @@ -61,6 +61,20 @@ if(MGL_HAVE_WX)
@@ -74,7 +98,7 @@ index 0111247..d263a9f 100644
  
  if(MGL_HAVE_FLTK OR MGL_HAVE_WX OR TARGET mgl-qt)
 +    # All symbols are owned by specific libs, and vcpkg does not want duplicates.
-+    # Creating mgl-wnd* as pure CMake interface libs with transitive usage requirements.
++    # Create mgl-wnd* as pure CMake interface lib with transitive usage requirements.
 +    add_library(mgl-wnd${link_type} INTERFACE)
 +    if(MGL_HAVE_FLTK)
 +        target_link_libraries(mgl-wnd${link_type} INTERFACE mgl-fltk${link_type})
