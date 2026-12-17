@@ -33,6 +33,15 @@ foreach ($status in ($sticky + $clear)) {
         number = $number
         candidate = $status -notin @('draft', 'retained')
         ports = @()
+        maintainerAttentionAt = '2026-01-01T19:00:00Z'
+        lastReplyAt = '2026-01-01T01:00:00+01:00'
+        lastActivityAt = '2026-01-01T23:59:59Z'
+    }
+    if ($number -in @(901, 902)) {
+        $row.ports = @('shared-port')
+    }
+    if ($number -eq 902) {
+        $row.maintainerAttentionAt = '2026-01-01T18:59:00Z'
     }
     if ($status -notin $verdicts) {
         $row.status = $status
@@ -42,6 +51,15 @@ foreach ($status in ($sticky + $clear)) {
     }
     $results += $row
 }
+$results += @{
+    number = 998
+    candidate = $false
+    ports = @()
+    status = 'draft'
+    lastReplyAt = $null
+    lastActivityAt = '2026-01-01T21:30:00Z'
+}
+$results += @{ number = 997; candidate = $false; ports = @(); status = 'draft'; lastActivityAt = '2026-01-01T21:45:00Z' }
 $resultsPath = Join-Path $root 'results.json'
 [IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
 $indexPath = Join-Path $reviews 'index.md'
@@ -53,7 +71,22 @@ if ((Test-Path -LiteralPath $indexPath) -or -not (Test-Path -LiteralPath $standa
 }
 Remove-Item -LiteralPath $standaloneMarker
 
-& $writer -ReviewsRoot $reviews -ResultsPath $resultsPath -DiscoveryDate '2026-01-01'
+$render = @{
+    ReviewsRoot = $reviews
+    ResultsPath = $resultsPath
+    DiscoveryDate = '2026-01-01'
+    AsOf = '2026-01-02T00:00:00Z'
+}
+& $writer @render
+if ([IO.File]::ReadAllText($indexPath) -notmatch '\(2h\) \[#998\]\([^)]+\)') {
+    throw 'Draft age must use the latest PR activity even when it has no replies.'
+}
+if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^- `shared-port`: \(5h\) \[#902\]\([^)]+\), \(5h\) \[#901\]\([^)]+\)$') {
+    throw 'Competing PR notices must list the older PR first even when displayed ages match.'
+}
+if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^### draft\n\n- \(2h\) \[#998\]\([^)]+\)\n- \(2h\) \[#997\]\([^)]+\)\n- \(<1h\) \[#913\]\(') {
+    throw 'Drafts must sort oldest first by exact activity timestamp.'
+}
 
 $number = 900
 foreach ($status in ($sticky + $clear)) {
@@ -66,13 +99,19 @@ foreach ($status in ($sticky + $clear)) {
     if ([IO.File]::ReadAllText($indexPath) -cne $before) {
         throw "Refresh is not idempotent for $status."
     }
-    $entry = @($before -split "`n" | Where-Object { $_ -match "^- (?:✨ )?\[#$number\]\(" })
-    $expectedEntries = if ($status -in @('draft', 'retained')) { 1 } else { 2 }
+    $entry = @($before -split "`n" | Where-Object { $_ -match "^- \([^)]+\) (?:✨ )?\[#$number\]\(" })
+    $expectedEntries = if ($status -in @('draft', 'retained') -or $number -in @(901, 902)) { 1 } else { 2 }
     if ($entry.Count -ne $expectedEntries) {
         throw "Unexpected number of notice and status entries for $status."
     }
+    $age = if ($status -in ($sticky + @('approved-no-autocomplete', 'pending'))) { '5h' } else { '<1h' }
+    foreach ($line in $entry) {
+        if ($line -notmatch ('^- \(' + [regex]::Escape($age) + '\) (?:✨ )?\[#' + $number + '\]\(')) {
+            throw "Expected $age for ${status}: $line"
+        }
+    }
     $statusEntry = $entry[-1]
-    $hasSparkles = $statusEntry.StartsWith("- ✨ ")
+    $hasSparkles = $statusEntry -match '^- \([^)]+\) ✨ '
     if ($hasSparkles -ne ($status -in $sticky)) {
         throw "Unexpected fixing display for ${status}: $statusEntry"
     }
@@ -83,16 +122,17 @@ foreach ($status in ($sticky + $clear)) {
 
 $waitingNumber = 900 + $sticky.Count + [array]::IndexOf($clear, 'waiting-for-contributor') + 1
 $text = [IO.File]::ReadAllText($indexPath)
-$waitingEntry = @($text -split "`n" | Where-Object { $_ -match "^- \[#$waitingNumber\]\(.* - \[report\]" })[-1]
+$waitingEntry = @($text -split "`n" | Where-Object { $_ -match "^- \([^)]+\) \[#$waitingNumber\]\(.* - \[report\]" })[-1]
 if (-not $waitingEntry) { throw 'Missing waiting-for-contributor status entry.' }
-[IO.File]::WriteAllText($indexPath, $text.Replace($waitingEntry, $waitingEntry.Insert(2, '✨ ')))
+$markerOffset = $waitingEntry.IndexOf("[#$waitingNumber]")
+[IO.File]::WriteAllText($indexPath, $text.Replace($waitingEntry, $waitingEntry.Insert($markerOffset, '✨ ')))
 & $writer -RefreshFixingReviewsRoot $reviews -FixingPrNumber $waitingNumber
 if ([IO.File]::ReadAllText($indexPath) -cne $text) {
     throw 'Refresh did not remove a stale non-sticky indicator.'
 }
 
 $beforeSnapshot = [IO.File]::ReadAllText($indexPath)
-& $writer -ReviewsRoot $reviews -ResultsPath $resultsPath -DiscoveryDate '2026-01-01'
+& $writer @render
 if ([IO.File]::ReadAllText($indexPath) -cne $beforeSnapshot) {
     throw 'Refresh and snapshot display different fixing states.'
 }
@@ -104,6 +144,26 @@ foreach ($status in ($sticky + $clear)) {
         throw "Unexpected snapshot marker retention for $status."
     }
 }
+
+$originalIndex = [IO.File]::ReadAllText($indexPath)
+$newEntry = '- (5h) ✨ [#901](https://github.com/microsoft/vcpkg/pull/901)'
+$unknownEntry = '- (age unknown) [#901](https://github.com/microsoft/vcpkg/pull/901)'
+if (-not $originalIndex.Contains($newEntry)) {
+    throw 'Missing fixing entry for unknown-age refresh test.'
+}
+[IO.File]::WriteAllText($indexPath, $originalIndex.Replace($newEntry, $unknownEntry))
+& $writer -RefreshFixingReviewsRoot $reviews -FixingPrNumber 901
+if (-not [IO.File]::ReadAllText($indexPath).Contains($unknownEntry.Replace(' [#901]', ' ✨ [#901]'))) {
+    throw 'Refresh did not insert the fixing indicator after an unknown age.'
+}
+
+$legacyEntry = '- [#901](https://github.com/microsoft/vcpkg/pull/901) (5h)'
+[IO.File]::WriteAllText($indexPath, $originalIndex.Replace($newEntry, $legacyEntry))
+& $writer -RefreshFixingReviewsRoot $reviews -FixingPrNumber 901
+if (-not [IO.File]::ReadAllText($indexPath).Contains($legacyEntry.Insert(2, '✨ '))) {
+    throw 'Refresh did not recognize an older index layout.'
+}
+[IO.File]::WriteAllText($indexPath, $originalIndex)
 
 $duplicate = '- [#901](https://github.com/microsoft/vcpkg/pull/901)'
 [IO.File]::AppendAllText($indexPath, "$duplicate`n")

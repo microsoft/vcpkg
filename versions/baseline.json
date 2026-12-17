@@ -2097,7 +2097,7 @@
       "port-version": 0
     },
     "cpp-httplib": {
-      "baseline": "0.70.0",
+      "baseline": "0.71.0",
       "port-version": 0
     },
     "cpp-ipc": {
@@ -2589,24 +2589,24 @@
       "port-version": 0
     },
     "directxmesh": {
-      "baseline": "2026-05-07",
-      "port-version": 1
+      "baseline": "2026-12-14",
+      "port-version": 0
     },
     "directxsdk": {
       "baseline": "jun10",
-      "port-version": 8
+      "port-version": 9
     },
     "directxtex": {
-      "baseline": "2026-05-07",
-      "port-version": 1
+      "baseline": "2026-12-14",
+      "port-version": 0
     },
     "directxtk": {
-      "baseline": "2026-05-07",
-      "port-version": 2
+      "baseline": "2026-12-14",
+      "port-version": 0
     },
     "directxtk12": {
-      "baseline": "2026-05-07",
-      "port-version": 2
+      "baseline": "2026-12-14",
+      "port-version": 0
     },
     "dirent": {
       "baseline": "1.26",
@@ -3201,7 +3201,7 @@
       "port-version": 1
     },
     "fluent-qt": {
-      "baseline": "1.13.3",
+      "baseline": "1.13.4",
       "port-version": 0
     },
     "fluidlite": {
@@ -3657,7 +3657,7 @@
       "port-version": 0
     },
     "grpc": {
-      "baseline": "1.86.0",
+      "baseline": "1.86.1",
       "port-version": 0
     },
     "grppi": {
@@ -4618,7 +4618,7 @@
     },
     "ki18n": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kiconthemes": {
       "baseline": "6.33.0",
@@ -4702,7 +4702,7 @@
     },
     "knotifications": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "komihash": {
       "baseline": "5.34",
@@ -4773,7 +4773,7 @@
       "port-version": 0
     },
     "kuserfeedback": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kvasir-mpl": {
@@ -5193,7 +5193,7 @@
       "port-version": 0
     },
     "libfabric": {
-      "baseline": "2.6.0",
+      "baseline": "2.7.0",
       "port-version": 0
     },
     "libffi": {
@@ -5317,7 +5317,7 @@
       "port-version": 1
     },
     "libhsplasma": {
-      "baseline": "2025-11-04",
+      "baseline": "2026-12-06",
       "port-version": 0
     },
     "libhv": {
@@ -5589,7 +5589,7 @@
       "port-version": 0
     },
     "libnotify": {
-      "baseline": "0.8.8",
+      "baseline": "0.8.9",
       "port-version": 0
     },
     "libnsgif": {
@@ -6704,6 +6704,10 @@
       "baseline": "2026-09-28",
       "port-version": 0
     },
+    "mavsdk": {
+      "baseline": "4.4.0",
+      "port-version": 0
+    },
     "mbedtls": {
       "baseline": "3.6.8",
       "port-version": 0
@@ -6725,7 +6729,7 @@
       "port-version": 0
     },
     "mdl-sdk": {
-      "baseline": "2026.0.2",
+      "baseline": "2026.1.0",
       "port-version": 0
     },
     "mdns": {
@@ -7981,8 +7985,8 @@
       "port-version": 7
     },
     "pcre2": {
-      "baseline": "10.49",
-      "port-version": 3
+      "baseline": "10.50",
+      "port-version": 0
     },
     "pdal": {
       "baseline": "2.10.1",
@@ -8413,8 +8417,8 @@
       "port-version": 0
     },
     "qca": {
-      "baseline": "2.3.10",
-      "port-version": 1
+      "baseline": "2.3.12",
+      "port-version": 0
     },
     "qcbor": {
       "baseline": "1.6.1",
@@ -8849,7 +8853,7 @@
       "port-version": 0
     },
     "qtwebengine": {
-      "baseline": "6.140.0",
+      "baseline": "6.140.1",
       "port-version": 0
     },
     "qtwebsockets": {
@@ -9341,8 +9345,8 @@
       "port-version": 2
     },
     "salome-med-fichier": {
-      "baseline": "4.1.1",
-      "port-version": 6
+      "baseline": "6.0.1",
+      "port-version": 0
     },
     "salome-medcoupling": {
       "baseline": "9.10.0",
@@ -11253,7 +11257,7 @@
       "port-version": 0
     },
     "webview2-sdk": {
-      "baseline": "1.0.4370.26",
+      "baseline": "1.0.4402.50",
       "port-version": 0
     },
     "wepoll": {
@@ -11383,6 +11387,10 @@
     "wtl": {
       "baseline": "10.0.10320",
       "port-version": 5
+    },
+    "wuffs": {
+      "baseline": "0.3.6",
+      "port-version": 0
     },
     "wukong-easy-sdk": {
       "baseline": "0.1.0",

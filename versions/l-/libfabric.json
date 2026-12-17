@@ -1,6 +1,11 @@
 {
   "versions": [
     {
+      "git-tree": "ebc9f1b63cf0da8f8ae0c619b8fb0a4a9c87b163",
+      "version-semver": "2.7.0",
+      "port-version": 0
+    },
+    {
       "git-tree": "62037b9dde45246e9152997860dbd7f4c1ecc9a8",
       "version-semver": "2.6.0",
       "port-version": 0
