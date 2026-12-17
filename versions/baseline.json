@@ -2060,6 +2060,10 @@
       "baseline": "9.0",
       "port-version": 1
     },
+    "corosio": {
+      "baseline": "2026-12-16",
+      "port-version": 0
+    },
     "coroutine": {
       "baseline": "1.5.0",
       "port-version": 5
