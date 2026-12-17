@@ -8849,7 +8849,7 @@
       "port-version": 0
     },
     "qtwebengine": {
-      "baseline": "6.140.0",
+      "baseline": "6.140.1",
       "port-version": 0
     },
     "qtwebsockets": {
