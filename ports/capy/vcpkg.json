@@ -5,12 +5,6 @@
   "homepage": "https://github.com/cppalliance/capy",
   "license": "BSL-1.0",
   "dependencies": [
-    "boost-align",
-    "boost-assert",
-    "boost-config",
-    "boost-core",
-    "boost-system",
-    "boost-throw-exception",
     {
       "name": "vcpkg-cmake",
       "host": true
