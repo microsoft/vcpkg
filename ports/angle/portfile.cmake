@@ -21,7 +21,7 @@ if (VCPKG_TARGET_IS_WINDOWS OR VCPKG_TARGET_IS_UWP)
   if (NOT VCPKG_TARGET_IS_MINGW)
     set(ANGLE_USE_D3D11_COMPOSITOR_NATIVE_WINDOW "ON")
   endif()
-elseif (VCPKG_TARGET_IS_OSX)
+elseif (VCPKG_TARGET_IS_OSX OR VCPKG_TARGET_IS_IOS)
   set(ANGLE_BUILDSYSTEM_PORT "Mac")
 elseif (VCPKG_TARGET_IS_LINUX)
   set(ANGLE_BUILDSYSTEM_PORT "Linux")
@@ -31,7 +31,8 @@ else()
 endif()
 
 set(USE_METAL OFF)
-if ("metal" IN_LIST FEATURES)
+# Metal is the only backend this port can build for iOS.
+if ("metal" IN_LIST FEATURES OR VCPKG_TARGET_IS_IOS)
   set(USE_METAL ON)
 endif()
 
