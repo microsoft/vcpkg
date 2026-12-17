@@ -41,6 +41,12 @@ vcpkg_cmake_config_fixup(
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/lib/cmake" "${CURRENT_PACKAGES_DIR}/lib/cmake")
 
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+if("ipc" IN_LIST FEATURES)
+    file(APPEND "${CURRENT_PACKAGES_DIR}/share/${PORT}/usage"
+        "    target_link_libraries(main PRIVATE nanoarrow::nanoarrow_ipc)\n")
+endif()
+
 vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/LICENSE.txt"
     "${SOURCE_PATH}/NOTICE.txt"
