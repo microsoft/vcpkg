@@ -9,7 +9,7 @@
 [CmdletBinding()]
 param (
     $libraries = @(),
-    $version = '1.92.0',
+    $version = '1.93.0',
 # This script treats support statements as platform expressions. This is incorrect
 # in a few cases e.g. boost-parameter-python not depending on boost-python for uwp since
 # boost-python is not supported on uwp. Update $suppressPlatformForDependency as needed,
@@ -37,7 +37,6 @@ $semverVersion = ($version -replace '(\d+(\.\d+){1,3}).*', '$1')
 # Clear this array when moving to a new boost version
 $defaultPortVersion = 0
 $portVersions = @{
-    'boost-redis' = 1;
 }
 
 function Get-PortVersion {
@@ -102,6 +101,7 @@ $portData = @{
         }
     };
     'boost-filesystem'       = @{ 'supports' = '!uwp' };
+    'boost-gil'              = @{ 'dependencies' = @('boost-iterator'); };
     'boost-geometry'         = @{
         'dependencies' = @('boost-crc', 'boost-program-options');
         'supports' = '!uwp';

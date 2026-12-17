@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/math
     REF boost-${VERSION}
-    SHA512 4cf430682081fd978a630d5140bebeb1d7a2c01285bb88df030022cc5abe60cca6e0b9c6b633d6c3d4b109a511815897e370fec4362f30111e9c6d5529e34068
+    SHA512 54ab059b0778ccb21946b137ed22d1c55c6bdb01345567b9016373b0fc659d33624763c145df2a5cc39f9bef005a2e12e249dcc381cd52c11917d13fede0245d
     HEAD_REF master
     PATCHES
         fix-cmake-dependency-scanning.patch

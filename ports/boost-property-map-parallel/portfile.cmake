@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/property_map_parallel
     REF boost-${VERSION}
-    SHA512 fa9cae77313b1a3e33d4094dbae15a6dc3fd54b7fe6019bb7aa0242b8d97c25cbad379bed1f333289a566e0980419ab5d4171f300f075bb7f78719acb548ba9a
+    SHA512 246a1195445aae56002af5f3781c8900c3dd2417a5f62fb7a00ea0ea0692a6e30d089a569abcd5aee80667af60c50c961ce5f004700b25f7cd716a928ad824ac
     HEAD_REF master
 )
 

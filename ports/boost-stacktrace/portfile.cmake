@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/stacktrace
     REF boost-${VERSION}
-    SHA512 ec4401dec5c25e7aa8f7fc6721ab0ae613f953fc02f07e8ececdd68552c485e08436ffdc2670bd3715ce07fed0560c7218eb4a6295dc8ef2fa2db8e4758f6a28
+    SHA512 27c4bfe381f964ebf5e913b28e1cd67bf4ccd3226f96c09357284fc3ec8839bb53f6b9a820eca60173e20be60fc4357783978b60a1a3f63d1d00f5fa1402bd84
     HEAD_REF master
     PATCHES
         fix_config-check.diff

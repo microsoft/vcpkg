@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/odeint
     REF boost-${VERSION}
-    SHA512 16694fe359015532278de8858ffe57242decf8fa7bacb4ebc4002c8aa01c1c7571ce577ff0dcf4ecd4bef7edc58712346e9cb4f5e049bdeec7fed1cb07f7d823
+    SHA512 55f694004d20e8a04876d0263f7a20beb17b0aedca04ca65a15cbdb4486f69efc7de83e4c45976f68ddfbceb54631f8ae4fc89399992ee6d2dcaf11cdf393cf0
     HEAD_REF master
     PATCHES
         opt-mpi.diff
