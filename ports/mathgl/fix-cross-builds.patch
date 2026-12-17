@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 3968eaa..eb9d6d7 100644
+index b4f5d1e..8822966 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -850,8 +850,9 @@ if(enable-examples)
+@@ -859,8 +859,9 @@ if(enable-examples)
  add_subdirectory( examples )
  endif()
  if(NOT WIN32)

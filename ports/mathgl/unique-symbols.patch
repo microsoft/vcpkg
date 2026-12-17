@@ -1,19 +1,3 @@
-diff --git a/CMakeLists.txt b/CMakeLists.txt
-index eb9d6d7..27685de 100644
---- a/CMakeLists.txt
-+++ b/CMakeLists.txt
-@@ -300,6 +300,11 @@ include(CheckCXXSourceCompiles)
- 
- cmake_host_system_information(RESULT mgl_sys_var QUERY HAS_SSE2)
- if(${mgl_sys_var})
-+	if(MSVC)
-+		set(mgl_sse FALSE CACHE BOOL "unknown options, SSE2 is default")
-+	elseif(CMAKE_CROSSCOMPILING)
-+		set(mgl_sse FALSE CACHE BOOL "ignoring cmake_host_system_information")
-+	endif()
- 	set(CMAKE_REQUIRED_FLAGS -msse2 -mfpmath=sse)
- 	CHECK_CXX_SOURCE_COMPILES("
- 		int main(void){}" mgl_sse)
 diff --git a/include/mgl2/data.h b/include/mgl2/data.h
 index 606a4ac..16edef7 100644
 --- a/include/mgl2/data.h
@@ -30,30 +14,6 @@ index 606a4ac..16edef7 100644
  extern long mgl_omp_thr;	// threshold for use OpenMP in CalcV(). NOTE: default value is 10000 for 8...12 cores CPU
  /// Wrapper class for expression evaluating
  class MGL_EXPORT mglExpr
-diff --git a/scripts/MathGLConfig.cmake.in b/scripts/MathGLConfig.cmake.in
-index 3eaa2de..ea7d838 100644
---- a/scripts/MathGLConfig.cmake.in
-+++ b/scripts/MathGLConfig.cmake.in
-@@ -32,6 +32,19 @@ if(MathGL2_HAVE_FLTK)
-   find_dependency(FLTK CONFIG)
- endif()
- 
-+if("@enable-gsl@")
-+  find_dependency(GSL)
-+endif()
-+if("@enable-hdf5@")
-+  find_dependency(HDF5 CONFIG)
-+endif()
-+if("@enable-qt5@")
-+  find_dependency(Qt5 COMPONENTS @mgl_qt5_components@)
-+endif()
-+if("@enable-wx@")
-+  find_dependency(NanoSVG CONFIG)
-+endif()
-+
- # Compute paths
- get_filename_component(MathGL2_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" PATH)
- 
 diff --git a/scripts/qt.cmake b/scripts/qt.cmake
 index ff1533b..8bd3846 100644
 --- a/scripts/qt.cmake
