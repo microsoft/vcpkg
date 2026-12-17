@@ -4716,6 +4716,10 @@
       "baseline": "6.33.0",
       "port-version": 0
     },
+    "kpty": {
+      "baseline": "6.33.0",
+      "port-version": 0
+    },
     "kquickcharts": {
       "baseline": "6.33.0",
       "port-version": 0
