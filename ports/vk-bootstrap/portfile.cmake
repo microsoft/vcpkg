@@ -6,8 +6,8 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO charles-lunarg/vk-bootstrap
     REF "v${VERSION}"
-    SHA512 c24421d3c058a324321d5a3b70a918edf324d8d6cda73bcdf2eb818d94baa980325bf6efa9fc011fceca10afc798624d71486befeda56c4ba48b9637f9ba513f
-    HEAD_REF master
+    SHA512 ed70d7ee1c6168453e593ea1790087659de75bd74c4f690edbd3cdab7db722c7e74621ba9bfa1e91b94e1eb340b8ca9e43e1f24495884b2e7e584238d4d44c25
+    HEAD_REF main
     PATCHES
         fix-targets.patch
 )
@@ -20,8 +20,8 @@ vcpkg_cmake_configure(
 )
 
 vcpkg_cmake_install()
-
 vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/${PORT}")
+
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")

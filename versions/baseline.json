@@ -9937,7 +9937,7 @@
       "port-version": 0
     },
     "spirv-headers": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "spirv-llvm-translator": {
@@ -11061,7 +11061,7 @@
       "port-version": 0
     },
     "vk-bootstrap": {
-      "baseline": "1.4.363",
+      "baseline": "1.4.370",
       "port-version": 0
     },
     "vkfft": {
@@ -11089,7 +11089,7 @@
       "port-version": 0
     },
     "volk": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "voro": {
@@ -11149,16 +11149,16 @@
       "port-version": 0
     },
     "vulkan-extensionlayer": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vulkan-headers": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vulkan-loader": {
-      "baseline": "1.4.363.0",
-      "port-version": 1
+      "baseline": "1.4.370.0",
+      "port-version": 0
     },
     "vulkan-memory-allocator": {
       "baseline": "3.5.0",
@@ -11173,11 +11173,11 @@
       "port-version": 0
     },
     "vulkan-tools": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vulkan-utility-libraries": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vulkan-validationlayers": {

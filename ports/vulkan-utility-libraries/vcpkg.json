@@ -1,6 +1,6 @@
 {
   "name": "vulkan-utility-libraries",
-  "version": "1.4.363.0",
+  "version": "1.4.370.0",
   "description": "Utility libraries for Vulkan developers",
   "homepage": "https://github.com/KhronosGroup/Vulkan-Utility-Libraries",
   "license": "Apache-2.0",
