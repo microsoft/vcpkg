@@ -69,7 +69,8 @@ list(APPEND VCPKG_DEFAULT_ENV_VARS_TO_CHECK PATH INCLUDE C_INCLUDE_PATH CPLUS_IN
 list(REMOVE_DUPLICATES VCPKG_DEFAULT_ENV_VARS_TO_CHECK)
 
 #Flags to check. Flags are a bit special since they are configuration aware.
-set(FLAGS ${VCPKG_LANGUAGES} RC SHARED_LINKER STATIC_LINKER EXE_LINKER MODULE_LINKER)
+list(TRANSFORM VCPKG_LANGUAGES APPEND "_LINK" OUTPUT_VARIABLE language_link_flags)
+set(FLAGS ${VCPKG_LANGUAGES} RC SHARED_LINKER STATIC_LINKER EXE_LINKER MODULE_LINKER ${language_link_flags})
 foreach(flag IN LISTS FLAGS)
     list(APPEND VCPKG_DEFAULT_FLAGS_TO_CHECK CMAKE_${flag}_FLAGS)
 endforeach()
@@ -202,7 +203,7 @@ foreach(flag IN LISTS VCPKG_FLAGS_TO_CHECK)
     escaped(value "${${flag}}")
     string(APPEND OUTPUT_STRING "set(${VCPKG_VAR_PREFIX}_RAW_${flag} \" ${value}\")\n")
     foreach(config IN LISTS VCPKG_CONFIGS)
-        escaped(raw_value "${CMAKE_${flag}_FLAGS_${config}}")
+        escaped(raw_value "${${flag}_${config}}")
         string(APPEND OUTPUT_STRING "set(${VCPKG_VAR_PREFIX}_RAW_${flag}_${config} \"${raw_value}\")\n")
         string(STRIP "${${flag}_${config}}" ${flag}_${config})
         _vcpkg_adjust_flags(${flag}_${config})
@@ -232,6 +233,8 @@ file(WRITE "${VCPKG_OUTPUT_FILE}" "${OUTPUT_STRING}")
 # Flags:
 # CMAKE_<LANG>_FLAGS
 # CMAKE_<LANG>_FLAGS_<CONFIG>
+# CMAKE_<LANG>_LINK_FLAGS
+# CMAKE_<LANG>_LINK_FLAGS_<CONFIG>
 # CMAKE_RC_FLAGS
 # CMAKE_SHARED_LINKER_FLAGS
 # CMAKE_STATIC_LINKER_FLAGS
