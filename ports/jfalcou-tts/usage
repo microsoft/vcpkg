@@ -1,4 +1,0 @@
-tts is header-only and can be used from CMake via:
-
-    find_path(TTS_INCLUDE_DIRS "tts/tts.hpp")
-    target_include_directories(main PRIVATE ${TTS_INCLUDE_DIRS})
