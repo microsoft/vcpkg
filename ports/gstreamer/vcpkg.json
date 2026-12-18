@@ -1,6 +1,6 @@
 {
   "name": "gstreamer",
-  "version": "1.28.9",
+  "version": "1.28.10",
   "description": "GStreamer open-source multimedia framework core library",
   "homepage": "https://gstreamer.freedesktop.org",
   "license": "LGPL-2.1-or-later",
@@ -20,6 +20,20 @@
     "plugins-base"
   ],
   "features": {
+    "adaptivedemux2": {
+      "description": "Enable support for 2nd generation adaptive demuxer plugin",
+      "dependencies": [
+        {
+          "name": "gstreamer",
+          "default-features": false,
+          "features": [
+            "plugins-good"
+          ]
+        },
+        "libsoup",
+        "libxml2"
+      ]
+    },
     "aes": {
       "description": "Enable support for AES encryption/decryption",
       "dependencies": [
