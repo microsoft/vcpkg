@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO pkgconf/pkgconf
     REF pkgconf-${VERSION}
-    SHA512 4e49bb7b10c6fdebfa1175b4c33138b8aeca2582e49adb5c7ba66d08e8614771ef060b0c2673bd098c1aed821c8ade1a6dd276c1f4ac6e29bd7efcb8f4c0402e
+    SHA512 9bf7de6177f068181b0617dd4f56550758456122fa00e80075739e900a353d827ba31483ccb696de2cecd0eb04eaca904ddd5e09385f28765b51c23209fed7f4
     HEAD_REF master
 )
 
