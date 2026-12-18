@@ -9478,7 +9478,7 @@
     },
     "sdl3-shadercross": {
       "baseline": "3.0.0-preview2",
-      "port-version": 0
+      "port-version": 1
     },
     "sdl3-ttf": {
       "baseline": "3.2.2",
