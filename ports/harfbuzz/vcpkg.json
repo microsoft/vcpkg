@@ -1,7 +1,6 @@
 {
   "name": "harfbuzz",
-  "version": "15.1.0",
-  "port-version": 1,
+  "version": "15.2.0",
   "description": "HarfBuzz OpenType text shaping engine",
   "homepage": "https://github.com/harfbuzz/harfbuzz",
   "license": "MIT-Modern-Variant AND MIT",
@@ -13,7 +12,8 @@
     }
   ],
   "default-features": [
-    "freetype"
+    "freetype",
+    "subset"
   ],
   "features": {
     "cairo": {
@@ -62,6 +62,9 @@
         }
       ]
     },
+    "gpu": {
+      "description": "Enable HarfBuzz GPU rasterization library"
+    },
     "graphite2": {
       "description": "Graphite2 shaper support",
       "dependencies": [
@@ -93,6 +96,15 @@
       "dependencies": [
         "libpng"
       ]
+    },
+    "raster": {
+      "description": "Enable HarfBuzz glyph rasterization library"
+    },
+    "subset": {
+      "description": "Enable HarfBuzz font subsetting and instancing library"
+    },
+    "vector": {
+      "description": "Enable HarfBuzz glyph vector drawing library"
     },
     "zlib": {
       "description": "Use zlib library",
