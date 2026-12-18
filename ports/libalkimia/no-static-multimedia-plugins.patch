@@ -1,0 +1,14 @@
+diff --git a/tools/onlinequoteseditor/CMakeLists.txt b/tools/onlinequoteseditor/CMakeLists.txt
+index 4f06926..648bef1 100644
+--- a/tools/onlinequoteseditor/CMakeLists.txt
++++ b/tools/onlinequoteseditor/CMakeLists.txt
+@@ -33,6 +33,9 @@ ecm_add_app_icon(SOURCES
+ )
+ 
+ ecm_add_executable(onlinequoteseditor ${SOURCES} ${HEADERS})
++if (NOT BUILD_SHARED_LIBS)
++    qt_import_plugins(onlinequoteseditor EXCLUDE_BY_TYPE multimedia)
++endif()
+ if(QT_MAJOR_VERSION GREATER_EQUAL 5)
+     add_definitions(-DTRANSLATION_DOMAIN=\"onlinequoteseditor\")
+ endif()
