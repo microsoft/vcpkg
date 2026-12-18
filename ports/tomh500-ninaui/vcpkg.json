@@ -1,6 +1,6 @@
 {
   "name": "tomh500-ninaui",
-  "version-semver": "1.0.0",
+  "version": "1.0.1",
   "description": "C++17 native desktop UI library for Win32 and GTK 4",
   "homepage": "https://github.com/tomh500/NinaUI",
   "license": "MIT",
