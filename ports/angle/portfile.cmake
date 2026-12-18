@@ -51,6 +51,7 @@ vcpkg_from_github(
     PATCHES
         001-fix-builder-error.patch
         004-packed-attribute-layout.patch # https://github.com/google/angle/commit/bbf320aa343f7cb9b3dff790828b258710b3c20f
+        005-uwp-worker-threads.patch # https://issues.angleproject.org/issues/597864973
 )
 
 # Generate angle_commit.h

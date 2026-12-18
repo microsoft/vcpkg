@@ -158,7 +158,7 @@
     },
     "angle": {
       "baseline": "chromium_7258",
-      "port-version": 4
+      "port-version": 5
     },
     "ankurvdev-embedresource": {
       "baseline": "0.0.12",
