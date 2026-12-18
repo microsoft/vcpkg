@@ -2,6 +2,7 @@
   "$comment": "!x86, !(windows & (arm | uwp)), !android: not supported by the MDL SDK, !(osx & arm): no precompiled clang 12 binaries available",
   "name": "mdl-sdk",
   "version": "2026.1.0",
+  "port-version": 1,
   "description": "NVIDIA Material Definition Language SDK",
   "homepage": "https://github.com/NVIDIA/MDL-SDK",
   "license": "BSD-3-Clause AND CC-BY-ND-4.0 AND CC0-1.0 AND Apache-2.0 WITH LLVM-exception AND NCSA AND Zlib AND MIT AND OFL-1.1",
