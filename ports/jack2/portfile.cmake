@@ -15,6 +15,8 @@ file(COPY
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        "-DJACK_VERSION=${VERSION}"
 )
 
 vcpkg_cmake_install()
