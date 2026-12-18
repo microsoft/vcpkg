@@ -112,10 +112,10 @@ Total: 221 rules.
 - **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#34466](https://github.com/microsoft/vcpkg/pull/34466#discussion_r1362648080), [#46709](https://github.com/microsoft/vcpkg/pull/46709#issuecomment-3152776112)
 
-### PR-PREQ: Other PRs' changes copied in, or workarounds kept after a prerequisite merged
+### PR-PREQ: Prerequisite PR not declared, or its changes and workarounds kept after it merged
 
-- **Rule:** The violation is a PR that copies commits or changes from another open PR instead of declaring "Depends on #N", a branch that carries commits from the contributor's other PR branches instead of starting from current master, or workarounds such as patches kept after the prerequisite merged. A required dependency update goes in the same PR (PR-UNRL, VER-DEPV) unless another open PR already provides it; then the PR declares the dependency. Copied changes drift from the version under review, and the dependent change can't merge before its prerequisite anyway; leftover workarounds duplicate what master now provides.
-- **Check:** Commits or port changes matching another open PR's; branch history containing the contributor's other PR commits; for a PR whose prerequisite ("Depends on #N" or the `depends:different-pr` label) has merged, patches or workarounds duplicating the merged change.
+- **Rule:** The violation is a PR that includes changes from another open PR without declaring that dependency in its description ("Depends on #N", noting that the PR includes those changes), a branch that carries commits from the contributor's other PR branches that the change doesn't need, or, after the prerequisite merged, duplicated changes or workarounds such as patches that it made unnecessary. A required dependency update goes in the same PR (PR-UNRL, VER-DEPV) unless another open PR already provides it; then the PR declares that PR and may include its changes until it merges, when updating the branch from master drops the duplicates. Undeclared copies hide the merge order and drift from the version under review; leftover workarounds duplicate what master now provides.
+- **Check:** Commits or port changes matching another open PR's without a "Depends on #N" note in the description; branch history containing commits from the contributor's other PR branches that the change doesn't need; for a PR whose prerequisite ("Depends on #N" or the `depends:different-pr` label) has merged, duplicated changes, patches, or workarounds that the merged change made unnecessary.
 - **Severity:** medium · **Scope:** all
 - **Sources:** PRs: [#51358](https://github.com/microsoft/vcpkg/pull/51358#pullrequestreview-4173291038), [#37119](https://github.com/microsoft/vcpkg/pull/37119#issuecomment-2033008689)
 
@@ -1690,5 +1690,6 @@ The rules were consolidated on 2026-12-16:
 1. Up to 16 of the threads classified under each rule were sampled, and each of the 4,111 sampled threads was judged against the rule's text as a real instance, a related non-violation, or a match for another rule. Texts that were too narrow, too broad, or mixed were reworded or split.
 2. Threads that matched no rule were grouped by problem. A group widened the rule that owns its fix, or, with at least 8 threads and a fix of its own, became a new rule.
 3. Rules that state the same requirement with the same fix were merged, within and across categories. The database went from 261 to 221 rules: 48 rules were merged into others, and 8 were added.
+4. All 61,556 non-trivial threads were classified again against the consolidated rules, counting a thread for a rule only when a participant raises that rule's violation in the change under review. In samples of 60, 80% of the new assignments were real instances, and 45% of the assignments the earlier classification made but this one dropped were real, so the earlier counts overstate how often a rule is raised and the new counts understate it.
 
 Evidence links point to individual review comments. Practice can change over time, so prefer the most recent documentation when it conflicts with an older comment.
