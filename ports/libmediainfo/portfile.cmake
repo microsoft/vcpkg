@@ -3,12 +3,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO MediaArea/MediaInfoLib
     REF "v${MEDIAINFO_VERSION}"
-    SHA512 861175390962c29e8cc2df6b3bae322db70b6fd068c79b232faf5c2119770ccbdf208abe07e16e69b95340d32bf406058a913d3a4ed986e6bb867b27dc31c8e0
+    SHA512 b2d47e93c30bff0c5ab91ba1eb52c278e230cc200a8cbcef4a6cfe25c7dca8361245ce76d576a021272c87ca822935eabc23ac2f26b73e932d37a331cadf8364
     HEAD_REF master
     PATCHES
         dependencies.diff
 )
-file(REMOVE_RECURSE "${SOURCE_PATH}/Source/ThirdParty/tinyxml2")
 
 vcpkg_find_acquire_program(PKGCONFIG)
 set(ENV{PKG_CONFIG} "${PKGCONFIG}")
@@ -22,8 +21,10 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}/Project/CMake"
     OPTIONS
         ${options}
+        -DBUILD_BROTLI=0
         -DBUILD_ZENLIB=0
         -DBUILD_ZLIB=0
+        -DENABLE_BROTLI=0
         -DCMAKE_REQUIRE_FIND_PACKAGE_PkgConfig=1
 )
 vcpkg_cmake_install()
