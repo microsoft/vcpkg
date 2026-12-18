@@ -38,6 +38,7 @@ $semverVersion = ($version -replace '(\d+(\.\d+){1,3}).*', '$1')
 $defaultPortVersion = 0
 $portVersions = @{
     'boost-redis' = 1;
+    'boost-context' = 1;
 }
 
 function Get-PortVersion {

@@ -9,6 +9,11 @@ vcpkg_from_github(
 )
 
 set(FEATURE_OPTIONS "")
+if(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm64ec")
+  list(APPEND FEATURE_OPTIONS
+    -DBOOST_CONTEXT_IMPLEMENTATION=winfib
+  )
+endif()
 boost_configure_and_install(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS ${FEATURE_OPTIONS}
