@@ -7,7 +7,8 @@ Renders maintainer notices (competing ports and PRs with no modified port
 directories), maintainer-triage status groups, and below them waiting, skipped,
 draft, and retained PRs. Each PR link shows the elapsed time for its status's
 activity timestamp. For AI-reviewed PRs, it reads verdicts from
-pr-<number>/result.json next to report.md. When pr-<number>/fixing exists, it
+pr-<number>/result.json next to report.md and appends the rule IDs in its
+optional blockingRules array to the entry. When pr-<number>/fixing exists, it
 places U+2728 (sparkles) before the PR link while the PR remains in a
 waiting-on-maintainer state, and removes pr-<number>/fixing once the PR
 transitions to a maintainer-done or pending state. It creates ReviewsRoot if
@@ -191,6 +192,10 @@ function Read-PrResult {
     if ($null -ne $data.containers -and $data.containers -isnot [array]) {
         throw [System.IO.InvalidDataException]::new("Invalid containers array in ${Path} for PR #${Number}.")
     }
+    if ($null -ne $data.blockingRules -and ($data.blockingRules -isnot [array] -or
+        @($data.blockingRules | Where-Object { $_ -isnot [string] -or $_ -cnotmatch '^[A-Z]{2,3}-[A-Z]{3,4}$' }).Count)) {
+        throw [System.IO.InvalidDataException]::new("Invalid blockingRules array in ${Path} for PR #${Number}.")
+    }
     return $data
 }
 
@@ -258,6 +263,7 @@ foreach ($result in $results) {
     $hasResultJson = Test-Path -LiteralPath $resultJsonPath -PathType Leaf
     $explicitStatus = $result.status
     $reason = $result.reason
+    $blockingRules = @()
 
     if ($null -eq $explicitStatus -or ($explicitStatus -is [string] -and $explicitStatus -eq '')) {
         if (!$hasResultJson) {
@@ -265,6 +271,9 @@ foreach ($result in $results) {
         }
         $prResult = Read-PrResult -Number $number -Path $resultJsonPath
         $effectiveStatus = $prResult.verdict
+        if ($null -ne $prResult.blockingRules) {
+            $blockingRules = @($prResult.blockingRules | Sort-Object -Unique)
+        }
     }
     else {
         if ($explicitStatus -isnot [string] -or $explicitStatus -cnotin $overrideStatuses) {
@@ -318,6 +327,7 @@ foreach ($result in $results) {
         candidate = $result.candidate
         ports     = $result.ports
         reason    = $reason
+        blockingRules = $blockingRules
         fixing    = $isFixing
         fixingMarkerPath = $fixingMarkerPath
         clearFixing = $clearFixing
@@ -400,6 +410,9 @@ function Add-StatusSection {
         }
         elseif ($reportLink) {
             $entry += " - [report]($relative)"
+        }
+        if ($result.blockingRules.Count) {
+            $entry += ' - blocking rules: ' + (($result.blockingRules | ForEach-Object { '`{0}`' -f $_ }) -join ', ')
         }
         if ($result.reason) {
             $entry += " ($($result.reason))"
