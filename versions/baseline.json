@@ -158,7 +158,7 @@
     },
     "angle": {
       "baseline": "chromium_7258",
-      "port-version": 4
+      "port-version": 5
     },
     "ankurvdev-embedresource": {
       "baseline": "0.0.12",
@@ -193,7 +193,7 @@
       "port-version": 1
     },
     "approval-tests-cpp": {
-      "baseline": "10.13.0",
+      "baseline": "10.14.0",
       "port-version": 0
     },
     "appstream": {
@@ -517,7 +517,7 @@
       "port-version": 0
     },
     "aws-crt-cpp": {
-      "baseline": "0.44.8",
+      "baseline": "0.44.9",
       "port-version": 0
     },
     "aws-lambda-cpp": {
@@ -4215,6 +4215,10 @@
     "jemalloc": {
       "baseline": "5.4.0",
       "port-version": 1
+    },
+    "jfalcou-spy": {
+      "baseline": "4.0.0",
+      "port-version": 0
     },
     "jhasse-poly2tri": {
       "baseline": "2023-12-27",
