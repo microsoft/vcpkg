@@ -8,7 +8,7 @@ else()
     vcpkg_download_distfile(archive
         URLS "https://github.com/tomh500/NinaUI/releases/download/v${VERSION}/NinaUI-${VERSION}-source.zip"
         FILENAME "NinaUI-${VERSION}-source.zip"
-        SHA512 020244708971e8449e99d966f87f2197693fe2e5f1ef1244f98e3bc3d93e5afcbda842ad7dc7c229f9a17b34e8f56e4effcdaf164f8dc69a7f6e6472fbb731f2
+        SHA512 137b0c6c54ff0d84c98650becf6e00559e68bea16054e0a6d55abf8052bb3bb151e466101c939475cbb7faa874323976c5a212bd4c858830248168059bcb9d6c
     )
     vcpkg_extract_source_archive(SOURCE_PATH ARCHIVE "${archive}")
 endif()
