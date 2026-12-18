@@ -1,0 +1,5 @@
+jfalcou-copacabana provides CMake modules, not a library. From your CMakeLists.txt, once the vcpkg
+toolchain has run:
+
+    set(COPACABANA_SOURCE_DIR "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/jfalcou-copacabana")
+    include("${COPACABANA_SOURCE_DIR}/copacabana/cmake/copacabana.cmake")
