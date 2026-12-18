@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO awslabs/aws-c-auth
     REF "v${VERSION}"
-    SHA512 1a41ef7239fc7814ea027abf6f929ca6f560f8df07004c2705c3324a6e49d28c722f633e0399536fbe722459e0a182f242fefd17e6f45a43ea9bfd0d96512345
+    SHA512 c0eb0feaf24a906c77dfb7a62acb2c2a0b4a464df845d21c51898965fb5d272a2239006248b120fcbf52962ca7ee5769d4ea84e7f7c47c3302aaef3911db9e10
     HEAD_REF main
 )
 
@@ -34,4 +34,8 @@ file(REMOVE_RECURSE
 
 vcpkg_copy_pdbs()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE"
+        "${SOURCE_PATH}/NOTICE"
+)
