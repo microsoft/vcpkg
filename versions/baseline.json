@@ -193,7 +193,7 @@
       "port-version": 1
     },
     "approval-tests-cpp": {
-      "baseline": "10.13.0",
+      "baseline": "10.14.0",
       "port-version": 0
     },
     "appstream": {
