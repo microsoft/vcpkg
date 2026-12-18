@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(mathgl-test CXX)
+project(mathgl-test C CXX)
 
 find_package(MathGL2 CONFIG REQUIRED)
 
