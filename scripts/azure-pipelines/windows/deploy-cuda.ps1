@@ -6,8 +6,8 @@ if (Test-Path -LiteralPath "$PSScriptRoot/utility-prefix.ps1") {
 }
 
 $CudaUrl = Get-AssetUrl `
-  -InternetUrl 'https://developer.download.nvidia.com/compute/cuda/13.5.0/local_installers/cuda_13.5.0_windows_x86_64.exe' `
-  -BlobAssetName 'cuda_13.5.0_windows_x86_64.exe'
+  -InternetUrl 'https://developer.download.nvidia.com/compute/cuda/13.5.1/local_installers/cuda_13.5.1_windows_x86_64.exe' `
+  -BlobAssetName 'cuda_13.5.1_windows_x86_64.exe'
 
 # https://docs.nvidia.com/cuda/cuda-installation-guide-microsoft-windows/index.html
 # On version updates, extract the package manifests from the installer with:
