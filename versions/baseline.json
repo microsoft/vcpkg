@@ -6496,6 +6496,10 @@
       "baseline": "0.750",
       "port-version": 0
     },
+    "luceneplusplus": {
+      "baseline": "3.0.9",
+      "port-version": 0
+    },
     "lunarg-vulkantools": {
       "baseline": "1.4.363.0",
       "port-version": 0
