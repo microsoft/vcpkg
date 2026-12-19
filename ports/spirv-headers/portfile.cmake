@@ -1,10 +1,9 @@
-
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/SPIRV-Headers
     REF "vulkan-sdk-${VERSION}"
-    SHA512 a07ba9e90d38069056e2ca309d439588d25495bde83bc195b391e7879c8e82c9e272e4350291c7389a19904f07aa84581668e9d40299b673ab0d3243cdc5b037
-    HEAD_REF master
+    SHA512 fa95da45fca8d2562a129a261927a78668fbbbfc080cf55fd72f20e7f4ead76455cd600feeff68865a28a244726012ef08e63b4abd416162315586917247879a
+    HEAD_REF main
 )
 
 vcpkg_cmake_configure(
@@ -17,5 +16,7 @@ vcpkg_copy_pdbs()
 
 vcpkg_cmake_config_fixup(CONFIG_PATH "share/cmake/SPIRV-Headers")
 vcpkg_fixup_pkgconfig()
+
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug")
+
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")

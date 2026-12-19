@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/Vulkan-Tools
     REF "vulkan-sdk-${VERSION}"
-    SHA512 0a1b918e58da6b3453696618210ce08bedcb5c6b1340d700bd6368c0c45c3a65bb7beaa92a78cb76d640bee7ce67065cc19318b5da3fafe30b1dcb2837ea9923
+    SHA512 cd89af6eda2a2c582305a9ca7e820924e57ec66bb2c36361ea46aa933b354b7272809f49ef0440821ab950fed292de02844d8b388782a06298b592ce53321bfb
     HEAD_REF main
 )
 
@@ -11,9 +11,9 @@ if(NOT VCPKG_TARGET_IS_ANDROID)
 endif()
 
 vcpkg_cmake_configure(
-  SOURCE_PATH "${SOURCE_PATH}"
-  OPTIONS
-    -DBUILD_TESTS:BOOL=OFF
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DBUILD_TESTS:BOOL=OFF
 )
 vcpkg_cmake_install()
 
