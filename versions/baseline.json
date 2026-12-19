@@ -2333,7 +2333,7 @@
       "port-version": 13
     },
     "cuda-api-wrappers": {
-      "baseline": "0.8.2",
+      "baseline": "0.9.0",
       "port-version": 0
     },
     "cudnn": {
