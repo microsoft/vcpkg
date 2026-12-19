@@ -3,7 +3,7 @@ vcpkg_from_github(
     REPO mariadb-corporation/mariadb-connector-cpp
     REF "${VERSION}"
     HEAD_REF cpp-1.1
-    SHA512 a024520df4fecf89117186f9da16e9ca1fa3d62e91dd605c93dfd8dc3ed27f60b07bb9fa29a36ecfbf22e00f77c2c55e7309d1c30f2b4d36643034dee168a17d
+    SHA512 7486b3af2e949d922156b246a80f168c56c8d7426e62f4eef3624709099794a14a6d413a3af2ad8c40615bdc4cdf6b8dde4f204e1f668481ac031b32eb5643eb
     PATCHES
         respect-msvc-crt.patch
         libmariadb.diff
