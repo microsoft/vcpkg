@@ -1,14 +1,18 @@
+#[[
 vcpkg_from_gitlab(
     GITLAB_URL https://gitlab.com
-    OUT_SOURCE_PATH SOURCE_PATH
-    REPO libtiff/libtiff
     REF "v${VERSION}"
-    SHA512 c4dcde3c79e5d69c7231f8862e2e5a83d90d9cce694fb2a4804800b2f8f1bc9db504b9252d81dce872eec8358b33a3a1dbdddcbb6181f6fb8d1d7fc0e9a9fc6a
+#]]
+vcpkg_from_github(
+    OUT_SOURCE_PATH SOURCE_PATH
+    REPO libsdl-org/libtiff # mirror, upstream unreachable for CI
+    REF 4d1598228d32db9ecfd537c2a6cec3a922c8b2d2
+    SHA512 11ef7d6871bab4e81c431f2e6ba3b757634f9d5da8503ec5385538e1b3a416e09702ffbdecfc96b1a8136c6e5b35293eb1cffe1a5c15b8ac664415eba02bd752
     HEAD_REF master
     PATCHES
+        af20e654.diff
         FindCMath.patch
         prefer-config.diff
-        jpeccodec.patch
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -53,11 +57,7 @@ vcpkg_cmake_configure(
 )
 
 vcpkg_cmake_install()
-
-# CMake config wasn't packaged in the past and is not yet usable now,
-# cf. https://gitlab.com/libtiff/libtiff/-/merge_requests/496
-# vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/tiff")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib/cmake" "${CURRENT_PACKAGES_DIR}/debug/lib/cmake")
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/tiff")
 
 set(_file "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/libtiff-4.pc")
 if(EXISTS "${_file}")
