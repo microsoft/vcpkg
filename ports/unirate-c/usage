@@ -1,0 +1,4 @@
+unirate-c provides CMake targets:
+
+  find_package(unirate CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE unirate::unirate)
