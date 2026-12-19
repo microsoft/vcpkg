@@ -1,0 +1,29 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8dfd725..f7ef744 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -13,9 +13,6 @@ INSTALL(DIRECTORY include/mockcpp DESTINATION include
+ INSTALL(DIRECTORY 3rdparty/fake_boost DESTINATION include
+         PATTERN ".svn" EXCLUDE)
+ 
+-INSTALL(DIRECTORY 3rdparty/msinttypes DESTINATION include
+-        PATTERN ".svn" EXCLUDE)
+-
+ SET(MOCKCPP_XUNIT "testngpp" CACHE STRING "Set to gtest/cpputest/cppunit to use other testframeworks.")
+ 
+ 
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index e843915..58f7ab7 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -78,7 +78,9 @@ ENDIF()
+ IF(MSVC)
+     ADD_DEFINITIONS(-DMSVC_VMG_ENABLED) #  /Z7)
+     SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /vmg")
+-	INCLUDE_DIRECTORIES(BEFORE ${MOCKCPP_SRC_ROOT}/3rdparty/msinttypes)
++	IF(MSVC_VERSION LESS 1900)
++		INCLUDE_DIRECTORIES(BEFORE ${MOCKCPP_SRC_ROOT}/3rdparty/msinttypes)
++	ENDIF()
+ ELSE(MSVC)
+     ADD_DEFINITIONS(-std=c++11)
+ ENDIF(MSVC)
