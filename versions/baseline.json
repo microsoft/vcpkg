@@ -2944,6 +2944,10 @@
       "baseline": "0.7.0",
       "port-version": 9
     },
+    "exec-conduit": {
+      "baseline": "0.2.1",
+      "port-version": 0
+    },
     "exiv2": {
       "baseline": "0.28.9",
       "port-version": 0
