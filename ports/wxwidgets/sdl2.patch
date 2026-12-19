@@ -1,17 +1,45 @@
+Description: Force the use of SDL2 for audio on non-Apple UNIX platforms.
+ Replace the conditional detection of SDL2/3 with a REQUIRED dependency on SDL2
+ when sound is enabled non UNIX platforms (excluding Apple), this is done to
+ ensure that the SDL2 built by vcpkg is used and if detection fails the port
+ will fail to build rather than silently excluding the feature.
+ 
+ The warning messages for NOT SDL2_FOUND/SDL3_FOUND are removed as they are
+ unreachable when the REQUIRED argument is passed to the CMake find_package()
+ function.
+
 diff --git a/build/cmake/init.cmake b/build/cmake/init.cmake
 --- a/build/cmake/init.cmake
 +++ b/build/cmake/init.cmake
-@@ -691,7 +691,9 @@ if(wxUSE_GUI)
+@@ -740,24 +740,9 @@
      endif()
-
+ 
      if(wxUSE_SOUND AND wxUSE_LIBSDL AND UNIX AND NOT APPLE)
--        find_package(SDL2)
+-        set(SDL3_DIR_OLD "${SDL3_DIR}")
+-        find_package(SDL3 QUIET CONFIG)
+-        if(SDL3_FOUND)
+-            if(NOT "${SDL3_DIR_OLD}" STREQUAL "${SDL3_DIR}")
+-                message(STATUS "Found SDL3: ${SDL3_LIBRARIES} (found version ${SDL3_VERSION})")
+-            endif()
+-            set(wxUSE_LIBSDL3 ON)
+-        else()
+-            find_package(SDL2)
+-            if(NOT SDL2_FOUND)
+-                find_package(SDL)
+-                mark_as_advanced(SDL_INCLUDE_DIR SDLMAIN_LIBRARY)
+-            endif()
+-        endif()
+-        if(NOT SDL3_FOUND AND NOT SDL2_FOUND AND NOT SDL_FOUND)
+-            message(WARNING "SDL not found, SDL Audio back-end won't be available")
+-            wx_option_force_value(wxUSE_LIBSDL OFF)
+-        endif()
 +        find_package(SDL2 CONFIG REQUIRED)
 +        set(SDL2_INCLUDE_DIR "" CACHE INTERNAL "")
 +        set(SDL2_LIBRARY SDL2::SDL2 CACHE INTERNAL "")
-         if(NOT SDL2_FOUND)
-             find_package(SDL)
-             mark_as_advanced(SDL_INCLUDE_DIR SDLMAIN_LIBRARY)
+     else()
+         set(wxUSE_LIBSDL OFF)
+     endif()
+
 diff --git a/build/cmake/wxWidgetsConfig.cmake.in b/build/cmake/wxWidgetsConfig.cmake.in
 --- a/build/cmake/wxWidgetsConfig.cmake.in
 +++ b/build/cmake/wxWidgetsConfig.cmake.in
