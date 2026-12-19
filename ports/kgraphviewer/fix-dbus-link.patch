@@ -1,0 +1,20 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 0ddc3f0..b0516df 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -41,6 +41,7 @@ ecm_qt_declare_logging_category(kgraphviewer
+ )
+ 
+ target_link_libraries(kgraphviewer PRIVATE
++    Qt6::DBus
+     KF6::CoreAddons
+     KF6::Parts
+     KF6::I18n
+@@ -102,6 +103,7 @@ ecm_qt_declare_logging_category(kgrapheditor
+ )
+ 
+ target_link_libraries(kgrapheditor PRIVATE
++    Qt6::DBus
+     KF6::CoreAddons
+     KF6::Parts
+     KF6::I18n

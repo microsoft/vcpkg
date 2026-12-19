@@ -1,0 +1,12 @@
+diff --git a/src/part/CMakeLists.txt b/src/part/CMakeLists.txt
+index e877ae5..a21f9b3 100644
+--- a/src/part/CMakeLists.txt
++++ b/src/part/CMakeLists.txt
+@@ -115,6 +115,7 @@ target_link_libraries(kgraphviewerpart
+ add_library(KGraphViewerPart INTERFACE)
+ 
+ target_include_directories(KGraphViewerPart INTERFACE "$<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}/kgraphviewer>")
++target_link_libraries(KGraphViewerPart INTERFACE Qt6::Core)
+ 
+ install(TARGETS KGraphViewerPart EXPORT KGraphViewerPartTargets ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+ 
