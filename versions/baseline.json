@@ -2129,7 +2129,7 @@
       "port-version": 5
     },
     "cpp-rotor": {
-      "baseline": "0.41",
+      "baseline": "0.42",
       "port-version": 0
     },
     "cpp-smtpclient-library": {
