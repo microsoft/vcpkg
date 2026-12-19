@@ -1,0 +1,24 @@
+{
+  "name": "unirate-c",
+  "version": "0.1.0",
+  "description": "C client for the UniRate currency exchange-rate API: current rates and currency conversion over libcurl.",
+  "homepage": "https://unirateapi.com",
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "curl",
+      "default-features": false,
+      "features": [
+        "ssl"
+      ]
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}
