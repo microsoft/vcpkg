@@ -1917,7 +1917,7 @@
       "port-version": 0
     },
     "cminpack": {
-      "baseline": "1.3.16",
+      "baseline": "1.4.0",
       "port-version": 0
     },
     "cmocka": {
