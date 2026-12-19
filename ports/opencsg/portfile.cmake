@@ -1,3 +1,10 @@
+# The OpenCSG source file include a packaged version of Glad. This is usually against vcpkg's 
+# policy on vendored dependnecies. However, the bundlded Glad source files ahve been modified
+# to declare all the symbols in a namespace which prevents easily replacing it with the vcpkg's 
+# port of Glad and actually makes it fully internal, it is not exposed on the consumer's side
+# and cannot interfer with other versions of Glad the user might install. As such, this port
+# will use the packaged version of Glad that comes with the lib's sources.
+
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 string(REPLACE "." "-" VERSION_CSG "${VERSION}")
@@ -22,4 +29,11 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/doc/license/gpl-2.0.txt" "${SOURCE_PATH}/doc/license/gpl-3.0.txt")
+vcpkg_install_copyright(
+    COMMENT "The bundled GLAD sources include Apache-2.0 AND MIT licensed code, but upstream does not provide their complete license texts as separate files." 
+    FILE_LIST
+        "${SOURCE_PATH}/doc/license/gpl-2.0.txt" 
+        "${SOURCE_PATH}/doc/license/gpl-3.0.txt"
+        "${SOURCE_PATH}/src/glad/include/glad/gl.h"
+        "${SOURCE_PATH}/src/glad/include/KHR/khrplatform.h"
+)
