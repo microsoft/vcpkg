@@ -1,0 +1,17 @@
+{
+  "name": "vardadieniai",
+  "version": "1.0.0",
+  "description": "Lithuanian name day calendar (vardadieniai): names by date and dates by name, data embedded.",
+  "homepage": "https://dovanasuvardu.lt/vardadieniai/",
+  "license": "MIT AND CC-BY-SA-4.0",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}
