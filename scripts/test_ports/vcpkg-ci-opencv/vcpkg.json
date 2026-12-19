@@ -115,7 +115,6 @@
       "features": [
         "gapi",
         "gstreamer",
-        "ovis"
       ],
       "platform": "!android & !uwp & !(windows & static)"
     },
