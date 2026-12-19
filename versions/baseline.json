@@ -5481,7 +5481,7 @@
       "port-version": 0
     },
     "libmediainfo": {
-      "baseline": "26.10",
+      "baseline": "26.12",
       "port-version": 0
     },
     "libmem": {
@@ -6293,7 +6293,7 @@
       "port-version": 0
     },
     "libzen": {
-      "baseline": "2026-04-14",
+      "baseline": "0.4.42",
       "port-version": 0
     },
     "libzim": {
