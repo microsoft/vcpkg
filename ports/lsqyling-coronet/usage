@@ -1,0 +1,4 @@
+The package coronet provides CMake targets:
+
+    find_package(coronet CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE coronet::coronet)
