@@ -1,0 +1,77 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 338f7c1..1b13716 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1081,18 +1081,8 @@ if(NOT has_disable_asm EQUAL -1)
+     list(PREPEND cryptopp_SOURCES "${cryptopp_SOURCE_DIR}/src/core/sse_simd.cpp")
+ endif()
+ 
+-# Adjust for Android: stage NDK cpu-features. Same shape as cryptopp-cmake/sources.cmake.
+ if(ANDROID)
+-    set(_cpufeatures_dir "${ANDROID_NDK}/sources/android/cpufeatures")
+-    if(EXISTS "${_cpufeatures_dir}/cpu-features.h"
+-       AND EXISTS "${_cpufeatures_dir}/cpu-features.c")
+-        include_directories("${_cpufeatures_dir}")
+-        list(APPEND cryptopp_SOURCES "${_cpufeatures_dir}/cpu-features.c")
+-        message(STATUS "[cryptopp-modern] Staging NDK cpufeatures from ${_cpufeatures_dir}")
+-    else()
+-        message(WARNING "Android build but cpu-features not found at ${_cpufeatures_dir}. Set ANDROID_NDK or copy the files into the build manually.")
+-    endif()
+-    unset(_cpufeatures_dir)
++    find_package(CpuFeaturesNdkCompat CONFIG REQUIRED)
+ endif()
+ 
+ # Apply compiler options to SIMD source files
+@@ -1576,6 +1566,12 @@ if(WIN32)
+     target_link_libraries(cryptopp kernel32)
+ endif()
+ 
++if(ANDROID)
++    foreach(cryptopp_target IN LISTS cryptopp_LIBRARY_TARGETS)
++        target_link_libraries(${cryptopp_target} CpuFeatures::ndk_compat)
++    endforeach()
++endif()
++
+ find_package(Threads)
+ if(MINGW)
+     # Use static pthreads on MinGW
+diff --git a/cmake/ConfigFiles.cmake b/cmake/ConfigFiles.cmake
+index 709d644..fc4cfe3 100644
+--- a/cmake/ConfigFiles.cmake
++++ b/cmake/ConfigFiles.cmake
+@@ -24,6 +24,10 @@ function(_module_pkgconfig_files)
+     # postfix or OUTPUT_NAME on the target is reflected without inspecting
+     # the build type here.
+     set(MODULE_LINK_LIBS "-l$<TARGET_FILE_BASE_NAME:cryptopp>")
++    set(MODULE_LIBS_PRIVATE_LINE "")
++    if(ANDROID)
++        set(MODULE_LIBS_PRIVATE_LINE "Libs.private: -lndk_compat -ldl")
++    endif()
+ 
+     # Keep relative pkg-config paths relative to ${prefix}, but pass absolute
+     # GNUInstallDirs overrides through unchanged.
+diff --git a/cmake/config.pc.in b/cmake/config.pc.in
+index 4a42dd1..3a8e72f 100644
+--- a/cmake/config.pc.in
++++ b/cmake/config.pc.in
+@@ -12,3 +12,4 @@ Version: @cryptopp-modern_VERSION@
+ 
+ Cflags: -I${includedir}
+ Libs: -L${libdir} @MODULE_LINK_LIBS@
++@MODULE_LIBS_PRIVATE_LINE@
+diff --git a/cmake/cryptopp-modernConfig.cmake b/cmake/cryptopp-modernConfig.cmake
+index b09b3e5..058cc2b 100644
+--- a/cmake/cryptopp-modernConfig.cmake
++++ b/cmake/cryptopp-modernConfig.cmake
+@@ -6,6 +6,11 @@
+ 
+ cmake_minimum_required(VERSION 3.20)
+ 
++include(CMakeFindDependencyMacro)
++if(ANDROID)
++    find_dependency(CpuFeaturesNdkCompat CONFIG)
++endif()
++
+ set(cryptopp_known_comps static shared)
+ set(cryptopp_comp_static NO)
+ set(cryptopp_comp_shared NO)
