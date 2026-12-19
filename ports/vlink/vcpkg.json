@@ -1,0 +1,168 @@
+{
+  "name": "vlink",
+  "version": "2.5.1",
+  "description": "High-performance communication middleware for autonomous driving and embodied AI",
+  "homepage": "https://vlink.work",
+  "license": "Apache-2.0",
+  "supports": "!uwp",
+  "dependencies": [
+    "mcap",
+    "nlohmann-json",
+    "robin-map",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "default-features": [
+    "c-api",
+    "intra",
+    "security",
+    "simd",
+    "sqlite",
+    "zstd"
+  ],
+  "features": {
+    "c-api": {
+      "description": "Build pure C API library (vlink::c_api)"
+    },
+    "cli": {
+      "description": "Build VLink command-line tools",
+      "supports": "!uwp",
+      "dependencies": [
+        "argparse",
+        "flatbuffers",
+        {
+          "name": "flatbuffers",
+          "host": true
+        },
+        "protobuf",
+        {
+          "name": "protobuf",
+          "host": true
+        },
+        {
+          "name": "vlink",
+          "default-features": false,
+          "features": [
+            "exprtk"
+          ]
+        }
+      ]
+    },
+    "dds": {
+      "description": "Build eProsima Fast-DDS transport backend (vlink::dds)",
+      "supports": "!uwp",
+      "dependencies": [
+        "fastcdr",
+        "fastdds"
+      ]
+    },
+    "ddsc": {
+      "description": "Build Eclipse Cyclone DDS transport backend (vlink::ddsc)",
+      "supports": "!uwp & !(arm64 & windows)",
+      "dependencies": [
+        "cyclonedds"
+      ]
+    },
+    "exprtk": {
+      "description": "Build ExprTk expression engine library (vlink::exprtk_api, used by cli/webviz)",
+      "dependencies": [
+        "exprtk"
+      ]
+    },
+    "intra": {
+      "description": "Build in-process zero-overhead transport backend (vlink::intra)"
+    },
+    "launcher": {
+      "description": "Build Launcher orchestration libraries and CLI tool (vlink::launcher)",
+      "supports": "!uwp",
+      "dependencies": [
+        "argparse",
+        "bitsery",
+        "tomlplusplus"
+      ]
+    },
+    "mqtt": {
+      "description": "Build Eclipse Paho MQTT transport backend (vlink::mqtt)",
+      "dependencies": [
+        "paho-mqtt"
+      ]
+    },
+    "proxy": {
+      "description": "Build discovery/monitoring proxy libraries and daemon (vlink::proxy)",
+      "supports": "!uwp",
+      "dependencies": [
+        "argparse",
+        "bitsery",
+        {
+          "name": "vlink",
+          "default-features": false,
+          "features": [
+            "dds"
+          ]
+        }
+      ]
+    },
+    "security": {
+      "description": "Enable OpenSSL-backed TLS and crypto support",
+      "dependencies": [
+        "openssl"
+      ]
+    },
+    "shm": {
+      "description": "Build Eclipse iceoryx shared-memory transport backend (vlink::shm)",
+      "supports": "!uwp & !android",
+      "dependencies": [
+        "iceoryx"
+      ]
+    },
+    "simd": {
+      "description": "Enable xsimd SIMD optimizations",
+      "dependencies": [
+        "xsimd"
+      ]
+    },
+    "sqlite": {
+      "description": "Enable SQLite-backed bag storage",
+      "dependencies": [
+        "sqlite3"
+      ]
+    },
+    "webviz": {
+      "description": "Build Foxglove WebViz bridge and bag2mcap CLI tools",
+      "supports": "!uwp",
+      "dependencies": [
+        "argparse",
+        "flatbuffers",
+        {
+          "name": "flatbuffers",
+          "host": true
+        },
+        "protobuf",
+        {
+          "name": "protobuf",
+          "host": true
+        },
+        {
+          "name": "vlink",
+          "default-features": false,
+          "features": [
+            "exprtk",
+            "proxy"
+          ]
+        }
+      ]
+    },
+    "zstd": {
+      "description": "Enable Zstandard payload and MCAP compression",
+      "dependencies": [
+        "zstd"
+      ]
+    }
+  }
+}

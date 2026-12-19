@@ -11088,6 +11088,10 @@
       "baseline": "2020-07-10",
       "port-version": 5
     },
+    "vlink": {
+      "baseline": "2.5.1",
+      "port-version": 0
+    },
     "vlpp": {
       "baseline": "1.2.10.2",
       "port-version": 0

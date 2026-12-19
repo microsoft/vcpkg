@@ -1,0 +1,9 @@
+vlink provides CMake targets:
+
+    find_package(vlink CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE vlink::vlink)
+
+To link specific transport backends or optional modules (for example intra, dds, ddsc, shm, mqtt, c_api, proxy, launcher):
+
+    find_package(vlink CONFIG REQUIRED COMPONENTS intra dds)
+    target_link_libraries(main PRIVATE vlink::vlink vlink::intra vlink::dds)
