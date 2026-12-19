@@ -259,31 +259,35 @@ function(vcpkg_cmake_configure)
     vcpkg_host_path_list(REMOVE_DUPLICATES ENV{PATH})
 
     if(NOT arg_DISABLE_PARALLEL_CONFIGURE)
+        # CMake (running vcpkg_cmake_configure)
+        # `-- Ninja (schedules Release and Debug in parallel)
+        #     |-- CTest (reads release/CTestTestfile.cmake)
+        #     |   `-- CMake configure (Release)
+        #     `-- CTest (reads debug/CTestTestfile.cmake)
+        #         `-- CMake configure (Debug)
         vcpkg_list(APPEND arg_OPTIONS "-DCMAKE_DISABLE_SOURCE_CHANGES=ON")
 
         vcpkg_find_acquire_program(NINJA)
 
-        #parallelize the configure step
         set(ninja_configure_contents
             "rule CreateProcess\n  command = \$process\n\n"
         )
 
+        set(parallel_dir "${build_dir_release}/vcpkg-parallel-configure")
+        file(MAKE_DIRECTORY "${parallel_dir}")
         if(NOT DEFINED VCPKG_BUILD_TYPE OR "${VCPKG_BUILD_TYPE}" STREQUAL "release")
-            z_vcpkg_configure_cmake_build_cmakecache(ninja_configure_contents ".." "rel")
+            z_vcpkg_cmake_write_parallel_configure(ninja_configure_contents "${parallel_dir}" ".." release rel_command)
         endif()
         if(NOT DEFINED VCPKG_BUILD_TYPE OR "${VCPKG_BUILD_TYPE}" STREQUAL "debug")
-            z_vcpkg_configure_cmake_build_cmakecache(ninja_configure_contents "../../${TARGET_TRIPLET}-dbg" "dbg")
+            z_vcpkg_cmake_write_parallel_configure(ninja_configure_contents "${parallel_dir}" "../../${TARGET_TRIPLET}-dbg" debug dbg_command)
         endif()
 
-        file(MAKE_DIRECTORY "${build_dir_release}/vcpkg-parallel-configure")
-        file(WRITE
-            "${build_dir_release}/vcpkg-parallel-configure/build.ninja"
-            "${ninja_configure_contents}")
+        file(WRITE "${parallel_dir}/build.ninja" "${ninja_configure_contents}")
 
         message(STATUS "${configuring_message}")
         vcpkg_execute_required_process(
             COMMAND "${NINJA}" -v
-            WORKING_DIRECTORY "${build_dir_release}/vcpkg-parallel-configure"
+            WORKING_DIRECTORY "${parallel_dir}"
             LOGNAME "${arg_LOGFILE_BASE}"
             SAVE_LOG_FILES
                 "../../${TARGET_TRIPLET}-dbg/CMakeCache.txt" ALIAS "dbg-CMakeCache.txt.log"
@@ -337,6 +341,10 @@ function(vcpkg_cmake_configure)
         endif()
         file(READ "${config_log}" log_contents)
         debug_message("Reading configure log ${config_log}...")
+        if(NOT arg_DISABLE_PARALLEL_CONFIGURE)
+            # Each CTest invocation prefixes the output from its single test with "1:".
+            string(REGEX REPLACE "\n1: ?" "\n" log_contents "${log_contents}")
+        endif()
         if(NOT log_contents MATCHES "Manually-specified variables were not used by the project:\n\n((    [^\n]*\n)*)")
             continue()
         endif()
@@ -365,4 +373,49 @@ If these options should still be passed for whatever reason, please use the `MAY
     if(NOT arg_Z_CMAKE_GET_VARS_USAGE)
         set(Z_VCPKG_CMAKE_GENERATOR "${generator}" CACHE INTERNAL "The generator which was used to configure CMake.")
     endif()
+endfunction()
+
+function(z_vcpkg_cmake_escape_ninja_arg out_var arg)
+    if(CMAKE_HOST_WIN32)
+        string(REGEX REPLACE [[(\\*)\"]] [[\1\1\\"]] escaped "${arg}")
+        string(REGEX REPLACE [[(\\+)$]] [[\1\1]] escaped "${escaped}")
+        set(escaped "\"${escaped}\"")
+    else()
+        string(REPLACE "'" "'\\''" escaped "${arg}")
+        set(escaped "'${escaped}'")
+    endif()
+    string(REPLACE "$" "$$" escaped "${escaped}")
+    set("${out_var}" "${escaped}" PARENT_SCOPE)
+endfunction()
+
+function(z_vcpkg_cmake_quote_script_arg out_var arg)
+    string(REPLACE "\\" "\\\\" escaped "${arg}")
+    string(REPLACE "\"" "\\\"" escaped "${escaped}")
+    string(REPLACE "$" "\\$" escaped "${escaped}")
+    string(REPLACE "\r" "\\r" escaped "${escaped}")
+    string(REPLACE "\n" "\\n" escaped "${escaped}")
+    set("${out_var}" "\"${escaped}\"" PARENT_SCOPE)
+endfunction()
+
+function(z_vcpkg_cmake_write_parallel_configure out_var parallel_dir whereat config command_var)
+    cmake_path(ABSOLUTE_PATH whereat BASE_DIRECTORY "${parallel_dir}" NORMALIZE OUTPUT_VARIABLE configure_dir)
+    z_vcpkg_cmake_quote_script_arg(quoted_dir "${configure_dir}")
+    # Positional add_test keeps argv intact, including execute_process keywords.
+    set(configure_script "cmake_minimum_required(VERSION 3.16)\nadd_test(configure")
+    foreach(arg IN LISTS "${command_var}")
+        z_vcpkg_cmake_quote_script_arg(quoted_arg "${arg}")
+        string(APPEND configure_script "\n    ${quoted_arg}")
+    endforeach()
+    string(APPEND configure_script "\n)\nset_tests_properties(configure PROPERTIES WORKING_DIRECTORY ${quoted_dir} TIMEOUT 0)\n")
+    file(WRITE "${parallel_dir}/${config}/CTestTestfile.cmake" "${configure_script}")
+
+    z_vcpkg_cmake_escape_ninja_arg(escaped_ctest "${CMAKE_CTEST_COMMAND}")
+    string(REPLACE "$" "$$" ninja_whereat "${whereat}")
+    string(REPLACE ":" "$:" ninja_whereat "${ninja_whereat}")
+    string(REPLACE " " "$ " ninja_whereat "${ninja_whereat}")
+    string(CONCAT line
+        "build ${ninja_whereat}/CMakeCache.txt: CreateProcess\n"
+        "  process = ${escaped_ctest} --test-dir ${config} --verbose --no-tests=error\n\n"
+    )
+    set("${out_var}" "${${out_var}}${line}" PARENT_SCOPE)
 endfunction()
