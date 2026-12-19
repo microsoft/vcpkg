@@ -1,0 +1,39 @@
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+
+vcpkg_from_git(
+    OUT_SOURCE_PATH SOURCE_PATH
+    URL https://github.com/ohhmm/openmind.git
+    FETCH_REF refs/tags/0.42.1-python-wrapper-fix
+    REF 168c0d565fa773970a6687645a436cc12c74fbb0
+)
+
+file(APPEND "${SOURCE_PATH}/CMakeLists.txt"
+    "\ninclude([==[${CMAKE_CURRENT_LIST_DIR}/package.cmake]==])\n")
+
+vcpkg_cmake_configure(
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DCMAKE_POLICY_DEFAULT_CMP0126=NEW
+        -DOPENMIND_USE_VCPKG=ON
+        -DOPENMIND_STORAGE_LEVELDB=ON
+        -DOPENMIND_MATH_USE_LEVELDB_CACHE=ON
+        -DOPENMIND_BUILD_BENCHMARKS=OFF
+        -DOPENMIND_BUILD_SAMPLES=OFF
+        -DOPENMIND_BUILD_TESTS=OFF
+        -DOPENMIND_BUILD_UTIILS=OFF
+        -DOPENMIND_BUILD_PYTHON_BINDINGS=OFF
+        -DOPENMIND_USE_OPENCL=OFF
+        -DOPENMIND_USE_OPENCL_INTEL_SYCL=OFF
+        -DOPENMIND_USE_IntelDPCPP=OFF
+        -DOPENMIND_USE_CUDAToolkit=OFF
+        -DINTEL_COMPILER_PATH:FILEPATH=
+        -DCMAKE_DISABLE_FIND_PACKAGE_OpenMP=ON
+        -DOPENMIND_USE_TBB=ON
+        -DOPENMIND_PRIME_MINING=OFF
+        -DOPENMIND_DEBUG_CHECKS=OFF
+)
+
+vcpkg_cmake_build(TARGET openmind-package)
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
