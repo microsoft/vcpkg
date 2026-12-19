@@ -26,7 +26,10 @@ vcpkg_cmake_configure(
 )
 
 vcpkg_cmake_install()
-vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/coronet)
+vcpkg_cmake_config_fixup(
+    CONFIG_PATH lib/cmake/coronet
+    PACKAGE_NAME coronet
+)
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage"
     DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}"
