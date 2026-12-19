@@ -1,0 +1,9 @@
+The package kfilemetadata provides CMake targets:
+
+    find_package(KF6FileMetaData CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE KF6::FileMetaData)
+
+On static triplets the extractor and writer plugins are not installed, since
+KF6 only supports static plugins linked in the same build: no metadata or text
+is extracted, and no metadata is written. Properties, types and extended
+attributes (KFileMetaData::UserMetaData) work as usual.
