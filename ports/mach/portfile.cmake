@@ -1,12 +1,13 @@
-vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+if(VCPKG_TARGET_IS_WINDOWS)
+    vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+endif()
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO machframework/mach
     REF "v${VERSION}"
-    SHA512 8338091bb0fa98c2896e7fd33d9cbe46e02e0b042ead5bab259d6ef3d7d79c24114f07ca1c35ab4551c6bb0add1d01489195f578bc6f0edbe812a8601b57c708
+    SHA512 5c46a78169d6a2c18ebcc189981d0ad96c72a2a721a8e44e482166eda23de57e31e586ee9fea54796c5c0bf9468f00b014b8e984c20eb031a1e17cc6a227a529
     HEAD_REF main
-    PATCHES fix-build-configuration.patch
 )
 
 vcpkg_cmake_configure(
