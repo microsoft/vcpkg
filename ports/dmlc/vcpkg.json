@@ -1,6 +1,6 @@
 {
   "name": "dmlc",
-  "version-date": "2022-06-22",
+  "version-date": "2024-06-14",
   "description": "DMLC-Core is the backbone library to support all DMLC projects, offers the bricks to build efficient and scalable distributed machine learning libraries.",
   "homepage": "https://github.com/dmlc/dmlc-core",
   "license": "Apache-2.0",
