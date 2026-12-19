@@ -3717,7 +3717,7 @@
       "port-version": 2
     },
     "guile": {
-      "baseline": "3.0.11",
+      "baseline": "3.0.12",
       "port-version": 0
     },
     "guilite": {
