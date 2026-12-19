@@ -9918,7 +9918,7 @@
     },
     "speex": {
       "baseline": "1.2.1",
-      "port-version": 2
+      "port-version": 3
     },
     "speexdsp": {
       "baseline": "1.2.1",
