@@ -5,6 +5,7 @@
   "homepage": "https://github.com/yosh-matsuda/cpp-yyjson",
   "license": "MIT AND Apache-2.0",
   "dependencies": [
+    "field-reflection",
     {
       "name": "vcpkg-cmake",
       "host": true

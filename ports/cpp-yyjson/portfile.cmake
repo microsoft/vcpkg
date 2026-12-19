@@ -6,7 +6,10 @@ vcpkg_from_github(
     REF "v${VERSION}"
     SHA512 1a37b5f4c79783aebfa527ceb90aa911ea9ff213ea72862e66a94ebab44fb5739550d4a4c9f57342a4f5b874fda26e25d0820f3e7831a39db50483f8b1df98c0
     HEAD_REF main
+    PATCHES use-field-reflection.patch
 )
+
+file(REMOVE "${SOURCE_PATH}/include/field_reflection.hpp")
 
 set(build_codegen OFF)
 if("codegen" IN_LIST FEATURES AND NOT VCPKG_CROSSCOMPILING)
@@ -42,5 +45,4 @@ vcpkg_install_copyright(
         "${SOURCE_PATH}/LICENSE"
         "${SOURCE_PATH}/LICENSE-xjb"
         "${SOURCE_PATH}/include/yyjson_simd.h"
-        "${SOURCE_PATH}/include/field_reflection.hpp"
 )
