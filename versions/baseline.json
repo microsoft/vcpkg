@@ -4614,7 +4614,7 @@
     },
     "kguiaddons": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kholidays": {
       "baseline": "6.33.0",
@@ -4749,6 +4749,10 @@
       "port-version": 0
     },
     "kstatusnotifieritem": {
+      "baseline": "6.33.0",
+      "port-version": 0
+    },
+    "ktexteditor": {
       "baseline": "6.33.0",
       "port-version": 0
     },
@@ -8690,7 +8694,7 @@
     },
     "qtbase": {
       "baseline": "6.12.1",
-      "port-version": 0
+      "port-version": 1
     },
     "qtcanvaspainter": {
       "baseline": "6.12.1",

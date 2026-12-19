@@ -1,0 +1,59 @@
+{
+  "name": "ktexteditor",
+  "version": "6.33.0",
+  "description": "Full text editor component",
+  "homepage": "https://invent.kde.org/frameworks/ktexteditor",
+  "documentation": "https://api.kde.org/ktexteditor-index.html",
+  "license": "LGPL-2.0-or-later AND LGPL-2.0-only AND MIT",
+  "supports": "!android",
+  "dependencies": [
+    "ecm",
+    {
+      "name": "gettext",
+      "host": true,
+      "features": [
+        "tools"
+      ]
+    },
+    "karchive",
+    "kcodecs",
+    "kcolorscheme",
+    "kcompletion",
+    "kconfig",
+    "kguiaddons",
+    "ki18n",
+    "kio",
+    "kitemviews",
+    "kparts",
+    {
+      "name": "qtbase",
+      "default-features": false,
+      "features": [
+        "widgets"
+      ]
+    },
+    {
+      "name": "qtdeclarative",
+      "default-features": false
+    },
+    {
+      "name": "qtspeech",
+      "default-features": false
+    },
+    "sonnet",
+    "syntax-highlighting",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "translations": {
+      "description": "Build translations"
+    }
+  }
+}
