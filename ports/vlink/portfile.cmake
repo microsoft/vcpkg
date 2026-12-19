@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO thun-res/vlink
     REF "v${VERSION}"
-    SHA512 911f06a287f2c45a1ec868c51bbc9971f25c837104d670474769539403bc1a6473fd7b82bb975d4979699ea75f68810ba06b502f1b7e37a379a8415106e900bb
+    SHA512 756f5a5c20283d4a216f530edc92e1bc0a4abf7c1cff795dc2d0f981470b09fb42431b4c1817989a60c3fc6115152d9d45c21f14bea1165db22e170a3637e217
     HEAD_REF master
 )
 
@@ -137,6 +137,37 @@ if("mqtt" IN_LIST FEATURES AND VCPKG_LIBRARY_LINKAGE STREQUAL "static")
     )
 endif()
 
+# Cross-platform portability fixes for vcpkg CI triplets:
+# 1) Apple Clang arm64: __has_builtin(__yield) is true without declaring __yield().
+vcpkg_replace_string(
+    "${SOURCE_PATH}/include/vlink/base/utils.h"
+    "#if __has_builtin(__yield)"
+    "#if __has_builtin(__yield) && !defined(__APPLE__)"
+)
+# 2) MSVC x86 (32-bit): guard 64-bit sizeof(Bytes)==128 static_assert with _M_IX86.
+vcpkg_replace_string(
+    "${SOURCE_PATH}/src/base/bytes.cc"
+    "defined(__i386__)"
+    "defined(__i386__) || defined(_M_IX86)"
+)
+# 3) MSVC Debug: foxglove_server.cc exceeds COFF section limit without /bigobj.
+if("webviz" IN_LIST FEATURES AND VCPKG_TARGET_IS_WINDOWS)
+    vcpkg_replace_string(
+        "${SOURCE_PATH}/viz/webviz/foxglove/CMakeLists.txt"
+        "target_compile_options(\${PROJECT_NAME} PRIVATE /wd4127)"
+        "target_compile_options(\${PROJECT_NAME} PRIVATE /wd4127 /bigobj)"
+    )
+endif()
+# 4) GCC static: propagate -Wl,--allow-multiple-definition from vlink-shm to consumers
+#    (iceoryx_posh + iceoryx_posh_roudi duplicate iox::LoggingComponentPosh::C_NAME).
+if("shm" IN_LIST FEATURES AND VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    vcpkg_replace_string(
+        "${SOURCE_PATH}/src/transports/shm/CMakeLists.txt"
+        "target_link_options(\${PROJECT_NAME} PRIVATE \"-Wl,--allow-multiple-definition\")"
+        "target_link_options(\${PROJECT_NAME} PUBLIC \"-Wl,--allow-multiple-definition\")"
+    )
+endif()
+
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         c-api       ENABLE_C_API
@@ -167,6 +198,9 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
 )
 
 set(EXTRA_OPTIONS "")
+if("dds" IN_LIST FEATURES OR "proxy" IN_LIST FEATURES)
+    list(APPEND EXTRA_OPTIONS -DCMAKE_DISABLE_FIND_PACKAGE_fastrtps=ON)
+endif()
 if("webviz" IN_LIST FEATURES)
     list(APPEND EXTRA_OPTIONS
         -DENABLE_WEBVIZ_FOXGLOVE=ON
@@ -180,7 +214,6 @@ vcpkg_cmake_configure(
     OPTIONS
         ${FEATURE_OPTIONS}
         ${EXTRA_OPTIONS}
-        -DCMAKE_DISABLE_FIND_PACKAGE_fastrtps=ON
         -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF
         -DINSTALL_CONFIG_DIR=share/vlink
         -DENABLE_CPM=OFF
