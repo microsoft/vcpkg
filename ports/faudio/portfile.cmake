@@ -9,6 +9,7 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         fix-static-linkage.patch
+        respect-osx-deployment-target.patch
 )
 
 set(options "")

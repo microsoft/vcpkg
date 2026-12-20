@@ -3066,7 +3066,7 @@
     },
     "faudio": {
       "baseline": "26.12",
-      "port-version": 0
+      "port-version": 1
     },
     "fawdlstty-libfv": {
       "baseline": "0.1.0",
