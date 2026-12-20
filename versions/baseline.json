@@ -2097,7 +2097,7 @@
       "port-version": 0
     },
     "cpp-httplib": {
-      "baseline": "0.71.0",
+      "baseline": "0.72.0",
       "port-version": 0
     },
     "cpp-ipc": {
