@@ -6713,7 +6713,7 @@
       "port-version": 0
     },
     "mavsdk": {
-      "baseline": "4.5.0",
+      "baseline": "4.6.0",
       "port-version": 0
     },
     "mbedtls": {
