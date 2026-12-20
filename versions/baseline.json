@@ -2148,6 +2148,10 @@
       "baseline": "2026-09-05",
       "port-version": 0
     },
+    "cpp-yyjson": {
+      "baseline": "2.7.0",
+      "port-version": 0
+    },
     "cppad": {
       "baseline": "20260000.0",
       "port-version": 0
