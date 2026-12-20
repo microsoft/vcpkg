@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO krb5/krb5
     REF "krb5-${VERSION}-final"
-    SHA512 c5188dbd29a7792409f649360811ac35f32900d15b3edd9e84b9d853daaf06ccd22477ee2d55d5afdd74eb7347c28b8ab1d876adf16ff5337121f08487bf6045
+    SHA512 4afe9f5299d6ea42a66193bb9fffcfaa97128265adec37a6321bdd8b497c6f3f8666c870f5edfa3f0e64806c2896a0dfa5c06abb03ce9e3532105287bc1a82cb
     HEAD_REF master
     PATCHES
         static-deps.diff
