@@ -94,7 +94,8 @@ list(APPEND VCPKG_DEFAULT_ENV_VARS_TO_CHECK PATH INCLUDE C_INCLUDE_PATH CPLUS_IN
 list(REMOVE_DUPLICATES VCPKG_DEFAULT_ENV_VARS_TO_CHECK)
 
 #Flags to check. Flags are a bit special since they are configuration aware.
-set(FLAGS ${VCPKG_LANGUAGES} RC SHARED_LINKER STATIC_LINKER EXE_LINKER)
+list(TRANSFORM VCPKG_LANGUAGES APPEND "_LINK" OUTPUT_VARIABLE language_link_flags)
+set(FLAGS ${VCPKG_LANGUAGES} RC SHARED_LINKER STATIC_LINKER EXE_LINKER ${language_link_flags})
 foreach(flag IN LISTS FLAGS)
     list(APPEND VCPKG_DEFAULT_FLAGS_TO_CHECK CMAKE_${flag}_FLAGS)
 endforeach()
@@ -213,6 +214,10 @@ foreach(flags STATIC_LINKER RC)
     string(STRIP ${flags}_FLAGS "${${flags}_FLAGS}")
 endforeach()
 
+foreach(flags IN LISTS language_link_flags)
+    string(STRIP "${CMAKE_${flags}_FLAGS} ${CMAKE_${flags}_FLAGS_${VCPKG_CONFIGS}}" ${flags}_FLAGS)
+endforeach()
+
 foreach(incdir IN LISTS CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES)
     string(APPEND CXX_FLAGS " \"${CMAKE_INCLUDE_FLAG_CXX}${incdir}\"")
 endforeach()
@@ -221,7 +226,7 @@ foreach(incdir IN LISTS CMAKE_C_STANDARD_INCLUDE_DIRECTORIES)
     string(APPEND C_FLAGS " \"${CMAKE_INCLUDE_FLAG_C}${incdir}\"")
 endforeach()
 
-foreach(flag ${VCPKG_LANGUAGES} SHARED_LINKER EXE_LINKER STATIC_LINKER MODULE_LINKER RC)
+foreach(flag ${VCPKG_LANGUAGES} SHARED_LINKER EXE_LINKER STATIC_LINKER MODULE_LINKER RC ${language_link_flags})
     # When using MSVC, maybe transform /flags to -flags.
     #   When cross compiling, "/flags" may be an absolute path starting with /, so don't transform.
     #   Otherwise, transform to improve compatibility with scripts interpreting "/flags" as a path.
@@ -265,6 +270,8 @@ file(WRITE "${VCPKG_OUTPUT_FILE}" "${OUTPUT_STRING}")
 # Flags:
 # CMAKE_<LANG>_FLAGS
 # CMAKE_<LANG>_FLAGS_<CONFIG>
+# CMAKE_<LANG>_LINK_FLAGS
+# CMAKE_<LANG>_LINK_FLAGS_<CONFIG>
 # CMAKE_RC_FLAGS
 # CMAKE_SHARED_LINKER_FLAGS
 # CMAKE_SHARED_LINKER_FLAGS_<CONFIG>
