@@ -3201,7 +3201,7 @@
       "port-version": 1
     },
     "fluent-qt": {
-      "baseline": "1.13.4",
+      "baseline": "1.13.5",
       "port-version": 0
     },
     "fluidlite": {
