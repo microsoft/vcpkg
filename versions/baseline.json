@@ -11365,7 +11365,7 @@
       "port-version": 0
     },
     "wolfssl": {
-      "baseline": "5.9.4",
+      "baseline": "5.9.6",
       "port-version": 0
     },
     "wolftpm": {
