@@ -9461,7 +9461,7 @@
       "port-version": 0
     },
     "sdl3": {
-      "baseline": "3.4.22",
+      "baseline": "3.5.2",
       "port-version": 0
     },
     "sdl3-gfx": {
