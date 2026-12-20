@@ -199,9 +199,93 @@ try {
             throw "PR #${number}: expected maintainerAttentionAt $($expected[$number][2]) in a full run, got $($approvedRow.maintainerAttentionAt)"
         }
     }
+
+    $reviews = Join-Path $root 'reviews'
+    $legacyIndex = Join-Path $reviews 'index.md'
+    $retryNumbers = 8..14
+    foreach ($number in $retryNumbers) {
+        $dir = Join-Path $reviews "pr-$number"
+        [IO.Directory]::CreateDirectory($dir) | Out-Null
+        Set-Content -LiteralPath (Join-Path $dir 'report.md') -Value 'Review report'
+        $result = @{
+            verdict = 'approve-with-notes'
+            reviewedHeadSha = switch ($number) {
+                8 { '8' * 40 }
+                11 { 'b' * 40 }
+                default { 'a' * 40 }
+            }
+        }
+        if ($number -eq 8) { $result.reviewIncompleteReason = 'Android consumer was not run' }
+        if ($number -eq 10) { $result.reviewIncompleteReason = $null }
+        if ($number -eq 13) { $result.reviewIncompleteReason = 'Windows consumer was not run' }
+        $result | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $dir 'result.json')
+    }
+    @(
+        '### approve-with-notes'
+        ''
+        foreach ($number in 10..11) {
+            "- (1d) [#$number](https://github.com/microsoft/vcpkg/pull/$number) - [report](pr-$number/report.md) (review incomplete: Linux build timed out (Debug))"
+        }
+        '### pending'
+        '- (1d) [#12](https://github.com/microsoft/vcpkg/pull/12) - [report](pr-12/report.md) (previous verdict: approve-with-notes) (review incomplete: Linux build timed out (Debug))'
+        '### skipped'
+        '- (1d) [#9](https://github.com/microsoft/vcpkg/pull/9) - [report](pr-9/report.md) (Linux toolchain missing (ARM64))'
+        '### needs-maintainer'
+        '- (1d) [#14](https://github.com/microsoft/vcpkg/pull/14) - [report](pr-14/report.md) (contributor replied)'
+    ) | Set-Content -LiteralPath $legacyIndex
+    $retryPrs = @(
+        $prs | Where-Object { $_.number -eq 8 }
+        foreach ($number in 9..14) {
+            $pr = if ($number -eq 13) {
+                New-TestPr -Number $number -Author 'contributor' -ReplyFrom 'contributor'
+            }
+            else {
+                @{ number = $number; state = 'OPEN'; updatedAt = '2026-12-09T08:00:00Z' }
+            }
+            $pr.headRefOid = 'a' * 40
+            $pr
+        }
+    )
+    @{ candidates = @($retryNumbers); prs = $retryPrs } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $fixture
+    $plan = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot $reviews `
+        -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
+        -PreFetchedDataPath $fixture -SnapshotOutPath $snapshot | ConvertFrom-Json
+    if (($plan.followUp.number -join ',') -ne '8,9,12,13' -or ($plan.reuse.number -join ',') -ne '10,14' -or
+        ($plan.review.number -join ',') -ne '11') {
+        throw 'Expected exact-head incomplete reviews in followUp regardless of SLA status, completed reviews in reuse, and changed head in review.'
+    }
+    $rows = Get-Content -LiteralPath $snapshot -Raw | ConvertFrom-Json
+    $expectedNotes = @{
+        8 = 'Android consumer was not run'
+        9 = 'Linux toolchain missing (ARM64)'
+        12 = 'Linux build timed out (Debug)'
+        13 = 'Windows consumer was not run'
+    }
+    foreach ($work in $plan.followUp) {
+        if ($work.reviewIncompleteReason -cne $expectedNotes[[int]$work.number]) {
+            throw "PR $($work.number) lost its incomplete note during planning."
+        }
+    }
+    foreach ($row in ($rows | Where-Object number -in @(9, 12))) {
+        if ($null -ne $row.status -or $row.reviewIncompleteReason -cne $expectedNotes[[int]$row.number]) {
+            throw "PR $($row.number) lost its verdict categorization or incomplete note during planning."
+        }
+    }
+    foreach ($row in ($rows | Where-Object number -in @(8, 13))) {
+        if ($row.status -ne 'needs-maintainer' -or !$row.reason) {
+            throw "PR $($row.number) lost its SLA classification when queued for validation."
+        }
+    }
+    $changed = $rows | Where-Object number -eq 11
+    if ($changed.status -ne 'pending' -or $changed.reviewIncompleteReason) {
+        throw 'A previously incomplete report must not keep its verdict on an unverified new head.'
+    }
 }
 finally {
     Remove-Item -LiteralPath $fixture, $snapshot -ErrorAction SilentlyContinue
+    if ($reviews -and (Test-Path -LiteralPath $reviews)) {
+        [IO.Directory]::Delete($reviews, $true)
+    }
     [IO.Directory]::Delete($root)
 }
 
