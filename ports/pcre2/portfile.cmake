@@ -77,7 +77,7 @@ else()
     vcpkg_download_distfile(archive
         URLS "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-${VERSION}/pcre2-${VERSION}.tar.gz"
         FILENAME "pcre2-${VERSION}.tar.gz"
-        SHA512 6cfd9f824837078bea959ea89c1494950987892ec9b8546691b1aa94fde37c60429c4711c55f9a629c8a6a86bb6ebae738b3a0ebf6e42c70ab008ec6c394aca0
+        SHA512 b2b6035a3bc0b26ed0b9c85fce7aaaebf0bc7b507d2f075532ff113c7831e48442c4ee11579ee28df0f166af34351bba1125a7ce98f3f5421f8d82f606182e1d
     )
 endif()
 
@@ -86,8 +86,6 @@ vcpkg_extract_source_archive(SOURCE_PATH
     ${head_extract_options}
     PATCHES
         pcre2-10.35_fix-uwp.patch
-        no-static-suffix.patch
-        fix-msvc-pdb-install.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BUILD_STATIC_LIBS)
@@ -119,6 +117,7 @@ vcpkg_cmake_configure(
         -DCMAKE_DISABLE_FIND_PACKAGE_Readline=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_Editline=ON
         -DINSTALL_MSVC_PDB=${INSTALL_MSVC_PDB}
+        -DPCRE2_STATIC_LIBRARY_POSTFIX=
 )
 
 vcpkg_cmake_install()

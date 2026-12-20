@@ -1,6 +1,7 @@
 {
   "name": "qtwayland",
   "version": "6.12.1",
+  "port-version": 1,
   "description": "A toolbox for making Qt based Wayland compositors",
   "homepage": "https://www.qt.io",
   "license": null,
@@ -15,7 +16,29 @@
       ]
     }
   ],
+  "default-features": [
+    {
+      "name": "adwaita",
+      "platform": "linux"
+    }
+  ],
   "features": {
+    "adwaita": {
+      "description": "GNOME-like client-side decorations",
+      "dependencies": [
+        {
+          "name": "qtbase",
+          "default-features": false,
+          "features": [
+            "dbus"
+          ]
+        },
+        {
+          "name": "qtsvg",
+          "default-features": false
+        }
+      ]
+    },
     "qml": {
       "description": "Build QML imports",
       "dependencies": [

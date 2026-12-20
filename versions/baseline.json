@@ -158,7 +158,7 @@
     },
     "angle": {
       "baseline": "chromium_7258",
-      "port-version": 3
+      "port-version": 5
     },
     "ankurvdev-embedresource": {
       "baseline": "0.0.12",
@@ -193,7 +193,7 @@
       "port-version": 1
     },
     "approval-tests-cpp": {
-      "baseline": "10.13.0",
+      "baseline": "10.14.0",
       "port-version": 0
     },
     "appstream": {
@@ -298,7 +298,7 @@
     },
     "arrow": {
       "baseline": "26.0.1",
-      "port-version": 0
+      "port-version": 1
     },
     "arrow-adbc": {
       "baseline": "23",
@@ -473,7 +473,7 @@
       "port-version": 0
     },
     "aws-c-auth": {
-      "baseline": "1.2.0",
+      "baseline": "1.2.1",
       "port-version": 0
     },
     "aws-c-cal": {
@@ -481,7 +481,7 @@
       "port-version": 0
     },
     "aws-c-common": {
-      "baseline": "1.0.7",
+      "baseline": "1.0.8",
       "port-version": 0
     },
     "aws-c-compression": {
@@ -517,7 +517,7 @@
       "port-version": 0
     },
     "aws-crt-cpp": {
-      "baseline": "0.44.8",
+      "baseline": "0.44.9",
       "port-version": 0
     },
     "aws-lambda-cpp": {
@@ -1660,6 +1660,10 @@
       "baseline": "5.0.9",
       "port-version": 0
     },
+    "capy": {
+      "baseline": "2026-12-16",
+      "port-version": 0
+    },
     "cargs": {
       "baseline": "1.2.0",
       "port-version": 0
@@ -1913,7 +1917,7 @@
       "port-version": 0
     },
     "cminpack": {
-      "baseline": "1.3.16",
+      "baseline": "1.4.0",
       "port-version": 0
     },
     "cmocka": {
@@ -2093,7 +2097,7 @@
       "port-version": 0
     },
     "cpp-httplib": {
-      "baseline": "0.71.0",
+      "baseline": "0.72.0",
       "port-version": 0
     },
     "cpp-ipc": {
@@ -3017,7 +3021,7 @@
       "port-version": 0
     },
     "fast-float": {
-      "baseline": "9.0.0",
+      "baseline": "9.0.1",
       "port-version": 0
     },
     "fast-obj": {
@@ -3116,6 +3120,10 @@
       "baseline": "2019-12-19",
       "port-version": 2
     },
+    "field-reflection": {
+      "baseline": "1.1.1",
+      "port-version": 0
+    },
     "fineftp": {
       "baseline": "1.6.0",
       "port-version": 0
@@ -3197,7 +3205,7 @@
       "port-version": 1
     },
     "fluent-qt": {
-      "baseline": "1.13.3",
+      "baseline": "1.13.4",
       "port-version": 0
     },
     "fluidlite": {
@@ -3273,7 +3281,7 @@
       "port-version": 0
     },
     "freerdp": {
-      "baseline": "3.34.2",
+      "baseline": "3.35.0",
       "port-version": 0
     },
     "freetds": {
@@ -3653,7 +3661,7 @@
       "port-version": 0
     },
     "grpc": {
-      "baseline": "1.86.0",
+      "baseline": "1.86.1",
       "port-version": 0
     },
     "grppi": {
@@ -4208,6 +4216,10 @@
       "baseline": "5.4.0",
       "port-version": 1
     },
+    "jfalcou-spy": {
+      "baseline": "4.0.0",
+      "port-version": 0
+    },
     "jhasse-poly2tri": {
       "baseline": "2023-12-27",
       "port-version": 2
@@ -4417,8 +4429,8 @@
       "port-version": 1
     },
     "kdstatemachineeditor": {
-      "baseline": "2.0.0",
-      "port-version": 2
+      "baseline": "2.3.1",
+      "port-version": 0
     },
     "kdutils": {
       "baseline": "0.1.13",
@@ -4614,7 +4626,7 @@
     },
     "ki18n": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kiconthemes": {
       "baseline": "6.33.0",
@@ -4698,7 +4710,7 @@
     },
     "knotifications": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "komihash": {
       "baseline": "5.34",
@@ -4729,11 +4741,11 @@
       "port-version": 0
     },
     "krpc": {
-      "baseline": "0.8.0",
+      "baseline": "0.9.0",
       "port-version": 0
     },
     "krpc-cnano": {
-      "baseline": "0.8.0",
+      "baseline": "0.9.0",
       "port-version": 0
     },
     "kservice": {
@@ -4769,7 +4781,7 @@
       "port-version": 0
     },
     "kuserfeedback": {
-      "baseline": "6.32.0",
+      "baseline": "6.33.0",
       "port-version": 0
     },
     "kvasir-mpl": {
@@ -5585,7 +5597,7 @@
       "port-version": 0
     },
     "libnotify": {
-      "baseline": "0.8.8",
+      "baseline": "0.8.9",
       "port-version": 0
     },
     "libnsgif": {
@@ -5978,7 +5990,7 @@
     },
     "libtorrent": {
       "baseline": "2.1.3",
-      "port-version": 0
+      "port-version": 1
     },
     "libtracepoint": {
       "baseline": "1.4.0",
@@ -6700,6 +6712,10 @@
       "baseline": "2026-09-28",
       "port-version": 0
     },
+    "mavsdk": {
+      "baseline": "4.5.0",
+      "port-version": 0
+    },
     "mbedtls": {
       "baseline": "3.6.8",
       "port-version": 0
@@ -6721,8 +6737,8 @@
       "port-version": 0
     },
     "mdl-sdk": {
-      "baseline": "2026.0.2",
-      "port-version": 0
+      "baseline": "2026.1.0",
+      "port-version": 1
     },
     "mdns": {
       "baseline": "1.4.3",
@@ -7161,7 +7177,7 @@
       "port-version": 2
     },
     "nanoarrow": {
-      "baseline": "0.9.0",
+      "baseline": "0.10.0",
       "port-version": 0
     },
     "nanobench": {
@@ -7177,7 +7193,7 @@
       "port-version": 0
     },
     "nanoflann": {
-      "baseline": "2.1.0",
+      "baseline": "2.1.1",
       "port-version": 0
     },
     "nanogui": {
@@ -7685,7 +7701,7 @@
       "port-version": 0
     },
     "openhtj2k": {
-      "baseline": "0.31.0",
+      "baseline": "0.32.0",
       "port-version": 0
     },
     "openigtlink": {
@@ -7977,8 +7993,8 @@
       "port-version": 7
     },
     "pcre2": {
-      "baseline": "10.49",
-      "port-version": 3
+      "baseline": "10.50",
+      "port-version": 0
     },
     "pdal": {
       "baseline": "2.10.1",
@@ -8085,8 +8101,8 @@
       "port-version": 1
     },
     "pkgconf": {
-      "baseline": "3.0.3",
-      "port-version": 1
+      "baseline": "3.0.11",
+      "port-version": 0
     },
     "plasma-wayland-protocols": {
       "baseline": "1.21.0",
@@ -8409,8 +8425,8 @@
       "port-version": 0
     },
     "qca": {
-      "baseline": "2.3.10",
-      "port-version": 1
+      "baseline": "2.3.12",
+      "port-version": 0
     },
     "qcbor": {
       "baseline": "1.6.1",
@@ -8838,14 +8854,14 @@
     },
     "qtwayland": {
       "baseline": "6.12.1",
-      "port-version": 0
+      "port-version": 1
     },
     "qtwebchannel": {
       "baseline": "6.12.1",
       "port-version": 0
     },
     "qtwebengine": {
-      "baseline": "6.140.0",
+      "baseline": "6.140.1",
       "port-version": 0
     },
     "qtwebsockets": {
@@ -8861,7 +8877,7 @@
       "port-version": 0
     },
     "quantlib": {
-      "baseline": "1.44",
+      "baseline": "1.44.1",
       "port-version": 0
     },
     "quarter": {
@@ -8941,7 +8957,7 @@
       "port-version": 0
     },
     "rapidfuzz-cpp": {
-      "baseline": "3.4.0",
+      "baseline": "4.0.0",
       "port-version": 0
     },
     "rapidhash": {
@@ -8993,7 +9009,7 @@
       "port-version": 3
     },
     "re2": {
-      "baseline": "2025-11-05",
+      "baseline": "2026-12-08",
       "port-version": 0
     },
     "reaction": {
@@ -9337,8 +9353,8 @@
       "port-version": 2
     },
     "salome-med-fichier": {
-      "baseline": "4.1.1",
-      "port-version": 6
+      "baseline": "6.0.1",
+      "port-version": 0
     },
     "salome-medcoupling": {
       "baseline": "9.10.0",
@@ -10689,7 +10705,7 @@
       "port-version": 1
     },
     "trompeloeil": {
-      "baseline": "49",
+      "baseline": "50",
       "port-version": 0
     },
     "try-catcher": {
@@ -11249,7 +11265,7 @@
       "port-version": 0
     },
     "webview2-sdk": {
-      "baseline": "1.0.4370.26",
+      "baseline": "1.0.4402.50",
       "port-version": 0
     },
     "wepoll": {
@@ -11379,6 +11395,10 @@
     "wtl": {
       "baseline": "10.0.10320",
       "port-version": 5
+    },
+    "wuffs": {
+      "baseline": "0.3.6",
+      "port-version": 0
     },
     "wukong-easy-sdk": {
       "baseline": "0.1.0",

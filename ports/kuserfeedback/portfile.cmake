@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kuserfeedback
     REF "v${VERSION}"
-    SHA512 a74c477f4d17b10743e880eed01d1bac03a9633172c0b5ee06063423ea8cc433471bc9cd7bdf9b6bddce3183f028cadaf5cc4d3628f823c01a746dbdbed1a68b
+    SHA512 509b7ba08d0af132f71943f1a307ed9af926c40fa951dd121e6b38eeaac97a653bf7a30e1e61e9e36dcc4134e0645af4ab1346b11e606e3d4c47f8b4bfd6512f
     HEAD_REF master
     PATCHES
         export-qml-modules.patch
