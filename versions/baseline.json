@@ -3581,7 +3581,7 @@
       "port-version": 0
     },
     "gmmlib": {
-      "baseline": "22.10.2",
+      "baseline": "22.11.0",
       "port-version": 0
     },
     "gmp": {
