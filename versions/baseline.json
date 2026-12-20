@@ -410,7 +410,7 @@
     },
     "aubio": {
       "baseline": "2024-01-03",
-      "port-version": 1
+      "port-version": 2
     },
     "audioengine": {
       "baseline": "1.3",
