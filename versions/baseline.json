@@ -3537,7 +3537,7 @@
       "port-version": 2
     },
     "glib": {
-      "baseline": "2.90.2",
+      "baseline": "2.90.3",
       "port-version": 0
     },
     "glib-networking": {
