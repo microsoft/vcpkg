@@ -349,7 +349,7 @@
     },
     "wgl": {
       "description": "Use `wgl` spec instead of `gl`. Only available for Windows and UWP platforms.",
-      "supports": "!(linux | osx)"
+      "supports": "windows | uwp"
     }
   }
 }

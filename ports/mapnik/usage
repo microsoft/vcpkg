@@ -5,3 +5,5 @@ The package mapnik provides CMake targets:
 
 If you only need the compile definitions without any sources, use target mapnik::core.
 If any plugins were installed, call the function `mapnik_find_plugin_dir(MAPNIK_PLUGIN_DIR)` to get the plugin installation folder for the currently used configuration. See the docs for more information.
+
+On Android, the viewer feature installs a Qt application module in lib and its viewer.ini in share/mapnik; it does not install a standalone executable or APK.
