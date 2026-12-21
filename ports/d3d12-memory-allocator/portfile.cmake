@@ -1,14 +1,17 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
-    REPO GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator 
-    REF v${VERSION}
-    SHA512 2dd282d1c297e02b21b46651588f2b3614b96aaad1f89b0616f55b405eaf9674d54827f09912716bcf06bfae363e444d05755a1c2b3bbe47820a721de4b5bebc
+    REPO GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator
+    REF "v${VERSION}"
+    SHA512 5c3bea8f317acff556ad26635bad5a8f2f3c069e63a089b5a8405a0127a6db979effad5b2e6e411b61a7e70bf58010816c6ea5cd53cd20f8bc5d405f7889d676
     HEAD_REF master
-    PATCHES "0001-build-options.patch"
+    PATCHES
+        0001-build-options.patch
 )
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DD3D12MA_USING_DIRECTX_HEADERS=ON
 )
 
 vcpkg_cmake_install()
@@ -19,4 +22,4 @@ vcpkg_cmake_config_fixup(
 )
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt" "${SOURCE_PATH}/NOTICES.txt")

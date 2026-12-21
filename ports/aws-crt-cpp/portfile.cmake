@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO awslabs/aws-crt-cpp
     REF "v${VERSION}"
-    SHA512 ed82a169a355c8fbbc3c3a0c351c09c5bf327d74bb525d35560759bdef604b2d4704baeff09c4d9c2fd703cf6e1a33932caf06fe383a2628d188150f6dfe141e
+    SHA512 a16ea3e76fe6ad4f0ac73d27e17b1f756da2db2cc6cc5b6c3e195e07a6b9a904a719f3960f26b5b02f34f697ccce57b65cf0bee553f853d2dd0dd33827901b07
 )
 
 string(COMPARE EQUAL "${VCPKG_CRT_LINKAGE}" "static" STATIC_CRT)
@@ -13,6 +13,7 @@ vcpkg_cmake_configure(
     OPTIONS
         "-DSTATIC_CRT=${STATIC_CRT}"
         -DBUILD_DEPS=OFF
+        -DCMAKE_DISABLE_FIND_PACKAGE_Git=ON
         "-DCMAKE_MODULE_PATH=${CURRENT_INSTALLED_DIR}/share/aws-c-common" # use extra cmake files
         -DBUILD_TESTING=FALSE
         -DAWS_WARNINGS_ARE_ERRORS=OFF

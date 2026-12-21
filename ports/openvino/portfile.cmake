@@ -1,14 +1,22 @@
+vcpkg_download_distfile(OPENVINOTOOLKIT_BACKPORT_40575_PATCH
+    URLS https://github.com/openvinotoolkit/openvino/commit/f7e25ec2c7b06f5e3c1f38dc0a0cb51a9069da09.patch?full_index=1
+    FILENAME openvinotoolkit-backport-40575.patch
+    SHA512 c8904b074b8f6cdc1c7322cc7597e2a0c08a1779679ab99f3d9216f92e5eec505ac156fea9906e7f713f69ce9f7794767a9127f4ad3d0cff59c9bfa8c424dcff
+)
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO openvinotoolkit/openvino
     REF "${VERSION}"
-    SHA512 161ee93fb99df97ff7724411f4d697f90c70614840aee3eb40b865faad719f8e2e8892637b867fc3cd97c1de8ebadab84973c379c5a1927bed70ca2c74e6344c
+    SHA512 2bc3948aef0f9368a003af90fd9be5dad2a47f874c7cdb256d3e67462220ca144743fcba5a88091e17ecb8d117a7ab30b34582645ab79db32ae7df5eb490e73d
     HEAD_REF master
     PATCHES
+        # avoids massive debug object files
         msvc-debug-info-only-in-pdb.patch
-        protobuf-6.patch
-        levelzero-prepareheaders.patch
+        relax-protobuf-version.patch
         android-ignore-onetbb-warning.patch
+        fix-onednn-include-order.patch
+        "${OPENVINOTOOLKIT_BACKPORT_40575_PATCH}"
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -36,23 +44,33 @@ if(ENABLE_INTEL_GPU)
 
     vcpkg_from_github(
         OUT_SOURCE_PATH DEP_SOURCE_PATH
-        REPO oneapi-src/oneDNN
-        REF v3.13
-        SHA512 e2dc1a17252bff470c1dce2ef675d77308255ad3c9d40c3e77bcc3f560a2d1617f0878e5dec22a5012c31fb75809c0483a2cd8eefd5b9f2a2549a5afecf9135c
+        REPO libxsmm/TernOCL
+        REF 43ce83e1cdec77ecf83bf5680b1d4393d1b1e7e6
+        SHA512 71f5db9209a9290bd4c5838b565178c690ded5e76e292e605b2de88e8bfb6916b1524cfda334afafd1882acb1aae3215d217f5e505b4b4dc342c455cc20ed45e
+    )
+    file(COPY "${DEP_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/plugins/intel_gpu/thirdparty/TernOCL")
+
+    vcpkg_from_github(
+        OUT_SOURCE_PATH DEP_SOURCE_PATH
+        REPO uxlfoundation/oneDNN
+        REF ea401d0eac9f4b7abb2fc52a38eb59bc17fe6067
+        SHA512 b13a14336170be6a7c10f6d98a242b5b5b7719760dac8ffc8438c55458a0ddc069af114fc6b9c848a5f6998e747dd8cc5115cfffe86b073d1c3f80875d6242dc
     )
     file(COPY "${DEP_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/plugins/intel_gpu/thirdparty/onednn_gpu")
 
     list(APPEND FEATURE_OPTIONS
         "-DENABLE_SYSTEM_OPENCL=ON"
-        "-DPython3_EXECUTABLE=${PYTHON3}")
+        "-DPython3_EXECUTABLE=${PYTHON3}"
+        "-DTERNOCL_ROOT=${SOURCE_PATH}/src/plugins/intel_gpu/thirdparty/TernOCL"
+    )
 endif()
 
 if(ENABLE_INTEL_CPU)
     vcpkg_from_github(
         OUT_SOURCE_PATH DEP_SOURCE_PATH
         REPO openvinotoolkit/oneDNN
-        REF f82d833de6f13fac4bb1926d521ca8fec4f4ae01
-        SHA512 aea38db54ad75196d4475c8bcf9a7d781979d714f0eadf964337cff3f713a747e3a82f4c68c2597ecfd6ea882cf8a30e1a53f0425206e7c892b1e2e86a1e3201
+        REF 12bc410b707814ea1e9082094cb2e930c9e6c319
+        SHA512 96f6f16b86b49637204a51ec31c7f8ba81fd660d5b260caab04cac886b8cfb70a8ada754b189399d5db20b0b99874e5624d339a292f2cf960c773cc578d7b143
     )
     file(COPY "${DEP_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/plugins/intel_cpu/thirdparty/onednn")
 
@@ -70,7 +88,7 @@ if(ENABLE_INTEL_CPU)
 
         x_vcpkg_get_python_packages(
             PYTHON_VERSION 3
-            PYTHON_EXECUTABLE ${PYTHON3}
+            PYTHON_EXECUTABLE "${PYTHON3}"
             PACKAGES scons
             OUT_PYTHON_VAR OV_PYTHON_WITH_SCONS
         )
@@ -80,8 +98,8 @@ if(ENABLE_INTEL_CPU)
         vcpkg_from_github(
             OUT_SOURCE_PATH DEP_SOURCE_PATH
             REPO ARM-software/ComputeLibrary
-            REF v53.1.0
-            SHA512 6f49f1a66d8242d73d2f736668ea7156a2564d47b1eb8dc106095ec0f0b662873f65f8e3e47bdbfb769f273d9d7707d253ab3eba95b2830eb0ddbc80f657f718
+            REF v53.3.1
+            SHA512 61841e46681c776303e4396cbfe46ac69bb09792d832b799c0fba2bfb92182077fe764fa1c4af065a46649efc9a2f06c1fb66bb39ad370fc08153713b1074bbc
         )
         file(COPY "${DEP_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/plugins/intel_cpu/thirdparty/ComputeLibrary")
 
@@ -105,21 +123,21 @@ if(ENABLE_INTEL_NPU)
     vcpkg_from_github(
         OUT_SOURCE_PATH DEP_SOURCE_PATH
         REPO intel/level-zero-npu-extensions
-        REF f9ad3bf89c2418d714aef2e6b96a5aafb12a1971
-        SHA512 ab450badbf3aa39ca9b753b0b3019c0d3fb6d267c4689cffca3c9a36163aaaebcba327f11991d5bc0798b6d5f530331e4456abdaec520e5ad486bfca9f6404ff
+        REF b11dc98b48f9f0dbb8c3b44f73b42f295a32097f
+        SHA512 ba8775eda7b4dd3ab9235cba79b168da360683cfb84adf3e073fd1eb8a68340a03d47f64a718f5a86b38d2da3603bb7923ea6038e37227eda99048f61bb1c9ae
     )
     file(COPY "${DEP_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/plugins/intel_npu/thirdparty/level-zero-ext")
 
     if(VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
         vcpkg_download_distfile(
             NPU_PLUGIN_COMPILER_ARCHIVE
-            URLS "https://storage.openvinotoolkit.org/dependencies/thirdparty/windows/npu_compiler/npu_compiler_vcl_windows_2022-8_2_0-9802763.zip"
-            FILENAME "npu_compiler_vcl_windows_2022-8_2_0-9802763.zip"
-            SHA512 "5fbe44129b796b12c106a80a967fc9e50e561fcac1bd7b1a2f17cfd50462accfe82d3049f75512566c3d80963ee597e3003a1e0ce52ce7bb0280193ceed83fa3"
+            URLS "https://storage.openvinotoolkit.org/dependencies/thirdparty/windows/npu_compiler/npu_compiler_vcl_windows_2026-8_5_0-a6ffbea.zip"
+            FILENAME "npu_compiler_vcl_windows_2026-8_5_0-a6ffbea.zip"
+            SHA512 92b1bb0cb750ec016cc563b7d6beea8cf84251d78a6418aa09089f06bcd0517b05a835bd39bef531a4e2b1974dc6d535583a9395f7639445227a5160b8d64096
         )
         vcpkg_extract_archive(
-            ARCHIVE ${NPU_PLUGIN_COMPILER_ARCHIVE}
-            DESTINATION ${SOURCE_PATH}/npu_compiler
+            ARCHIVE "${NPU_PLUGIN_COMPILER_ARCHIVE}"
+            DESTINATION "${SOURCE_PATH}/npu_compiler"
         )
         list(APPEND FEATURE_OPTIONS "-DNPU_PLUGIN_COMPILER_ROOT=${SOURCE_PATH}/npu_compiler")
     endif()
@@ -142,7 +160,11 @@ if(CMAKE_HOST_WIN32)
 endif()
 
 if(VCPKG_TARGET_IS_WINDOWS)
-    list(APPEND FEATURE_OPTIONS "-DENABLE_PDB_IN_RELEASE=ON")
+    list(APPEND FEATURE_OPTIONS
+        "-DENABLE_PDB_IN_RELEASE=ON"
+        # Static CPU builds rename hundreds of oneDNN symbols, exceeding Windows' command-line limit.
+        "-DCMAKE_NINJA_FORCE_RESPONSE_FILE=ON"
+    )
 endif()
 
 vcpkg_find_acquire_program(PKGCONFIG)
@@ -151,25 +173,45 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
-        "-DCMAKE_DISABLE_FIND_PACKAGE_OpenCV=ON"
-        "-DCPACK_GENERATOR=VCPKG"
-        "-DENABLE_CLANG_FORMAT=OFF"
-        "-DENABLE_JS=OFF"
-        "-DENABLE_NCC_STYLE=OFF"
-        "-DENABLE_PYTHON=OFF"
-        "-DENABLE_SAMPLES=OFF"
-        "-DENABLE_SYSTEM_PUGIXML=ON"
-        "-DENABLE_SYSTEM_TBB=ON"
-        "-DENABLE_TBBBIND_2_5=OFF"
-        "-DENABLE_TEMPLATE=OFF"
-        "-DENABLE_PROFILING_ITT=OFF"
-        "-DENABLE_OV_JAX_FRONTEND=OFF"
+        -DCMAKE_DISABLE_FIND_PACKAGE_OpenCV=ON
+        -DCPACK_GENERATOR=VCPKG
+        -DENABLE_CLANG_FORMAT=OFF
+        -DENABLE_JS=OFF
+        -DENABLE_NCC_STYLE=OFF
+        -DENABLE_PYTHON=OFF
+        -DENABLE_SAMPLES=OFF
+        -DENABLE_SYSTEM_PUGIXML=ON
+        -DENABLE_SYSTEM_TBB=ON
+        -DENABLE_TBBBIND_2_5=OFF
+        -DENABLE_TEMPLATE=OFF
+        -DENABLE_PROFILING_ITT=OFF
+        -DENABLE_OV_JAX_FRONTEND=OFF
         "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
+    MAYBE_UNUSED_VARIABLES
+        CMAKE_NINJA_FORCE_RESPONSE_FILE # CMake complains about variables only used by generators
 )
 
 vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup()
+
+if(EXISTS "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/openvino.pc")
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/openvino.pc" "-ltbb" "-ltbb_debug")
+endif()
+vcpkg_fixup_pkgconfig()
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    vcpkg_replace_string(
+        "${CURRENT_PACKAGES_DIR}/include/openvino/core/visibility.hpp"
+        "#ifndef OPENVINO_EXTERN_C"
+        "#ifndef OPENVINO_STATIC_LIBRARY\n#    define OPENVINO_STATIC_LIBRARY\n#endif\n\n#ifndef OPENVINO_EXTERN_C"
+    )
+    vcpkg_replace_string(
+        "${CURRENT_PACKAGES_DIR}/include/openvino/c/ov_common.h"
+        "#if defined(OPENVINO_STATIC_LIBRARY)"
+        "#ifndef OPENVINO_STATIC_LIBRARY\n#    define OPENVINO_STATIC_LIBRARY\n#endif\n\n#if defined(OPENVINO_STATIC_LIBRARY)"
+    )
+endif()
 
 if(ENABLE_INTEL_NPU AND VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
     file(GLOB_RECURSE openvino_built_dlls "${CURRENT_PACKAGES_DIR}/*.dll")
@@ -180,20 +222,26 @@ if(ENABLE_INTEL_NPU AND VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQU
         file(INSTALL
             "${SOURCE_PATH}/npu_compiler/pdb/openvino_intel_npu_compiler.pdb"
             "${SOURCE_PATH}/npu_compiler/pdb/openvino_intel_npu_compiler_loader.pdb"
+            "${SOURCE_PATH}/npu_compiler/pdb/openvino_intel_npu_vm_runtime.pdb"
             DESTINATION "${CURRENT_PACKAGES_DIR}/${config}bin"
-        )
-        file(INSTALL
-            "${SOURCE_PATH}/npu_compiler/pdb/npu_interpreter_runtime.pdb"
-            DESTINATION "${CURRENT_PACKAGES_DIR}/${config}bin"
-            RENAME "openvino_intel_npu_vm_runtime.pdb"
         )
     endforeach()
 else()
     vcpkg_copy_pdbs()
 endif()
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+)
+
+set(OPENVINO_EXTRA_COPYRIGHT_FILES)
+if(ENABLE_INTEL_GPU)
+    list(APPEND OPENVINO_EXTRA_COPYRIGHT_FILES
+        "${SOURCE_PATH}/src/plugins/intel_gpu/thirdparty/TernOCL/LICENSE.md"
+        "${SOURCE_PATH}/src/plugins/intel_gpu/thirdparty/TernOCL/NOTICE"
+    )
+endif()
 
 vcpkg_install_copyright(
     FILE_LIST
@@ -201,6 +249,7 @@ vcpkg_install_copyright(
         "${SOURCE_PATH}/licensing/third-party-programs.txt"
         "${SOURCE_PATH}/licensing/onednn_third-party-programs.txt"
         "${SOURCE_PATH}/licensing/runtime-third-party-programs.txt"
+         ${OPENVINO_EXTRA_COPYRIGHT_FILES}
     COMMENT
         "OpenVINO License")
 

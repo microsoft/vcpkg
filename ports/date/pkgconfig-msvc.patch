@@ -1,0 +1,12 @@
+diff --git a/date.pc.in b/date.pc.in
+index 3510606..38f8e33 100644
+--- a/date.pc.in
++++ b/date.pc.in
+@@ -9,5 +9,5 @@ Name: date
+ Description: A date and time library based on the C++11/14/17 <chrono> header
+ Version: @CMAKE_PROJECT_VERSION@
+ Requires: @TZ_PC_REQUIRES@
+-Libs: -L${libdir} -ldate-tz -pthread
+-Cflags: -I${includedir} -I${includedir}/date -pthread
++Libs: -L${libdir} -ldate-tz
++Cflags: -I${includedir} -I${includedir}/date

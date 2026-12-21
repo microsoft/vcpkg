@@ -4,10 +4,8 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO fastfloat/fast_float
     REF "v${VERSION}"
-    SHA512 eec563358117b593e882a9069074a269d811e8989457a0d57e50c5d2f4d534b6820308082bb70c0a8a8388513e92b64f12c5213389eff726ad0483eacba961ff
+    SHA512 f13b2669fc3a5f73bb38a6948cbed6d89dc27dee151ed99f9bd3eb85a09c073e5fa21018a9f72f8235872343e66b0d9a5497d4e2517af7fda8b3f38a58e4f924
     HEAD_REF master
-    PATCHES
-        min-max-macro.diff
 )
 
 vcpkg_cmake_configure(

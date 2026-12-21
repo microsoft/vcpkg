@@ -1,3 +1,3 @@
-set(qtconnectivity_HASH "841f2eb4286dc75a0a61556d0f61e2df8967523d8e05f5d7a050b9452efafa13387e83af2f0eaaf28365c255e918f8eb5cca3b660e8a0a26932646a95440f61f")
-set(qtconnectivity_URL "https://download.qt.io/archive/qt/6.11/6.11.1/submodules/qtconnectivity-everywhere-src-6.11.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.1/submodules/qtconnectivity-everywhere-src-6.11.1.tar.xz")
-set(qtconnectivity_FILENAME "qtconnectivity-everywhere-src-6.11.1.tar.xz")
+set(qtconnectivity_HASH "ada4b1647dd8f424c95b9e9ddf546cd7962000417effdad91a7e115ca4c37ae8bc894e34ffd6b703851f8a1351f738761b3c39249b48dc6f8fcdc9621c30c533")
+set(qtconnectivity_URL "https://download.qt.io/archive/qt/6.12/6.12.1/submodules/qtconnectivity-everywhere-src-6.12.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.12/6.12.1/submodules/qtconnectivity-everywhere-src-6.12.1.tar.xz")
+set(qtconnectivity_FILENAME "qtconnectivity-everywhere-src-6.12.1.tar.xz")

@@ -2,12 +2,13 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ecmwf/eccodes
     REF "${VERSION}"
-    SHA512 aadef999f43492326dd9e590f3e16f3e4e0e5f9fb8cd253b47d8398d9cb8e58cac7b0692978489fd2db9be866333530c6792b8898a872b176810f5d9000e8927
+    SHA512 ecc8776ed47693afe8e56c8b2030823c165d96213554d574d22c22fac9d461497d86310ed32e352042b728c7dea1edeca98637f9b97783bf4911e0488a7a9763
     HEAD_REF develop
     PATCHES
         fix-netcdf-linkage.patch
         fix-png-linkage.patch
         use-external-tl-expected.patch
+        fix-static-dependencies.patch
 )
 
 if(VCPKG_HOST_IS_WINDOWS)
@@ -15,7 +16,6 @@ if(VCPKG_HOST_IS_WINDOWS)
     vcpkg_add_to_path(PREPEND "${MSYS_ROOT}/usr/bin")
 endif()
 
-vcpkg_find_acquire_program(PERL)
 vcpkg_find_acquire_program(PYTHON3)
 get_filename_component(PYTHON3_PATH "${PYTHON3}" DIRECTORY)
 get_filename_component(PYTHON3_ROOT "${PYTHON3_PATH}" DIRECTORY)
@@ -47,6 +47,7 @@ set(ECCODES_OPTIONS
     -DENABLE_MEMFS=ON
     -DENABLE_INSTALL_ECCODES_DEFINITIONS=ON
     -DENABLE_INSTALL_ECCODES_SAMPLES=ON
+    -DENABLE_EXAMPLES=OFF
     -DENABLE_EXTRA_TESTS=OFF
     -DENABLE_JPG=ON
     -DENABLE_JPG_LIBJASPER=OFF
@@ -75,7 +76,6 @@ vcpkg_cmake_configure(
         ${ECCODES_OPTIONS}
         -DCMAKE_REQUIRE_FIND_PACKAGE_ecbuild=ON
         -Decbuild_ROOT=${CURRENT_HOST_INSTALLED_DIR}
-        -DPERL_EXECUTABLE=${PERL}
         -DPYTHON_EXECUTABLE=${PYTHON3}
         -DPython_EXECUTABLE=${PYTHON3}
         -DPython3_EXECUTABLE=${PYTHON3}
@@ -101,8 +101,12 @@ vcpkg_fixup_pkgconfig()
 
 set(_eccodes_pkgconfig_private_libraries -leccodes_memfs)
 set(_eccodes_pkgconfig_private_requires libopenjp2)
-if("aec" IN_LIST FEATURES)
-    list(APPEND _eccodes_pkgconfig_private_libraries -laec)
+if("aec" IN_LIST FEATURES OR "netcdf" IN_LIST FEATURES)
+    if(VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+        list(APPEND _eccodes_pkgconfig_private_libraries -laec-static)
+    else()
+        list(APPEND _eccodes_pkgconfig_private_libraries -laec)
+    endif()
 endif()
 if("png" IN_LIST FEATURES)
     list(APPEND _eccodes_pkgconfig_private_requires libpng)
@@ -117,7 +121,11 @@ function(_eccodes_fix_pkgconfig_file _file _libraries)
     set(_requires_private_line "Requires.private: ${_eccodes_pkgconfig_private_requires}")
     string(REGEX REPLACE "(^|\n)libs=[^\n]*" "\\1${_libs_line}" _contents "${_contents}")
     string(REGEX REPLACE "(^|\n)libs_private=[^\n]*" "\\1${_libs_private_line}" _contents "${_contents}")
-    string(REGEX REPLACE "(^|\n)Requires.private:[^\n]*" "\\1${_requires_private_line}" _contents "${_contents}")
+    if(_contents MATCHES "(^|\n)Requires\\.private:")
+        string(REGEX REPLACE "(^|\n)Requires\\.private:[^\n]*" "\\1${_requires_private_line}" _contents "${_contents}")
+    else()
+        string(REGEX REPLACE "(\n### Features:)" "\n${_requires_private_line}\\1" _contents "${_contents}")
+    endif()
     file(WRITE "${_file}" "${_contents}")
 endfunction()
 

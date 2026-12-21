@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aws/aws-sdk-cpp
     REF "${VERSION}"
-    SHA512 af344258064877f6f56f61be042a1bcf9dadc096cdd1bd97c2fd64abd8f03e65c5a38473179780767e4bd9bc7747e34775f21744fee545708020b0ef7fdd25b6
+    SHA512 908216e4ba465a248ee636c8c64b138345e23222f3656d1b842df4c5ca27b99589dab21bba2115a2311ae67e2e2518905f4b2c791c129fc9c0ff836ed55b08a9
     PATCHES
         fix-aws-root.patch
         lock-curl-http-and-tls-settings.patch

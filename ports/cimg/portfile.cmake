@@ -3,8 +3,8 @@ set(VCPKG_BUILD_TYPE release) # header-only
 vcpkg_from_github(OUT_SOURCE_PATH SOURCE_PATH
     REPO GreycLab/CImg
     # Using commit id becuase upstream likes to change tags
-    REF cfe2bf3d022b0bb0bc6944dcad6e606286084423
-    SHA512 9fcad36f6adebabcf69f453c196a60e8a61a3cacc0362d7dce4ecfe9f27d2e30dc032944c048121d4e32dd785947fb5c669a21025b6fef8b7f2230791bb831c1
+    REF 5a359b5b840892c49e97880ce691317163347f95
+    SHA512 adfbd188ebb2342ac7db34299130a15839ada38a307e5c32669790144073e27fbd288318f5e017cb3632ace64904456fc241ba95bebada7448cc05efd3454730
     HEAD_REF master
 )
 
@@ -17,9 +17,10 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 
 vcpkg_install_copyright(
-    COMMENT "plugins/matlab.h does not specify an LGPL version; the manifest represents this notice as LicenseRef-LGPL."
+    COMMENT "Upstream does not bundle the CeCILL 2.1 agreement; plugins/inpaint.h contains the same dual-license notice as CImg.h. plugins/matlab.h does not specify an LGPL version; the manifest represents this notice as LicenseRef-LGPL."
     FILE_LIST
         "${SOURCE_PATH}/Licence_CeCILL-C_V1-en.txt"
         "${SOURCE_PATH}/Licence_CeCILL_V2-en.txt"
+        "${SOURCE_PATH}/plugins/inpaint.h"
         "${SOURCE_PATH}/plugins/matlab.h"
 )

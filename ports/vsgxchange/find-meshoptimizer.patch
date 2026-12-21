@@ -1,0 +1,14 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index dea5450..0d7caed 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -24,7 +24,8 @@ vsg_setup_build_vars()
+ 
+ 
+ #fine optional meshoptimer dependency
+-find_package(meshoptimizer 1.2 QUIET)
++# The vcpkg manifest enforces the minimum version. meshoptimizer exports an exact-version config.
++find_package(meshoptimizer QUIET)
+ if (meshoptimizer_FOUND)
+     OPTION(vsgXchange_meshoptimizer "Optional meshoptimizer support provided" ON)
+ endif()

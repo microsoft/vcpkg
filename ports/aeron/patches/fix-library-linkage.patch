@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index febb611..042fd02 100644
+index 2e08581cfb..b78cded55c 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -58,6 +58,14 @@ option(AERON_INSTALL_TARGETS "Enable installation step" ${STANDALONE_BUILD})
@@ -18,10 +18,10 @@ index febb611..042fd02 100644
  # CMake 3.21. Must be set before project(), etc.
  #set(CMAKE_OSX_ARCHITECTURES x86_64)
 diff --git a/aeron-archive/src/main/c/CMakeLists.txt b/aeron-archive/src/main/c/CMakeLists.txt
-index 5e6af48..8245ba4 100644
+index ad9d9f9b03..f814992e89 100644
 --- a/aeron-archive/src/main/c/CMakeLists.txt
 +++ b/aeron-archive/src/main/c/CMakeLists.txt
-@@ -189,7 +189,7 @@ SET(HEADERS
+@@ -180,7 +180,7 @@ SET(HEADERS
  )
  
  # shared library
@@ -31,23 +31,23 @@ index 5e6af48..8245ba4 100644
  
  add_dependencies(aeron_archive_c_client c_codecs)
 diff --git a/aeron-client/src/main/c/CMakeLists.txt b/aeron-client/src/main/c/CMakeLists.txt
-index 761a0b4..b97344b 100644
+index 97d2e6c3c2..4e473f8a0e 100644
 --- a/aeron-client/src/main/c/CMakeLists.txt
 +++ b/aeron-client/src/main/c/CMakeLists.txt
-@@ -237,7 +237,7 @@ set(HEADERS
+@@ -232,7 +232,7 @@ set(HEADERS
      aeron_windows.h
      aeronc.h)
  
--add_library(aeron SHARED ${SOURCE} ${HEADERS})
-+add_library(aeron ${AERON_LIB_LINKAGE} ${SOURCE} ${HEADERS})
+-add_library(aeron SHARED ${SOURCE} ${HEADERS}
++add_library(aeron ${AERON_LIB_LINKAGE} ${SOURCE} ${HEADERS}
+     aeron_client_error.h
+     aeron_archive_client_error.h)
  add_library(aeron::aeron ALIAS aeron)
- target_include_directories(aeron
-     PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>" "$<INSTALL_INTERFACE:include/aeron>")
 diff --git a/aeron-driver/src/main/c/CMakeLists.txt b/aeron-driver/src/main/c/CMakeLists.txt
-index 06f9f3e..80bc99e 100644
+index 3090041315..8f76a776b2 100644
 --- a/aeron-driver/src/main/c/CMakeLists.txt
 +++ b/aeron-driver/src/main/c/CMakeLists.txt
-@@ -412,7 +412,7 @@ SET(HEADERS
+@@ -389,7 +389,7 @@ SET(HEADERS
      aeron_driver_version.h
      aeronmd.h)
  

@@ -2,7 +2,7 @@ vcpkg_download_distfile(
     ARCHIVE_PATH
     URLS "https://archive.apache.org/dist/arrow/arrow-${VERSION}/apache-arrow-${VERSION}.tar.gz"
     FILENAME apache-arrow-${VERSION}.tar.gz
-    SHA512 e75d384b4fdbdee29eb8ad29800c731843e7c43d90a43995dcc77390008723537791e212333178625345c718bdab15e0f3d8c12aa86b336918598c7d3fefc6e5
+    SHA512 2ee7efc6ae5b1a2d2c4f2daa52110d16d2e64c02f27f341b462459341528bdcdc796c043c4834baa80dbcb4bac0219d1c705741485973e9207656124f83e74dd
 )
 vcpkg_extract_source_archive(
     SOURCE_PATH
@@ -35,7 +35,19 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
         parquet     ARROW_PARQUET
         parquet     PARQUET_REQUIRE_ENCRYPTION
         s3          ARROW_S3
+        substrait   ARROW_SUBSTRAIT
 )
+
+if("substrait" IN_LIST FEATURES)
+    # Arrow always builds the Substrait protobuf sources from a source archive.
+    # Keep the version in sync with ARROW_SUBSTRAIT_BUILD_VERSION in cpp/thirdparty/versions.txt.
+    vcpkg_download_distfile(SUBSTRAIT_ARCHIVE
+        URLS "https://github.com/substrait-io/substrait/archive/v0.44.0.tar.gz"
+        FILENAME substrait-io-substrait-v0.44.0.tar.gz
+        SHA512 6cc2502a976ec93a8cbdeaa1a6dfe72fd9a96d44520ffa8b1cca522e9d3cb4c3df224bd8619c37cd14b53bf749aeb6e74129ac496c3fd3429936cdff21beb2d4
+    )
+    set(ENV{ARROW_SUBSTRAIT_URL} "${SUBSTRAIT_ARCHIVE}")
+endif()
 
 if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
     list(APPEND FEATURE_OPTIONS "-DARROW_USE_NATIVE_INT128=OFF")
@@ -121,10 +133,26 @@ if("flightsql" IN_LIST FEATURES)
     )
 endif()
 
+if("substrait" IN_LIST FEATURES)
+    vcpkg_cmake_config_fixup(
+        PACKAGE_NAME arrowsubstrait
+        CONFIG_PATH lib/cmake/ArrowSubstrait
+        DO_NOT_DELETE_PARENT_CONFIG_PATH
+    )
+endif()
+
 if("parquet" IN_LIST FEATURES)
     vcpkg_cmake_config_fixup(
         PACKAGE_NAME parquet
         CONFIG_PATH lib/cmake/Parquet
+        DO_NOT_DELETE_PARENT_CONFIG_PATH
+    )
+endif()
+
+if("s3" IN_LIST FEATURES)
+    vcpkg_cmake_config_fixup(
+        PACKAGE_NAME arrows3
+        CONFIG_PATH lib/cmake/ArrowS3
         DO_NOT_DELETE_PARENT_CONFIG_PATH
     )
 endif()
@@ -141,7 +169,7 @@ endif()
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/Arrow)
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-foreach(feature IN ITEMS parquet dataset acero compute flight flightsql)
+foreach(feature IN ITEMS parquet dataset acero compute flight flightsql s3 substrait)
     if(feature IN_LIST FEATURES)
         file(READ "${CMAKE_CURRENT_LIST_DIR}/usage-${feature}" feature_usage)
         file(APPEND "${CURRENT_PACKAGES_DIR}/share/${PORT}/usage" "${feature_usage}")

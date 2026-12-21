@@ -1,6 +1,7 @@
 {
   "name": "arrow",
-  "version": "25.0.1",
+  "version": "26.0.1",
+  "port-version": 1,
   "description": "Cross-language development platform for in-memory analytics",
   "homepage": "https://arrow.apache.org",
   "license": "Apache-2.0",
@@ -21,6 +22,7 @@
     "re2",
     "snappy",
     "thrift",
+    "uriparser",
     "utf8proc",
     {
       "name": "vcpkg-cmake",
@@ -131,7 +133,8 @@
     "json": {
       "description": "JSON support",
       "dependencies": [
-        "rapidjson"
+        "rapidjson",
+        "simdjson"
       ]
     },
     "mimalloc": {
@@ -178,6 +181,25 @@
             "sts",
             "transfer"
           ]
+        }
+      ]
+    },
+    "substrait": {
+      "description": "Substrait consumer support",
+      "dependencies": [
+        "abseil",
+        {
+          "name": "arrow",
+          "default-features": false,
+          "features": [
+            "dataset",
+            "parquet"
+          ]
+        },
+        "protobuf",
+        {
+          "name": "protobuf",
+          "host": true
         }
       ]
     }

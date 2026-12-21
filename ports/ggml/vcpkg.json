@@ -1,7 +1,6 @@
 {
   "name": "ggml",
-  "version": "0.11.1",
-  "port-version": 1,
+  "version": "1.2.0",
   "description": "Tensor library for machine learning",
   "homepage": "https://github.com/ggml-org/ggml",
   "license": "MIT",
@@ -48,6 +47,7 @@
     },
     "vulkan": {
       "description": "Enable Vulkan support",
+      "supports": "!(x86 | arm32 | wasm32)",
       "dependencies": [
         {
           "name": "ggml",
@@ -56,6 +56,11 @@
           "features": [
             "vulkan"
           ]
+        },
+        {
+          "name": "glslang",
+          "host": true,
+          "version>=": "16.1.0"
         },
         {
           "name": "shaderc",

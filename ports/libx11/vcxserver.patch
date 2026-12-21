@@ -1,8 +1,8 @@
 diff --git a/include/X11/Xlib.h b/include/X11/Xlib.h
-index 5faf83b..c6c63a3 100644
+index 4952e9e0..114f2c5b 100644
 --- a/include/X11/Xlib.h
 +++ b/include/X11/Xlib.h
-@@ -79,7 +79,7 @@ _Xmblen(
+@@ -75,8 +75,8 @@ _Xmblen(
  
  typedef char *XPointer;
  
@@ -12,43 +12,42 @@ index 5faf83b..c6c63a3 100644
 +typedef int Status;
  #define True 1
  #define False 0
+ 
 diff --git a/src/CrGlCur.c b/src/CrGlCur.c
-index 460660f..510ff5d 100644
+index 320a9e8b..2214597d 100644
 --- a/src/CrGlCur.c
 +++ b/src/CrGlCur.c
-@@ -51,8 +51,14 @@ in this Software without prior written authorization from The Open Group.
- #if defined(hpux)
- typedef shl_t	XModuleType;
- #else
+@@ -40,7 +40,13 @@ in this Software without prior written authorization from The Open Group.
+ #define LIBXCURSOR "cygXcursor-1.dll"
+ #endif
+ 
 +#ifdef _MSC_VER
 +#include <X11/XWindows.h>
 +typedef HANDLE XModuleType;
 +#define dlsym GetProcAddress
 +#else
  typedef void *XModuleType;
- #endif
 +#endif
  
  #ifndef LIBXCURSOR
  #define LIBXCURSOR "libXcursor.so.1"
-@@ -70,8 +76,12 @@ open_library (void)
+@@ -56,7 +62,11 @@ open_library (void)
+     XModuleType	module;
+     for (;;)
      {
- #if defined(hpux)
- 	module = shl_load(library, BIND_DEFERRED, 0L);
-+#else
 +#ifdef _MSC_VER
 +	module =  LoadLibrary(library);
- #else
++#else
  	module =  dlopen(library, RTLD_LAZY);
 +#endif
- #endif
  	if (module)
  	    return module;
+ 	dot = strrchr (library, '.');
 diff --git a/src/GetDflt.c b/src/GetDflt.c
-index c9222a2..c6e1b25 100644
+index f50238fe..3b5f4de4 100644
 --- a/src/GetDflt.c
 +++ b/src/GetDflt.c
-@@ -137,9 +138,13 @@ InitDefaults(
+@@ -137,9 +137,13 @@ InitDefaults(
       * ~/.Xdefaults.  Next, if there is an XENVIRONMENT environment variable,
       * then load that file.
       */
@@ -63,7 +62,7 @@ index c9222a2..c6e1b25 100644
  
  	(void) GetHomeDir (fname, (int) (PATH_MAX - strlen (slashDotXdefaults) - 1));
  	(void) strcat (fname, slashDotXdefaults);
-@@ -149,7 +154,11 @@ InitDefaults(
+@@ -149,7 +153,11 @@ InitDefaults(
      }
  
      if (!(xenv = getenv ("XENVIRONMENT"))) {
@@ -75,15 +74,11 @@ index c9222a2..c6e1b25 100644
  	int len;
  
  	(void) GetHomeDir (fname, (int) (PATH_MAX - strlen (slashDotXdefaultsDash) - 1));
-    diff --git a/src/SetLocale.c b/src/SetLocale.c
-index 81f4a7c..cb52f11 100644
+diff --git a/src/SetLocale.c b/src/SetLocale.c
+index 409019b9..f7c5cbb9 100644
 --- a/src/SetLocale.c
 +++ b/src/SetLocale.c
-@@ -63,11 +63,11 @@ from The Open Group.
- #include <X11/Xlocale.h>
- #include <X11/Xos.h>
- #include "XlcPubI.h"
- 
+@@ -67,7 +67,7 @@ from The Open Group.
  #define MAXLOCALE	64	/* buffer size of locale name */
  
  
@@ -93,10 +88,10 @@ index 81f4a7c..cb52f11 100644
  _Xsetlocale(
      int           category,
 diff --git a/src/StrKeysym.c b/src/StrKeysym.c
-index be77a93..6967bcc 100644
+index be77a93c..96e80864 100644
 --- a/src/StrKeysym.c
 +++ b/src/StrKeysym.c
-@@ -39,12 +39,12 @@ in this Software without prior written authorization from The Open Group.
+@@ -39,7 +39,7 @@ in this Software without prior written authorization from The Open Group.
  
  #ifndef KEYSYMDB
  #ifndef XKEYSYMDB
@@ -105,13 +100,8 @@ index be77a93..6967bcc 100644
  #else
  #define KEYSYMDB XKEYSYMDB
  #endif
- #endif
- 
- static Bool initialized;
- static XrmDatabase keysymdb;
- static XrmQuark Qkeysym[2];
 diff --git a/src/xlibi18n/lcDynamic.c b/src/xlibi18n/lcDynamic.c
-index 3821bff..a50aa70 100644
+index 3821bfff..a50aa70f 100644
 --- a/src/xlibi18n/lcDynamic.c
 +++ b/src/xlibi18n/lcDynamic.c
 @@ -51,7 +51,7 @@ from The Open Group.
@@ -124,10 +114,10 @@ index 3821bff..a50aa70 100644
  
  #define LCLIBNAME    "xi18n.so"
 diff --git a/src/xlibi18n/lcFile.c b/src/xlibi18n/lcFile.c
-index 25cabd5..819ac89 100644
+index 060cd83f..f116ff1d 100644
 --- a/src/xlibi18n/lcFile.c
 +++ b/src/xlibi18n/lcFile.c
-@@ -195,7 +192,7 @@ _XlcParsePath(
+@@ -153,7 +153,7 @@ _XlcParsePath(
  }
  
  #ifndef XLOCALEDIR

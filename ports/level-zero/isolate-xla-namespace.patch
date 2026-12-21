@@ -1,0 +1,74 @@
+diff --git a/source/layers/validation/checkers/events_checker/zel_events_checker.h b/source/layers/validation/checkers/events_checker/zel_events_checker.h
+index b446e59..9e8cb23 100644
+--- a/source/layers/validation/checkers/events_checker/zel_events_checker.h
++++ b/source/layers/validation/checkers/events_checker/zel_events_checker.h
+@@ -77,7 +77,7 @@ class __zedlllocal eventsChecker : public validationChecker {
+         void resetEventInEventToDagID(const std::string &zeCallDisc, ze_event_handle_t hEvent);
+ 
+         // The DAG structure.
+-        xla::GraphCycles dag;
++        level_zero_xla::GraphCycles dag;
+ 
+         // events point from/out to a DAG node. This map stores the DAG ID for each event (if there is one).
+         std::unordered_map<ze_event_handle_t, uint32_t> eventToDagID;
+diff --git a/third_party/xla/graphcycles.cc b/third_party/xla/graphcycles.cc
+index db18051..2034ff9 100644
+--- a/third_party/xla/graphcycles.cc
++++ b/third_party/xla/graphcycles.cc
+@@ -54,7 +54,7 @@ limitations under the License.
+ 
+ //#include "tsl/platform/logging.h"
+ 
+-namespace xla {
++namespace level_zero_xla {
+ 
+ namespace {
+ 
+@@ -553,4 +553,4 @@ std::string GraphCycles::DebugString() const {
+   return result;
+ }
+ 
+-}  // namespace xla
++}  // namespace level_zero_xla
+diff --git a/third_party/xla/graphcycles.h b/third_party/xla/graphcycles.h
+index df73735..045191f 100644
+--- a/third_party/xla/graphcycles.h
++++ b/third_party/xla/graphcycles.h
+@@ -51,7 +51,7 @@ limitations under the License.
+ // #include <span>
+ #include <string>
+ 
+-namespace xla {
++namespace level_zero_xla {
+ 
+ // NOTE!!!
+ // For now a copy of this is forked to net/plaque. If you
+@@ -162,6 +162,6 @@ class GraphCycles {
+   GraphCycles &operator=(const GraphCycles &) = delete;
+ };
+ 
+-}  // namespace xla
++}  // namespace level_zero_xla
+ 
+ #endif  // XLA_SERVICE_GRAPHCYCLES_GRAPHCYCLES_H_
+diff --git a/third_party/xla/ordered_set.h b/third_party/xla/ordered_set.h
+index 705d6a8..91e4f1b 100644
+--- a/third_party/xla/ordered_set.h
++++ b/third_party/xla/ordered_set.h
+@@ -31,7 +31,7 @@ limitations under the License.
+ 
+ //#include "tsl/platform/logging.h"
+ 
+-namespace xla {
++namespace level_zero_xla {
+ // This is a set data structure that provides a deterministic iteration order.
+ // The iteration order of elements only depends on the sequence of
+ // inserts/deletes, so as long as the inserts/deletes happen in the same
+@@ -93,6 +93,6 @@ class OrderedSet {
+   // Maps values to their indices in `value_sequence_`.
+   std::unordered_map<T, int> value_to_index_;
+ };;
+-}  // namespace xla
++}  // namespace level_zero_xla
+ 
+ #endif  // XLA_SERVICE_GRAPHCYCLES_ORDERED_SET_H_
