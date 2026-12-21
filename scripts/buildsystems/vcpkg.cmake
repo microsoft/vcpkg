@@ -644,6 +644,36 @@ function(z_vcpkg_sourcelink_parse_fragment out_entries out_warning sourcelink_fi
 endfunction()
 
 set(Z_VCPKG_SOURCELINK_JSON "${CMAKE_BINARY_DIR}/CMakeFiles/vcpkg.sourcelink.json" CACHE INTERNAL "")
+
+# Returns the fragments of the installed packages that a port depends on, directly or indirectly.
+# abi_info_file is the file vcpkg writes for the port before building it. Its "<package> <hash>" lines list the
+# direct dependencies, and the same file is installed as share/<package>/vcpkg_abi_info.txt for each package.
+function(z_vcpkg_sourcelink_dependency_fragments out_var abi_info_file)
+    set(share_dir "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share")
+    # Other keys (such as "cmake", "vcpkg.json" and helper scripts) are not package names, and host-only
+    # dependencies have no share directory for this triplet.
+    set(package_pattern "(^|\n)[a-z0-9][a-z0-9-]* ")
+    file(READ "${abi_info_file}" abi_info)
+    string(REGEX MATCHALL "${package_pattern}" pending "${abi_info}")
+    set(fragments "")
+    set(visited "")
+    while(pending)
+        list(POP_FRONT pending package)
+        string(STRIP "${package}" package)
+        if(NOT package IN_LIST visited AND EXISTS "${share_dir}/${package}/vcpkg_abi_info.txt")
+            list(APPEND visited "${package}")
+            if(EXISTS "${share_dir}/sourcelink/${package}.json")
+                list(APPEND fragments "${share_dir}/sourcelink/${package}.json")
+            endif()
+            file(READ "${share_dir}/${package}/vcpkg_abi_info.txt" abi_info)
+            string(REGEX MATCHALL "${package_pattern}" dependencies "${abi_info}")
+            list(APPEND pending ${dependencies})
+        endif()
+    endwhile()
+    list(SORT fragments)
+    set("${out_var}" "${fragments}" PARENT_SCOPE)
+endfunction()
+
 function(vcpkg_add_sourcelink_link_options target)
     if(NOT Z_VCPKG_CMAKE_IN_TRY_COMPILE AND
         MSVC AND (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "19.15.26726.0" OR CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL "19.15.26726.0") AND
@@ -667,11 +697,8 @@ function(vcpkg_add_sourcelink_link_options target)
         # - Search all of the installed sourcelink files from each port (already installed into the target)
         #   - Note that this runs for every executable and shared/module library created by
         #     add_executable/add_library, both in consuming projects and when building each port.
-        # - This will collect more files than strictly necessary when building the dependent ports
-        #   because it scans the entire directory populated for the target (not specific to each port).
-        #   There is insufficient information at this point in the build to directly reduce to the minimum set
-        #   of sourcelink entries for each individual port.  This does leak some of the unrelated dependency
-        #   information into the embedded sourcelink contents (which could be inserted into the binary cache).
+        # - When building a port, this is reduced to the port's dependencies (see below). Otherwise it will
+        #   collect every installed file, because there is no record of which packages the project uses.
         # - For MSBuild targets, see `VcpkgSourcelinkPrep` in `vcpkg.targets`.
         file(GLOB sourcelink_files "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/sourcelink/*.json")
 
@@ -689,9 +716,21 @@ function(vcpkg_add_sourcelink_link_options target)
             string(FIND "${package_name}" "_${VCPKG_TARGET_TRIPLET}" suffix_pos REVERSE)
             if(suffix_pos GREATER 0)
                 string(SUBSTRING "${package_name}" 0 ${suffix_pos} package_port)
-                set(package_sourcelink_file "${package_dir}/share/sourcelink/${package_port}.json")
-                if("${package_port}_${VCPKG_TARGET_TRIPLET}" STREQUAL package_name AND EXISTS "${package_sourcelink_file}")
-                    list(APPEND sourcelink_files "${package_sourcelink_file}")
+                if("${package_port}_${VCPKG_TARGET_TRIPLET}" STREQUAL package_name)
+                    # The ports of other packages installed in the same tree are not dependencies of this one. vcpkg
+                    # writes the port's dependencies next to its build directory ("<buildtrees>/<port>/<triplet>-rel")
+                    # before building it, except for --head and --editable builds. Without that file, keep every fragment.
+                    get_filename_component(buildtree_dir "${CMAKE_BINARY_DIR}" DIRECTORY)
+                    get_filename_component(buildtree_name "${buildtree_dir}" NAME)
+                    set(abi_info_file "${buildtree_dir}/${VCPKG_TARGET_TRIPLET}.vcpkg_abi_info.txt")
+                    if(buildtree_name STREQUAL package_port AND EXISTS "${abi_info_file}")
+                        z_vcpkg_sourcelink_dependency_fragments(sourcelink_files "${abi_info_file}")
+                    endif()
+
+                    set(package_sourcelink_file "${package_dir}/share/sourcelink/${package_port}.json")
+                    if(EXISTS "${package_sourcelink_file}")
+                        list(APPEND sourcelink_files "${package_sourcelink_file}")
+                    endif()
                 endif()
             endif()
         endif()

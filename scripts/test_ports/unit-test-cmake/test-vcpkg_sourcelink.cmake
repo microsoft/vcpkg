@@ -93,12 +93,17 @@ if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW AND NOT VCPKG_TARGET_IS
             LOGNAME "sourcelink-msbuild"
         )
     ]])
-    foreach(mode IN ITEMS first updated package package-debug install malformed missing empty)
+    foreach(mode IN ITEMS first updated package package-debug install dependencies malformed missing empty)
+        # Port builds configure in "<buildtrees>/<port>/<triplet>-rel", next to the dependencies vcpkg writes for the port.
+        set(build_dir "${CURRENT_BUILDTREES_DIR}/sourcelink/consumer")
+        if(mode STREQUAL "dependencies")
+            set(build_dir "${CURRENT_BUILDTREES_DIR}/sourcelink/buildtrees/sample/${TARGET_TRIPLET}-rel")
+        endif()
         unit_test_ensure_success([[
             vcpkg_execute_required_process(
                 COMMAND "${CMAKE_COMMAND}"
                     -S "${CMAKE_CURRENT_LIST_DIR}/sourcelink"
-                    -B "${CURRENT_BUILDTREES_DIR}/sourcelink/consumer"
+                    -B "${build_dir}"
                     "-DCMAKE_TOOLCHAIN_FILE=${SCRIPTS}/buildsystems/vcpkg.cmake"
                     "-DVCPKG_INSTALLED_DIR=${CURRENT_BUILDTREES_DIR}/sourcelink/installed tree"
                     "-DVCPKG_TARGET_TRIPLET=${TARGET_TRIPLET}"
