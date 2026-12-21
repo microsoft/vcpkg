@@ -4,11 +4,9 @@ endif()
 vcpkg_from_github(
   OUT_SOURCE_PATH SOURCE_PATH
   REPO ethindp/prism
-  REF v0.18.4
-  SHA512 50346fe97d69f0086774b3ca18a0aef06cbbe40f7ea11f9dddbf7dc1c1de78735c34add684be921722c1456020ffff20500d4ec5a02dc16b96e165b0d2c13b5c
+  REF v1.0.0-rc1
+  SHA512 3a6b7fd4d64d6d90fe60b8deb418d3b387c648a6997664f3a6108a4792a42f831582f97735c16154e0003345fd341caf62602e0466f9d1d2513f3bdf4cbf4ca1
   HEAD_REF master
-  PATCHES
-    xbox-games-partition.patch
 )
 vcpkg_check_features(
   OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -23,11 +21,6 @@ if("gdk-speech" IN_LIST FEATURES)
   )
 endif()
 if(VCPKG_TARGET_IS_XBOX)
-  # GDK speech is the only speech backend on Xbox, so it is always required there.
-  # ms-gdkx ensures the GDK with Xbox Extensions is installed; the Xbox toolchain
-  # puts its console headers and libraries (including xgameruntime.lib) on the
-  # search paths, and Prism links xgameruntime by name so consumers resolve it
-  # the same way.
   list(APPEND FEATURE_OPTIONS -DPRISM_ENABLE_GDK_SPEECH_BACKEND=ON)
 endif()
 vcpkg_cmake_configure(
@@ -59,7 +52,6 @@ vcpkg_copy_pdbs()
 vcpkg_install_copyright(FILE_LIST
   "${SOURCE_PATH}/LICENSE"
   "${SOURCE_PATH}/LICENSES/djinni/LICENSE"
-  "${SOURCE_PATH}/LICENSES/dr_wav/LICENSE"
   "${SOURCE_PATH}/LICENSES/moderncom/LICENSE"
   "${SOURCE_PATH}/LICENSES/wayland-protocols/LICENSE"
 )
