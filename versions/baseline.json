@@ -273,7 +273,7 @@
       "port-version": 0
     },
     "argus": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 0
     },
     "aricpp": {
@@ -1549,7 +1549,7 @@
       "port-version": 0
     },
     "btoon": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 0
     },
     "buck-yeh-bux": {
@@ -1589,7 +1589,7 @@
       "port-version": 0
     },
     "byte-lite": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 0
     },
     "bzip2": {
@@ -2053,7 +2053,7 @@
       "port-version": 1
     },
     "copypp": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 0
     },
     "coremltools": {
@@ -3345,7 +3345,7 @@
       "port-version": 1
     },
     "future-config": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 0
     },
     "fuzzylite": {
@@ -4701,7 +4701,7 @@
       "port-version": 0
     },
     "knncolle-annoy": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 1
     },
     "knncolle-hnsw": {
@@ -5477,7 +5477,7 @@
       "port-version": 0
     },
     "libmatio-cpp": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 0
     },
     "libmavlike": {
@@ -7417,7 +7417,7 @@
       "port-version": 0
     },
     "nonstd-scope-lite": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 0
     },
     "nowide": {
@@ -7813,11 +7813,11 @@
       "port-version": 0
     },
     "openzl": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 1
     },
     "optimus-cpp": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 0
     },
     "optional-lite": {
@@ -9245,7 +9245,7 @@
       "port-version": 3
     },
     "rsig": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 0
     },
     "rsm-binary-io": {
@@ -11521,7 +11521,7 @@
       "port-version": 4
     },
     "xframe": {
-      "baseline": "0.3.0-beta",
+      "baseline": "0.3.0",
       "port-version": 3
     },
     "xlnt": {
