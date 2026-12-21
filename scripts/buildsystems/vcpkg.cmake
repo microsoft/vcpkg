@@ -598,6 +598,51 @@ function(z_vcpkg_sourcelink_json_string out_var value)
     set("${out_var}" "\"${value}\"" PARENT_SCOPE)
 endfunction()
 
+# Returns the entries of one SourceLink fragment as ",<key> : <value>\n" lines, or a warning if it is invalid.
+function(z_vcpkg_sourcelink_parse_fragment out_entries out_warning sourcelink_file sourcelink_contents installed_triplet_dir)
+    set(entries "")
+    set(warning "")
+    string(JSON documents_type ERROR_VARIABLE json_error TYPE "${sourcelink_contents}" documents)
+    if(json_error OR NOT documents_type STREQUAL "OBJECT")
+        set(warning "Invalid sourcelink file: ${sourcelink_file}")
+    else()
+        string(JSON documents GET "${sourcelink_contents}" documents)
+        string(JSON imax LENGTH "${documents}")
+        if(imax GREATER 0)
+            math(EXPR imax "${imax} - 1")
+
+            # Validate the entire fragment before adding any mappings from it.
+            foreach(i RANGE ${imax})
+                string(JSON entry_key MEMBER "${documents}" ${i})
+                string(JSON entry_type TYPE "${documents}" "${entry_key}")
+                if(NOT entry_type STREQUAL "STRING")
+                    set(warning "Invalid sourcelink file (expected string values): ${sourcelink_file}")
+                    break()
+                endif()
+            endforeach()
+
+            if(warning STREQUAL "")
+                foreach(i RANGE ${imax})
+                    string(JSON entry_key MEMBER "${documents}" ${i})
+                    string(JSON entry_value GET "${documents}" "${entry_key}")
+
+                    # Both the entry_key and installed_triplet_dir are already using the native path format,
+                    # so simply replace the strings in-place
+                    string(REPLACE "__VCPKG_INSTALLED_TRIPLET_DIR__" "${installed_triplet_dir}" entry_key "${entry_key}")
+
+                    # Re-encode both decoded strings to preserve quotes, backslashes and control characters.
+                    z_vcpkg_sourcelink_json_string(entry_key "${entry_key}")
+                    z_vcpkg_sourcelink_json_string(entry_value "${entry_value}")
+
+                    string(APPEND entries ",${entry_key} : ${entry_value}\n")
+                endforeach()
+            endif()
+        endif()
+    endif()
+    set("${out_entries}" "${entries}" PARENT_SCOPE)
+    set("${out_warning}" "${warning}" PARENT_SCOPE)
+endfunction()
+
 set(Z_VCPKG_SOURCELINK_JSON "${CMAKE_BINARY_DIR}/CMakeFiles/vcpkg.sourcelink.json" CACHE INTERNAL "")
 function(vcpkg_add_sourcelink_link_options target)
     if(NOT Z_VCPKG_CMAKE_IN_TRY_COMPILE AND
@@ -605,16 +650,23 @@ function(vcpkg_add_sourcelink_link_options target)
         CMAKE_VERSION VERSION_GREATER_EQUAL 3.19.0)
         # Sourcelink support added in Visual Studio 2017 Version 15.8.
 
-        # Reparse per target: SourceLink inputs and discovery paths can change during configure.
-        # The content comparison below avoids rewriting unchanged output. Caching would require
-        # invalidation for changes to the input set, contents, and path substitutions.
+        # Only targets that run the linker use LINK_OPTIONS. Skipping the others matters because
+        # find_package can create hundreds of IMPORTED and INTERFACE targets.
+        get_target_property(target_type "${target}" TYPE)
+        get_target_property(target_imported "${target}" IMPORTED)
+        if(target_imported OR NOT target_type MATCHES "^(EXECUTABLE|SHARED_LIBRARY|MODULE_LIBRARY)$")
+            return()
+        endif()
+
+        # Rescan per target: SourceLink inputs and discovery paths can change during configure.
+        # Each file is still read, but its parsed entries are reused while its contents and the
+        # path substitution are unchanged. The content comparison below avoids rewriting unchanged output.
         set(Z_VCPKG_SOURCELINK_LINK_OPTS "")
 
         # Discover the sourcelink information for all dependencies (but not the current target)
         # - Search all of the installed sourcelink files from each port (already installed into the target)
-        #   - Note that this runs for every target created by add_executable/add_library (including
-        #     IMPORTED/INTERFACE targets created by find_package), both in consuming projects and
-        #     when building each port.
+        #   - Note that this runs for every executable and shared/module library created by
+        #     add_executable/add_library, both in consuming projects and when building each port.
         # - This will collect more files than strictly necessary when building the dependent ports
         #   because it scans the entire directory populated for the target (not specific to each port).
         #   There is insufficient information at this point in the build to directly reduce to the minimum set
@@ -663,49 +715,42 @@ function(vcpkg_add_sourcelink_link_options target)
                     continue()
                 endif()
                 file(READ "${sourcelink_file}" sourcelink_contents)
-                string(JSON documents_type ERROR_VARIABLE json_error TYPE "${sourcelink_contents}" documents)
-                if(json_error OR NOT documents_type STREQUAL "OBJECT")
-                    message(WARNING "Invalid sourcelink file: ${sourcelink_file}")
-                    continue()
-                endif()
-                string(JSON documents GET "${sourcelink_contents}" documents)
 
-                string(JSON imax LENGTH "${documents}")
-                if(imax EQUAL 0)
-                    continue()
-                endif()
-                math(EXPR imax "${imax} - 1")
-
-                # Validate the entire fragment before adding any mappings from it.
-                set(valid_documents ON)
-                foreach(i RANGE ${imax})
-                    string(JSON entry_key MEMBER "${documents}" ${i})
-                    string(JSON entry_type TYPE "${documents}" "${entry_key}")
-                    if(NOT entry_type STREQUAL "STRING")
-                        set(valid_documents OFF)
-                        break()
+                # Parsing is the expensive part, so reuse this file's result from an earlier target when
+                # its contents and the installed directory substitution are unchanged.
+                string(MD5 cache_key "${installed_triplet_dir}|${sourcelink_file}")
+                set(cache_prefix "Z_VCPKG_SOURCELINK_CACHE_${cache_key}")
+                get_property(is_cached GLOBAL PROPERTY "${cache_prefix}_CONTENTS" SET)
+                if(is_cached)
+                    get_property(cached_contents GLOBAL PROPERTY "${cache_prefix}_CONTENTS")
+                    if(NOT cached_contents STREQUAL sourcelink_contents)
+                        set(is_cached OFF)
                     endif()
-                endforeach()
-                if(NOT valid_documents)
-                    message(WARNING "Invalid sourcelink file (expected string values): ${sourcelink_file}")
-                    continue()
                 endif()
 
-                foreach(i RANGE ${imax})
-                    string(JSON entry_key MEMBER "${documents}" ${i})
-                    string(JSON entry_value GET "${documents}" "${entry_key}")
+                if(is_cached)
+                    get_property(file_warning GLOBAL PROPERTY "${cache_prefix}_WARNING")
+                    get_property(file_entries GLOBAL PROPERTY "${cache_prefix}_ENTRIES")
+                else()
+                    z_vcpkg_sourcelink_parse_fragment(file_entries file_warning
+                        "${sourcelink_file}" "${sourcelink_contents}" "${installed_triplet_dir}")
+                    set_property(GLOBAL PROPERTY "${cache_prefix}_CONTENTS" "${sourcelink_contents}")
+                    set_property(GLOBAL PROPERTY "${cache_prefix}_WARNING" "${file_warning}")
+                    set_property(GLOBAL PROPERTY "${cache_prefix}_ENTRIES" "${file_entries}")
+                endif()
 
-                    # Both the entry_key and installed_triplet_dir are already using the native path format,
-                    # so simply replace the strings in-place
-                    string(REPLACE "__VCPKG_INSTALLED_TRIPLET_DIR__" "${installed_triplet_dir}" entry_key "${entry_key}")
-
-                    # Re-encode both decoded strings to preserve quotes, backslashes and control characters.
-                    z_vcpkg_sourcelink_json_string(entry_key "${entry_key}")
-                    z_vcpkg_sourcelink_json_string(entry_value "${entry_value}")
-
-                    string(APPEND sourcelink_fragments "${sourcelink_separator}${entry_key} : ${entry_value}\n")
-                    set(sourcelink_separator ",")
-                endforeach()
+                if(NOT file_warning STREQUAL "")
+                    message(WARNING "${file_warning}")
+                elseif(NOT file_entries STREQUAL "")
+                    # Each cached entry starts with ",", so the first entry written takes the leading separator instead.
+                    if(sourcelink_separator STREQUAL " ")
+                        string(SUBSTRING "${file_entries}" 1 -1 file_entries)
+                        string(APPEND sourcelink_fragments " ${file_entries}")
+                        set(sourcelink_separator ",")
+                    else()
+                        string(APPEND sourcelink_fragments "${file_entries}")
+                    endif()
+                endif()
             endforeach()
 
             # Output the combined sourcelink JSON file
@@ -888,11 +933,6 @@ function(add_library)
         set_target_properties("${target_name}" PROPERTIES VS_USER_PROPS do_not_import_user.props)
         set_target_properties("${target_name}" PROPERTIES VS_GLOBAL_VcpkgEnabled false)
         if(NOT VCPKG_DISABLE_SOURCELINK)
-            vcpkg_add_sourcelink_link_options("${target_name}")
-        endif()
-    elseif(ALIAS_IDX EQUAL "-1")
-        if(NOT VCPKG_DISABLE_SOURCELINK)
-            # Provide sourcelink for both IMPORTED and INTERFACE cases
             vcpkg_add_sourcelink_link_options("${target_name}")
         endif()
     endif()
