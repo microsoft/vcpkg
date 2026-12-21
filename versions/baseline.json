@@ -5697,7 +5697,7 @@
       "port-version": 0
     },
     "libphonenumber": {
-      "baseline": "9.0.37",
+      "baseline": "9.0.46",
       "port-version": 0
     },
     "libplist": {
