@@ -9976,6 +9976,14 @@
       "baseline": "0.14",
       "port-version": 0
     },
+    "split-client-side": {
+      "baseline": "0.3.0",
+      "port-version": 0
+    },
+    "split-commons": {
+      "baseline": "0.3.0",
+      "port-version": 0
+    },
     "spookyhash": {
       "baseline": "2.0.0",
       "port-version": 1
