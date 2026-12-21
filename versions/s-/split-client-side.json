@@ -1,8 +1,8 @@
 {
   "versions": [
     {
-      "git-tree": "6b4e7f5c57e91c1107f51b34e0d8c80a18aed24b",
-      "version": "0.3.0",
+      "git-tree": "1f43e36cbcce7d1d4c8b0171eefa28dd7b45c783",
+      "version-semver": "0.3.0-beta",
       "port-version": 0
     }
   ]
