@@ -5005,7 +5005,7 @@
       "port-version": 0
     },
     "libcbor": {
-      "baseline": "0.15.1",
+      "baseline": "0.15.2",
       "port-version": 0
     },
     "libcds": {
