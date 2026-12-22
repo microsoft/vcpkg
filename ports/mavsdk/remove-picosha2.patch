@@ -1,0 +1,24 @@
+diff --git a/cpp/src/MAVSDKConfig.cmake.in b/cpp/src/MAVSDKConfig.cmake.in
+index 8ab4cf1..5826767 100644
+--- a/cpp/src/MAVSDKConfig.cmake.in
++++ b/cpp/src/MAVSDKConfig.cmake.in
+@@ -8,7 +8,6 @@ if(NOT @BUILD_SHARED_LIBS@)
+ 
+     find_dependency(Threads REQUIRED)
+     find_dependency(nlohmann_json REQUIRED)
+-    find_dependency(picosha2 REQUIRED)
+     find_dependency(tinyxml2 REQUIRED)
+     find_dependency(mav REQUIRED)
+     find_dependency(LibLZMA REQUIRED)
+diff --git a/cpp/src/mavsdk/CMakeLists.txt b/cpp/src/mavsdk/CMakeLists.txt
+index a1ab40f..e30bdcc 100644
+--- a/cpp/src/mavsdk/CMakeLists.txt
++++ b/cpp/src/mavsdk/CMakeLists.txt
+@@ -7,7 +7,6 @@ find_package(nlohmann_json REQUIRED)
+ find_package(tinyxml2 REQUIRED)
+ 
+ find_package(libevents REQUIRED)
+-find_package(picosha2 REQUIRED)
+ find_package(mav REQUIRED)
+ find_package(asio REQUIRED)
+ find_package(fmt REQUIRED)

@@ -1,0 +1,7 @@
+{
+  "name": "wuffs",
+  "version-semver": "0.3.6",
+  "description": "Single-file C library for decoding untrusted file formats",
+  "homepage": "https://github.com/google/wuffs",
+  "license": "Apache-2.0"
+}

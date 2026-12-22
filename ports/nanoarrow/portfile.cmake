@@ -1,8 +1,10 @@
 
 vcpkg_download_distfile(ARCHIVE
-    URLS "https://archive.apache.org/dist/arrow/apache-arrow-nanoarrow-${VERSION}/apache-arrow-nanoarrow-${VERSION}.tar.gz"
+    URLS
+        "https://downloads.apache.org/arrow/apache-arrow-nanoarrow-${VERSION}/apache-arrow-nanoarrow-${VERSION}.tar.gz"
+        "https://archive.apache.org/dist/arrow/apache-arrow-nanoarrow-${VERSION}/apache-arrow-nanoarrow-${VERSION}.tar.gz"
     FILENAME "apache-arrow-nanoarrow-${VERSION}.tar.gz"
-    SHA512 2fbdfe3274da9dcba5e3215ba0a7ff66da9f65395d1800841f0dc9a6bbc00b8cc224f900bcb946c91969b3c6e79d132ad5077c9a537f861502c4763dbffb33b8
+    SHA512 f6a9cfa71958191e61de7ec845bffb75cbee235e03c07b953806dbaf36316e82bf05bb00a8e925f62ede92474d856a8c0cd33d1a2a32f25ad87d8a2d1240a40d
 )
 
 vcpkg_extract_source_archive(
@@ -36,17 +38,14 @@ vcpkg_cmake_config_fixup(
     DO_NOT_DELETE_PARENT_CONFIG_PATH
 )
 
-# Fix bare "flatccrt" in INTERFACE_LINK_LIBRARIES - Windows needs the full path
-# Tracked upstream at https://github.com/apache/arrow-nanoarrow/issues/922
-if ("ipc" IN_LIST FEATURES AND VCPKG_TARGET_IS_WINDOWS)
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/nanoarrow/nanoarrow-targets.cmake"
-        [[\$<LINK_ONLY:flatccrt>]]
-        [[\$<LINK_ONLY:${_IMPORT_PREFIX}/lib/flatccrt.lib>]]
-    )
-endif()
-
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/lib/cmake" "${CURRENT_PACKAGES_DIR}/lib/cmake")
+
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+if("ipc" IN_LIST FEATURES)
+    file(APPEND "${CURRENT_PACKAGES_DIR}/share/${PORT}/usage"
+        "    target_link_libraries(main PRIVATE nanoarrow::nanoarrow_ipc)\n")
+endif()
 
 vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/LICENSE.txt"
