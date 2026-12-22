@@ -2060,6 +2060,10 @@
       "baseline": "9.0",
       "port-version": 1
     },
+    "corosio": {
+      "baseline": "2026-12-16",
+      "port-version": 0
+    },
     "coroutine": {
       "baseline": "1.5.0",
       "port-version": 5
@@ -2290,7 +2294,7 @@
     },
     "cryptopp": {
       "baseline": "2026-03-02",
-      "port-version": 0
+      "port-version": 1
     },
     "cserialport": {
       "baseline": "4.3.3",
@@ -2798,7 +2802,7 @@
     },
     "easyloggingpp": {
       "baseline": "9.97.1",
-      "port-version": 1
+      "port-version": 2
     },
     "eathread": {
       "baseline": "1.32.09",
@@ -2810,7 +2814,7 @@
     },
     "ecal": {
       "baseline": "6.1.1",
-      "port-version": 0
+      "port-version": 1
     },
     "ecaludp": {
       "baseline": "0.1.2",
@@ -3522,7 +3526,7 @@
     },
     "glad": {
       "baseline": "0.1.36",
-      "port-version": 0
+      "port-version": 1
     },
     "glaze": {
       "baseline": "9.1.0",
@@ -3822,7 +3826,7 @@
     },
     "harfbuzz": {
       "baseline": "15.1.0",
-      "port-version": 1
+      "port-version": 2
     },
     "hash-library": {
       "baseline": "8",
@@ -4334,7 +4338,7 @@
     },
     "karchive": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kauth": {
       "baseline": "6.33.0",
@@ -4562,7 +4566,7 @@
     },
     "kf5parts": {
       "baseline": "5.116.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kf5plotting": {
       "baseline": "5.116.0",
@@ -4570,7 +4574,7 @@
     },
     "kf5service": {
       "baseline": "5.116.0",
-      "port-version": 0
+      "port-version": 1
     },
     "kf5solid": {
       "baseline": "5.116.0",
@@ -4732,12 +4736,16 @@
       "baseline": "6.33.0",
       "port-version": 0
     },
+    "kpty": {
+      "baseline": "6.33.0",
+      "port-version": 0
+    },
     "kquickcharts": {
       "baseline": "6.33.0",
       "port-version": 0
     },
     "krabsetw": {
-      "baseline": "4.3.2",
+      "baseline": "4.5.0",
       "port-version": 0
     },
     "krb5": {
@@ -5514,7 +5522,7 @@
     },
     "libmikmod": {
       "baseline": "3.3.11.1",
-      "port-version": 13
+      "port-version": 14
     },
     "libmodbus": {
       "baseline": "3.2.0",
@@ -5641,8 +5649,8 @@
       "port-version": 1
     },
     "libopenmpt": {
-      "baseline": "0.8.7",
-      "port-version": 1
+      "baseline": "0.8.11",
+      "port-version": 0
     },
     "libopensp": {
       "baseline": "1.5.2",
@@ -5697,7 +5705,7 @@
       "port-version": 0
     },
     "libphonenumber": {
-      "baseline": "9.0.37",
+      "baseline": "9.0.46",
       "port-version": 0
     },
     "libplist": {
@@ -5885,8 +5893,8 @@
       "port-version": 2
     },
     "libsodium": {
-      "baseline": "1.0.22",
-      "port-version": 1
+      "baseline": "1.0.23",
+      "port-version": 0
     },
     "libsonic": {
       "baseline": "0.2.0",
@@ -6086,7 +6094,7 @@
     },
     "libuvc": {
       "baseline": "0.0.7",
-      "port-version": 1
+      "port-version": 2
     },
     "libva": {
       "baseline": "2.24.1",
@@ -6378,7 +6386,7 @@
     },
     "llfio": {
       "baseline": "2026-05-06",
-      "port-version": 0
+      "port-version": 1
     },
     "llgi": {
       "baseline": "2023-12-19",
@@ -6486,7 +6494,7 @@
     },
     "luafilesystem": {
       "baseline": "1.9.0",
-      "port-version": 0
+      "port-version": 1
     },
     "luajit": {
       "baseline": "2026-11-28",
@@ -6529,7 +6537,7 @@
       "port-version": 0
     },
     "lzav": {
-      "baseline": "5.17",
+      "baseline": "5.20",
       "port-version": 0
     },
     "lzfse": {
@@ -6622,7 +6630,7 @@
     },
     "mapnik": {
       "baseline": "4.0.7",
-      "port-version": 0
+      "port-version": 1
     },
     "marble": {
       "baseline": "24.08.2",
@@ -6773,7 +6781,7 @@
       "port-version": 0
     },
     "mesa": {
-      "baseline": "26.3.2",
+      "baseline": "26.3.3",
       "port-version": 0
     },
     "meschach": {
@@ -7062,7 +7070,7 @@
     },
     "msdfgen": {
       "baseline": "1.13.1",
-      "port-version": 0
+      "port-version": 1
     },
     "msgpack": {
       "baseline": "9.0.0",
@@ -7930,7 +7938,7 @@
     },
     "pango": {
       "baseline": "1.58.0",
-      "port-version": 0
+      "port-version": 1
     },
     "pangolin": {
       "baseline": "0.9.5",
@@ -8266,7 +8274,7 @@
     },
     "portmidi": {
       "baseline": "2.0.8",
-      "port-version": 0
+      "port-version": 1
     },
     "portsmf": {
       "baseline": "239",
@@ -8338,7 +8346,7 @@
     },
     "protobuf-c": {
       "baseline": "1.5.2",
-      "port-version": 1
+      "port-version": 2
     },
     "protopuf": {
       "baseline": "3.1.0",
@@ -9010,7 +9018,7 @@
     },
     "rdma-core": {
       "baseline": "62.0",
-      "port-version": 2
+      "port-version": 3
     },
     "re2": {
       "baseline": "2026-12-08",
@@ -9213,7 +9221,7 @@
       "port-version": 0
     },
     "robotraconteur": {
-      "baseline": "1.3.2",
+      "baseline": "1.4.0",
       "port-version": 0
     },
     "robotraconteur-companion": {
@@ -9446,7 +9454,7 @@
     },
     "sdl2-mixer": {
       "baseline": "2.8.2",
-      "port-version": 0
+      "port-version": 1
     },
     "sdl2-mixer-ext": {
       "baseline": "2.6.0",
@@ -9486,7 +9494,7 @@
     },
     "sdl3-shadercross": {
       "baseline": "3.0.0-preview2",
-      "port-version": 0
+      "port-version": 1
     },
     "sdl3-ttf": {
       "baseline": "3.2.2",
@@ -9662,7 +9670,7 @@
     },
     "simonbrunel-qtpromise": {
       "baseline": "0.7.0",
-      "port-version": 1
+      "port-version": 2
     },
     "simple-fft": {
       "baseline": "2020-06-14",
@@ -10190,7 +10198,7 @@
     },
     "subversion": {
       "baseline": "2025-12-23",
-      "port-version": 1
+      "port-version": 2
     },
     "suitesparse": {
       "baseline": "7.14.1",
@@ -10953,7 +10961,7 @@
       "port-version": 1
     },
     "vcpkg-cmake": {
-      "baseline": "2026-11-09",
+      "baseline": "2026-12-15",
       "port-version": 0
     },
     "vcpkg-cmake-config": {
@@ -11394,7 +11402,7 @@
     },
     "wt": {
       "baseline": "4.15.1",
-      "port-version": 0
+      "port-version": 1
     },
     "wtl": {
       "baseline": "10.0.10320",

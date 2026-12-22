@@ -51,6 +51,7 @@ PORT_LIST = [
     "knewstuff",
     "knotifications",
     "kpackage",
+    "kpty",
     "kparts",
     "kplotting",
     "kquickcharts",
