@@ -60,45 +60,79 @@ if ("graphite2" IN_LIST HARFBUZZ_FEATURES)
     endif()
 endif()
 
-if ("glib" IN_LIST HARFBUZZ_FEATURES)
-    find_library(GLIB_LIBRARY_DEBUG NAMES glib glib-2.0 PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug" PATH_SUFFIXES lib NO_DEFAULT_PATH)
-    find_library(GLIB_LIBRARY_RELEASE NAMES glib glib-2.0 PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}" PATH_SUFFIXES lib NO_DEFAULT_PATH)
-    if(NOT GLIB_LIBRARY_DEBUG)
-        target_link_libraries(harfbuzz INTERFACE "${GLIB_LIBRARY_RELEASE}")
-    else()
-        target_link_libraries(harfbuzz INTERFACE "$<$<NOT:$<CONFIG:DEBUG>>:${GLIB_LIBRARY_RELEASE}>$<$<CONFIG:DEBUG>:${GLIB_LIBRARY_DEBUG}>")
+set(HARFBUZZ_FEATURE_LIBRARIES cairo glib gpu icu raster subset vector)
+
+foreach(feature IN LISTS HARFBUZZ_FEATURES)
+    if(NOT "${feature}" IN_LIST HARFBUZZ_FEATURE_LIBRARIES)
+        continue()
     endif()
-endif()
 
-if ("icu" IN_LIST HARFBUZZ_FEATURES)
-    find_dependency(ICU 61 COMPONENTS uc)
-    target_link_libraries(harfbuzz INTERFACE ICU::uc)
-endif()
+    set(lib_name harfbuzz-${feature})
+    if(feature STREQUAL "glib")
+        set(lib_name harfbuzz-gobject)
+    endif()
 
-add_library(harfbuzz::harfbuzz-subset UNKNOWN IMPORTED)
+    add_library(harfbuzz::${lib_name} UNKNOWN IMPORTED)
 
-find_library(HARFBUZZ_SUBSET_LIBRARY_DEBUG
-    NAMES harfbuzz-subset
-    PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug"
-    PATH_SUFFIXES lib NO_DEFAULT_PATH)
-find_library(HARFBUZZ_SUBSET_LIBRARY_RELEASE
-    NAMES harfbuzz-subset
-    PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}"
-    PATH_SUFFIXES lib NO_DEFAULT_PATH)
+    find_library(HARFBUZZ_${feature}_LIBRARY_DEBUG
+        NAMES ${lib_name}
+        PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug"
+        PATH_SUFFIXES lib NO_DEFAULT_PATH)
+    find_library(HARFBUZZ_${feature}_LIBRARY_RELEASE
+        NAMES ${lib_name}
+        PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}"
+        PATH_SUFFIXES lib NO_DEFAULT_PATH)
 
-if(NOT HARFBUZZ_LIBRARY_DEBUG)
-    set_target_properties(harfbuzz::harfbuzz-subset PROPERTIES
-        INTERFACE_INCLUDE_DIRECTORIES "${HARFBUZZ_INCLUDE_DIR}"
-        IMPORTED_CONFIGURATIONS "RELEASE"
-        IMPORTED_LOCATION_RELEASE "${HARFBUZZ_SUBSET_LIBRARY_RELEASE}"
-    )
-else()
-    set_target_properties(harfbuzz::harfbuzz-subset PROPERTIES
-        INTERFACE_INCLUDE_DIRECTORIES "${HARFBUZZ_INCLUDE_DIR}"
-        IMPORTED_CONFIGURATIONS "DEBUG;RELEASE"
-        IMPORTED_LOCATION_RELEASE "${HARFBUZZ_SUBSET_LIBRARY_RELEASE}"
-        IMPORTED_LOCATION_DEBUG "${HARFBUZZ_SUBSET_LIBRARY_DEBUG}"
-    )
-endif()
+    if(NOT HARFBUZZ_${feature}_LIBRARY_DEBUG)
+        set_target_properties(harfbuzz::${lib_name} PROPERTIES
+            INTERFACE_INCLUDE_DIRECTORIES "${HARFBUZZ_INCLUDE_DIR}"
+            IMPORTED_CONFIGURATIONS "RELEASE"
+            IMPORTED_LOCATION_RELEASE "${HARFBUZZ_${feature}_LIBRARY_RELEASE}"
+        )
+    else()
+        set_target_properties(harfbuzz::${lib_name} PROPERTIES
+            INTERFACE_INCLUDE_DIRECTORIES "${HARFBUZZ_INCLUDE_DIR}"
+            IMPORTED_CONFIGURATIONS "DEBUG;RELEASE"
+            IMPORTED_LOCATION_RELEASE "${HARFBUZZ_${feature}_LIBRARY_RELEASE}"
+            IMPORTED_LOCATION_DEBUG "${HARFBUZZ_${feature}_LIBRARY_DEBUG}"
+        )
+    endif()
 
-target_link_libraries(harfbuzz::harfbuzz-subset INTERFACE harfbuzz)
+    if(feature STREQUAL "cairo")
+        target_include_directories(harfbuzz::harfbuzz-cairo INTERFACE "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include/cairo")
+
+        find_library(CAIRO_LIBRARY_DEBUG NAMES cairo PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug" PATH_SUFFIXES lib NO_DEFAULT_PATH)
+        find_library(CAIRO_LIBRARY_RELEASE NAMES cairo PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}" PATH_SUFFIXES lib NO_DEFAULT_PATH)
+        if(NOT CAIRO_LIBRARY_DEBUG)
+            target_link_libraries(harfbuzz::harfbuzz-cairo INTERFACE "${CAIRO_LIBRARY_RELEASE}")
+        else()
+            target_link_libraries(harfbuzz::harfbuzz-cairo INTERFACE "$<$<NOT:$<CONFIG:DEBUG>>:${CAIRO_LIBRARY_RELEASE}>$<$<CONFIG:DEBUG>:${CAIRO_LIBRARY_DEBUG}>")
+        endif()
+    elseif(feature STREQUAL "glib")
+        target_include_directories(harfbuzz INTERFACE "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include/glib-2.0")
+        target_include_directories(harfbuzz::harfbuzz-gobject INTERFACE "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include/glib-2.0")
+
+        find_library(GLIB_LIBRARY_DEBUG NAMES glib glib-2.0 PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug" PATH_SUFFIXES lib NO_DEFAULT_PATH)
+        find_library(GLIB_LIBRARY_RELEASE NAMES glib glib-2.0 PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}" PATH_SUFFIXES lib NO_DEFAULT_PATH)
+        if(NOT GLIB_LIBRARY_DEBUG)
+            target_link_libraries(harfbuzz INTERFACE "${GLIB_LIBRARY_RELEASE}")
+            target_link_libraries(harfbuzz::harfbuzz-gobject INTERFACE "${GLIB_LIBRARY_RELEASE}")
+        else()
+            target_link_libraries(harfbuzz INTERFACE "$<$<NOT:$<CONFIG:DEBUG>>:${GLIB_LIBRARY_RELEASE}>$<$<CONFIG:DEBUG>:${GLIB_LIBRARY_DEBUG}>")
+            target_link_libraries(harfbuzz::harfbuzz-gobject INTERFACE "$<$<NOT:$<CONFIG:DEBUG>>:${GLIB_LIBRARY_RELEASE}>$<$<CONFIG:DEBUG>:${GLIB_LIBRARY_DEBUG}>")
+        endif()
+
+        find_library(GOBJECT_LIBRARY_DEBUG NAMES gobject gobject-2.0 PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug" PATH_SUFFIXES lib NO_DEFAULT_PATH)
+        find_library(GOBJECT_LIBRARY_RELEASE NAMES gobject gobject-2.0 PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}" PATH_SUFFIXES lib NO_DEFAULT_PATH)
+        if(NOT GOBJECT_LIBRARY_DEBUG)
+            target_link_libraries(harfbuzz::harfbuzz-gobject INTERFACE "${GOBJECT_LIBRARY_RELEASE}")
+        else()
+            target_link_libraries(harfbuzz::harfbuzz-gobject INTERFACE "$<$<NOT:$<CONFIG:DEBUG>>:${GOBJECT_LIBRARY_RELEASE}>$<$<CONFIG:DEBUG>:${GOBJECT_LIBRARY_DEBUG}>")
+        endif()
+    elseif(feature STREQUAL "icu")
+        find_dependency(ICU 61 COMPONENTS uc)
+        target_link_libraries(harfbuzz::harfbuzz-icu INTERFACE ICU::uc)
+    endif()
+
+    target_link_libraries(harfbuzz::${lib_name} INTERFACE harfbuzz)
+endforeach()

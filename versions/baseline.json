@@ -3825,8 +3825,8 @@
       "port-version": 0
     },
     "harfbuzz": {
-      "baseline": "15.1.0",
-      "port-version": 1
+      "baseline": "15.2.0",
+      "port-version": 0
     },
     "hash-library": {
       "baseline": "8",
@@ -9702,7 +9702,7 @@
     },
     "skia": {
       "baseline": "148",
-      "port-version": 2
+      "port-version": 3
     },
     "skyr-url": {
       "baseline": "3.0.0",

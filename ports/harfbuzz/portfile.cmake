@@ -2,20 +2,53 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO harfbuzz/harfbuzz
     REF "${VERSION}"
-    SHA512 65b7a0ca1a5fa6b1508384e8b777050e3370c88e48f82b2e90d2f194c9b9b49b0045b7106ad70d29f33a737848518dbb05892b2fac2b6ff2b6d33b30362b34d4
+    SHA512 2d2aad3d45988b0ca7e774a6497cf8d00eced70ea37341f7511eecee26ad9766361ef42e82c1c0a5f302548ef979de99a74dfa8fe6a08ece6b90312f6a992d22
     HEAD_REF master
     PATCHES
         ${ANDROID_LOCALECONV_L_PATCH}
         no-threads-on-emscripten.patch
-        fix-meson-cxx-link.patch
-        fix-clangcl-cxx14.patch
 )
 
+# HarfBuzz libraries
+if("cairo" IN_LIST FEATURES)
+    list(APPEND FEATURE_OPTIONS -Dcairo=enabled) # Enable Cairo graphics library support
+else()
+    list(APPEND FEATURE_OPTIONS -Dcairo=disabled)
+endif()
+if("glib" IN_LIST FEATURES)
+    list(APPEND FEATURE_OPTIONS -Dglib=enabled) # Enable GLib unicode functions
+    list(APPEND FEATURE_OPTIONS -Dgobject=enabled) #Enable GObject bindings
+    list(APPEND FEATURE_OPTIONS -Dchafa=disabled)
+else()
+    list(APPEND FEATURE_OPTIONS -Dglib=disabled)
+    list(APPEND FEATURE_OPTIONS -Dgobject=disabled)
+endif()
+if("gpu" IN_LIST FEATURES)
+    list(APPEND FEATURE_OPTIONS -Dgpu=enabled)
+else()
+    list(APPEND FEATURE_OPTIONS -Dgpu=disabled)
+endif()
 if("icu" IN_LIST FEATURES)
     list(APPEND FEATURE_OPTIONS -Dicu=enabled) # Enable ICU library unicode functions
 else()
     list(APPEND FEATURE_OPTIONS -Dicu=disabled)
 endif()
+if("raster" IN_LIST FEATURES)
+    list(APPEND FEATURE_OPTIONS -Draster=enabled)
+else()
+    list(APPEND FEATURE_OPTIONS -Draster=disabled)
+endif()
+if("subset" IN_LIST FEATURES)
+    list(APPEND FEATURE_OPTIONS -Dsubset=enabled)
+else()
+    list(APPEND FEATURE_OPTIONS -Dsubset=disabled)
+endif()
+if("vector" IN_LIST FEATURES)
+    list(APPEND FEATURE_OPTIONS -Dvector=enabled)
+else()
+    list(APPEND FEATURE_OPTIONS -Dvector=disabled)
+endif()
+
 if("graphite2" IN_LIST FEATURES)
     list(APPEND FEATURE_OPTIONS -Dgraphite=enabled) #Enable Graphite2 complementary shaper
 else()
@@ -30,19 +63,6 @@ if("directwrite" IN_LIST FEATURES)
     list(APPEND FEATURE_OPTIONS -Ddirectwrite=enabled) # Enable DirectWrite support on Windows
 else()
     list(APPEND FEATURE_OPTIONS -Ddirectwrite=disabled)
-endif()
-if("glib" IN_LIST FEATURES)
-    list(APPEND FEATURE_OPTIONS -Dglib=enabled) # Enable GLib unicode functions
-    list(APPEND FEATURE_OPTIONS -Dgobject=enabled) #Enable GObject bindings
-    list(APPEND FEATURE_OPTIONS -Dchafa=disabled)
-else()
-    list(APPEND FEATURE_OPTIONS -Dglib=disabled)
-    list(APPEND FEATURE_OPTIONS -Dgobject=disabled)
-endif()
-if("cairo" IN_LIST FEATURES)
-    list(APPEND FEATURE_OPTIONS -Dcairo=enabled) # Enable Cairo graphics library support
-else()
-    list(APPEND FEATURE_OPTIONS -Dcairo=disabled)
 endif()
 if("freetype" IN_LIST FEATURES)
     list(APPEND FEATURE_OPTIONS -Dfreetype=enabled) #Enable freetype interop helpers
@@ -184,9 +204,19 @@ configure_file("${CMAKE_CURRENT_LIST_DIR}/harfbuzzConfig.cmake.in"
 
 vcpkg_list(SET TOOL_NAMES)
 if("glib" IN_LIST FEATURES)
-    vcpkg_list(APPEND TOOL_NAMES hb-subset hb-shape hb-info hb-vector hb-raster)
+    vcpkg_list(APPEND TOOL_NAMES hb-shape hb-info)
+
     if("cairo" IN_LIST FEATURES)
         vcpkg_list(APPEND TOOL_NAMES hb-view)
+    endif()
+    if("raster" IN_LIST FEATURES)
+        vcpkg_list(APPEND TOOL_NAMES hb-raster)
+    endif()
+    if("subset" IN_LIST FEATURES)
+        vcpkg_list(APPEND TOOL_NAMES hb-subset)
+    endif()
+    if("vector" IN_LIST FEATURES)
+        vcpkg_list(APPEND TOOL_NAMES hb-vector)
     endif()
 endif()
 if(TOOL_NAMES)
