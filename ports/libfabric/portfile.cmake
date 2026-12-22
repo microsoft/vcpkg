@@ -36,6 +36,7 @@ else()
         OPTIONS
             --disable-cxi
             --disable-efa
+            --disable-kdreg2
             --disable-opx
             --disable-psm2
             --disable-psm3
@@ -56,4 +57,20 @@ else()
     file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 endif()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+set(notices "")
+foreach(source IN ITEMS src/fasthash.c include/uthash.h)
+    file(READ "${SOURCE_PATH}/${source}" contents)
+    string(SUBSTRING "${contents}" 0 2 comment_start)
+    string(FIND "${contents}" "*/" comment_end)
+    if(NOT comment_start STREQUAL "/*" OR comment_end EQUAL -1)
+        message(FATAL_ERROR "Could not find the copyright notice at the start of ${source}")
+    endif()
+    math(EXPR comment_length "${comment_end} + 2")
+    string(SUBSTRING "${contents}" 0 "${comment_length}" notice)
+    if(notices)
+        string(APPEND notices "\n\n")
+    endif()
+    string(APPEND notices "${source}:\n${notice}")
+endforeach()
+
+vcpkg_install_copyright(COMMENT "${notices}" FILE_LIST "${SOURCE_PATH}/COPYING")
