@@ -10,6 +10,7 @@ vcpkg_from_github(
         linkage.diff
         pkgconfig.diff
         neon.diff
+        nasm-path.diff
         advapi32.patch # Required since v4.2 as it is now using RegOpenKeyExA, RegQueryValueExA & RegCloseKey
 )
 
@@ -41,10 +42,8 @@ if("multilib" IN_LIST FEATURES)
     # options; only the settings the vcpkg toolchain file needs have to be
     # passed through MULTILIB_CMAKE_ARGS.
     #
-    # The arguments must not be quoted: vcpkg writes the configure command line
-    # into build.ninja without escaping, so a quote inside a value would split
-    # the argument. MULTILIB_CMAKE_ARGS itself is split on whitespace by the
-    # nested configure, so no value may contain whitespace either.
+    # Upstream parses MULTILIB_CMAKE_ARGS as a native command line, so quote
+    # each argument to preserve whitespace and embedded quotes.
     # Linker flags are not forwarded: the sub-builds only produce archives.
     if(NOT DEFINED VCPKG_CHAINLOAD_TOOLCHAIN_FILE)
         z_vcpkg_select_default_vcpkg_chainload_toolchain()
@@ -76,15 +75,19 @@ if("multilib" IN_LIST FEATURES)
     if(DEFINED VCPKG_CMAKE_CONFIGURE_OPTIONS)
         list(APPEND _multilib_args ${VCPKG_CMAKE_CONFIGURE_OPTIONS})
     endif()
+    set(_multilib_command "")
     foreach(_arg IN LISTS _multilib_args)
-        if(_arg MATCHES "[ \t\"]")
-            message(FATAL_ERROR "x265[multilib] cannot forward '${_arg}' to the bit-depth sub-builds: "
-                "MULTILIB_CMAKE_ARGS is split on whitespace and vcpkg does not escape quotes in the configure command line. "
-                "Please use a vcpkg installation and a triplet without spaces in their paths and options.")
+        if(CMAKE_HOST_WIN32)
+            string(REGEX REPLACE [[(\\*)"]] [[\1\1\\"]] _escaped "${_arg}")
+            string(REGEX REPLACE [[(\\+)$]] [[\1\1]] _escaped "${_escaped}")
+        else()
+            string(REPLACE "\\" "\\\\" _escaped "${_arg}")
+            string(REPLACE "\"" "\\\"" _escaped "${_escaped}")
         endif()
+        string(APPEND _multilib_command " \"${_escaped}\"")
     endforeach()
-    list(JOIN _multilib_args " " _multilib_args)
-    list(APPEND OPTIONS "-DMULTILIB_CMAKE_ARGS=${_multilib_args}")
+    string(STRIP "${_multilib_command}" _multilib_command)
+    list(APPEND OPTIONS "-DMULTILIB_CMAKE_ARGS=${_multilib_command}")
 endif()
 
 vcpkg_cmake_configure(
