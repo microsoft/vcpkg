@@ -3,7 +3,7 @@ vcpkg_from_sourceforge(
     REPO geographiclib
     REF distrib-C++
     FILENAME "GeographicLib-${VERSION}.tar.gz"
-    SHA512 98d26a865ac158c608ea8a397174a9582b7949daf10acf59554cec88afb4a228135f3d5b980f195d72450e4affdbf0ea2502dbd4316b2ce17817bb628ca0a714
+    SHA512 7b82ffe1c31cb7a3f8c12040c5db27c860a38aba8ba25d015e5077593f3e2d9d27dce53e4ff21db93a00a307a11197d0e595b79251ec2a9141348acad73ec574
     )
 
 vcpkg_check_features(
