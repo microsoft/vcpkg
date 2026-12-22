@@ -149,6 +149,14 @@ if("parquet" IN_LIST FEATURES)
     )
 endif()
 
+if("gcs" IN_LIST FEATURES)
+    vcpkg_cmake_config_fixup(
+        PACKAGE_NAME arrowgcs
+        CONFIG_PATH lib/cmake/ArrowGcs
+        DO_NOT_DELETE_PARENT_CONFIG_PATH
+    )
+endif()
+
 if("s3" IN_LIST FEATURES)
     vcpkg_cmake_config_fixup(
         PACKAGE_NAME arrows3
@@ -169,7 +177,7 @@ endif()
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/Arrow)
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-foreach(feature IN ITEMS parquet dataset acero compute flight flightsql s3 substrait)
+foreach(feature IN ITEMS parquet dataset acero compute flight flightsql gcs s3 substrait)
     if(feature IN_LIST FEATURES)
         file(READ "${CMAKE_CURRENT_LIST_DIR}/usage-${feature}" feature_usage)
         file(APPEND "${CURRENT_PACKAGES_DIR}/share/${PORT}/usage" "${feature_usage}")
