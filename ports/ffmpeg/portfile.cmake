@@ -1,3 +1,9 @@
+vcpkg_download_distfile(FFMPEG_BACKPORT_VULKAN_HEADERS_PATCH
+    URLS https://github.com/FFmpeg/FFmpeg/commit/8538c65284488a4d6fb16e1a2f1624269b98e7bc.patch?full_index=1
+    FILENAME ffmpeg-backport-vulkan-headers.patch
+    SHA512 f6cd612b083a6648a651bd81b3b71e3c9ad8b95898a52cbe4a465c3e70478dd335149fd36646cd3c2128090c3c69201f8c4ec2cdb843d4f3ace23bd0e3cb1d57
+)
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ffmpeg/ffmpeg
@@ -17,6 +23,7 @@ vcpkg_from_github(
         0049-fix-twolame-pkgconfig.patch
         0050-fix-test-ld-absolute-lib-paths.patch
         0051-fix-msvc-undef-flags.patch
+        "${FFMPEG_BACKPORT_VULKAN_HEADERS_PATCH}"
 )
 
 if(SOURCE_PATH MATCHES " ")

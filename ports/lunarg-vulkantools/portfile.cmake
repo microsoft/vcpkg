@@ -1,3 +1,8 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 set(VCPKG_POLICY_DLLS_WITHOUT_LIBS enabled)
 set(VCPKG_POLICY_EMPTY_INCLUDE_FOLDER enabled)
 
@@ -7,11 +12,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO LunarG/VulkanTools
     REF "vulkan-sdk-${VERSION}"
-    SHA512 2ee5bac8c4437254b8b93b42081d7a8b62f39faea729cd96498fdaabf32aab66956458b2a41d6962c3aba253e291d34e3a4fdeba1d7583b873c9bf500923a7b1
+    SHA512 2cfb6bc94bc2d7b4a9f5604793dc5647ed1d589474d331cdd74c92fbb0732852a8dca6b4424a0bf0827cfacfaf8b1407b280356ae0a29a3bd4ee339676be295a
     HEAD_REF main
     PATCHES
         disable-qtdeploy.patch
-        static-linkage.patch
 )
 
 x_vcpkg_get_python_packages(PYTHON_VERSION "3" PACKAGES jsonschema OUT_PYTHON_VAR PYTHON3)
