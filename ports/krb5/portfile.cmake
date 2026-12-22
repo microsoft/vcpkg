@@ -84,8 +84,16 @@ else()
         SOURCE_PATH "${SOURCE_PATH}/src"
         AUTORECONF
         OPTIONS
+            --disable-aesni
             --disable-nls
+            --enable-pkinit
+            --with-spake-openssl
             --with-tls-impl=no
+            --without-keyutils
+            --without-libedit
+            --without-lmdb
+            --without-system-verto
+            ac_cv_lib_aceclnt_SD_Init=no
             "CFLAGS=-fcommon \$CFLAGS"
     )
     vcpkg_make_install()
@@ -120,4 +128,6 @@ if(VCPKG_BUILD_TYPE)
   file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug")
 endif()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/NOTICE")
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/NOTICE"
+    COMMENT "The Novell portions of src/util/support/utf8_conv.c refer to OpenLDAP Public License 2.0.1, which is not included in the upstream archive: https://spdx.org/licenses/OLDAP-2.0.1.html"
+)

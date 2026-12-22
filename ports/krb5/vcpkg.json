@@ -8,9 +8,13 @@
     "Kerberos is available in many commercial products as well."
   ],
   "homepage": "https://web.mit.edu/kerberos/",
-  "license": "MIT",
+  "license": "BSD-2-Clause AND BSD-2-Clause-first-lines AND BSD-3-Clause AND BSD-4-Clause AND BSD-4-Clause-UC AND Brian-Gladman-2-Clause AND CMU-Mach-nodoc AND HPND AND HPND-export-US AND HPND-export-US-acknowledgement AND HPND-export-US-modify AND HPND-export2-US AND ISC AND MIT AND OLDAP-2.0.1 AND OLDAP-2.8 AND OpenVision AND RSA-MD AND LicenseRef-Kerberos-Cygnus AND LicenseRef-Kerberos-PKCS11 AND LicenseRef-Kerberos-RSA-MD4",
   "supports": "linux | osx | (x64 & windows & !static & !uwp)",
   "dependencies": [
+    {
+      "name": "openssl",
+      "platform": "!windows | mingw"
+    },
     {
       "name": "vcpkg-cmake",
       "host": true,
