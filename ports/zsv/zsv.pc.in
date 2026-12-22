@@ -1,0 +1,10 @@
+prefix=@PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: zsv
+Description: World's fastest (SIMD) CSV parser library
+Version: @VERSION@
+Libs: -L${libdir} -lzsv
+Cflags: -I${includedir}

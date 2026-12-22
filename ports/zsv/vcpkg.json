@@ -1,0 +1,26 @@
+{
+  "name": "zsv",
+  "version": "1.4.4",
+  "description": "World's fastest (SIMD) CSV parser + tabular data swiss-army knife CLI",
+  "homepage": "https://github.com/liquidaty/zsv",
+  "license": "MIT",
+  "supports": "linux | osx | mingw | wasm32 | freebsd",
+  "dependencies": [
+    {
+      "name": "vcpkg-make",
+      "host": true
+    }
+  ],
+  "features": {
+    "cli": {
+      "description": "Install the CLI along with the library and headers",
+      "supports": "!wasm32",
+      "dependencies": [
+        {
+          "name": "ncurses",
+          "platform": "!windows"
+        }
+      ]
+    }
+  }
+}
