@@ -6909,7 +6909,7 @@
       "port-version": 0
     },
     "mlpack": {
-      "baseline": "4.8.0",
+      "baseline": "4.9.0",
       "port-version": 0
     },
     "mman": {
