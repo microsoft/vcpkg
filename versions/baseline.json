@@ -1505,11 +1505,11 @@
       "port-version": 7
     },
     "brazier-core": {
-      "baseline": "0.2.2",
+      "baseline": "0.2.3",
       "port-version": 0
     },
     "brazier-logger": {
-      "baseline": "0.1.1",
+      "baseline": "0.1.2",
       "port-version": 0
     },
     "brazier-orm": {
