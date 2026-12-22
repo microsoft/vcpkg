@@ -10,6 +10,7 @@ vcpkg_from_github(
         0004-remove-rev.patch # https://github.com/intel/hyperscan/pull/482
         0005-fix-openssl-vectorcall.patch
         0006-fix-fat-runtime-openssl.patch
+        0007-fix-pkgconfig-link-flags.patch # https://github.com/intel/hyperscan/pull/488
 )
 
 file(REMOVE_RECURSE "${SOURCE_PATH}/tools")
