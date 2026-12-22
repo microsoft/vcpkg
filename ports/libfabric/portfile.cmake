@@ -9,7 +9,7 @@ vcpkg_from_github(
     SHA512 4bbb7591ab671a80a100cdc39e1b2262d61052e114fe6684bd477e8a870ff5f596f1bc6ae0900b9d55914b547ed0bb99c97e0a3575983606b26e49af28e51022
     HEAD_REF main
     PATCHES
-        disable-neuron.patch
+        disable-neuron.patch # https://github.com/ofiwg/libfabric/pull/13466
 )
 
 if(VCPKG_TARGET_IS_WINDOWS)
