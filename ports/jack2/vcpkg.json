@@ -4,7 +4,7 @@
   "port-version": 1,
   "description": "Cross-platform API that enables device sharing and inter-application audio routing",
   "homepage": "https://jackaudio.org/",
-  "license": "GPL-2.0",
+  "license": "GPL-2.0-only AND LGPL-2.1-or-later",
   "supports": "!uwp",
   "dependencies": [
     {
