@@ -2,7 +2,7 @@ vcpkg_download_distfile(
     ARCHIVE_PATH
     URLS "https://archive.apache.org/dist/arrow/arrow-${VERSION}/apache-arrow-${VERSION}.tar.gz"
     FILENAME apache-arrow-${VERSION}.tar.gz
-    SHA512 2ee7efc6ae5b1a2d2c4f2daa52110d16d2e64c02f27f341b462459341528bdcdc796c043c4834baa80dbcb4bac0219d1c705741485973e9207656124f83e74dd
+    SHA512 628f9671ff98b12a999f1d5cb5e2ed81ab326eded3440f9ce0706d6e200c5e6379b0c351ac0f23fcb08757784a58691f0c67517ba87e0dd510414439ee4c3f2b
 )
 vcpkg_extract_source_archive(
     SOURCE_PATH
