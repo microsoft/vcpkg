@@ -1,16 +1,18 @@
 {
   "name": "libphonenumber",
-  "version": "9.0.37",
+  "version": "9.0.46",
   "description": "Google's common Java, C++ and JavaScript library for parsing, formatting, and validating international phone numbers.",
   "homepage": "https://github.com/google/libphonenumber",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND BSD-3-Clause AND dtoa",
   "dependencies": [
     "abseil",
-    "boost-date-time",
-    "boost-system",
     "boost-thread",
     "icu",
     "protobuf",
+    {
+      "name": "protobuf",
+      "host": true
+    },
     "re2",
     {
       "name": "vcpkg-cmake",
@@ -20,5 +22,24 @@
       "name": "vcpkg-cmake-config",
       "host": true
     }
-  ]
+  ],
+  "features": {
+    "geocoder": {
+      "description": "Offline geocoder that gives the location of a phone number",
+      "dependencies": [
+        {
+          "name": "dirent",
+          "platform": "windows & !mingw"
+        },
+        {
+          "name": "libphonenumber",
+          "host": true,
+          "default-features": false,
+          "features": [
+            "geocoder"
+          ]
+        }
+      ]
+    }
+  }
 }
