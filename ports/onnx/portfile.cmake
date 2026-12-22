@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO onnx/onnx
     REF "v${VERSION}"
-    SHA512 fc93f19acc87fa0f4b75897c4f7c7e3e14d29f078f6e2b1a2806c5e2454789abdb44067437bc073d612fb48a564d3e5616fbe5e254d021ccec3e301170b1781d
+    SHA512 c0d1d1db27e2e5f0c8b178e3a06ce4bb246cbb2aa98c46347dde96a0236a422ddbfffa7753e14e915e9613d01671f0fe3245f803df21be8bc55cc7125d62e39b
     PATCHES
         fix-cmakelists.patch
 )

@@ -8,6 +8,8 @@ microsoft/vcpkg PRs updated in the last 30 days plus any PRs tracked locally
 under ReviewsRoot, InvestigationRoot, or local pr-<N>-* git branches/worktrees.
 Classifies each PR against the vcpkg PR SLA state machine and optionally writes
 an initial snapshot JSON for Write-ReviewIndex.ps1 with PR activity timestamps.
+Queues matching reports with outstanding validation in plan.followUp rather
+than plan.reuse, and carries their verdict rows into the initial snapshot.
 An author reply after maintainer feedback sends the PR back to maintainer
 triage when there are no new commits; bot replies do not count.
 
@@ -1201,9 +1203,27 @@ query($q: String!, $cursor: String) {
     }
 }
 
+# Recover incomplete validation recorded only in the previous index.
+$legacyIncomplete = @{}
+$indexPath = Join-Path $ReviewsRoot 'index.md'
+if (Test-Path -LiteralPath $indexPath -PathType Leaf) {
+    $section = ''
+    $reportRow = '^-\s+\([^)]*\) .*\[#(?<number>\d+)\]\(https://github\.com/microsoft/vcpkg/pull/\k<number>\) - .+\(pr-\k<number>/report\.md\)'
+    foreach ($line in [IO.File]::ReadLines($indexPath)) {
+        if ($line -cmatch '^#{1,6}\s+(?<section>.+)$') {
+            $section = $Matches.section.Trim()
+        }
+        elseif ($line -cmatch ($reportRow + '(?: \(previous verdict: [^)]+\))? \(review incomplete: (?<reason>.+)\)$') -or
+                ($section -ceq 'skipped' -and $line -cmatch ($reportRow + ' \((?<reason>.+)\)$'))) {
+            $legacyIncomplete[[int]$Matches.number] = $Matches.reason
+        }
+    }
+}
+
 # 4. Classify each PR
 $cleanup = [System.Collections.Generic.List[pscustomobject]]::new()
 $review = [System.Collections.Generic.List[pscustomobject]]::new()
+$followUp = [System.Collections.Generic.List[pscustomobject]]::new()
 $reuse = [System.Collections.Generic.List[pscustomobject]]::new()
 $triage = [System.Collections.Generic.List[pscustomobject]]::new()
 $waiting = [System.Collections.Generic.List[pscustomobject]]::new()
@@ -1425,6 +1445,34 @@ foreach ($num in $sortedNumbers) {
         continue
     }
 
+    $hasReview = $local.valid -and $local.hasReport
+    $incompleteReason = $null
+    if ($hasReview) {
+        $incompleteReason = if ($local.data.PSObject.Properties['reviewIncompleteReason']) {
+            $local.data.reviewIncompleteReason
+        }
+        else {
+            $legacyIncomplete[$num]
+        }
+        if ($null -ne $incompleteReason -and (
+            $incompleteReason -isnot [string] -or [string]::IsNullOrWhiteSpace($incompleteReason) -or $incompleteReason -match '[\r\n]'
+        )) {
+            throw "Invalid reviewIncompleteReason for PR #${num}; expected a single-line reason or null."
+        }
+    }
+
+    $hasCurrentReview = $hasReview -and $local.data.reviewedHeadSha -eq $pr.headRefOid
+    if ($hasCurrentReview -and $incompleteReason) {
+        $followUp.Add([pscustomobject]@{
+            number                 = $num
+            ports                  = $ports
+            headRefOid             = $pr.headRefOid
+            baseRefName            = $pr.baseRefName
+            verdict                = $local.data.verdict
+            reviewIncompleteReason = $incompleteReason
+        })
+    }
+
     if ($approvalActive) {
         $blockers = [System.Collections.Generic.List[string]]::new()
         if ($pr.mergeStateStatus -eq 'DIRTY') {
@@ -1525,8 +1573,11 @@ foreach ($num in $sortedNumbers) {
         }
     }
 
-    # Check if existing AI report can be reused directly (exact head SHA match)
-    if ($local.valid -and $local.hasReport -and $local.data.reviewedHeadSha -eq $pr.headRefOid) {
+    if ($hasCurrentReview) {
+        if ($incompleteReason) {
+            $entry | Add-Member -NotePropertyName reviewIncompleteReason -NotePropertyValue $incompleteReason
+            continue
+        }
         $reuse.Add([pscustomobject]@{
             number  = $num
             ports   = $ports
@@ -1552,6 +1603,7 @@ foreach ($num in $sortedNumbers) {
         baseRefName             = $pr.baseRefName
         previousReviewedHeadSha = if ($local.valid) { $local.data.reviewedHeadSha } else { $null }
         reason                  = $reviewReason
+        reviewIncompleteReason  = $incompleteReason
     })
     $entry.status = 'pending'
 }
@@ -1571,6 +1623,7 @@ $plan = [pscustomobject]@{
         candidates    = $candidateSet.Count
         cleanup       = $cleanup.Count
         review        = $review.Count
+        followUp      = $followUp.Count
         reuse         = $reuse.Count
         triage        = $triage.Count
         waiting       = $waiting.Count
@@ -1578,6 +1631,7 @@ $plan = [pscustomobject]@{
     }
     cleanup       = @($cleanup)
     review        = @($review)
+    followUp      = @($followUp)
     reuse         = @($reuse)
     triage        = @($triage)
     waiting       = @($waiting)

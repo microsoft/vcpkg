@@ -43,6 +43,10 @@ foreach ($status in ($sticky + $clear)) {
     if ($number -eq 902) {
         $row.maintainerAttentionAt = '2026-01-01T18:59:00Z'
     }
+    if ($status -eq 'request-changes') {
+        $row.status = $null
+        $row.reviewIncompleteReason = 'Android consumer could not run without a device'
+    }
     if ($status -notin $verdicts) {
         $row.status = $status
         if ($status -in @('needs-maintainer', 'failed', 'skipped')) {
@@ -78,14 +82,19 @@ $render = @{
     AsOf = '2026-01-02T00:00:00Z'
 }
 & $writer @render
-if ([IO.File]::ReadAllText($indexPath) -notmatch '\(2h\) \[#998\]\([^)]+\)') {
+$initialIndex = [IO.File]::ReadAllText($indexPath)
+if ($initialIndex -notmatch '\(2h\) \[#998\]\([^)]+\)') {
     throw 'Draft age must use the latest PR activity even when it has no replies.'
 }
-if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^- `shared-port`: \(5h\) \[#902\]\([^)]+\), \(5h\) \[#901\]\([^)]+\)$') {
+if ($initialIndex -notmatch '(?m)^- `shared-port`: \(5h\) \[#902\]\([^)]+\), \(5h\) \[#901\]\([^)]+\)$') {
     throw 'Competing PR notices must list the older PR first even when displayed ages match.'
 }
-if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^### draft\n\n- \(2h\) \[#998\]\([^)]+\)\n- \(2h\) \[#997\]\([^)]+\)\n- \(<1h\) \[#913\]\(') {
+if ($initialIndex -notmatch '(?m)^### draft\n\n- \(2h\) \[#998\]\([^)]+\)\n- \(2h\) \[#997\]\([^)]+\)\n- \(<1h\) \[#913\]\(') {
     throw 'Drafts must sort oldest first by exact activity timestamp.'
+}
+if ($initialIndex -notmatch '(?m)^### request-changes\n\n- \(5h\) \[#904\]\([^)]+\) - \[report\]\(pr-904/report\.md\) \(review incomplete: Android consumer could not run without a device\)$' -or
+    $initialIndex -notmatch '4 reviewed \(1 incomplete\).*1 skipped') {
+    throw 'An incomplete review must stay in its verdict category with its report and count as reviewed, not skipped.'
 }
 
 $number = 900
@@ -143,6 +152,37 @@ foreach ($status in ($sticky + $clear)) {
     if ((Test-Path -LiteralPath $marker) -ne ($status -in $sticky)) {
         throw "Unexpected snapshot marker retention for $status."
     }
+}
+
+$incompleteRow = $results | Where-Object { $_.number -eq 904 }
+$priorResult = Join-Path $reviews 'pr-904' 'result.json'
+$priorReport = Join-Path $reviews 'pr-904' 'report.md'
+$priorResultText = [IO.File]::ReadAllText($priorResult)
+$priorReportText = [IO.File]::ReadAllText($priorReport)
+$incompleteRow.status = 'pending'
+[IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
+& $writer @render
+$pendingIndex = [IO.File]::ReadAllText($indexPath)
+$pendingSection = ($pendingIndex -split '(?m)^### pending\n\n', 2)[1] -split '(?m)^### ', 2
+if ($pendingSection[0] -notmatch '(?m)^- \(5h\) \[#904\]\([^)]+\) - \[report\]\(pr-904/report\.md\) \(previous verdict: request-changes\) \(review incomplete: Android consumer could not run without a device\)$' -or
+    -not (Test-Path -LiteralPath (Join-Path $reviews 'pr-904' 'fixing') -PathType Leaf) -or
+    [IO.File]::ReadAllText($priorResult) -cne $priorResultText -or [IO.File]::ReadAllText($priorReport) -cne $priorReportText) {
+    throw 'Pending validation must show the previous verdict and report without modifying review artifacts.'
+}
+$incompleteRow.Remove('status')
+[IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
+& $writer @render
+if ([IO.File]::ReadAllText($indexPath) -notmatch '(?m)^### request-changes\n\n- .* \[#904\].* \(review incomplete: Android consumer could not run without a device\)$') {
+    throw 'An incomplete retry must return to the verdict category with its note.'
+}
+$incompleteRow.Remove('reviewIncompleteReason')
+[IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
+& $writer @render
+$completedIndex = [IO.File]::ReadAllText($indexPath)
+if ($completedIndex -notmatch '(?m)^### request-changes\n\n- \(5h\) ✨ \[#904\]\([^)]+\) - \[report\]\(pr-904/report\.md\)$' -or
+    $completedIndex -notmatch '4 reviewed,.*1 skipped' -or
+    -not (Test-Path -LiteralPath (Join-Path $reviews 'pr-904' 'fixing') -PathType Leaf)) {
+    throw 'Completing validation must remove the note without changing the verdict or fixing state.'
 }
 
 $originalIndex = [IO.File]::ReadAllText($indexPath)

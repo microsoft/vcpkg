@@ -1,6 +1,6 @@
 {
   "name": "mavsdk",
-  "version": "4.5.0",
+  "version": "4.6.0",
   "description": "C++ library with a high-level API to drones, cameras and ground systems that speak MAVLink.",
   "homepage": "https://mavsdk.mavlink.io/",
   "license": "BSD-3-Clause AND Zlib",

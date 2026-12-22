@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS "https://github.com/krpc/krpc/releases/download/v${VERSION}/krpc-cnano-${VERSION}.zip"
     FILENAME "krpc-cnano-${VERSION}.zip"
-    SHA512 2d6caa4d7459e40d910117edf23bd90d1ccd12caa8d8c30a48c68c9eb38ad02e0b4811626f724aba9f2c1cb2bf4e43d2a3859864329ec0bbc08e4920afc22acb
+    SHA512 902585eb3be301371060a8bdf02c4a41ba04e2aedc904a34c73d4bd2b9001ac982debb34a11141c2087c44768b4de9677c40007ba64686dbf5cb3a4dd82c3890
 )
 
 vcpkg_extract_source_archive(SOURCE_PATH
