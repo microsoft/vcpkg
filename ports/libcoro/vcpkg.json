@@ -3,7 +3,7 @@
   "version": "0.17.0",
   "description": "C++20 coroutine library",
   "homepage": "https://github.com/jbaldwin/libcoro",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND CC0-1.0",
   "dependencies": [
     {
       "name": "vcpkg-cmake",

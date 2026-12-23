@@ -6,6 +6,7 @@ vcpkg_from_github(
     HEAD_REF main
     PATCHES
         add-experimental-library.patch
+        version.patch
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -24,13 +25,18 @@ vcpkg_cmake_configure(
         -DLIBCORO_BUILD_TESTS=OFF
         -DLIBCORO_BUILD_EXAMPLES=OFF
         -DLIBCORO_BUILD_SHARED_LIBS=${BUILD_SHARED_LIBS}
+        -DCMAKE_DISABLE_FIND_PACKAGE_Git=ON
+        -DPROJECT_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${SOURCE_PATH}/include/coro/detail/tl_expected.hpp"
+)
 
 vcpkg_fixup_pkgconfig()
 
