@@ -13,18 +13,23 @@ set(ZSV_BUILD_DIR_RELEASE "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-rel")
 set(ZSV_STAGED_DIR_DEBUG "${ZSV_BUILD_DIR_DEBUG}/staged")
 set(ZSV_STAGED_DIR_RELEASE "${ZSV_BUILD_DIR_RELEASE}/staged")
 
+set(ZSV_MAKE_OPTIONS "")
+if(VCPKG_TARGET_IS_OSX)
+    list(APPEND ZSV_MAKE_OPTIONS "CC=/usr/bin/cc")
+endif()
+
 vcpkg_make_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     COPY_SOURCE
     DISABLE_DEFAULT_OPTIONS
-    OPTIONS "--arch=none"
+    OPTIONS "--arch=none" ${ZSV_MAKE_OPTIONS}
     OPTIONS_DEBUG "--prefix=${ZSV_STAGED_DIR_DEBUG}"
     OPTIONS_RELEASE "--prefix=${ZSV_STAGED_DIR_RELEASE}"
 )
 
 vcpkg_make_install(
     MAKEFILE "Makefile"
-    OPTIONS "-C" "src" "VERSION=${VERSION}"
+    OPTIONS "-C" "src" "VERSION=${VERSION}" ${ZSV_MAKE_OPTIONS}
     OPTIONS_DEBUG "DEBUG=1"
     TARGETS "install"
 )
