@@ -3074,7 +3074,7 @@
     },
     "faudio": {
       "baseline": "26.12",
-      "port-version": 0
+      "port-version": 1
     },
     "fawdlstty-libfv": {
       "baseline": "0.1.0",
@@ -9473,7 +9473,7 @@
       "port-version": 0
     },
     "sdl3": {
-      "baseline": "3.4.22",
+      "baseline": "3.5.2",
       "port-version": 0
     },
     "sdl3-gfx": {
