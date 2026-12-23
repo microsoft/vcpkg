@@ -1,0 +1,32 @@
+diff --git a/cpp/src/phonenumbers/phonenumbermatcher.cc b/cpp/src/phonenumbers/phonenumbermatcher.cc
+index 7633ec8..7414708 100644
+--- a/cpp/src/phonenumbers/phonenumbermatcher.cc
++++ b/cpp/src/phonenumbers/phonenumbermatcher.cc
+@@ -158,7 +158,9 @@ bool AllNumberGroupsRemainGrouped(
+       // Note although normalized_candidate might contain non-ASCII formatting
+       // characters, they won't be treated as ASCII digits when converted to a
+       // char.
+-      if (!ndd_prefix.empty() && isdigit(normalized_candidate.at(from_index))) {
++      if (!ndd_prefix.empty() &&
++          isdigit(static_cast<unsigned char>(
++              normalized_candidate.at(from_index)))) {
+         // This means there is no formatting symbol after the NDC. In this case,
+         // we only accept the number if there is no formatting symbol at all in
+         // the number, except for extensions. This is only important for
+diff --git a/tools/cpp/src/cpp-build/generate_geocoding_data.cc b/tools/cpp/src/cpp-build/generate_geocoding_data.cc
+index 0616f69..fd6cdef 100644
+--- a/tools/cpp/src/cpp-build/generate_geocoding_data.cc
++++ b/tools/cpp/src/cpp-build/generate_geocoding_data.cc
+@@ -190,8 +190,10 @@ bool ParsePrefixes(const string& path,
+     }
+ 
+     // Trim and check for comments.
+-    for (; begin != end && std::isspace(*begin); ++begin) {}
+-    for (; end != begin && std::isspace(*(end - 1)); --end) {}
++    for (; begin != end &&
++           std::isspace(static_cast<unsigned char>(*begin)); ++begin) {}
++    for (; end != begin &&
++           std::isspace(static_cast<unsigned char>(*(end - 1))); --end) {}
+     if (begin == end || *begin == '#') {
+       continue;
+     }

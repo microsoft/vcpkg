@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO protocolbuffers/protobuf
     REF "${PROTOBUF_TAG}"
-    SHA512 ede289ee0dc7e8422d63539314aa257d6fde9a28523e6a349a6e0a753bc0fa580d47f3918841796f42a2da6aded5865abdb80a34a07fb527d85dd26b1c4435d3
+    SHA512 4e33655e13007029d1a093d9194bec93b21143e7d07beda0e14bb3feb28e032d10daee72975605ca41d8d1d9fc9dedeba73009c7c049959de3b53f8c5a7e5ba4
     HEAD_REF main
     PATCHES
         fix-static-build.patch
