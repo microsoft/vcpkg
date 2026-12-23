@@ -11,10 +11,10 @@ index 0a424ba..935b223 100644
            'destination': '<(nss_private_dist_dir)/<(module)'
          }
 diff --git a/nss/lib/sqlite/sqlite.gyp b/nss/lib/sqlite/sqlite.gyp
-index 6a9ab3a..b98ab00 100644
+index c2da11e..b98ab00 100644
 --- a/nss/lib/sqlite/sqlite.gyp
 +++ b/nss/lib/sqlite/sqlite.gyp
-@@ -10,8 +10,14 @@
+@@ -10,6 +10,12 @@
        'targets': [{
          'target_name': 'sqlite3',
          'type': 'none',
@@ -25,11 +25,8 @@ index 6a9ab3a..b98ab00 100644
 +          'include_dirs': ['<@(sqlite_include_dirs)'],
 +        },
          'link_settings': {
--          'libraries': ['<(sqlite_libs)'],
-+          'libraries': ['<@(sqlite_libs)'],
+           'libraries': ['<@(sqlite_libs)'],
          },
-       }],
-     }, {
 diff --git a/nss/lib/zlib/zlib.gyp b/nss/lib/zlib/zlib.gyp
 index 07df9a8..215732d 100644
 --- a/nss/lib/zlib/zlib.gyp
