@@ -2,10 +2,15 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO symengine/symengine
     REF "v${VERSION}"
-    SHA512 4d9945e13274c8115864836dec08382d8e925e299df32a2745feb58c721cff109aed12cdab92f3f0fcd41e18df022ad1b05d8e279de6adaec467f4c94de057d4
-    HEAD_REF master
+    SHA512 a0e748a58c227939cf1d3a3104fe19270cfd95781b28ef83fae587ead053d176a6413a00424e884b625c836f9c86e9781d70973485f93cf3081aa337967a959d
+    HEAD_REF main
     PATCHES
-        fix-series-division.patch
+        fix-cmake-config.patch
+)
+
+file(REMOVE_RECURSE
+    "${SOURCE_PATH}/symengine/utilities/cereal"
+    "${SOURCE_PATH}/symengine/utilities/fast_float"
 )
 
 vcpkg_check_features(
@@ -33,32 +38,22 @@ vcpkg_cmake_configure(
         -DINTEGER_CLASS=${INTEGER_CLASS}
         -DBUILD_BENCHMARKS=no
         -DBUILD_TESTS=no
+        -DINSTALL_CMAKE_DIR=share/symengine
         -DMSVC_WARNING_LEVEL=3
         -DMSVC_USE_MT=no
         -DWITH_SYMENGINE_RCP=yes
         -DWITH_SYMENGINE_TEUCHOS=no
         -DWITH_SYMENGINE_THREAD_SAFE=yes
+        -DWITH_SYSTEM_CEREAL=yes
+        -DWITH_SYSTEM_FASTFLOAT=yes
         ${FEATURE_OPTIONS}
 )
 
 vcpkg_cmake_install()
-
-if(EXISTS "${CURRENT_PACKAGES_DIR}/CMake")
-    vcpkg_cmake_config_fixup(CONFIG_PATH CMake)
-elseif(EXISTS "${CURRENT_PACKAGES_DIR}/lib/cmake/${PORT}")
-    vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/${PORT})
-endif()
-
+vcpkg_cmake_config_fixup()
 vcpkg_copy_pdbs()
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
 file(REMOVE "${CURRENT_PACKAGES_DIR}/include/symengine/symengine_config_cling.h")
-
-vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/symengine/SymEngineConfig.cmake" "${CURRENT_BUILDTREES_DIR}" "") # not used, inside if (False)
-vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/symengine/SymEngineConfig.cmake"
-    [[${SYMENGINE_CMAKE_DIR}/../../../include]]
-    [[${SYMENGINE_CMAKE_DIR}/../../include]]
-    IGNORE_UNCHANGED
-)
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")

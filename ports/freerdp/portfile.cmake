@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO FreeRDP/FreeRDP
     REF "${VERSION}"
-    SHA512 5687e8c5d217f2444cca2778130a362d5a8e0ac6e24c6edf0ca587b2e7de8c07ae4af141b59f3ebf1b4b67d1cc257aabe5ff1eedae8337c8ae2d9ac75cad5d33
+    SHA512 fb531a34062f042f332b606f5155b8c7dd27b1d547bb19ccb67584ce2e37d12f34d66e88fd9e81e04a026d20e05d6248be4b5757c5fc0a6a3eeeb8e614db9fd1
     HEAD_REF master
     PATCHES
         android-cpu-features.patch
@@ -176,3 +176,5 @@ vcpkg_install_copyright(
         "${SOURCE_PATH}/winpr/libwinpr/crypto/md4.c"
         "${SOURCE_PATH}/winpr/libwinpr/crypto/md5.c"
 )
+
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")

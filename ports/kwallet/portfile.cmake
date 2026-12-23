@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kwallet
     REF "v${VERSION}"
-    SHA512 2d5741600518a7d295be64e2c767092383ce0f0993c1166b7fe017aaaa65cbfcf3542f06d4887aafc6a47535ac740910231108aadbe86cd66f86ae8895f7ea68
+    SHA512 98efd7fecfe528bb4c36e5c98b1e2d6a9e92a2aeaf5bd7d930a54795c8cdf2bf2e89ce4677b798e0b1cccf2f928586d5b63ec76183ef4a8ac9a97e0d61b77435
     HEAD_REF master
     PATCHES
         fix-static-dependencies.patch

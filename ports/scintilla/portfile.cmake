@@ -3,7 +3,7 @@ string(REPLACE "." "" ARCHIVE_VERSION "${VERSION}")
 vcpkg_download_distfile(ARCHIVE
     URLS "https://www.scintilla.org/scintilla${ARCHIVE_VERSION}.zip"
     FILENAME "scintilla${ARCHIVE_VERSION}.zip"
-    SHA512 a38db4d5ea0f32cddf38c47d0d7f75ddcdcc73b8fa0899eb6a6a7b253068652c946c5f3c1d2606d4a512ae3513c1496705f2e875d702fe025537e5307e21d7d1
+    SHA512 f88d50f6a4381f0fcb035342822e91bc165c31bf325432a35aec6d5f684ebe439b529382de0164231c911e384b542bf2f1e1de69d99943b0ae27c5fef205255f
 )
 
 if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
@@ -22,7 +22,10 @@ vcpkg_extract_source_archive(
          ${PATCHES}
 )
 
-vcpkg_install_msbuild(
+# The MSBuild helper also supplies /utf-8, which conflicts with /source-charset.
+vcpkg_replace_string("${SOURCE_PATH}/win32/Scintilla.vcxproj" "/source-charset:utf-8" "/utf-8")
+
+vcpkg_msbuild_install(
     SOURCE_PATH "${SOURCE_PATH}"
     PROJECT_SUBPATH Win32/Scintilla.vcxproj
 )

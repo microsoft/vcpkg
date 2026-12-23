@@ -1,0 +1,3 @@
+
+    find_package(ArrowSubstrait CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE "$<IF:$<BOOL:${ARROW_BUILD_STATIC}>,ArrowSubstrait::arrow_substrait_static,ArrowSubstrait::arrow_substrait_shared>")

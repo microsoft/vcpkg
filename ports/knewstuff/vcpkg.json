@@ -1,6 +1,6 @@
 {
   "name": "knewstuff",
-  "version": "6.32.0",
+  "version": "6.33.0",
   "description": "Framework for downloading and sharing additional application data",
   "homepage": "https://invent.kde.org/frameworks/knewstuff",
   "documentation": "https://api.kde.org/knewstuff-index.html",

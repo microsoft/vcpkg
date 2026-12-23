@@ -2,9 +2,8 @@ if(VCPKG_TARGET_IS_ANDROID)
     vcpkg_check_linkage(ONLY_DYNAMIC_LIBRARY)
 endif()
 
-if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic" AND VCPKG_CRT_LINKAGE STREQUAL "static")
-    message(STATUS "Warning: Dynamic library with static CRT is not supported. Building static library.")
-    set(VCPKG_LIBRARY_LINKAGE static)
+if(VCPKG_CRT_LINKAGE STREQUAL "static")
+    vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 endif()
 
 if("extensions" IN_LIST FEATURES)
@@ -63,7 +62,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO python/cpython
     REF v${VERSION}
-    SHA512 9f761eb6ccce82802085fe1edb464294288376eaced29c4691eef6cbf373cd813feb95a662432d8310cca887a6000de226d91f85aab571850a8a2197e44d012d
+    SHA512 48488fc001404c561585f27911e3dae3899a893f90c8f7a4ac6d3586ad3a1d59d3832d145f026739a2be275ed66e591af083d659e6c2996fe66bceff2d51a3f6
     HEAD_REF master
     PATCHES ${PATCHES}
 )
@@ -211,7 +210,7 @@ if(VCPKG_TARGET_IS_WINDOWS)
         "${CURRENT_PACKAGES_DIR}/lib/*.lib"
         "${CURRENT_PACKAGES_DIR}/debug/lib/*.lib"
     )
-    list(FILTER PYTHON_LIBS EXCLUDE REGEX [[python[0-9]*(_d)?\.lib$]])
+    list(FILTER PYTHON_LIBS EXCLUDE REGEX [[python[0-9]*t?(_d)?\.lib$]])
     file(GLOB PYTHON_INSTALLERS "${CURRENT_PACKAGES_DIR}/tools/${PORT}/wininst-*.exe")
     file(REMOVE ${PYTHON_LIBS} ${PYTHON_INSTALLERS})
 

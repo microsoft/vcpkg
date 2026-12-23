@@ -1,0 +1,13 @@
+diff --git a/cmake/utilities.cmake b/cmake/utilities.cmake
+index 80866ad..e1c37be 100644
+--- a/cmake/utilities.cmake
++++ b/cmake/utilities.cmake
+@@ -1212,7 +1212,7 @@ function(TARGET_ADD_CONTENT)
+         if(_GROUP)
+             string(REPLACE "/" "\\" _GROUP ${_GROUP})
+         endif()
+-        source_group(${_GROUP} FILES ${TARGET_ADD_CONTENT_FILE_BASE}${_FILE})
++        source_group("${_GROUP}" FILES ${TARGET_ADD_CONTENT_FILE_BASE}${_FILE})
+ 
+         # copy commands
+         if(MDL_LOG_FILE_DEPENDENCIES)

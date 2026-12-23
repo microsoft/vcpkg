@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO        stescobedo92/stellar
     REF         "v${VERSION}"
-    SHA512      9fc4441626ceeaaaf730da8e886e133bec57613e39e51005a3678fd6e9d8163d20232bfe6cd54273f04e53d756bed475fd1d9fd70c7758b64fd20198ad80ce3d
+    SHA512      d40f79f5b92025d91c26ff12fcdf0193aeb8b941b0aa2dbe089280451751f4631c67e387b25785e54cb5948a9174b96e9fcebf4c46b88de1b59a1ab01daa5679
     HEAD_REF    master
 )
 

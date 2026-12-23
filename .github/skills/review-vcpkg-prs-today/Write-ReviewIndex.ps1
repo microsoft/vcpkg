@@ -5,11 +5,13 @@ Writes index.md for an initial review run or a refresh.
 .DESCRIPTION
 Renders maintainer notices (competing ports and PRs with no modified port
 directories), maintainer-triage status groups, and below them waiting, skipped,
-draft, and retained PRs. For AI-reviewed PRs, it reads verdicts from
-pr-<number>/result.json next to report.md. When pr-<number>/fixing exists, it
-prefixes the entry with U+2728 (sparkles) while the PR remains in a
+draft, and retained PRs. Each PR link shows the elapsed time for its status's
+activity timestamp. For AI-reviewed PRs, it reads verdicts from
+pr-<number>/result.json next to report.md and annotates incomplete validation
+without changing the verdict group. When pr-<number>/fixing exists, it
+places U+2728 (sparkles) before the PR link while the PR remains in a
 waiting-on-maintainer state, and removes pr-<number>/fixing once the PR
-transitions to a maintainer-done or pending state. It creates ReviewsRoot if
+transitions to a maintainer-done state or a fresh review is pending. It creates ReviewsRoot if
 needed and does not read an existing index or query GitHub.
 
 .PARAMETER ReviewsRoot
@@ -21,6 +23,13 @@ A coordinator-owned JSON array of live run state, with one row per PR:
   candidate: boolean indicating membership in the live candidate search;
              must be false for draft and retained rows and true otherwise.
   ports: array of changed port names; use [] if no ports changed.
+  maintainerAttentionAt: timestamp for SLA-required rows.
+  lastReplyAt: latest submitted review or comment timestamp, retained for
+               classification and activity tracking.
+  lastActivityAt: timestamp for non-SLA rows, including waiting-for-contributor
+                  and draft.
+  Supply timestamps as ISO 8601 strings and preserve them when changing status.
+  Missing timestamps in older snapshots are shown as "age unknown".
   status: optional; omit (or null) for AI-reviewed candidates so the verdict is
           read from pr-<number>/result.json. Otherwise supply one of
           approved-no-autocomplete, needs-maintainer, pending, failed,
@@ -32,6 +41,9 @@ A coordinator-owned JSON array of live run state, with one row per PR:
           verdict in pr-<number>/result.json when usable; warns and omits the
           annotation if the sidecar cannot be read or is invalid). Omit for
           routine verdict verification.
+  reviewIncompleteReason: optional single-line note for verdict rows or pending
+                          validation retries with a retained report and result.
+                          Omit when complete.
 Exclude merged and closed PRs. At the start of a first run, supply pending
 rows for candidates that need review; no reports need to exist for those rows.
 Statuses other than AI verdicts do not require report.md, though an existing
@@ -39,6 +51,9 @@ report is linked when present.
 
 .PARAMETER DiscoveryDate
 The date used to calculate the 30-day GitHub search cutoff.
+
+.PARAMETER AsOf
+The reference time for displayed ages (defaults to the current time).
 #>
 
 #Requires -Version 7.0
@@ -58,7 +73,10 @@ param(
     [int]$FixingPrNumber,
 
     [Parameter(ParameterSetName = 'Snapshot')]
-    [datetime]$DiscoveryDate = (Get-Date)
+    [datetime]$DiscoveryDate = (Get-Date),
+
+    [Parameter(ParameterSetName = 'Snapshot')]
+    [datetimeoffset]$AsOf = [datetimeoffset]::UtcNow
 )
 
 $ErrorActionPreference = 'Stop'
@@ -99,16 +117,18 @@ if ($PSCmdlet.ParameterSetName -eq 'RefreshFixing') {
             $status = $lines[$i].Substring(4)
             continue
         }
-        if ($inStatusSections -and $lines[$i] -match ("^- (?:✨ )?\[#$FixingPrNumber\]\(")) {
+        if ($inStatusSections -and $lines[$i] -match ("^-(?<prefix> (?:\((?:<1h|\d+[hd]|age unknown)\) )?)(?<fix>✨ )?\[#$FixingPrNumber\]\(")) {
             if ($status -notin ($fixingStickyStatuses + $fixingClearStatuses)) {
                 throw "Invalid index status for PR #${FixingPrNumber}: $status"
             }
-            if ($status -in $fixingStickyStatuses -and -not $lines[$i].StartsWith("- $sparkles ")) {
-                $lines[$i] = $lines[$i].Insert(2, "$sparkles ")
+            $markerOffset = 1 + $Matches['prefix'].Length
+            $hasFixing = -not [string]::IsNullOrEmpty($Matches['fix'])
+            if ($status -in $fixingStickyStatuses -and -not $hasFixing) {
+                $lines[$i] = $lines[$i].Insert($markerOffset, "$sparkles ")
                 $changed = $true
             }
-            elseif ($status -in $fixingClearStatuses -and $lines[$i].StartsWith("- $sparkles ")) {
-                $lines[$i] = $lines[$i].Remove(2, $sparkles.Length + 1)
+            elseif ($status -in $fixingClearStatuses -and $hasFixing) {
+                $lines[$i] = $lines[$i].Remove($markerOffset, $sparkles.Length + 1)
                 $changed = $true
             }
             ++$entryCount
@@ -178,6 +198,46 @@ function Read-PrResult {
     return $data
 }
 
+function Get-PrActivityTimestamp {
+    param($Row, [string]$Status)
+
+    $field = if ($Status -in $slaStatuses) {
+        'maintainerAttentionAt'
+    }
+    else {
+        'lastActivityAt'
+    }
+    $property = $Row.PSObject.Properties[$field]
+    if (-not $property -or $null -eq $property.Value) {
+        Write-Warning "Missing $field for PR #$($Row.number)."
+        return $null
+    }
+
+    $value = $property.Value
+    $timestamp = [datetimeoffset]::MinValue
+    if ($value -is [datetime]) {
+        $timestamp = [datetimeoffset]$value
+    }
+    elseif ($value -isnot [string] -or -not [datetimeoffset]::TryParse(
+        $value, [Globalization.CultureInfo]::InvariantCulture,
+        [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$timestamp
+    )) {
+        throw "Invalid $field for PR #$($Row.number): $value"
+    }
+
+    return $timestamp
+}
+
+function Format-PrAge {
+    param($Timestamp)
+
+    if ($null -eq $Timestamp) { return 'age unknown' }
+    $age = $AsOf - $Timestamp
+    if ($age.TotalDays -ge 1) { return "$([int][Math]::Floor($age.TotalDays))d" }
+    if ($age.TotalHours -ge 1) { return "$([int][Math]::Floor($age.TotalHours))h" }
+    return '<1h'
+}
+
 $seen = [System.Collections.Generic.HashSet[int]]::new()
 $resolved = [System.Collections.Generic.List[pscustomobject]]::new()
 foreach ($result in $results) {
@@ -202,6 +262,7 @@ foreach ($result in $results) {
     $hasResultJson = Test-Path -LiteralPath $resultJsonPath -PathType Leaf
     $explicitStatus = $result.status
     $reason = $result.reason
+    $reviewIncompleteReason = $result.reviewIncompleteReason
 
     if ($null -eq $explicitStatus -or ($explicitStatus -is [string] -and $explicitStatus -eq '')) {
         if (!$hasResultJson) {
@@ -227,13 +288,14 @@ foreach ($result in $results) {
     }
 
     $fixingMarkerPath = Join-Path $ReviewsRoot "pr-$number" 'fixing'
+    $pendingValidation = $effectiveStatus -eq 'pending' -and $null -ne $reviewIncompleteReason
     $isFixing = $false
     $clearFixing = $false
     if (Test-Path -LiteralPath $fixingMarkerPath -PathType Leaf) {
         if ($effectiveStatus -in $fixingStickyStatuses) {
             $isFixing = $true
         }
-        elseif ($effectiveStatus -in $fixingClearStatuses) {
+        elseif ($effectiveStatus -in $fixingClearStatuses -and !$pendingValidation) {
             $clearFixing = $true
         }
     }
@@ -249,22 +311,44 @@ foreach ($result in $results) {
         ($null -ne $reason -and ($reason -isnot [string] -or $reason -match '[\r\n]'))) {
         throw "Invalid or missing status reason for PR #${number}."
     }
+    if ($null -ne $reviewIncompleteReason -and (
+            ($effectiveStatus -notin $verdicts -and !$pendingValidation) -or $reviewIncompleteReason -isnot [string] -or
+            [string]::IsNullOrWhiteSpace($reviewIncompleteReason) -or $reviewIncompleteReason -match '[\r\n]'
+        )) {
+        throw "Invalid reviewIncompleteReason for PR #${number}; expected a single-line note on a verdict or pending validation row."
+    }
+    $previousVerdict = if ($pendingValidation) {
+        (Read-PrResult -Number $number -Path $resultJsonPath).verdict
+    }
 
+    $timestamp = Get-PrActivityTimestamp -Row $result -Status $effectiveStatus
+    $age = Format-PrAge -Timestamp $timestamp
     $resolved.Add([pscustomobject]@{
         number    = $number
+        sortTimestamp = $timestamp ?? [datetimeoffset]::MaxValue
+        age       = $age
+        link      = "[#$number](https://github.com/microsoft/vcpkg/pull/$number)"
+        agedLink  = "($age) [#$number](https://github.com/microsoft/vcpkg/pull/$number)"
         status    = $effectiveStatus
         candidate = $result.candidate
         ports     = $result.ports
         reason    = $reason
+        reviewIncompleteReason = $reviewIncompleteReason
+        previousVerdict = $previousVerdict
         fixing    = $isFixing
         fixingMarkerPath = $fixingMarkerPath
         clearFixing = $clearFixing
     })
 }
 
-$results = @($resolved | Sort-Object number)
+$results = @($resolved | Sort-Object sortTimestamp, number)
 $candidates = @($results | Where-Object candidate)
-$reviewed = @($candidates | Where-Object status -In $verdicts).Count
+$reviewed = @($candidates | Where-Object status -In $verdicts)
+$incomplete = @($reviewed | Where-Object reviewIncompleteReason).Count
+$reviewCoverage = "$($reviewed.Count) reviewed"
+if ($incomplete) {
+    $reviewCoverage += " ($incomplete incomplete)"
+}
 $maintainerOnly = @($candidates | Where-Object status -In @('approved-no-autocomplete', 'needs-maintainer')).Count
 $waiting = @($candidates | Where-Object status -In $waitingStatuses).Count
 $pending = @($candidates | Where-Object status -EQ 'pending').Count
@@ -279,13 +363,13 @@ $lines.AddRange([string[]]@(
     ''
     ('Discovery: open, non-draft `microsoft/vcpkg` pull requests updated on or after {0}.' -f $cutoff)
     ''
-    "**Coverage:** $($candidates.Count) candidates; $reviewed reviewed, $maintainerOnly maintainer-only, $waiting waiting, $pending pending, $skipped skipped, $failed failed."
+    "**Coverage:** $($candidates.Count) candidates; $reviewCoverage, $maintainerOnly maintainer-only, $waiting waiting, $pending pending, $skipped skipped, $failed failed."
 ))
 
 $lines.AddRange([string[]]@('', '## Notices', '', '### Competing PRs by port', ''))
 $ports = foreach ($result in $candidates) {
     foreach ($port in ($result.ports | Sort-Object -Unique)) {
-        [pscustomobject]@{ Port = $port; Number = $result.number }
+        [pscustomobject]@{ Port = $port; Link = $result.agedLink }
     }
 }
 $groups = @($ports | Group-Object Port | Where-Object Count -GT 1 | Sort-Object Name)
@@ -293,10 +377,7 @@ if (!$groups.Count) {
     $lines.Add('None.')
 }
 foreach ($group in $groups) {
-    $links = $group.Group.Number | Sort-Object | ForEach-Object {
-        "[#$_](https://github.com/microsoft/vcpkg/pull/$_)"
-    }
-    $lines.Add(('- `{0}`: {1}' -f $group.Name, ($links -join ', ')))
+    $lines.Add(('- `{0}`: {1}' -f $group.Name, ($group.Group.Link -join ', ')))
 }
 
 $lines.AddRange([string[]]@('', '### No modified port directories', ''))
@@ -305,8 +386,7 @@ if (!$withoutPorts.Count) {
     $lines.Add('None.')
 }
 foreach ($result in $withoutPorts) {
-    $number = $result.number
-    $lines.Add("- [#$number](https://github.com/microsoft/vcpkg/pull/$number)")
+    $lines.Add("- $($result.agedLink)")
 }
 
 function Add-StatusSection {
@@ -323,15 +403,14 @@ function Add-StatusSection {
     foreach ($result in $group) {
         $number = $result.number
         $relative = "pr-$number/report.md"
-        $prLink = "https://github.com/microsoft/vcpkg/pull/$number"
         $hasReport = Test-Path -LiteralPath (Join-Path $ReviewsRoot "pr-$number" 'report.md') -PathType Leaf
-        if ($Status -in $verdicts -and !$hasReport) {
+        if (($Status -in $verdicts -or $result.previousVerdict) -and !$hasReport) {
             throw "Missing report for PR #${number}: $relative"
         }
-        $reportLink = $hasReport -and $Status -notin @('pending', 'failed')
+        $reportLink = $hasReport -and ($Status -notin @('pending', 'failed') -or $result.previousVerdict)
         # PRs /fix-reviewed-vcpkg-pr are working on fixing get a "sparkles" emoji
         $prefix = if ($result.fixing) { "`u{2728} " } else { '' }
-        $entry = "- $prefix[#$number]($prLink)"
+        $entry = "- ($($result.age)) $prefix$($result.link)"
         if ($result.ports.Count) {
             $ports = ($result.ports | Sort-Object -Unique) -join ', '
             if ($reportLink) {
@@ -346,6 +425,12 @@ function Add-StatusSection {
         }
         if ($result.reason) {
             $entry += " ($($result.reason))"
+        }
+        if ($result.previousVerdict) {
+            $entry += " (previous verdict: $($result.previousVerdict))"
+        }
+        if ($result.reviewIncompleteReason) {
+            $entry += " (review incomplete: $($result.reviewIncompleteReason))"
         }
         $lines.Add($entry)
     }
