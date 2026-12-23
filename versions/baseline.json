@@ -5765,7 +5765,7 @@
       "port-version": 0
     },
     "librabbitmq": {
-      "baseline": "0.17.0",
+      "baseline": "0.18.2",
       "port-version": 0
     },
     "libraqm": {
