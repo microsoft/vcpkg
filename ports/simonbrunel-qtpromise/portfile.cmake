@@ -10,10 +10,10 @@ vcpkg_from_github(
 )
 
 vcpkg_cmake_configure(
-    SOURCE_PATH "${SOURCE_PATH}" 
-    OPTIONS 
-        -DQTPROMISE_HEADER_INSTALL_DESTINATION="${CURRENT_PACKAGES_DIR}/include/${PORT}"
-        -DQTPROMISE_HEADER_INSTALL_COMPONENTS="Release"
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        "-DQTPROMISE_HEADER_INSTALL_DESTINATION=${CURRENT_PACKAGES_DIR}/include/${PORT}"
+        -DQTPROMISE_HEADER_INSTALL_COMPONENTS=Release
         -DSUBPROJECT=ON # do not build tests
 )
 vcpkg_cmake_install()

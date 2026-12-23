@@ -66,10 +66,6 @@ endif()
 
 
 # MDL-SDK
-#
-# Note about "supports:" in vcpkg.json:
-# !x86, !(windows & (arm | uwp)), !android: not supported by the MDL SDK
-# !(osx & arm): no precompiled clang 12 binaries available
 
 # Required for plugins.
 set(VCPKG_POLICY_DLLS_IN_STATIC_LIBRARY enabled)
@@ -80,9 +76,12 @@ set(VCPKG_POLICY_DLLS_WITHOUT_LIBS enabled)
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO NVIDIA/MDL-SDK
-    REF 2026.0.2
-    SHA512 d4bc3a22ecd699484dbdf309fccb6384265464b86baa122d1cd53da0afe7b55d7eca7e556328a5249f033c73df855caf12c0bc85fc536705e6d6537b42255835
+    REF 2026.1.0
+    SHA512 916bca0d97a82db4946b0a2f3effdfe4f6686f83e79313d1c30a86ea907f9dd32c68397ccc1eb02aa1c6e6684dcd12515b3c9f376ef2832594a5cd07efb36010
     HEAD_REF master
+    PATCHES
+        fix-zlib-include.patch
+        fix-empty-source-group.patch
 )
 
 vcpkg_find_acquire_program(PYTHON3)
@@ -140,8 +139,9 @@ if (MDL_ENABLE_VULKAN_EXAMPLES)
     vcpkg_copy_tools(
         TOOL_NAMES df_vulkan
         SEARCH_DIR "${CURRENT_PACKAGES_DIR}/examples/mdl_sdk/df_vulkan"
-        AUTO_CLEAN
     )
+    file(REMOVE
+        "${CURRENT_PACKAGES_DIR}/examples/mdl_sdk/df_vulkan/df_vulkan${VCPKG_TARGET_EXECUTABLE_SUFFIX}")
     # Install df_vulkan shaders into share/mdl-sdk/examples/mdl_sdk/df_vulkan
     file(COPY
         "${CURRENT_PACKAGES_DIR}/examples/mdl_sdk/df_vulkan"
@@ -165,9 +165,34 @@ file(REMOVE_RECURSE
 # Install usage file
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 
-# Merge all license files into copyright
-file(INSTALL "${SOURCE_PATH}/LICENSE.md" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
-file(READ "${SOURCE_PATH}/LICENSE_IMAGES.md" _images)
-file(APPEND "${CURRENT_PACKAGES_DIR}/share/${PORT}/copyright" "\n\n${_images}")
-file(READ "${SOURCE_PATH}/LICENSE_THIRD_PARTY.md" _third_party)
-file(APPEND "${CURRENT_PACKAGES_DIR}/share/${PORT}/copyright" "\n\n${_third_party}")
+# Merge all relevant license files into copyright
+#
+# The following files are also mentioned in LICENSE_THIRD_PARTY.md, but are not
+# included below:
+#
+# - src/mdl/compiler/coco/LICENSE
+#   Coco/R is only used for code generation in the build process and is not
+#   integrated by itself in the MDL SDK binaries.
+#
+# - examples/thirdparty/d3dx12/license.txt
+# - examples/thirdparty/gltf/fx/license.txt
+# - examples/thirdparty/gltf/nlohmann/license.txt
+# - doc/js/jquery/jquery-3.6.4.min.js
+# - doc/css/linux-libertine/SIL Open Font License.txt
+# - doc/css/noto-sans/OFL.txt
+# - doc/css/roboto-mono/LICENSE.txt
+#   These dependencies are not used in this port here.
+#
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE.md"                                    # BSD-3-Clause
+    "${SOURCE_PATH}/LICENSE_IMAGES.md"                             # CC-BY-ND-4.0 AND CC0-1.0
+    "${SOURCE_PATH}/src/mdl/jit/llvm/dist/LICENSE.TXT"             # Apache-2.0 WITH LLVM-exception AND NCSA
+    "${SOURCE_PATH}/src/base/lib/libzip/LICENSE.TXT"               # BSD-3-Clause
+    "${SOURCE_PATH}/src/base/lib/zlib/README"                      # Zlib
+    "${SOURCE_PATH}/src/base/lib/simde/LICENSE.TXT"                # MIT
+    "${SOURCE_PATH}/src/base/lib/unordered_dense/LICENSE"          # MIT
+    "${SOURCE_PATH}/src/base/lib/tinyxml2/LICENSE.TXT"             # Zlib
+    "${SOURCE_PATH}/examples/thirdparty/tinyxml2/LICENSE.TXT"      # Zlib
+    "${SOURCE_PATH}/examples/thirdparty/imgui/LICENSE.txt"         # MIT
+    "${SOURCE_PATH}/examples/thirdparty/content/fonts/LICENSE.txt" # OFL-1.1
+)

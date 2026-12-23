@@ -28,7 +28,7 @@ arm64)
   ;;
 esac
 
-POWERSHELL_VERSION=7.6.10
+POWERSHELL_VERSION=7.6.11
 
 # Apt dependencies; needed for add-apt-repository and curl downloads to work
 apt-get -y update
