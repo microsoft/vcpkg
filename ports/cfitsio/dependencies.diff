@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 61980cf..fdba3d5 100755
+index 61980cf..b42ab69 100755
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -78,14 +78,19 @@ ENDIF(BUILD_SHARED_LIBS)
@@ -34,7 +34,7 @@ index 61980cf..fdba3d5 100755
  ENDIF()
  
  # Support for remote file drivers is not implemented for native Windows:
-@@ -272,31 +278,29 @@ IF(WIN32 AND BUILD_SHARED_LIBS AND TESTS)
+@@ -272,31 +278,34 @@ IF(WIN32 AND BUILD_SHARED_LIBS AND TESTS)
  ENDIF()
  
  # Math:
@@ -64,9 +64,14 @@ index 61980cf..fdba3d5 100755
 -ENDIF(THREADS_FOUND)
 +IF (PThreads4W_FOUND)
 +    TARGET_LINK_LIBRARIES(${LIB_NAME} PUBLIC PThreads4W::PThreads4W)
-+ELSEIF (PThreads4W_FOUND)
++    IF(CMAKE_BUILD_TYPE STREQUAL "Debug")
++        STRING(APPEND PKG_CONFIG_LIBS " -lpthreadVC3d")
++    ELSE()
++        STRING(APPEND PKG_CONFIG_LIBS " -lpthreadVC3")
++    ENDIF()
++ELSEIF (THREADS_FOUND)
 +    TARGET_LINK_LIBRARIES(${LIB_NAME} PUBLIC Threads::Threads)
-+ENDIF(PThreads4W_FOUND)
++ENDIF()
  # BZip2:
 -IF (BZIP2_FOUND)
 -    TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PUBLIC ${BZIP2_INCLUDE_DIRS})
@@ -80,7 +85,7 @@ index 61980cf..fdba3d5 100755
  
  #==============================================================================
  
-@@ -343,9 +347,10 @@ install(EXPORT cfitsioTargets
+@@ -343,9 +352,10 @@ install(EXPORT cfitsioTargets
    DESTINATION
      ${ConfigPackageLocation}
  )
