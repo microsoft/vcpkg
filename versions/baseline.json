@@ -7433,8 +7433,8 @@
       "port-version": 0
     },
     "nspr": {
-      "baseline": "4.36",
-      "port-version": 1
+      "baseline": "4.41",
+      "port-version": 0
     },
     "nss": {
       "baseline": "3.113.1",
