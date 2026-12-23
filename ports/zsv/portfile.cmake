@@ -29,7 +29,10 @@ if("cli" IN_LIST FEATURES)
         OPTIONS "VERSION=${VERSION}"
         TARGETS "install"
     )
-    vcpkg_copy_tools(TOOL_NAMES "zsv" AUTO_CLEAN)
+    vcpkg_copy_tools(
+        TOOL_NAMES "zsv"
+        SEARCH_DIR "${ZSV_STAGED_DIR_RELEASE}/bin"
+    )
 else()
     vcpkg_make_install(
         MAKEFILE "Makefile"
@@ -38,14 +41,19 @@ else()
     )
 endif()
 
-# Install headers and Release library from staged directory
-if(NOT VCPKG_BUILD_TYPE OR VCPKG_BUILD_TYPE STREQUAL "release")
-    file(INSTALL "${ZSV_STAGED_DIR_RELEASE}/lib/libzsv.a" DESTINATION "${CURRENT_PACKAGES_DIR}/lib")
+# Install headers and Release/Debug libraries from staged directory
+if(VCPKG_BUILD_TYPE STREQUAL "debug")
+    file(INSTALL "${ZSV_STAGED_DIR_DEBUG}/include" DESTINATION "${CURRENT_PACKAGES_DIR}")
+else()
+    file(INSTALL "${ZSV_STAGED_DIR_RELEASE}/include" DESTINATION "${CURRENT_PACKAGES_DIR}")
 endif()
 
-# Install Debug library if built
 if(NOT VCPKG_BUILD_TYPE OR VCPKG_BUILD_TYPE STREQUAL "debug")
     file(INSTALL "${ZSV_STAGED_DIR_DEBUG}/lib/libzsv.a" DESTINATION "${CURRENT_PACKAGES_DIR}/debug/lib")
+endif()
+
+if(NOT VCPKG_BUILD_TYPE OR VCPKG_BUILD_TYPE STREQUAL "release")
+    file(INSTALL "${ZSV_STAGED_DIR_RELEASE}/lib/libzsv.a" DESTINATION "${CURRENT_PACKAGES_DIR}/lib")
 endif()
 
 # Generate portable pkg-config files
