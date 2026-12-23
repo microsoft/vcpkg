@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO osdp-dev/libosdp
     REF "v${VERSION}"
-    SHA512 a73315ff8a7290176239235046b4315de11f324036d008cfcc44af9e88baa1e9eaeb41731fa167a690b67c639b35688ea3cf3e5e7af1edf813d13a179eeb05a7
+    SHA512 954a7b1a51a1b4866fcee8cf64454c150d68d93a9c6bd5f84ae6a8e1b74c135386a5897332bdf43b8d0e7262a40505ffff04255619ea59180386149f053c3ad7
     HEAD_REF master
     PATCHES
         fix-export-macros.patch
