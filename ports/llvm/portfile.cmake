@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO llvm/llvm-project
     REF "llvmorg-${VERSION}"
-    SHA512 10cb5d9d95d7e8808ee180c6775526b731c69fac5a71342c7a99c0a02013a8e0c823e0e0482624c1eb38d4dbc16732562a9afb4cab4f7707d97fac92f5c53557
+    SHA512 dbb24becc9cfa76588d19e4ce277989e1a13a8018a1783e9a7945c1d112d1cc00672c5dcf244fb706eec841bab2d62e994020ce8154c00374a9fea3f810a51e9
     HEAD_REF main
     PATCHES
         0001-fix-install-package-dir.patch

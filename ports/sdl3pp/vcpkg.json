@@ -1,6 +1,6 @@
 {
   "name": "sdl3pp",
-  "version": "0.11.5",
+  "version": "0.12.0",
   "description": "A C++ wrapper for SDL3",
   "homepage": "https://github.com/talesm/SDL3pp",
   "license": "Zlib",

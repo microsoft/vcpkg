@@ -6,7 +6,7 @@ set(VCPKG_POLICY_MISMATCHED_NUMBER_OF_BINARIES enabled) # DX12 SDK Debug Layer i
 vcpkg_download_distfile(ARCHIVE
     URLS "https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/${VERSION}"
     FILENAME "Microsoft.Direct3D.D3D12.${VERSION}.zip"
-    SHA512 d683ff7f5726906c3f43d299f6cdd4b1cad22f8329ccd27b3492d0a1413d9904102b8d543419bec3b3545c86bf49f6a500ebf42d95c999aa0969e5d693032735
+    SHA512 fa29032d4b20c86c43f777b58fbfc6bd3cb317836cc9b617c9decc4a8e1213554fb4fd802a3aee7609369a72ea1712630cf21015c835c6cdc56c4457a9837eb6
 )
 
 vcpkg_extract_source_archive(

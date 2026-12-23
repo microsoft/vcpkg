@@ -1,0 +1,10 @@
+diff --git a/cmake/spglib.pc.in b/cmake/spglib.pc.in
+index d73d765..62aaece 100644
+--- a/cmake/spglib.pc.in
++++ b/cmake/spglib.pc.in
+@@ -2,4 +2,5 @@ Name: @PROJECT_NAME@
+ Description: The spglib library
+ Version: @PROJECT_VERSION@
+ Libs: -L@CMAKE_INSTALL_FULL_LIBDIR@ -lsymspg
++Libs.private: -lm
+ Cflags: -I@CMAKE_INSTALL_FULL_INCLUDEDIR@

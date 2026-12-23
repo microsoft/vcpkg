@@ -1,9 +1,11 @@
+string(REGEX REPLACE "^[0-9]+\\.([0-9]+\\.[0-9]+.*)$" "v\\1" PROTOBUF_TAG "${VERSION}")
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO protocolbuffers/protobuf
-    REF "v36.2"
-    SHA512 659ec2da3fadf6d2e4ecf9af0494df1d5527f9fbbd7820061791babe6f8aa8a34371a10d799c33d5d5f7108916df83492ee276675709fc7ed7d6a36242670b47
-    HEAD_REF master
+    REF "${PROTOBUF_TAG}"
+    SHA512 4e33655e13007029d1a093d9194bec93b21143e7d07beda0e14bb3feb28e032d10daee72975605ca41d8d1d9fc9dedeba73009c7c049959de3b53f8c5a7e5ba4
+    HEAD_REF main
     PATCHES
         fix-static-build.patch
         fix-default-proto-file-path.patch
@@ -131,6 +133,10 @@ foreach(package IN LISTS packages)
     replace_package_string("${package}")
 endforeach()
 
+file(REMOVE
+    "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/upb.pc"
+    "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/upb.pc"
+)
 
 vcpkg_fixup_pkgconfig()
 

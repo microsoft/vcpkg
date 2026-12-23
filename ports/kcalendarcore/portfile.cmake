@@ -2,11 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kcalendarcore
     REF "v${VERSION}"
-    SHA512 0dce37c9cc2556989bd24690fb4b3e06f290ef49bc338e77755480c3cab6b6ec3337a54cca87a1e129cb7064aa728efe268413e026616ca43532eedce29c7b29
+    SHA512 ade430c524ada8d57957975fdedd73664d1cb572644d1f84c87aa59f107961992cddaa928d975be68f7ae558a4fae4a7061eaed3a60708a83472e9a6d11d67c5
     HEAD_REF master
     PATCHES
         use-libical-config.patch
-        export-qml-modules.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure

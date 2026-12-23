@@ -1,12 +1,11 @@
 {
   "name": "liquid-dsp",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "description": "Digital signal processing library for software-defined radios.",
   "homepage": "https://liquidsdr.org/",
   "license": "MIT",
   "supports": "linux | osx",
   "dependencies": [
-    "fftw3",
     {
       "name": "vcpkg-cmake",
       "host": true

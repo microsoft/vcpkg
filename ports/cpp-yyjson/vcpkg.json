@@ -1,0 +1,33 @@
+{
+  "name": "cpp-yyjson",
+  "version-semver": "2.7.0",
+  "description": "C++20 JSON data binding, DOM access and JSON Schema export with a SIMD backend",
+  "homepage": "https://github.com/yosh-matsuda/cpp-yyjson",
+  "license": "MIT AND Apache-2.0",
+  "dependencies": [
+    "field-reflection",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "codegen": {
+      "description": "Generate C++ headers from JSON Schema or OpenAPI with the host CLI",
+      "dependencies": [
+        {
+          "name": "cpp-yyjson",
+          "host": true,
+          "default-features": false,
+          "features": [
+            "codegen"
+          ]
+        }
+      ]
+    }
+  }
+}

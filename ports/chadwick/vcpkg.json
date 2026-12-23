@@ -1,6 +1,6 @@
 {
   "name": "chadwick",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Suite of tools and C library for parsing Retrosheet baseball play-by-play and event files",
   "homepage": "http://www.chadwick-bureau.com",
   "license": "GPL-2.0-or-later",

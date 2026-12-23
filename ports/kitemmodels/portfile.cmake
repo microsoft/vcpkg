@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kitemmodels
     REF "v${VERSION}"
-    SHA512 1148e71f83e4b3f8ce71f1dc3b97600a5609bbb5e1079abe7f664b77e0fcaf6fd2249fad3c57771b0560612d2d37aeb29ed1dd43001bc520b733e220e086ea2e
+    SHA512 7daab647a4490606f5510bb7707405529598daf9c2cb52001a2ab16af394da3b33b472d89b04ca46f28f846c16d7095084d8d6c7f60beda0af2fe88888f9a86c
     HEAD_REF master
 )
 
@@ -32,6 +32,15 @@ vcpkg_cmake_config_fixup(
     PACKAGE_NAME kf6itemmodels
     CONFIG_PATH lib/cmake/KF6ItemModels
 )
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND "qml" IN_LIST FEATURES AND NOT VCPKG_BUILD_TYPE)
+    # The static QML module objects are installed in the QML directory, debug/Qt6/qml for the debug build
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/kf6itemmodels/KF6ItemModelsTargets-debug.cmake"
+        [[${_IMPORT_PREFIX}/Qt6/qml/]]
+        [[${_IMPORT_PREFIX}/debug/Qt6/qml/]]
+    )
+endif()
+
 vcpkg_copy_pdbs()
 
 file(REMOVE_RECURSE

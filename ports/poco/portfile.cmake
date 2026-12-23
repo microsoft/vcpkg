@@ -8,6 +8,7 @@ vcpkg_from_github(
         # Add the support of arm64-windows
         0002-arm64-pcre.patch
         0003-fix-dependency.patch
+        devendor-double-conversion.patch
         # MSYS2 repo was used as a source. Thanks MSYS2 team: https://github.com/msys2/MINGW-packages/blob/6e7fba42b7f50e1111b7c0ef50048832243b0ac4/mingw-w64-poco/001-fix-build-on-mingw.patch
         0008-fix-mingw-compilation.patch
 )
@@ -97,6 +98,15 @@ vcpkg_cmake_configure(
 )
 
 vcpkg_cmake_install()
+
+if(ENABLE_UTIL)
+    if(NOT ENABLE_XML)
+        file(REMOVE "${CURRENT_PACKAGES_DIR}/include/Poco/Util/XMLConfiguration.h")
+    endif()
+    if(NOT ENABLE_JSON)
+        file(REMOVE "${CURRENT_PACKAGES_DIR}/include/Poco/Util/JSONConfiguration.h")
+    endif()
+endif()
 
 vcpkg_copy_pdbs()
 

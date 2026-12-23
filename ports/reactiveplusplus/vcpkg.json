@@ -1,8 +1,8 @@
 {
   "name": "reactiveplusplus",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "ReactivePlusPlus is reactive programming library for C++ language",
-  "homepage": "https://github.com/victimsnino/ReactivePlusPlus",
+  "homepage": "https://github.com/AlexInLog/ReactivePlusPlus",
   "license": "BSL-1.0",
   "dependencies": [
     {

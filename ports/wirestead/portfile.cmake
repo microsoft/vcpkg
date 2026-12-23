@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO wirestead/wirestead
     REF v${VERSION}
-    SHA512 ae1534f53a78c94b82c57a5470aafb996b982ca3331c2e4e6eb4a0e966e5fc9e05178327be41c37f2a4ddd2775fea4d702a1b821f31fc2a94bada1701e9c50e7
+    SHA512 f0de96380ca0043b877f1ab8e3c96208b5c7318a10f11048cc2ae7ff7ade290d3f50ccb4a4529350ad1fec7f4d93e6aeecbac1889170121bcdd2e66fdbfcf4ef
     HEAD_REF main
 )
 

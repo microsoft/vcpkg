@@ -2,7 +2,7 @@ if (VCPKG_TARGET_IS_EMSCRIPTEN)
     vcpkg_download_distfile(ARCHIVE
         URLS "https://github.com/google/dawn/releases/download/v${VERSION}/emdawnwebgpu_pkg-v${VERSION}.zip"
         FILENAME "emdawnwebgpu_pkg-v${VERSION}.zip"
-        SHA512 9fe091b89f2375cb4bddf075385e34b58d263f359536d4b7cf13dd2b16eca1a1525faaf4adf73d6df91ab8da5c02e1f018898a06473087d9d91a8a1d507bb9e9
+        SHA512 4e95f4a2898da7e4fccf0d235e6ee5dcf87e5898556ba002de3f784687087978b684fe96e7cdb85f29996c19a1a106f45f41c6faf1114bcc20c18ffc2e2a3fb7
     )
     vcpkg_extract_source_archive(
         SOURCE_PATH
@@ -36,7 +36,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO google/dawn
     REF "v${VERSION}"
-    SHA512 919ee5c3c24def5d524a202cc069fd0f3d47c58bd6d1ddc9f79d474240289d5c81893b27d33e848694b41eba002ef553f9bbf0610ea71284280e0090bb0be82a
+    SHA512 8ff2011cd180b60b0858ffe9084b44e1e99246b36264fb43942980078a06f047a662afa0362b943e903ae42727efb7fc84b33534d9def22e114b110863310681
     HEAD_REF master
     PATCHES
         # DAWN_BUILD_MONOLITHIC_LIBRARY SHARED/STATIC requires BUILD_SHARED_LIBS=OFF
@@ -109,16 +109,16 @@ z_vcpkg_from_git_to_path(
 z_vcpkg_from_github_to_path(
     OUT_SOURCE_PATH "${SOURCE_PATH}/third_party/spirv-headers/src"
     REPO KhronosGroup/SPIRV-Headers
-    REF 6efe5ae6b7c6ad29da3f2cc3f164b9c3d72b78b1
-    SHA512 c029b5b634efd59563b5e270290e2a0ce6f9f443ae80d6a46783a22dd89ef65bc76749899af4c607beea832b96542e88536b7bab39e634d8641d18920b11dd8a
+    REF 127dc5fe0939f6669466a0ccef816f8b1f6c70fd
+    SHA512 9b4ac4f4845de19667ac02b14e1c2c42f5ef308d19d5d806f0944c2897168e91104809c085044c35d1527cc10b225985bc639bbafb3ada79bbff53a9f4609b4c
     HEAD_REF main
 )
 
 z_vcpkg_from_github_to_path(
     OUT_SOURCE_PATH "${SOURCE_PATH}/third_party/spirv-tools/src"
     REPO KhronosGroup/SPIRV-Tools
-    REF 251c437ef506157c139f77f5525c02223bc78868
-    SHA512 08e3abf180d427fa115d8c2a80df9ed5fc066a5d92b91f9a1efa5ac3ec398e52fab250826975b82eed54fb762e9c96a2270d3410ec6f55fc47d96c7fb587ce90
+    REF ce1291d6b94ff29a7421c8bb9a67c3c2bc224f79
+    SHA512 cd3341210e3871bcfac8327b1c04aee893a1ac6db2a90b45db3d0c57f26bb3a8f6acfc1d1653a54adb5a9822e9d3e6d18819ec0cff68c78e1fa6ce4c802d0e7c
     HEAD_REF main
     PATCHES
         # Dawn sets SPIRV_WERROR to OFF when building SPIRV-Tools, but https://github.com/KhronosGroup/SPIRV-Tools/commit/337fdb6a284fe7f7e374a14271f8e20e579f3263 ignores that CMake variable and forces /WX
@@ -216,6 +216,9 @@ if (DAWN_ENABLE_METAL)
         set(DAWN_PKGCONFIG_LIBS "${DAWN_PKGCONFIG_LIBS} -framework Cocoa -framework IOKit")
     endif()
 endif()
+if (VCPKG_TARGET_IS_ANDROID)
+    set(DAWN_PKGCONFIG_LIBS "${DAWN_PKGCONFIG_LIBS} -llog -landroid")
+endif()
 
 if (EXISTS "${CURRENT_PACKAGES_DIR}/debug/lib")
     configure_file("${CMAKE_CURRENT_LIST_DIR}/unofficial_webgpu_dawn.pc.in" "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/unofficial_webgpu_dawn.pc" @ONLY)
@@ -231,5 +234,8 @@ endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${SOURCE_PATH}/third_party/spirv-tools/src/LICENSE"
+)
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")

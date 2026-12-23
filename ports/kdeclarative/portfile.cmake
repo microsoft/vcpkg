@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kdeclarative
     REF "v${VERSION}"
-    SHA512 39af75d08636d99053ba832e8e2d4b576777ea93330adb713523e1202abf2869a24d5c055b80477a5cb5cb4d46fcb1f4d18ac6288789fc4fea70ab4a76ccdcd2
+    SHA512 c36f1447b4020b8b1202e976b8439bab5cc0d9634ea853674ce5ef0ab3ee11237c8fcffb05e9e98c671f01281689f856cf3cdb4cdef0021ebd3af8f4329aaefc
     HEAD_REF master
     PATCHES
         export-qml-modules.patch

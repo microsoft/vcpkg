@@ -1,0 +1,7 @@
+{
+  "name": "cycfi-infra",
+  "version-date": "2026-10-09",
+  "description": "Header-only support facilities used by Cycfi libraries",
+  "homepage": "https://github.com/cycfi/infra",
+  "license": "MIT"
+}

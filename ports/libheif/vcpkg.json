@@ -1,9 +1,10 @@
 {
   "name": "libheif",
   "version": "1.23.7",
+  "port-version": 1,
   "description": "libheif is an HEIF and AVIF file format decoder and encoder.",
   "homepage": "http://www.libheif.org/",
-  "license": "LGPL-3.0-only AND MIT",
+  "license": "LGPL-3.0-or-later AND MIT",
   "supports": "!xbox",
   "dependencies": [
     {
@@ -34,6 +35,9 @@
         "dav1d"
       ]
     },
+    "enable-plugin-loading": {
+      "description": "Enable loading external plugins."
+    },
     "gdk-pixbuf": {
       "description": "Plugin for gdk-pixbuf",
       "supports": "!windows | mingw",
@@ -50,7 +54,7 @@
     },
     "header-compression": {
       "description": "Support for HEIF header compression",
-      "license": "LGPL-3.0-only",
+      "license": "LGPL-3.0-or-later",
       "dependencies": [
         "brotli",
         "zlib"
@@ -65,7 +69,7 @@
     },
     "iso23001-17": {
       "description": "Support for ISO23001-17 (uncompressed) codec",
-      "license": "LGPL-3.0-only",
+      "license": "LGPL-3.0-or-later",
       "dependencies": [
         "brotli",
         "zlib"

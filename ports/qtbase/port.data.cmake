@@ -1,3 +1,3 @@
-set(qtbase_HASH "98afdce04ae54080604c2ecfe88754356713012d3ff797e9d55a81f26faba9f9db13aa6b3901ad8c553f1a1954fb460e8d957db707a49873dae501bd05de3eb6")
-set(qtbase_URL "https://download.qt.io/archive/qt/6.11/6.11.3/submodules/qtbase-everywhere-src-6.11.3.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.3/submodules/qtbase-everywhere-src-6.11.3.tar.xz")
-set(qtbase_FILENAME "qtbase-everywhere-src-6.11.3.tar.xz")
+set(qtbase_HASH "c37e2ee4d20ca27b0bf9f3143429148f4afe355bf480cbcc69bd74d1f0c6f65374c08ee3857a703f5090ebd6498dcf9954e0cda7bdee02f83c373c8dccd31cec")
+set(qtbase_URL "https://download.qt.io/archive/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz")
+set(qtbase_FILENAME "qtbase-everywhere-src-6.12.1.tar.xz")

@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
-    URLS "http://www.colm.net/files/ragel/ragel-6.10.tar.gz"
-    FILENAME "ragel-6.10.tar.gz"
-    SHA512 6c1fe4f6fa8546ae28b92ccfbae94355ff0d3cea346b9ae8ce4cf6c2bdbeb823e0ccd355332643ea72d3befd533a8b3030ddbf82be7ffa811c2c58cbb01aaa38
+    URLS "http://www.colm.net/files/ragel/ragel-${VERSION}.tar.gz"
+    FILENAME "ragel-${VERSION}.tar.gz"
+    SHA512 223529a5475d5f7da57e5c3c2c91a99ee98f7833f9a315eac45210a41af31bbef7a0dc6c8f55c9a096e3662089924fdb84e8ff6801c93953db5e52061639f78f
 )
 
 vcpkg_extract_source_archive(
@@ -20,8 +20,6 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 
-# Allow empty include directory
 set(VCPKG_POLICY_EMPTY_INCLUDE_FOLDER enabled)
 
-# Handle copyright
-file(INSTALL "${SOURCE_PATH}/COPYING" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")

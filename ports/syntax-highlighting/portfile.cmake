@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/syntax-highlighting
     REF "v${VERSION}"
-    SHA512 e64a1140239496dc8680fa01e6e61ca4f3aa33db0cb75ee3fdec4fb48cb64e1885779c2625cf6875828640d675a4a44d51689b2a8f68e13f651bbd79927b22d5
+    SHA512 72d78411848f9a2a33dcef98e9ab5622c691439822f78ffae764ea93451ef853036ccdf11247c89949dbe0772d78841ffa91c95d3334ea67e457c13f1bdfdcc1
     HEAD_REF master
     PATCHES
         export-qml-modules.patch

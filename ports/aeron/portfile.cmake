@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aeron-io/aeron
     REF "${VERSION}"
-    SHA512 592be81475d19ff5da24dd5c100ddf14da0cee62504c394b5633ac60cbd781279c72c9059e4421862adb3c7162220be7aaa50c783ff05b1f4826870dff346f1c
+    SHA512 556ec4832e18c07d75a18be1beafcf34c2ff34b5dd27d84f52f918b1adc2ffa62449a556c97bfa7c6f5e96d1ea6103ba47cb76d09040ddc2cda2b6954dcb209f
     HEAD_REF master
     PATCHES
         patches/add-libuuid-vcpkg-support.patch
@@ -26,6 +26,7 @@ vcpkg_cmake_configure(
     OPTIONS
         -DAERON_INSTALL_TARGETS=ON
         -DAERON_TESTS=OFF
+        -DAERON_BUILD_DOCUMENTATION=OFF
         -DAERON_BUILD_SAMPLES=OFF
         -DBUILD_AERON_ARCHIVE_API=${BUILD_ARCHIVE}
 )

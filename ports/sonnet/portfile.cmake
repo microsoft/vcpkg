@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/sonnet
     REF "v${VERSION}"
-    SHA512 2d06bc82d692741ef8438303309616fb9c9fbd5a86ed453d52b1e04ec7c73f43edae76c679002c0af05bd46266be68b0fd81c7acdef24dd5eb720c548d1a8ca6
+    SHA512 e0f1854b2d1369162dfcefe01820b022edcf8f770abced9b6ce78bb155f988c462f9ee83df7961149ba6d35d49a4ee3c2f7b9d7e964c1c03c58882aac73f7c95
     HEAD_REF master
     PATCHES
         use-given-parsetrigrams.patch

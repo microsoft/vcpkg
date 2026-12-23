@@ -1,9 +1,9 @@
 {
   "name": "dawn",
-  "version": "20261111.144539",
+  "version": "20261203.214319",
   "description": "Dawn is an open-source and cross-platform implementation of the WebGPU standard.",
   "homepage": "https://dawn.googlesource.com/dawn",
-  "license": "BSD-3-Clause",
+  "license": "BSD-3-Clause AND Apache-2.0 AND (MIT OR NCSA)",
   "dependencies": [
     {
       "name": "abseil",

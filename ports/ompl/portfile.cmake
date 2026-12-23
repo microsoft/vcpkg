@@ -10,7 +10,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ompl/ompl
     REF "${VERSION}"
-    SHA512 21e6e1bbc679f548aa11fa27fd9e4683ed6227849da8dcc7cae8dc912e807374f0e990d3435bcbb8c4c212196f6aecbf400b4546ad2b190cac461cd3b44bee8c
+    SHA512 93f1e07fbbb6cb9279060492ef1e03079db40ae2cedf76fe5860c129793337fb1b2b17c872eb579eedacb898daa506838f59bc318b1a673269a076f3dfa32595
     HEAD_REF main
     PATCHES
         0001-disable-pkgconfig.patch

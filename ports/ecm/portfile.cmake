@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/extra-cmake-modules
     REF "v${VERSION}"
-    SHA512 0ff491b235502036b23a7bef272c97d850b8e75a2f2cb4c8662676c56d041333a51e911f81768e8b46c2025e1649c250e4b78c7ab7170db37c094525289adfe4
+    SHA512 14c09424e62ee937fe49cd1fdd38d7daab425375b3be1547df119a3ccd55a94b013502913a770b7d12887fbc54fa9e3ca05770a5606c9e59eda86ede9e333d12
     HEAD_REF master
     PATCHES
         fix_generateqmltypes.patch # https://invent.kde.org/frameworks/extra-cmake-modules/-/merge_requests/201

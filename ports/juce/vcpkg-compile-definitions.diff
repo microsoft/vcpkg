@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 76209f5..69dc639 100644
+index 6a3d178..27b93c2 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -167,6 +167,7 @@ install(FILES "${JUCE_BINARY_DIR}/JUCEConfigVersion.cmake"
@@ -10,11 +10,23 @@ index 76209f5..69dc639 100644
                "${JUCE_CMAKE_UTILS_DIR}/JUCEUtils.cmake"
                "${JUCE_CMAKE_UTILS_DIR}/JuceLV2Defines.h.in"
                "${JUCE_CMAKE_UTILS_DIR}/LaunchScreen.storyboard"
+diff --git a/extras/AudioPluginHost/CMakeLists.txt b/extras/AudioPluginHost/CMakeLists.txt
+index 2018d66..d8d557c 100644
+--- a/extras/AudioPluginHost/CMakeLists.txt
++++ b/extras/AudioPluginHost/CMakeLists.txt
+@@ -56,7 +56,6 @@ juce_add_binary_data(AudioPluginHostData SOURCES
+     ../../examples/Assets/singing.ogg)
+ 
+ target_compile_definitions(AudioPluginHost PRIVATE
+-    JUCE_ALSA=1
+     JUCE_CONTENT_SHARING=1
+     JUCE_DIRECTSOUND=1
+     JUCE_DISABLE_CAUTIOUS_PARAMETER_ID_CHECKING=1
 diff --git a/extras/Build/CMake/JUCEModuleSupport.cmake b/extras/Build/CMake/JUCEModuleSupport.cmake
-index 2dd2ecf..635c50e 100644
+index 9d4d0c5..91b3311 100644
 --- a/extras/Build/CMake/JUCEModuleSupport.cmake
 +++ b/extras/Build/CMake/JUCEModuleSupport.cmake
-@@ -96,8 +96,10 @@ endif()
+@@ -94,8 +94,10 @@ endif()
  
  # ==================================================================================================
  

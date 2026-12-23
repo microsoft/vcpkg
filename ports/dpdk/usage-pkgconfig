@@ -1,0 +1,4 @@
+dpdk provides pkg-config modules:
+
+  # The Data Plane Development Kit (DPDK).
+  libdpdk

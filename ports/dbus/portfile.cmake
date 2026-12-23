@@ -1,12 +1,12 @@
 vcpkg_check_linkage(ONLY_DYNAMIC_LIBRARY)
 
 vcpkg_from_gitlab(
-    GITLAB_URL https://gitlab.freedesktop.org/
+    GITLAB_URL https://gitlab.freedesktop.org
     OUT_SOURCE_PATH SOURCE_PATH
     REPO dbus/dbus
     REF "dbus-${VERSION}"
-    SHA512 267c5346e5974682ade56f7bffaac74d356afaec9e569d49f3140eaeb6271d8c242fbe90f487f15c9bc5d656b742eb71e488c9137226be638d639fecdf6506a8
-    HEAD_REF master
+    SHA512 f8f7c784c6988e7a7e7a4083bcfb693bbf07d9324588cf3a9f393dfbb22ffb9d2e88301d19e40fcde4c8e9bdda66af97370178dce08643aed42032a6a143cbd6
+    HEAD_REF main
     PATCHES
         cmake.dep.patch
         pkgconfig.patch

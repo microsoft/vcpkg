@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/threadweaver
     REF "v${VERSION}"
-    SHA512 b1516e805ff465a6dd5884954e636fdfcb3407046d5faaff98c2bbbd43b15da0d7fa8edc1fbb5a03e56a04a1354580fb798f964926ff62a250dbe05d5c3b6c23
+    SHA512 4a796777126bc7590e5e803eeecb3a9340ad69aca41106e88581060c395b1ed68f610a8a57a8e1f3159f682ead130fb006274b2c850c4f428838e097b714f9b4
     HEAD_REF master
     PATCHES
         disable-examples.patch

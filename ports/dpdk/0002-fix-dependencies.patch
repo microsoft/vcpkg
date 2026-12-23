@@ -12,25 +12,11 @@ index 69c016c780..57f3f1ace4 100644
  endif
  
  if is_windows
-diff --git a/buildtools/pkg-config/meson.build b/buildtools/pkg-config/meson.build
-index b36add17e3..a0a265ad92 100644
---- a/buildtools/pkg-config/meson.build
-+++ b/buildtools/pkg-config/meson.build
-@@ -47,8 +47,7 @@ pkg.generate(name: 'DPDK', # main DPDK pkgconfig file
-         description: '''The Data Plane Development Kit (DPDK).
- Note that CFLAGS might contain an -march flag higher than typical baseline.
- This is required for a number of static inline functions in the public headers.''',
--        requires: ['libdpdk-libs', libbsd], # may need libbsd for string funcs
--                      # if libbsd is not enabled, then this is blank
-+        requires: ['libdpdk-libs'],
-         libraries_private: ['-Wl,--whole-archive'] +
-             dpdk_drivers + dpdk_static_libraries +
-             ['-Wl,--no-whole-archive'] + platform_flags
 diff --git a/config/meson.build b/config/meson.build
-index d7f5e55c18..9d75803e32 100644
+index bfac1cd93d..7a3bcb42aa 100644
 --- a/config/meson.build
 +++ b/config/meson.build
-@@ -236,12 +236,10 @@ if meson.is_cross_build() and not meson.get_external_property('numa', true)
+@@ -242,12 +242,10 @@ if meson.is_cross_build() and not meson.get_external_property('numa', true)
      find_libnuma = false
  endif
  if find_libnuma
@@ -45,14 +31,8 @@ index d7f5e55c18..9d75803e32 100644
      endif
  endif
  
-@@ -267,18 +265,18 @@ if libarchive.found()
- endif
- 
- # check for libbsd
--libbsd = dependency('libbsd', required: false, method: 'pkg-config')
-+libbsd = disabler()
- if libbsd.found()
-     dpdk_conf.set('RTE_USE_LIBBSD', 1)
+@@ -277,13 +275,13 @@ if cc.has_function('strlcpy', prefix: '#include <string.h>', args: '-D_GNU_SOURC
+     dpdk_conf.set('RTE_HAS_STRLCPY', 1)
  endif
  
 -jansson_dep = dependency('jansson', required: false, method: 'pkg-config')
@@ -68,7 +48,7 @@ index d7f5e55c18..9d75803e32 100644
      dpdk_conf.set('RTE_HAS_OPENSSL', 1)
  endif
 diff --git a/drivers/common/mlx5/linux/meson.build b/drivers/common/mlx5/linux/meson.build
-index 3767e7a69b..69e869e1ce 100644
+index 038b76b844..2d0f9cfb17 100644
 --- a/drivers/common/mlx5/linux/meson.build
 +++ b/drivers/common/mlx5/linux/meson.build
 @@ -19,7 +19,7 @@ endif
@@ -101,7 +81,7 @@ index f454788a9f..56715526e9 100644
      build = false
      reason = 'missing dependency, "mlx5devx"'
 diff --git a/drivers/common/qat/meson.build b/drivers/common/qat/meson.build
-index b946354a42..372392d3f7 100644
+index db792864a2..780671d0bf 100644
 --- a/drivers/common/qat/meson.build
 +++ b/drivers/common/qat/meson.build
 @@ -76,7 +76,7 @@ endif
@@ -226,7 +206,7 @@ index 19d4b3695e..646b35523d 100644
          lib = cc.find_library(libname, required:false)
      endif
 diff --git a/drivers/net/mlx4/meson.build b/drivers/net/mlx4/meson.build
-index 1eb67f3c47..d75b004435 100644
+index fdef57f681..73a9999725 100644
 --- a/drivers/net/mlx4/meson.build
 +++ b/drivers/net/mlx4/meson.build
 @@ -27,7 +27,7 @@ libnames = [ 'mlx4', 'ibverbs' ]
@@ -274,10 +254,10 @@ index 8d5f41fd5d..e312c0dfd4 100644
  if not rtdep.found() or not cc.links(min_c_code, dependencies: rtdep)
      build = false
 diff --git a/lib/eal/linux/meson.build b/lib/eal/linux/meson.build
-index 29ba313218..5a173c43d6 100644
+index c164a30b49..969188eb86 100644
 --- a/lib/eal/linux/meson.build
 +++ b/lib/eal/linux/meson.build
-@@ -25,5 +25,6 @@ endif
+@@ -27,5 +27,6 @@ endif
  
  deps += ['kvargs', 'telemetry']
  if has_libnuma
@@ -285,7 +265,7 @@ index 29ba313218..5a173c43d6 100644
      dpdk_conf.set10('RTE_EAL_NUMA_AWARE_HUGEPAGES', true)
  endif
 diff --git a/lib/vhost/meson.build b/lib/vhost/meson.build
-index 6a24981d10..5283e7904f 100644
+index 3ae0feadb0..58f1cc7cf0 100644
 --- a/lib/vhost/meson.build
 +++ b/lib/vhost/meson.build
 @@ -6,6 +6,7 @@ if not is_linux
