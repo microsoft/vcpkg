@@ -3041,8 +3041,8 @@
       "port-version": 0
     },
     "fastcgi": {
-      "baseline": "2.4.7",
-      "port-version": 1
+      "baseline": "2.4.11",
+      "port-version": 0
     },
     "fastdds": {
       "baseline": "3.6.3",

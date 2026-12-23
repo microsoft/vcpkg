@@ -2,10 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO FastCGI-Archives/fcgi2
     REF "${VERSION}"
-    SHA512   a8b49fe7d88fa5404ec6f9b9aba59f1c37c479820ba1ed7024260fe2539ff98dae9f71fb7c46192a257401b0eab1ce8cb6b2825286c85a73a33457f8cd9dd926
+    SHA512   4f6038f09f2ad1c514b598f0ad954a712bb410009155ba2266ad225dcb952d927277ad05c34c281f187a27cc671b53fd4697679b99e3311740553ff2a998c6fe
     HEAD_REF master
     PATCHES
-        dll.patch
+        dll.patch # https://github.com/FastCGI-Archives/fcgi2/pull/82
 )
 
 # Check build system first
@@ -33,10 +33,27 @@ file(RENAME "${CURRENT_PACKAGES_DIR}/include2" "${CURRENT_PACKAGES_DIR}/include/
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 vcpkg_fixup_pkgconfig()
 
-if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic" AND VCPKG_TARGET_IS_WINDOWS)
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/${PORT}/fcgiapp.h" "ifdef LIBFCGI_DLL_IMPORT" "if 1")
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/${PORT}/fcgios.h" "ifdef LIBFCGI_DLL_IMPORT" "if 1")
+file(GLOB pkgconfig_files
+    "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/*.pc"
+    "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/*.pc"
+)
+foreach(pkgconfig_file IN LISTS pkgconfig_files)
+    if(pkgconfig_file MATCHES "/debug/lib/pkgconfig/")
+        vcpkg_replace_string("${pkgconfig_file}" "includedir=\${exec_prefix}/include" "includedir=\${prefix}/../include")
+    else()
+        vcpkg_replace_string("${pkgconfig_file}" "includedir=\${exec_prefix}/include" "includedir=\${prefix}/include")
+    endif()
+
+    get_filename_component(pkgconfig_name "${pkgconfig_file}" NAME)
+    if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND pkgconfig_name STREQUAL "fcgi++.pc")
+        vcpkg_replace_string("${pkgconfig_file}" "Libs:" "Requires: fcgi\nLibs:")
+    endif()
+endforeach()
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND VCPKG_TARGET_IS_WINDOWS)
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/${PORT}/fcgiapp.h" "defined(LIBFCGI_STATIC)" "1")
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/${PORT}/fcgios.h" "defined(LIBFCGI_STATIC)" "1")
 endif()
 vcpkg_copy_tool_dependencies("${CURRENT_PACKAGES_DIR}/tools/${PORT}")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md" "${SOURCE_PATH}/include/fcgio.h")
