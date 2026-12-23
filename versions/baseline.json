@@ -4749,7 +4749,7 @@
       "port-version": 0
     },
     "krb5": {
-      "baseline": "1.22.4",
+      "baseline": "1.22.5",
       "port-version": 0
     },
     "krpc": {
