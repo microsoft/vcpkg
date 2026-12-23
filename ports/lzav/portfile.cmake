@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO avaneev/lzav
     REF "${VERSION}"
-    SHA512 9de47ba520c32aa8e2b8b299a0faf2cbe97fe9f2b52f7a2debea6b9e583bb39adf06c40f40b840fb71945a2426c5999fc7dae9dbe232c6d1f557152628d23e77
+    SHA512 f9ec6d571a8011acd8ae6a4848ede7e18579e54568fe36d132fdfed9793288361b291e4f3f95e5efe3d9f6d782be8edbd2d54134bbad28e1af7dd5f17d6e2341
     HEAD_REF main
 )
 
