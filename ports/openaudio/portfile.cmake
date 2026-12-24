@@ -1,10 +1,5 @@
-# vcpkg portfile template for OpenAudio.
-#
-# Submitting to microsoft/vcpkg: fork vcpkg, copy this directory to
-# ports/openaudio/, fill in the REF/SHA512 of the release tarball, run
-# `vcpkg install openaudio --dry-run` locally, then open a PR. Refresh the
-# sha512 with `vcpkg install openaudio` after each release; bump version in
-# vcpkg.json in lockstep with the CMake project() version.
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+
 vcpkg_download_distfile(ARCHIVE
     URLS "https://github.com/wangqiqi/OpenAudio/archive/refs/tags/v1.8.1.tar.gz"
     FILENAME "openaudio-1.8.1.tar.gz"
@@ -15,20 +10,28 @@ vcpkg_extract_source_archive(
     ARCHIVE "${ARCHIVE}"
 )
 
+set(OPENAUDIO_BUILD_LIST "core,dsp,audiocodecs,features,analysis,capi")
+if("audioio" IN_LIST VCPKG_MANIFEST_FEATURES)
+    string(APPEND OPENAUDIO_BUILD_LIST ",audioio")
+endif()
+if("highgui" IN_LIST VCPKG_MANIFEST_FEATURES)
+    string(APPEND OPENAUDIO_BUILD_LIST ",audioio,highgui")
+endif()
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         -DBUILD_OA_TESTS=OFF
         -DBUILD_OA_SAMPLES=OFF
         -DBUILD_OA_BENCH=OFF
-        # Static triplets get a static C API; dynamic triplets still build
-        # the shared one through BUILD_SHARED_LIBS.
         -DOPENAUDIO_CAPI_SHARED=OFF
-        # Modules: the default list minus tests; audioio/highgui behind features.
-        -DOPENAUDIO_BUILD_LIST=core,dsp,audiocodecs,features,analysis,capi
+        "-DOPENAUDIO_BUILD_LIST=${OPENAUDIO_BUILD_LIST}"
 )
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME OpenAudio CONFIG_PATH lib/cmake/OpenAudio)
 vcpkg_copy_pdbs()
+
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
