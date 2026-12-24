@@ -15,6 +15,8 @@ set(ZSV_STAGED_DIR_RELEASE "${ZSV_BUILD_DIR_RELEASE}/staged")
 
 set(ZSV_MAKE_OPTIONS "")
 if(VCPKG_TARGET_IS_OSX)
+    vcpkg_cmake_get_vars(zsv_cmake_vars_file)
+    include("${zsv_cmake_vars_file}")
     set(OSX_CC "${CURRENT_BUILDTREES_DIR}/osx-cc")
     file(WRITE "${OSX_CC}" "#!/bin/sh\nexec ${VCPKG_DETECTED_CMAKE_C_COMPILER} ${VCPKG_DETECTED_CMAKE_C_FLAGS} \"$@\"\n")
     file(CHMOD "${OSX_CC}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
