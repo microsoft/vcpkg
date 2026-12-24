@@ -6,6 +6,8 @@ vcpkg_from_github(
     REF v${VERSION}
     SHA512 ac3cda35240eca404fedc77e6c36d9b3d0596a077857fb7c41e8d4d5dce2a292f425ce0c134ac6e8577b50c6a126ba56e5de1103e63c752ebe9f6fa3db62dd3d
     HEAD_REF master
+    PATCHES
+        fix-static-link-and-gdal.patch
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -47,9 +49,23 @@ else()
 endif()
 vcpkg_find_acquire_program(PKGCONFIG)
 
+if(VCPKG_TARGET_IS_ANDROID AND "viewer" IN_LIST FEATURES)
+    if(NOT ANDROID_SDK_ROOT)
+        set(ANDROID_SDK_ROOT "$ENV{ANDROID_SDK_ROOT}")
+    endif()
+    if(NOT ANDROID_SDK_ROOT)
+        set(ANDROID_SDK_ROOT "$ENV{ANDROID_HOME}")
+    endif()
+    if(NOT ANDROID_SDK_ROOT)
+        message(FATAL_ERROR "The viewer feature requires ANDROID_HOME or ANDROID_SDK_ROOT on Android.")
+    endif()
+    list(APPEND FEATURE_OPTIONS "-DANDROID_SDK_ROOT=${ANDROID_SDK_ROOT}")
+    list(APPEND FEATURE_OPTIONS "-DQT_NO_GLOBAL_APK_TARGET_PART_OF_ALL=ON")
+endif()
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
-    OPTIONS   
+    OPTIONS
         ${FEATURE_OPTIONS}
         -DBUILD_SHARED_CRT=${BUILD_SHARED_CRT}
         -DINSTALL_DEPENDENCIES=OFF
@@ -64,7 +80,7 @@ vcpkg_cmake_configure(
         -DMAPNIK_CMAKE_DIR=share/mapnik/cmake
         -DFONTS_INSTALL_DIR=share/mapnik/fonts
         -DMAPNIK_PKGCONF_DIR=lib/pkgconfig
-        -DPKG_CONFIG_EXECUTABLE="${PKGCONFIG}"
+        "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
 )
 
 vcpkg_cmake_install()
@@ -76,9 +92,21 @@ vcpkg_copy_pdbs()
 
 set(_tool_names "")
 if("viewer" IN_LIST FEATURES)
-    # copy the ini file to reference the plugins correctly
-    file(COPY "${CURRENT_PACKAGES_DIR}/bin/viewer.ini" DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}")
-    list(APPEND _tool_names mapnik-viewer)
+    if(VCPKG_TARGET_IS_ANDROID)
+        # Qt builds an Android application as a module, not as a standalone tool.
+        file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+        file(RENAME "${CURRENT_PACKAGES_DIR}/bin/viewer.ini" "${CURRENT_PACKAGES_DIR}/share/${PORT}/viewer.ini")
+        file(GLOB viewer_modules "${CURRENT_PACKAGES_DIR}/lib/libmapnik-viewer*.so")
+        if(NOT viewer_modules)
+            message(FATAL_ERROR "The Android viewer module was not installed in lib.")
+        endif()
+    else()
+        # Move the ini file to reference the plugins correctly.
+        file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/tools/${PORT}")
+        file(RENAME "${CURRENT_PACKAGES_DIR}/bin/viewer.ini" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/viewer.ini")
+        list(APPEND _tool_names mapnik-viewer)
+    endif()
+    file(REMOVE "${CURRENT_PACKAGES_DIR}/debug/bin/viewer.ini")
 endif()
 
 if("utility-geometry-to-wkb" IN_LIST FEATURES)
@@ -106,6 +134,9 @@ if("utility-svg2png" IN_LIST FEATURES)
 endif()
 if(_tool_names)
     vcpkg_copy_tools(TOOL_NAMES ${_tool_names} AUTO_CLEAN)
+endif()
+if(VCPKG_TARGET_IS_ANDROID AND "viewer" IN_LIST FEATURES)
+    vcpkg_clean_executables_in_bin(FILE_NAMES mapnik-viewer)
 endif()
 vcpkg_cmake_config_fixup(CONFIG_PATH share/mapnik/cmake)
 vcpkg_fixup_pkgconfig()

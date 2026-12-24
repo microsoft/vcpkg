@@ -1,40 +1,30 @@
 # vcpkg completions for fish
-set vcpkg_executable (string split -m1 ' ' (commandline -cb))[1]
+function _vcpkg_tokens
+  # Fish 3 only supports -o for tokenizing the command line.
+  commandline -xpc 2>/dev/null; or commandline -opc
+end
 
 function _vcpkg_completions
-  set arg (string split -m1 ' ' (commandline -cb))[2]
-  set curr_token (commandline -t)
-  if [ -n $arg ]
-    if [ -z $curr_token ]
-      set arg $arg " "
-    end
-  end
-  for key in ($vcpkg_executable autocomplete "$arg" -- 2>/dev/null)
-    echo $key
-  end
+  set -l tokens (_vcpkg_tokens)
+  # Keep the final argument even when completing after a space.
+  set -l current (commandline -ct | string unescape)
+  $tokens[1] autocomplete $tokens[2..-1] "$current" 2>/dev/null
 end
 
 complete -c vcpkg -f --arguments '(_vcpkg_completions)'
 
-set vcpkg_commands ($vcpkg_executable autocomplete)
+# The script can also be sourced outside a completion request.
+set -l vcpkg_executable (_vcpkg_tokens 2>/dev/null)[1]
+string match -rq '(^|/)vcpkg$' -- "$vcpkg_executable"; or set vcpkg_executable vcpkg
+set -l vcpkg_commands ($vcpkg_executable autocomplete)
 
-function _set_triplet_arguments
-  set triplets ($vcpkg_executable help triplet | grep "^\s" | cut -d' ' -f3)
-  set triplet_from ""
-  for triplet in $triplets
-    echo (test -n "$triplet") >> temp.txt
-    if [ (string sub -l5 -- $triplet) = "VCPKG" ]
-      set -l temp (string length $triplet)
-      set triplet_from (string sub -s6 -l(math $temp - 15) -- $triplet)
-    else if [ -n "$triplet" ]
-      complete -c vcpkg -n "__fish_seen_subcommand_from $vcpkg_commands" -x -l triplet -d "$triplet_from" -a (string sub -s3 -- $triplet)
-    end
-  end
+function _vcpkg_triplets
+  set -l executable (_vcpkg_tokens)[1]
+  $executable help triplet | string replace -rf '^\s+(\S+)$' '$1'
 end
-_set_triplet_arguments
 
 # options for all completions
-complete -c vcpkg -n "__fish_seen_subcommand_from $vcpkg_commands" -x -l triplet -d "Specify the target architecture triplet. See 'vcpkg help triplet' (default: \$VCPKG_DEFAULT_TRIPLET)"
+complete -c vcpkg -n "__fish_seen_subcommand_from $vcpkg_commands" -x -l triplet -d "Specify the target architecture triplet. See 'vcpkg help triplet' (default: \$VCPKG_DEFAULT_TRIPLET)" -a '(_vcpkg_triplets)'
 complete -c vcpkg -n "__fish_seen_subcommand_from $vcpkg_commands" -x -l overlay-ports -d "Specify directories to be used when searching for ports (also: \$VCPKG_OVERLAY_PORTS)" -a '(__fish_complete_directories)'
 complete -c vcpkg -n "__fish_seen_subcommand_from $vcpkg_commands" -x -l overlay-triplets -d "Specify directories containing triplets files (also: \$VCPKG_OVERLAY_TRIPLETS)" -a '(__fish_complete_directories)'
 complete -c vcpkg -n "__fish_seen_subcommand_from $vcpkg_commands" -x -l binarysource -d "Add sources for binary caching. See 'vcpkg help binarycaching'" -a '(__fish_complete_directories)'

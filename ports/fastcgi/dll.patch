@@ -1,5 +1,19 @@
+diff --git a/configure.ac b/configure.ac
+index c00e9dee9..8e16a9d01 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -10,6 +10,9 @@ AC_CONFIG_HEADERS([fcgi_config.h])
+ 
+ LT_INIT([win32-dll])
+ 
++AS_IF([test "x$enable_shared" = xno],
++      [CPPFLAGS="$CPPFLAGS -DLIBFCGI_STATIC"])
++
+ AC_PROG_CC
+ AC_PROG_CPP
+ AC_PROG_INSTALL
 diff --git a/include/fcgi_stdio.h b/include/fcgi_stdio.h
-index 6d242f36f..ec57131ce 100644
+index 97702ff43..b121524a1 100644
 --- a/include/fcgi_stdio.h
 +++ b/include/fcgi_stdio.h
 @@ -23,14 +23,6 @@
@@ -18,10 +32,10 @@ index 6d242f36f..ec57131ce 100644
   * Wrapper type for FILE
   */
 diff --git a/include/fcgiapp.h b/include/fcgiapp.h
-index 8cadde16d..9b034def3 100644
+index 01d6fecd8..6e145b8b1 100644
 --- a/include/fcgiapp.h
 +++ b/include/fcgiapp.h
-@@ -23,11 +23,19 @@
+@@ -23,11 +23,17 @@
  #endif
  
  #ifndef DLLAPI
@@ -33,12 +47,10 @@ index 8cadde16d..9b034def3 100644
 +# if defined (_WIN32) && defined (_MSC_VER)
 +#  if defined(DLL_EXPORT) && defined(LIBFCGI_BUILD)
 +#   define DLLAPI __declspec(dllexport)
++#  elif defined(LIBFCGI_BUILD) || defined(LIBFCGI_STATIC)
++#   define DLLAPI
 +#  else
-+#   ifdef LIBFCGI_DLL_IMPORT
-+#     define DLLAPI extern __declspec(dllimport)
-+#    else
-+#     define DLLAPI
-+#    endif
++#   define DLLAPI __declspec(dllimport)
 +#  endif
 +# else
 +#  define DLLAPI
@@ -66,10 +78,10 @@ index ce8b930a8..81981974a 100644
  typedef char char_type;
  #endif
 diff --git a/include/fcgios.h b/include/fcgios.h
-index 206973137..7a2f5333a 100644
+index 206973137..95f0d93fd 100644
 --- a/include/fcgios.h
 +++ b/include/fcgios.h
-@@ -50,11 +50,19 @@ extern "C" {
+@@ -50,11 +50,17 @@ extern "C" {
  #endif /* !_WIN32 */
  
  #ifndef DLLAPI
@@ -81,12 +93,10 @@ index 206973137..7a2f5333a 100644
 +# if defined (_WIN32) && defined (_MSC_VER)
 +#  if defined(DLL_EXPORT) && defined(LIBFCGI_BUILD)
 +#   define DLLAPI __declspec(dllexport)
++#  elif defined(LIBFCGI_BUILD) || defined(LIBFCGI_STATIC)
++#   define DLLAPI
 +#  else
-+#   ifdef LIBFCGI_DLL_IMPORT
-+#     define DLLAPI extern __declspec(dllimport)
-+#    else
-+#     define DLLAPI
-+#    endif
++#   define DLLAPI __declspec(dllimport)
 +#  endif
 +# else
 +#  define DLLAPI

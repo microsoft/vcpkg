@@ -38,7 +38,7 @@ vcpkg_cmake_configure(
         -DECAL_INSTALL_SAMPLE_SOURCES=OFF
         -DECAL_USE_NPCAP=OFF
         -DECAL_CPACK_PACK_WITH_INNOSETUP=OFF
-        -DECAL_BUILD_VERSION="${VERSION}"
+        "-DECAL_BUILD_VERSION=${VERSION}"
 )
 
 vcpkg_cmake_install()

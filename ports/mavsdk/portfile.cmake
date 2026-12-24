@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mavlink/MAVSDK
     REF "v${VERSION}"
-    SHA512 3a5a5a92b13e2fef04e8458a1879306591b4f30d4487f79e4c1eb7c574bea2379929fbcd3c446678ee9f17712f8318e73d6fd2024a7887ebe6f5f073787168af
+    SHA512 81bbfb2d4256ca0a26c0d20d7728cb36b94d768c0fbc5cb2c904038957accfa392fedb9b264dc4061cbf91f68b1abbd8e0b6e3610dd9835d032a03dd0e658ad6
     HEAD_REF main
     PATCHES
         no-mavlink-headers-copy.patch

@@ -1,7 +1,6 @@
 {
   "name": "fastcgi",
-  "version": "2.4.7",
-  "port-version": 1,
+  "version": "2.4.11",
   "description": "The FastCGI interface combines the best aspects of CGI and vendor APIs. Like CGI, FastCGI applications run in separate, isolated processes.",
   "homepage": "https://fastcgi-archives.github.io",
   "license": "OML",
