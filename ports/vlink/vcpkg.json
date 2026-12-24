@@ -4,7 +4,7 @@
   "description": "High-performance communication middleware for autonomous driving and embodied AI",
   "homepage": "https://vlink.work",
   "license": "Apache-2.0",
-  "supports": "!uwp",
+  "supports": "!uwp & !x86 & !arm32",
   "dependencies": [
     "mcap",
     "nlohmann-json",

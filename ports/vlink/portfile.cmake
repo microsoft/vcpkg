@@ -144,13 +144,7 @@ vcpkg_replace_string(
     "#if __has_builtin(__yield)"
     "#if __has_builtin(__yield) && !defined(__APPLE__)"
 )
-# 2) MSVC x86 (32-bit): guard 64-bit sizeof(Bytes)==128 static_assert with _M_IX86.
-vcpkg_replace_string(
-    "${SOURCE_PATH}/src/base/bytes.cc"
-    "defined(__i386__)"
-    "defined(__i386__) || defined(_M_IX86)"
-)
-# 3) MSVC Debug: foxglove_server.cc exceeds COFF section limit without /bigobj.
+# 2) MSVC Debug: foxglove_server.cc exceeds COFF section limit without /bigobj.
 if("webviz" IN_LIST FEATURES AND VCPKG_TARGET_IS_WINDOWS)
     vcpkg_replace_string(
         "${SOURCE_PATH}/viz/webviz/foxglove/CMakeLists.txt"
@@ -158,7 +152,7 @@ if("webviz" IN_LIST FEATURES AND VCPKG_TARGET_IS_WINDOWS)
         "target_compile_options(\${PROJECT_NAME} PRIVATE /wd4127 /bigobj)"
     )
 endif()
-# 4) GCC static: propagate -Wl,--allow-multiple-definition from vlink-shm to consumers
+# 3) GCC static: propagate -Wl,--allow-multiple-definition from vlink-shm to consumers
 #    (iceoryx_posh + iceoryx_posh_roudi duplicate iox::LoggingComponentPosh::C_NAME).
 if("shm" IN_LIST FEATURES AND VCPKG_LIBRARY_LINKAGE STREQUAL "static")
     vcpkg_replace_string(
