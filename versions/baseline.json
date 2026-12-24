@@ -3029,7 +3029,7 @@
       "port-version": 0
     },
     "fast-float": {
-      "baseline": "9.0.1",
+      "baseline": "9.0.2",
       "port-version": 0
     },
     "fast-obj": {
