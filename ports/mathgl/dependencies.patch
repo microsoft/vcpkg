@@ -120,7 +120,7 @@ index 0cc1ad2..b690052 100644
  	if(NOT MGL_HAVE_FL_COPY)
  		set(MGL_HAVE_FL_COPY 0)
 diff --git a/scripts/MathGLConfig.cmake.in b/scripts/MathGLConfig.cmake.in
-index 141a53d..222ffe7 100644
+index 141a53d..af5fa66 100644
 --- a/scripts/MathGLConfig.cmake.in
 +++ b/scripts/MathGLConfig.cmake.in
 @@ -8,20 +8,39 @@ set(MathGL2_HAVE_QT4 "@enable-qt4@")
@@ -135,7 +135,7 @@ index 141a53d..222ffe7 100644
  include(CMakeFindDependencyMacro)
  # Adding dependency for Threads imported target
 -if (MathGL2_HAVE_PTHREAD STRGREATER "")
-+if (MathGL2_HAVE_PTHREAD)
++if (MathGL2_HAVE_PTHREAD OR "@enable-pthr-widget@")
    find_dependency(Threads)
  endif()
  
