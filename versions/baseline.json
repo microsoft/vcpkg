@@ -40,10 +40,6 @@
       "baseline": "3.9.5",
       "port-version": 18
     },
-    "activerecord": {
-      "baseline": "1.0.1",
-      "port-version": 0
-    },
     "ada-idna": {
       "baseline": "0.6.0",
       "port-version": 0
@@ -4078,6 +4074,10 @@
     },
     "indirect-value": {
       "baseline": "2023-06-01",
+      "port-version": 0
+    },
+    "indridib-activerecord": {
+      "baseline": "1.0.1",
       "port-version": 0
     },
     "inflatelib": {
