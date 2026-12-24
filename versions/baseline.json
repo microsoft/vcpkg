@@ -11433,7 +11433,7 @@
       "port-version": 0
     },
     "x265": {
-      "baseline": "4.3",
+      "baseline": "4.4",
       "port-version": 0
     },
     "x509cert-banned": {

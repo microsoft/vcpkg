@@ -1,0 +1,53 @@
+diff --git a/source/CMakeLists.txt b/source/CMakeLists.txt
+index 2a368bc..30c1f24 100644
+--- a/source/CMakeLists.txt
++++ b/source/CMakeLists.txt
+@@ -1058,8 +1058,9 @@ if((MSVC_IDE OR XCODE OR GCC) AND ENABLE_ASSEMBLY)
+             list(APPEND ASM_OBJS ${ASM}.${SUFFIX})
+             add_custom_command(
+                 OUTPUT ${ASM}.${SUFFIX}
+-                COMMAND ${NASM_EXECUTABLE} ARGS ${NASM_FLAGS} ${ASM_SRC} -o ${ASM}.${SUFFIX}
+-                DEPENDS ${ASM_SRC})
++                COMMAND "${NASM_EXECUTABLE}" ${NASM_FLAGS} "${ASM_SRC}" -o "${ASM}.${SUFFIX}"
++                DEPENDS "${ASM_SRC}"
++                VERBATIM)
+         endforeach()
+     elseif(LOONGARCH64 AND NOT HIGH_BIT_DEPTH)
+     # compile LOONGARCH arch asm files here
+diff --git a/source/cmake/CMakeASM_NASMInformation.cmake b/source/cmake/CMakeASM_NASMInformation.cmake
+index 58f786b..896c015 100644
+--- a/source/cmake/CMakeASM_NASMInformation.cmake
++++ b/source/cmake/CMakeASM_NASMInformation.cmake
+@@ -11,7 +11,14 @@ string(REPLACE ";" " " CMAKE_ASM_NASM_COMPILER_ARG1 "${X265_NASM_FORMAT_ARGS}")
+ # thing so that your C compiler flags that have been set via
+ # set_target_properties don't get passed to nasm and confuse it.
+ if(NOT CMAKE_ASM${ASM_DIALECT}_COMPILE_OBJECT)
+-    string(REPLACE ";" " " STR_ASM_FLAGS "${X265_NASM_DEFINES}")
++    set(STR_ASM_FLAGS "")
++    foreach(flag IN LISTS X265_NASM_DEFINES)
++        if(flag MATCHES "[ \t\"]")
++            string(REPLACE "\"" "\\\"" flag "${flag}")
++            set(flag "\"${flag}\"")
++        endif()
++        string(APPEND STR_ASM_FLAGS " ${flag}")
++    endforeach()
+     set(CMAKE_ASM${ASM_DIALECT}_COMPILE_OBJECT "<CMAKE_ASM${ASM_DIALECT}_COMPILER> ${STR_ASM_FLAGS} -o <OBJECT> <SOURCE>")
+ endif()
+ 
+diff --git a/source/test/CMakeLists.txt b/source/test/CMakeLists.txt
+index df7144b..ca28b79 100644
+--- a/source/test/CMakeLists.txt
++++ b/source/test/CMakeLists.txt
+@@ -17,9 +17,9 @@ if(MSVC_IDE)
+     set(NASM_SRC checkasm-a.obj)
+     add_custom_command(
+         OUTPUT checkasm-a.obj
+-        COMMAND ${NASM_EXECUTABLE}
+-        ARGS ${NASM_FLAGS} ${CMAKE_CURRENT_SOURCE_DIR}/checkasm-a.asm -o checkasm-a.obj
+-        DEPENDS checkasm-a.asm)
++        COMMAND "${NASM_EXECUTABLE}" ${NASM_FLAGS} "${CMAKE_CURRENT_SOURCE_DIR}/checkasm-a.asm" -o checkasm-a.obj
++        DEPENDS checkasm-a.asm
++        VERBATIM)
+ else()
+     set(NASM_SRC checkasm-a.asm)
+ endif()
