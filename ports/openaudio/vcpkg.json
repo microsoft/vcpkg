@@ -5,12 +5,21 @@
   "homepage": "https://github.com/wangqiqi/OpenAudio",
   "license": "MIT",
   "dependencies": [
-    { "name": "vcpkg-cmake", "host": true },
-    { "name": "vcpkg-cmake-config", "host": true }
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
   ],
-  "default-features": [],
   "features": {
-    "audioio": { "description": "Device playback/capture (ALSA via dlopen at runtime; WASAPI/CoreAudio linked on their platforms)" },
-    "highgui": { "description": "Rendering + PNG/PPM writing" }
+    "audioio": {
+      "description": "Device playback/capture (ALSA via dlopen at runtime; WASAPI/CoreAudio linked on their platforms)"
+    },
+    "highgui": {
+      "description": "Rendering + PNG/PPM writing"
+    }
   }
 }
