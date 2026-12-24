@@ -3528,6 +3528,10 @@
       "baseline": "0.1.36",
       "port-version": 1
     },
+    "glaurin-cest": {
+      "baseline": "1.1.0",
+      "port-version": 0
+    },
     "glaze": {
       "baseline": "9.1.0",
       "port-version": 0
