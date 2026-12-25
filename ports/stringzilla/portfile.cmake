@@ -11,4 +11,7 @@ vcpkg_from_github(
 file(COPY "${SOURCE_PATH}/include" DESTINATION "${CURRENT_PACKAGES_DIR}")
 file(REMOVE "${CURRENT_PACKAGES_DIR}/include/module.modulemap")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(
+    FILE_LIST "${SOURCE_PATH}/LICENSE"
+    COMMENT "The generated Unicode data in include/stringzilla/utf8_norm/tables.h is derived from Unicode 17.0.0 data and licensed under Unicode-3.0. The upstream release does not include the full notice; see https://www.unicode.org/license.txt."
+)
