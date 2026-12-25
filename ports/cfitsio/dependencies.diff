@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 8cfb85b..7dd1253 100755
+index 61980cf..b42ab69 100755
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -76,14 +76,19 @@ ENDIF(BUILD_SHARED_LIBS)
+@@ -78,14 +78,19 @@ ENDIF(BUILD_SHARED_LIBS)
  
  # Find curl library, for HTTPS support:
  IF(USE_CURL)
@@ -24,7 +24,7 @@ index 8cfb85b..7dd1253 100755
     ADD_DEFINITIONS(-D_REENTRANT)
  ENDIF(USE_PTHREADS)
  
-@@ -96,7 +101,8 @@ ENDIF(USE_BZIP2)
+@@ -98,7 +103,8 @@ ENDIF(USE_BZIP2)
  IF(MSVC OR MINGW)
     SET(M_LIB "")
  ELSE()
@@ -34,8 +34,8 @@ index 8cfb85b..7dd1253 100755
  ENDIF()
  
  # Support for remote file drivers is not implemented for native Windows:
-@@ -255,31 +261,29 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}")
- ADD_LIBRARY(${LIB_NAME} ${LIB_TYPE} ${H_FILES} ${SRC_FILES})
+@@ -272,31 +278,34 @@ IF(WIN32 AND BUILD_SHARED_LIBS AND TESTS)
+ ENDIF()
  
  # Math:
 -TARGET_LINK_LIBRARIES(${LIB_NAME} ${M_LIB})
@@ -61,11 +61,17 @@ index 8cfb85b..7dd1253 100755
  # PThreads:
 -IF (THREADS_FOUND)
 -    TARGET_LINK_LIBRARIES(${LIB_NAME} Threads::Threads)
+-ENDIF(THREADS_FOUND)
 +IF (PThreads4W_FOUND)
 +    TARGET_LINK_LIBRARIES(${LIB_NAME} PUBLIC PThreads4W::PThreads4W)
++    IF(CMAKE_BUILD_TYPE STREQUAL "Debug")
++        STRING(APPEND PKG_CONFIG_LIBS " -lpthreadVC3d")
++    ELSE()
++        STRING(APPEND PKG_CONFIG_LIBS " -lpthreadVC3")
++    ENDIF()
 +ELSEIF (THREADS_FOUND)
 +    TARGET_LINK_LIBRARIES(${LIB_NAME} PUBLIC Threads::Threads)
- ENDIF(THREADS_FOUND)
++ENDIF()
  # BZip2:
 -IF (BZIP2_FOUND)
 -    TARGET_INCLUDE_DIRECTORIES(${LIB_NAME} PUBLIC ${BZIP2_INCLUDE_DIRS})
@@ -79,7 +85,7 @@ index 8cfb85b..7dd1253 100755
  
  #==============================================================================
  
-@@ -326,9 +330,10 @@ install(EXPORT cfitsioTargets
+@@ -343,9 +352,10 @@ install(EXPORT cfitsioTargets
    DESTINATION
      ${ConfigPackageLocation}
  )
@@ -92,7 +98,7 @@ index 8cfb85b..7dd1253 100755
    DESTINATION
      ${ConfigPackageLocation}
 diff --git a/cfitsio.pc.cmake b/cfitsio.pc.cmake
-index 949b80e..3dce033 100644
+index 6ffcaa6..7af114a 100644
 --- a/cfitsio.pc.cmake
 +++ b/cfitsio.pc.cmake
 @@ -8,5 +8,6 @@ Description: FITS File Subroutine Library

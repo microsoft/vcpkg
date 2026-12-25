@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index b393fa7..8a1ce4b 100644
+index b690052..a83fe7f 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -838,7 +838,9 @@ if(NOT enable-lgpl)
+@@ -844,7 +844,9 @@ if(NOT enable-lgpl)
  		add_subdirectory( lang )
  	endif(enable-python OR enable-lua OR enable-octave)
  add_subdirectory( utils )
@@ -12,3 +12,35 @@ index b393fa7..8a1ce4b 100644
  if(NOT WIN32)
  	add_subdirectory( fonts )
  endif(NOT WIN32)
+diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
+index 37aae27..38e98dd 100644
+--- a/examples/CMakeLists.txt
++++ b/examples/CMakeLists.txt
+@@ -27,7 +27,7 @@ endif(MGL_HAVE_GLUT)
+ 
+ if(MGL_HAVE_WX)
+ 	include(${wxWidgets_USE_FILE})
+-	add_executable(mgl_wx_example wnd_samples.cpp wx_example.cpp)
++	add_executable(mgl_wx_example WIN32 wnd_samples.cpp wx_example.cpp)
+ 	target_link_libraries(mgl_wx_example mgl-wx)
+ endif(MGL_HAVE_WX)
+ 
+diff --git a/examples/full_test.cpp b/examples/full_test.cpp
+index 1f212e1..17729c8 100644
+--- a/examples/full_test.cpp
++++ b/examples/full_test.cpp
+@@ -21,6 +21,14 @@
+ #include <locale.h>
+ #include <time.h>
+ #include <getopt.h>
++#if defined(_UNICODE) && defined(getopt_long_only)
++#undef getopt_long_only
++#undef option
++#undef optarg
++#define getopt_long_only getopt_long_only_a
++#define option option_a
++#define optarg optarg_a
++#endif
+ #ifdef WIN32
+ #include <io.h>
+ #include <direct.h>

@@ -1,0 +1,12 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1af5e6e..1aad350 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,7 +3,6 @@ include(CMakeDependentOption)
+ find_package(Git)
+ 
+ # Determine version from `git describe` when git is available and a matching tag exists.
+-set(PROJECT_VERSION "0.0.0")
+ set(GIT_VERSION "")
+ if(Git_FOUND)
+     execute_process(

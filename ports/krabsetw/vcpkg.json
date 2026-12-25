@@ -1,7 +1,8 @@
 {
   "name": "krabsetw",
-  "version": "4.3.2",
+  "version": "4.5.0",
   "description": "krabsetw is a header-only C++ library that simplifies interacting with ETW.",
   "homepage": "https://github.com/microsoft/krabsetw",
+  "license": "MIT",
   "supports": "windows & !uwp"
 }

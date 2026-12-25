@@ -1,18 +1,19 @@
 diff --git a/source/CMakeLists.txt b/source/CMakeLists.txt
-index d6f0e3e..11512ff 100755
+index 6a901fb..c9c484b 100644
 --- a/source/CMakeLists.txt
 +++ b/source/CMakeLists.txt
-@@ -582,9 +582,13 @@ endif()
- if(SVTHEVC_FOUND)
-     target_link_libraries(x265-static ${SVT_HEVC_LIBRARY})
+@@ -1276,7 +1276,13 @@ if(ENABLE_MULTILIB AND _x265_static_interface_libs)
+             INTERFACE_LINK_LIBRARIES "${_x265_static_interface_libs}")
+     endforeach()
  endif()
+-if(ENABLE_MULTILIB)
 +if(ENABLE_SHARED)
-+    set_target_properties(x265-static PROPERTIES EXCLUDE_FROM_ALL 1)
-+else()
- install(TARGETS x265-static
-     LIBRARY DESTINATION ${LIB_INSTALL_DIR}
-     ARCHIVE DESTINATION ${LIB_INSTALL_DIR})
-+endif()
- 
- if(ENABLE_HDR10_PLUS)
-     install(TARGETS hdr10plus-static
++    # Only the shared library is packaged for a dynamic build; the static
++    # library (or, with multilib, the merged archive) is not installed.
++    if(NOT ENABLE_MULTILIB)
++        set_target_properties(x265-static PROPERTIES EXCLUDE_FROM_ALL 1)
++    endif()
++elseif(ENABLE_MULTILIB)
+     install(TARGETS x265-multilib-install LIBRARY DESTINATION ${LIB_INSTALL_DIR})
+     if(_multilib_generator_is_multi_config)
+         foreach(_multilib_config IN LISTS CMAKE_CONFIGURATION_TYPES)

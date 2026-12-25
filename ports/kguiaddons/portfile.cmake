@@ -4,6 +4,8 @@ vcpkg_from_github(
     REF "v${VERSION}"
     SHA512 f9632a9b0e5bced24eafe34d8bfc7c6f405ceaffd3e7390ead6a239d03e911f0fb40263efb8e7f1aeb426b28622cdb98e59d3b2956856266be3aa7ec87f93e56
     HEAD_REF master
+    PATCHES
+        static-qt-wayland-protocols.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure
