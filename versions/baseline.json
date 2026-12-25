@@ -6626,7 +6626,7 @@
     },
     "mapbox-variant": {
       "baseline": "1.2.0",
-      "port-version": 3
+      "port-version": 4
     },
     "mapbox-wagyu": {
       "baseline": "0.5.0",
