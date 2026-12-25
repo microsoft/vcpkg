@@ -32,6 +32,7 @@ PORT_LIST = [
     "kcompletion",
     "kconfig",
     "kconfigwidgets",
+    "kcontacts",
     "kcoreaddons",
     "kcrash",
     "kdbusaddons",

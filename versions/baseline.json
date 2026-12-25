@@ -4388,6 +4388,10 @@
       "baseline": "6.33.0",
       "port-version": 0
     },
+    "kcontacts": {
+      "baseline": "6.33.0",
+      "port-version": 0
+    },
     "kcoreaddons": {
       "baseline": "6.33.0",
       "port-version": 0
