@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8.0)
-project(vectorclass VERSION 2.00.01 LANGUAGES CXX)
+project(vectorclass VERSION "${VECTORCLASS_VERSION}" LANGUAGES CXX)
 
 add_library(${PROJECT_NAME} STATIC instrset_detect.cpp)
 
