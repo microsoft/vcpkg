@@ -34,6 +34,10 @@ jobs:
   - name: LINUX_DOCKER_IMAGE
     value: ${{ parameters.linuxDockerImage }}
   steps:
+  - checkout: self
+    fetchDepth: 0
+    fetchFilter: tree:0
+    fetchTags: false
     # Note: /mnt is the Azure machines' temporary disk.
   - bash: |
       sudo mkdir /home/agent -m=777

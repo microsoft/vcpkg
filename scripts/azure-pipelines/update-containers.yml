@@ -16,6 +16,8 @@ jobs:
     os: linux
   steps:
   - checkout: self
+    fetchDepth: 1
+    fetchTags: false
   - task: AzureCLI@2
     displayName: Build and Tag Containers
     inputs:
