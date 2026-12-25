@@ -25,7 +25,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
         lerc    lerc
         lerc    CMAKE_REQUIRE_FIND_PACKAGE_LERC
         lzma    lzma
-        lzma    CMAKE_REQUIRE_FIND_PACKAGE_liblzma
+        lzma    CMAKE_REQUIRE_FIND_PACKAGE_LIBLZMA
         tools   tiff-tools
         webp    webp
         webp    CMAKE_REQUIRE_FIND_PACKAGE_WebP
@@ -50,14 +50,25 @@ vcpkg_cmake_configure(
     OPTIONS_DEBUG
         -DCMAKE_DEBUG_POSTFIX=d # tiff sets "d" for MSVC only.
     MAYBE_UNUSED_VARIABLES
+        CMAKE_REQUIRE_FIND_PACKAGE_Deflate
         CMAKE_DISABLE_FIND_PACKAGE_JPEG # find_package(JPEG) only called when libjpeg-turbo was not found
         CMAKE_DISABLE_FIND_PACKAGE_GLUT
+        CMAKE_REQUIRE_FIND_PACKAGE_LERC
+        CMAKE_REQUIRE_FIND_PACKAGE_libjpeg-turbo
+        CMAKE_REQUIRE_FIND_PACKAGE_LIBLZMA
         CMAKE_DISABLE_FIND_PACKAGE_OpenGL
+        CMAKE_REQUIRE_FIND_PACKAGE_WebP
+        CMAKE_REQUIRE_FIND_PACKAGE_ZLIB
+        CMAKE_REQUIRE_FIND_PACKAGE_ZSTD
         ZSTD_HAVE_DECOMPRESS_STREAM
 )
 
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/tiff")
+vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/tiff/tiff-config.cmake"
+    "get_filename_component(_ROOT \"\${_DIR}/\" ABSOLUTE)"
+    "get_filename_component(_ROOT \"\${_DIR}/${TARGET_TRIPLET}/\" ABSOLUTE)"
+)
 
 set(_file "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/libtiff-4.pc")
 if(EXISTS "${_file}")
