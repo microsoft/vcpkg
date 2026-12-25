@@ -3,20 +3,19 @@ vcpkg_from_sourceforge(
     REPO mathgl/mathgl
     REF "mathgl%208.0"
     FILENAME "mathgl-${VERSION}.tar.gz"
-    SHA512 1ff3023f1bbd7bfd84202777a0166a8d4255a020a07f3650b9858929345bc8a2ceea4db155d2c93ba32b762d2304474276290a9edac99fda70fb4b5bc12982c2
+    SHA512 825fd0e3ec1d4bf11ca55387031082d2346517f3d2b4697ab68b57fd600bed4cbfba87547fde5a49630bdaa45d8e5f4638ff496154cecbf50a2360604a6f6652
     PATCHES
-        cmake-config.patch
         dependencies.patch
-        linkage.patch
         enable-examples.patch
-        fix-examples.patch
+        install-paths.patch
+        linkage.patch
+        include_functional.patch
         fix-cross-builds.patch
         fix-format-specifiers.patch
         fix-glut.patch
-        fix-mgllab.patch
-        include_functional.patch
         fix-include-property.patch
-        fix_link_gsl.patch
+        fix-mgllab.patch
+        unique-symbols.patch
 )
 file(REMOVE_RECURSE "${SOURCE_PATH}/addons/getopt")
 
@@ -38,6 +37,7 @@ FEATURES
 )
 
 if(VCPKG_TARGET_IS_OSX)
+    # Apple's toolchain doesn't offer OpenMP.
     list(APPEND FEATURE_OPTIONS
         -Denable-openmp=OFF
         -Denable-pthread=ON
@@ -55,8 +55,7 @@ vcpkg_cmake_configure(
         "-DCMAKE_PROJECT_INCLUDE=${CMAKE_CURRENT_LIST_DIR}/cmake-project-include.cmake"
         -DMathGL_INSTALL_CMAKE_DIR:STRING=share/mathgl2
         -DCMAKE_CXX_STANDARD=11 # minimum for armadillo on osx
-        -DCMAKE_DISABLE_FIND_PACKAGE_Intl=1
-        -DCMAKE_POLICY_DEFAULT_CMP0127=NEW # cmake_dependent_option condition syntax
+        -DVCPKG_LOCK_FIND_PACKAGE_Intl=OFF
 )
 
 vcpkg_cmake_install()
