@@ -40,4 +40,11 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/MIT.TXT"
     "${SOURCE_PATH}/THIRD_PARTY_SOFTWARE.TXT"
+    "${SOURCE_PATH}/src/base64.cpp"
+    "${SOURCE_PATH}/src/md5.cpp"
+    "${SOURCE_PATH}/private/md5.h"
+    "${SOURCE_PATH}/private/sha1.h"
+    "${SOURCE_PATH}/booster/LICENSE_1_0.txt"
+    "${SOURCE_PATH}/booster/booster/intrusive_ptr.h"
+    "${SOURCE_PATH}/booster/booster/traits/enable_if.h"
 )
