@@ -1,0 +1,76 @@
+diff --git a/include/mgl2/data.h b/include/mgl2/data.h
+index 606a4ac..16edef7 100644
+--- a/include/mgl2/data.h
++++ b/include/mgl2/data.h
+@@ -715,6 +715,11 @@ inline mreal mglGSpline(const mglDataA &coef, mreal dx, mreal *d1=0, mreal *d2=0
+ /** NOTE: you need to delete returned data array!*/
+ HMDT MGL_EXPORT mglFormulaCalc(const char *str, const std::vector<mglDataA*> &vars);
+ //-----------------------------------------------------------------------------
++#if defined(MGL_WIDGETS_DLL) && defined(MGL_LIB_MSVC)
++__declspec(dllimport)
++#else
++MGL_EXPORT
++#endif
+ extern long mgl_omp_thr;	// threshold for use OpenMP in CalcV(). NOTE: default value is 10000 for 8...12 cores CPU
+ /// Wrapper class for expression evaluating
+ class MGL_EXPORT mglExpr
+diff --git a/scripts/qt.cmake b/scripts/qt.cmake
+index ff1533b..8bd3846 100644
+--- a/scripts/qt.cmake
++++ b/scripts/qt.cmake
+@@ -40,9 +40,14 @@ macro(mgl_add_qt_lib mgl_qt_major mgl_asqt)
+         target_link_libraries(mgl-qt${mgl_qt_major}-static mgl-static ${MGL_QT_LIBS})
+ 
+         if(${mgl_asqt})
+-                mgl_add_lib(qt ${MGL_QT_FILES})
+-                target_link_libraries(mgl-qt mgl ${MGL_QT_LIBS})
+-                target_link_libraries(mgl-qt-static mgl-static ${MGL_QT_LIBS})
++                # All symbols are owned by mgl-qt, and vcpkg does not want duplicates.
++                # Create mgl-qtX* as pure CMake interface lib with transitive usage requirements.
++                add_library(mgl-qt${link_type} INTERFACE)
++                target_link_libraries(mgl-qt${link_type} INTERFACE mgl-qt${mgl_qt_major}${link_type})
++                install(TARGETS mgl-qt${link_type} EXPORT MathGLTargets)
++                if(NOT TARGET mgl-qt)
++                        add_library(mgl-qt INTERFACE) # for mgl-wnd configuration
++                endif()
+                 set_target_properties(mgl-qt PROPERTIES mgl_qt_major ${mgl_qt_major})
+                 if(${mgl_qt_major} STREQUAL "4")
+                         set_target_properties(mgl-qt PROPERTIES mgl_qt_major "${mgl_qt_major}" mgl_qt_version "${mgl_qt4_version}" mgl_qt_components "${mgl_qt4_components}" mgl_qt_components_wk "${mgl_qt4_components_wk}" mgl_qt_components_we "${mgl_qt4_components_we}")
+diff --git a/udav/CMakeLists.txt b/udav/CMakeLists.txt
+index 393bca2..51fcb7d 100644
+--- a/udav/CMakeLists.txt
++++ b/udav/CMakeLists.txt
+@@ -30,7 +30,7 @@ if(${mgl_qt_major} STREQUAL "6")
+ endif(${mgl_qt_major} STREQUAL "6")
+ 
+ add_executable(udav ${udav_src} ${udav_moc_hdr} ${udav_rc_src})
+-target_link_libraries(udav mgl-qt ${MGL_QT_LIBS})
++target_link_libraries(udav mgl-qt${link_type} ${MGL_QT_LIBS})
+ #set_target_properties(udav PROPERTIES COMPILE_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
+ mgl_po_src(${udav_src} ${udav_hdr})
+ 
+diff --git a/widgets/CMakeLists.txt b/widgets/CMakeLists.txt
+index 0111247..2f65bd3 100644
+--- a/widgets/CMakeLists.txt
++++ b/widgets/CMakeLists.txt
+@@ -61,6 +61,20 @@ if(MGL_HAVE_WX)
+ endif(MGL_HAVE_WX)
+ 
+ if(MGL_HAVE_FLTK OR MGL_HAVE_WX OR TARGET mgl-qt)
++    # All symbols are owned by specific libs, and vcpkg does not want duplicates.
++    # Create mgl-wnd* as pure CMake interface lib with transitive usage requirements.
++    add_library(mgl-wnd${link_type} INTERFACE)
++    if(MGL_HAVE_FLTK)
++        target_link_libraries(mgl-wnd${link_type} INTERFACE mgl-fltk${link_type})
++    endif()
++    if(MGL_HAVE_WX)
++        target_link_libraries(mgl-wnd${link_type} INTERFACE mgl-wx${link_type})
++    endif()
++    if(TARGET mgl-qt)
++        target_link_libraries(mgl-wnd${link_type} INTERFACE mgl-qt${link_type})
++    endif()
++    install(TARGETS mgl-wnd${link_type} EXPORT MathGLTargets)
++elseif(0)
+ 	if(TARGET mgl-qt)
+                 include(../scripts/qt.cmake)
+                 if(MGL_HAVE_WX)
