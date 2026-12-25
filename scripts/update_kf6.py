@@ -35,6 +35,7 @@ PORT_LIST = [
     "kcontacts",
     "kcoreaddons",
     "kcrash",
+    "kdav",
     "kdbusaddons",
     "kdeclarative",
     "kf6-solid",
