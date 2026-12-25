@@ -38,6 +38,7 @@ PORT_LIST = [
     "kdav",
     "kdbusaddons",
     "kdeclarative",
+    "kdnssd",
     "kf6-solid",
     "kglobalaccel",
     "kguiaddons",
