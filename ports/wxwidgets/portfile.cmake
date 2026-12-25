@@ -13,6 +13,7 @@ vcpkg_from_github(
         gtk3-link-libraries.patch
         sdl3.patch
         libsecret-link-dirs.patch
+        wayland-static-xdg-shell.patch
 )
 
 # Submodule dependencies

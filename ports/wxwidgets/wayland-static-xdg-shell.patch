@@ -1,0 +1,30 @@
+diff --git a/src/gtk/wayland.cpp b/src/gtk/wayland.cpp
+--- a/src/gtk/wayland.cpp
++++ b/src/gtk/wayland.cpp
+@@ -36,6 +36,13 @@ wxGCC_WARNING_SUPPRESS(attributes)
+ 
+ #include "wx/protocols/pointer-warp-v1-client-protocol.c"
+ 
++// Keep these generated definitions distinct from static GTK's copy.
++#define xdg_wm_base_interface wx_xdg_wm_base_interface
++#define xdg_positioner_interface wx_xdg_positioner_interface
++#define xdg_surface_interface wx_xdg_surface_interface
++#define xdg_toplevel_interface wx_xdg_toplevel_interface
++#define xdg_popup_interface wx_xdg_popup_interface
++
+ #if defined(wxHAVE_WAYLAND_SESSION_MANAGEMENT) || \
+     defined(wxHAVE_WAYLAND_TOPLEVEL_DRAG)
+ #include "wx/protocols/xdg-shell-client-protocol.c"
+@@ -49,6 +56,12 @@ wxGCC_WARNING_SUPPRESS(attributes)
+ #include "wx/protocols/xdg-toplevel-drag-v1-client-protocol.c"
+ #endif // wxHAVE_WAYLAND_TOPLEVEL_DRAG
+ 
++#undef xdg_wm_base_interface
++#undef xdg_positioner_interface
++#undef xdg_surface_interface
++#undef xdg_toplevel_interface
++#undef xdg_popup_interface
++
+ wxGCC_WARNING_RESTORE(attributes)
+ 
+ constexpr const char* TRACE_WAYLAND = "wayland";
