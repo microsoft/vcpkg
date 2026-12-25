@@ -2,17 +2,20 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO FreeRDP/FreeRDP
     REF "${VERSION}"
-    SHA512 2f036908fc96650fcec0810c05cf7fbad08f7c47a27aa7951b25e4bc1f390eb47223eaeaf622715bf2df6bd056e7f245502a3af57e606fd53d214c121a862a7e
+    SHA512 fb531a34062f042f332b606f5155b8c7dd27b1d547bb19ccb67584ce2e37d12f34d66e88fd9e81e04a026d20e05d6248be4b5757c5fc0a6a3eeeb8e614db9fd1
     HEAD_REF master
     PATCHES
-        dependencies.patch
         android-cpu-features.patch
+        # Keep host NDK libraries out of the target search: https://github.com/SunBlack/vcpkg/pull/234
+        android-find-root-path.patch
         ffmpeg.diff
+        # Upstream's static export helper skips unnamespaced targets: https://github.com/FreeRDP/FreeRDP/pull/13766
         fix-aom-target.patch
         fix-cjson-config.patch
-        fix-windows-pkgconfig.patch
+        fix-pkgconfig.patch
+        # Reuse the discovery from FreeRDP's AAudio backend: https://github.com/FreeRDP/FreeRDP/pull/13483
+        fix-android-exports.patch
         install-layout.patch
-        windows-linkage.patch
 )
 file(WRITE "${SOURCE_PATH}/.source_version" "${VERSION}-vcpkg")
 file(WRITE "${SOURCE_PATH}/CMakeCPack.cmake" "")
@@ -90,6 +93,7 @@ vcpkg_cmake_configure(
         -DWITH_CLIENT_WINDOWS=OFF
         -DWITH_WAYLAND=OFF
         # Uncontrolled dependencies w.r.t. vcpkg ports, system libs, or tools
+        # FindFeature probes RECOMMENDED and OPTIONAL dependencies only when enabled.
         # Can be overriden in custom triplet file
         -DUSE_UNWIND=OFF
         -DWITH_ALSA=OFF
@@ -172,3 +176,5 @@ vcpkg_install_copyright(
         "${SOURCE_PATH}/winpr/libwinpr/crypto/md4.c"
         "${SOURCE_PATH}/winpr/libwinpr/crypto/md5.c"
 )
+
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")

@@ -1,7 +1,8 @@
 {
   "name": "tinyobjloader",
-  "version-string": "2.0.0rc13",
+  "version": "2.0.1",
   "description": "Tiny but powerful single file wavefront obj loader",
+  "homepage": "https://github.com/tinyobjloader/tinyobjloader",
   "license": "MIT",
   "dependencies": [
     {

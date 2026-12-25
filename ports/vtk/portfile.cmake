@@ -52,6 +52,7 @@ vcpkg_from_github(
         avoid-stdext.diff
         fix-fmt-header.patch
         python313-module-init.patch # https://github.com/Kitware/VTK/commit/675929762a09ad0b40cb2667918a7061c47a418c
+        python313-getprogramname.diff # https://gitlab.kitware.com/vtk/vtk/-/commit/718db8b7b95b1f75be4491c50f0ac41b58d1174a
 )
 
 if("python" IN_LIST FEATURES)
@@ -179,8 +180,8 @@ list(TRANSFORM VTK_FEATURE_OPTIONS REPLACE "=OFF" "=DONT_WANT")
 if("qt" IN_LIST FEATURES)
     file(READ "${CURRENT_INSTALLED_DIR}/share/qtbase/vcpkg_abi_info.txt" qtbase_abi_info)
     if(qtbase_abi_info MATCHES "(^|;)gles2(;|$)")
-        message(FATAL_ERROR "VTK assumes qt to be build with desktop opengl. As such trying to build vtk with qt using GLES will fail.") 
-        # This should really be a configure error but using this approach doesn't require patching. 
+        message(FATAL_ERROR "VTK assumes qt to be build with desktop opengl. As such trying to build vtk with qt using GLES will fail.")
+        # This should really be a configure error but using this approach doesn't require patching.
     endif()
 
     if(NOT EXISTS "${CURRENT_HOST_INSTALLED_DIR}/tools/Qt6/bin/qmlplugindump${VCPKG_HOST_EXECUTABLE_SUFFIX}")
@@ -352,6 +353,15 @@ vcpkg_copy_pdbs()
 # =============================================================================
 # Fixup target files
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/vtk-${VTK_SHORT_VERSION})
+if(NOT TARGET_TRIPLET STREQUAL HOST_TRIPLET)
+    # vcpkg_cmake_config_fixup only makes paths into CURRENT_INSTALLED_DIR relative.
+    # Keep the host's vtk-compile-tools relative too, so that binary cached packages
+    # and moved install trees don't point to the machine which built the package.
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/vtk/vtk-config.cmake"
+        "\"${CURRENT_HOST_INSTALLED_DIR}/share/vtk-compile-tools\""
+        "\"\${CMAKE_CURRENT_LIST_DIR}/../../../${HOST_TRIPLET}/share/vtk-compile-tools\""
+    )
+endif()
 
 # =============================================================================
 # Clean-up other directories

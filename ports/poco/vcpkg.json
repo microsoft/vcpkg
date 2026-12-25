@@ -1,11 +1,13 @@
 {
   "name": "poco",
   "version": "1.15.4",
+  "port-version": 1,
   "description": "Modern, powerful open source C++ class libraries for building network and internet-based applications that run on desktop, server, mobile and embedded systems.",
   "homepage": "https://github.com/pocoproject/poco",
   "license": "BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT AND Zlib",
   "supports": "!uwp",
   "dependencies": [
+    "double-conversion",
     "pcre2",
     "utf8proc",
     {
@@ -267,17 +269,7 @@
       ]
     },
     "util": {
-      "description": "Utility support library for POCO",
-      "dependencies": [
-        {
-          "name": "poco",
-          "default-features": false,
-          "features": [
-            "json",
-            "xml"
-          ]
-        }
-      ]
+      "description": "Utility support library for POCO"
     },
     "xml": {
       "description": "XML support for POCO",

@@ -40,7 +40,7 @@ if(CRYPTOPP_USE_PEM_PACK)
         HEAD_REF master
     )
     list(APPEND FEATURE_OPTIONS
-        -Dcryptopp-pem_SOURCE_DIR="${PEM_PACK_SOURCE_PATH}"
+        "-Dcryptopp-pem_SOURCE_DIR=${PEM_PACK_SOURCE_PATH}"
     )
 endif()
 

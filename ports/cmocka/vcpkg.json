@@ -1,6 +1,6 @@
 {
   "name": "cmocka",
-  "version": "2.0.2",
+  "version": "2.0.5",
   "description": "An elegant unit testing framework for C with support for mock objects",
   "homepage": "https://cmocka.org",
   "license": "Apache-2.0",

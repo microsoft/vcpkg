@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO odygrd/quill
     REF "v${VERSION}"
-    SHA512 d7b37deae0620a4b83e0b4b1eb8bdc76d32950c63643f5f18fe0d341cba0856756061a088ddd2ab87886c0497d35732165c3013cc69815f5058cf2584c9bc624
+    SHA512 0118848f943e11897d5f12391774f9651803235aef6255908aadfed43706c624c721eb95ead60626610e5db7b5c455855251b64ed63ccbc50eb49e18d52ded7a
     HEAD_REF master
 )
 
@@ -18,6 +18,20 @@ vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/quill)
 
 vcpkg_fixup_pkgconfig()
 
+if(NOT VCPKG_BUILD_TYPE)
+    vcpkg_replace_string(
+        "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/quill.pc"
+        "includedir=\${pcfiledir}/../../include"
+        "includedir=\${prefix}/../include"
+    )
+endif()
+
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE"
+        "${SOURCE_PATH}/include/quill/bundled/fmt/format.h"
+)

@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kcolorscheme
     REF "v${VERSION}"
-    SHA512 49e641ff19922556ee8e3a0518ad29144d8dcbfe986bf948673c86e4c322dcc94d49d12646deebdd54a86165fad6bd5b52ca37735a62a8546de79fe37aa39fe8
+    SHA512 edefbf4320c274c6d8eff9acad654630853fb406c3e27e18f85ea24dfc0060c8f27f5fbeda27de1541b14d8b817dbabcf13f6334f9da7c5f5736e08f672ddb8f
     HEAD_REF master
     PATCHES
         fix-static-dependencies.patch

@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/prison
     REF "v${VERSION}"
-    SHA512 ff3ed91426bcfece8e812d988997f3d9020e2988072519f53b7ee2483d2bfc93f6d2e0e7937838f984740e9f67f6ad8a2ff13265e1807184743d68bb1ecdadd1
+    SHA512 5f5cb985b1b2e1f862f60e298404473751b5593f8bc26b5d5c56029e657c8e8dfdfc8e8d6e947ffd7f941cb45d5242b1df7036ca979f2debc3d042f88944b041
     HEAD_REF master
     PATCHES
         fix-qml-condition.patch
@@ -10,6 +10,7 @@ vcpkg_from_github(
         fix-scanner-config-dependencies.patch
         fix-qrencode-debug-library.patch
         fix-dmtx-configurations.patch
+        export-qml-modules.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure
@@ -40,6 +41,23 @@ if("scanner" IN_LIST FEATURES)
     vcpkg_cmake_config_fixup(PACKAGE_NAME kf6prisonscanner CONFIG_PATH lib/cmake/KF6PrisonScanner DO_NOT_DELETE_PARENT_CONFIG_PATH)
 endif()
 vcpkg_cmake_config_fixup(PACKAGE_NAME kf6prison CONFIG_PATH lib/cmake/KF6Prison)
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND "qml" IN_LIST FEATURES AND NOT VCPKG_BUILD_TYPE)
+    # The static QML module objects are installed in the QML directory, debug/Qt6/qml for the debug build
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/kf6prison/KF6PrisonTargets-debug.cmake"
+        [[${_IMPORT_PREFIX}/Qt6/qml/]]
+        [[${_IMPORT_PREFIX}/debug/Qt6/qml/]]
+    )
+endif()
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND "scanner-qml" IN_LIST FEATURES AND NOT VCPKG_BUILD_TYPE)
+    # The static QML module objects are installed in the QML directory, debug/Qt6/qml for the debug build
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/kf6prisonscanner/KF6PrisonScannerTargets-debug.cmake"
+        [[${_IMPORT_PREFIX}/Qt6/qml/]]
+        [[${_IMPORT_PREFIX}/debug/Qt6/qml/]]
+    )
+endif()
+
 vcpkg_copy_pdbs()
 
 file(REMOVE_RECURSE

@@ -1,0 +1,13 @@
+diff --git a/include/osdp.hpp b/include/osdp.hpp
+index d1f50d7..c80ea74 100644
+--- a/include/osdp.hpp
++++ b/include/osdp.hpp
+@@ -7,7 +7,7 @@
+ #ifndef LIBOSDP_OSDP_HPP_
+ #define LIBOSDP_OSDP_HPP_
+ 
+-#include <osdp.h>
++#include "osdp.h"
+ 
+ /**
+  * @file osdp.hpp

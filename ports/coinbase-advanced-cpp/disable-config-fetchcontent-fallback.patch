@@ -1,8 +1,19 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 9d944a9..3b1e40a 100644
+index 85eb140..2558c5a 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -48,8 +48,8 @@ if (BUILD_COINBASE_ADVANCED_TESTS)
+@@ -35,8 +35,8 @@ if (BUILD_COINBASE_ADVANCED_TESTS)
+     # silently ignored and slick-logger fails to compile against an older queue. slick-net v4.3.1
+     # (through stream-buffer-multiplexer v2.2.1) and slick-logger v2.4.1 both pin slick-queue v2.5.0,
+     # so today this only keeps the three in step.
+-    find_package(slick-queue ${SLICK_QUEUE_MIN_VERSION} CONFIG QUIET)
+-    if (NOT slick-queue_FOUND)
++    find_package(slick-queue CONFIG REQUIRED)
++    if (FALSE)
+         message(STATUS "fetching slick-queue...")
+         include(FetchContent)
+         set(BUILD_SLICK_QUEUE_TESTS OFF CACHE BOOL "" FORCE)
+@@ -49,8 +49,8 @@ if (BUILD_COINBASE_ADVANCED_TESTS)
      endif()
  endif()
  

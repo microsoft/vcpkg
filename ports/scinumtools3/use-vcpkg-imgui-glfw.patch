@@ -1,5 +1,5 @@
 diff --git a/apps/snt-view/CMakeLists.txt b/apps/snt-view/CMakeLists.txt
-index 99f45a8..70a39ad 100644
+index ab26c7d..0c74232 100644
 --- a/apps/snt-view/CMakeLists.txt
 +++ b/apps/snt-view/CMakeLists.txt
 @@ -1,22 +1,5 @@
@@ -47,9 +47,9 @@ index 99f45a8..70a39ad 100644
  add_subdirectory("${PROJECT_SOURCE_DIR}/docs/dipl/highlight/cpp"
                   "${CMAKE_CURRENT_BINARY_DIR}/dipl-highlighter")
  
-@@ -49,7 +19,7 @@ target_sources(snt PRIVATE
-   "${CMAKE_CURRENT_SOURCE_DIR}/inspector_view.cpp"
-   "${CMAKE_CURRENT_SOURCE_DIR}/source_view.cpp"
+@@ -55,7 +25,7 @@ target_sources(snt PRIVATE
+   "${CMAKE_CURRENT_SOURCE_DIR}/source_graph_view.cpp"
+   "${CMAKE_CURRENT_SOURCE_DIR}/setup_view.cpp"
    "${CMAKE_CURRENT_SOURCE_DIR}/viewer_model.cpp")
 -target_link_libraries(snt PRIVATE snt-view-imgui snt-dipl-highlighter)
 +target_link_libraries(snt PRIVATE imgui::imgui glfw ${SNT_VIEW_OPENGL_TARGET} snt-dipl-highlighter)

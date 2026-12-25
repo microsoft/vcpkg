@@ -1,3 +1,3 @@
-set(qtcharts_HASH "d6bbf7c90d5bc8e7feb46efa735f4e17bdcfc5dd5180e9c7530f54bae3e4a02dbb1356038850b0af1439790da3e95cce5ff356a150299c40da36e66e6aa4fed2")
-set(qtcharts_URL "https://download.qt.io/archive/qt/6.11/6.11.3/submodules/qtcharts-everywhere-src-6.11.3.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.3/submodules/qtcharts-everywhere-src-6.11.3.tar.xz")
-set(qtcharts_FILENAME "qtcharts-everywhere-src-6.11.3.tar.xz")
+set(qtcharts_HASH "3a8b74c1d5671d9c61487aac4b17f74ba4401a83b0e5a795c0a77ec33f0fdb72e3f605268902e16fc942d1c4bfe9eb3b90e1f623c7d3ee5d2177f15ed685ecd2")
+set(qtcharts_URL "https://download.qt.io/archive/qt/6.12/6.12.1/submodules/qtcharts-everywhere-src-6.12.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.12/6.12.1/submodules/qtcharts-everywhere-src-6.12.1.tar.xz")
+set(qtcharts_FILENAME "qtcharts-everywhere-src-6.12.1.tar.xz")

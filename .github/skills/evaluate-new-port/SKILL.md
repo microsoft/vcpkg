@@ -58,6 +58,8 @@ Extract at least the following:
 
 ### Step 2: Clean the Local Working State
 
+If the port must be evaluated on Linux or Android and the host cannot do so, follow [the review environment probe](../shared/review-environment.md) and record the image used in the report.
+
 Run the repository-local vcpkg executable from the repository root:
 
 **Windows:**

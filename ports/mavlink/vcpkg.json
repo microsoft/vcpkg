@@ -1,0 +1,17 @@
+{
+  "name": "mavlink",
+  "version-date": "2026-09-28",
+  "description": "MAVLink (Micro Air Vehicle Link) protocol: the message definitions of every dialect and the C headers generated from them.",
+  "homepage": "https://mavlink.io/",
+  "license": "MIT AND LGPL-3.0-only AND BSD-3-Clause",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7a00e06..23a9cf7 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -86,2 +86,4 @@ endif()
+ add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
++find_package(field_reflection CONFIG REQUIRED)
++target_link_libraries(${PROJECT_NAME} INTERFACE field_reflection::field_reflection)
+ target_compile_features(${PROJECT_NAME} INTERFACE cxx_std_20)
+diff --git a/cmake/cpp_yyjsonConfig.cmake.in b/cmake/cpp_yyjsonConfig.cmake.in
+index e5df900..4ee97b7 100644
+--- a/cmake/cpp_yyjsonConfig.cmake.in
++++ b/cmake/cpp_yyjsonConfig.cmake.in
+@@ -5,4 +5,5 @@ set(CPPYYJSON_USE_BUNDLED_YYJSON @CPPYYJSON_USE_BUNDLED_YYJSON@)
+ 
++include(CMakeFindDependencyMacro)
++find_dependency(field_reflection CONFIG)
+ if(NOT CPPYYJSON_USE_BUNDLED_YYJSON)
+-	include(CMakeFindDependencyMacro)
+ 	find_dependency(yyjson CONFIG REQUIRED)

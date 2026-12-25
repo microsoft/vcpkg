@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kdbusaddons
     REF "v${VERSION}"
-    SHA512 8bddcfa87a9a1b69c1dace226b59b1deec1fbcb5ee0aba31539cb8db52ae411588fda681429fd10485b9ab108f370920da650d65c5e0b513a21c651599e988f9
+    SHA512 a6a4389c0c1617353e644fd71c6336ea231cdb19e9eaced2ff162ad7f6743cb21d03441d6797a3b80a2a8c84e034c1669fe881a7c7e7c911893e5612ab729dae
     HEAD_REF master
 )
 
@@ -14,6 +14,12 @@ vcpkg_check_features(
     INVERTED_FEATURES
         translations KF_SKIP_PO_PROCESSING
 )
+
+if(VCPKG_TARGET_IS_LINUX OR VCPKG_TARGET_IS_BSD)
+    list(APPEND FEATURE_OPTIONS -DWITH_X11=ON)
+else()
+    list(APPEND FEATURE_OPTIONS -DWITH_X11=OFF)
+endif()
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"

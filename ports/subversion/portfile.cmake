@@ -24,12 +24,12 @@ endif()
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DSVN_USE_PKG_CONFIG="${SVN_USE_PKG_CONFIG}"
+        "-DSVN_USE_PKG_CONFIG=${SVN_USE_PKG_CONFIG}"
 )
 
 vcpkg_cmake_install()
 
-vcpkg_copy_tools(TOOL_NAMES 
+vcpkg_copy_tools(TOOL_NAMES
     svn
     svnadmin
     svnbench

@@ -2,10 +2,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mongodb/mongo-c-driver
     REF "${VERSION}"
-    SHA512 d341981e8ae6f24b91058f5e2c7945ec0a0e4b54034577a27ed79a11c2d807573912bbf16a0cc39da4bc999d2eeef0d7b570410c087658850bfbf9d7db3dd629
+    SHA512 0967a02685c746f4a3021592f8ab6813471ec8b2e37b8b98f32390b91da88641f87faba46c0c6a32eeafb890d7591fb781c4a17af4c9607523a6aa554dd1e245
     HEAD_REF master
     PATCHES
         fix-include-directory.patch # vcpkg legacy decision
+        explicit-bool-predicates.patch
 )
 file(WRITE "${SOURCE_PATH}/VERSION_CURRENT" "${VERSION}")
 

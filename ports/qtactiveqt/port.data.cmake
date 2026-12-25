@@ -1,3 +1,3 @@
-set(qtactiveqt_HASH "bd70f928854f6d95a0de18887443f1b569d2ddb0d43c188cf9c6c6f71379d7f5e4570d8b7491e0ac4a60fc56ccc9c1c0bd75bb6533a302e3de0e2a0dcae3e9cc")
-set(qtactiveqt_URL "https://download.qt.io/archive/qt/6.11/6.11.3/submodules/qtactiveqt-everywhere-src-6.11.3.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.3/submodules/qtactiveqt-everywhere-src-6.11.3.tar.xz")
-set(qtactiveqt_FILENAME "qtactiveqt-everywhere-src-6.11.3.tar.xz")
+set(qtactiveqt_HASH "a5af131ccae41e6e34d2880c0f93bba756abec0dd9fa1b614ccc19671087366527d03d2f767ca0285c7d347e1ab5e127353b6be8bdb7d909346da56ec2b2c370")
+set(qtactiveqt_URL "https://download.qt.io/archive/qt/6.12/6.12.1/submodules/qtactiveqt-everywhere-src-6.12.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.12/6.12.1/submodules/qtactiveqt-everywhere-src-6.12.1.tar.xz")
+set(qtactiveqt_FILENAME "qtactiveqt-everywhere-src-6.12.1.tar.xz")

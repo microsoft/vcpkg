@@ -1,3 +1,3 @@
-set(qtquick3dphysics_HASH "73d11d4a37963339bf26fc2c3731a39d7057044f327aca66a2c7e8cff37bb408a902ef248c6213ce0f2f33541f194cb738543d9f58331702451e1d939f4dc11b")
-set(qtquick3dphysics_URL "https://download.qt.io/archive/qt/6.11/6.11.3/submodules/qtquick3dphysics-everywhere-src-6.11.3.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.3/submodules/qtquick3dphysics-everywhere-src-6.11.3.tar.xz")
-set(qtquick3dphysics_FILENAME "qtquick3dphysics-everywhere-src-6.11.3.tar.xz")
+set(qtquick3dphysics_HASH "2623c1f067b0e17588d88d8a6335e866dbabc1ed1add450b9a8007866a709f6a7854418bb6551b8ea8255432585d5cb009925a33f7d71b8e91b12ef7e9d60a0c")
+set(qtquick3dphysics_URL "https://download.qt.io/archive/qt/6.12/6.12.1/submodules/qtquick3dphysics-everywhere-src-6.12.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.12/6.12.1/submodules/qtquick3dphysics-everywhere-src-6.12.1.tar.xz")
+set(qtquick3dphysics_FILENAME "qtquick3dphysics-everywhere-src-6.12.1.tar.xz")

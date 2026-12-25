@@ -14,6 +14,9 @@ set(${PORT}_PATCHES
       "rpath.diff"
       "include-dir-order.diff"
       "node-wrapper-diagnostics.diff"
+      "dav1d-msvc-stdatomic.patch" # https://github.com/videolan/dav1d/commit/a34e0685b9111b9eb1d7835ea7bea5b425dced73
+      "cookie-store-projection.patch" # Call unique_ptr::operator* instead of taking its address (MSVC 19.52).
+      "msvc-pack-shadowing.patch" # Rename lambda parameter packs that shadow an enclosing pack (MSVC 19.52 C3528).
 )
 
 set(qtwebengine_target "${VCPKG_TARGET_TRIPLET}-${VCPKG_CMAKE_SYSTEM_NAME}")
@@ -80,7 +83,7 @@ endif()
 # webengine-extensions
 # webengine-printing-and-pdf
 # webengine-pepper-plugins
-set(deactivated_features   webengine_webrtc_pipewire)
+set(deactivated_features   webengine_rust_build webengine_webrtc_pipewire)
 foreach(_feat IN LISTS deactivated_features)
     list(APPEND FEATURE_OPTIONS "-DFEATURE_${_feat}=OFF")
 endforeach()
@@ -98,7 +101,7 @@ if(NOT VCPKG_TARGET_IS_WINDOWS)
     if(NOT VCPKG_TARGET_IS_IOS AND NOT VCPKG_TARGET_IS_OSX)
         list(APPEND system_libs icu)
     endif()
-    if("pdfium" IN_LIST FEATURES)
+    if("pdf" IN_LIST FEATURES)
         list(APPEND system_libs lcms2 libopenjpeg2)
     endif()
     if("webengine" IN_LIST FEATURES)

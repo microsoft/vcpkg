@@ -2,10 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Blosc/c-blosc2
     REF "v${VERSION}"
-    SHA512 f5a6b2d0cbea963c3a3886f60476bcb43498a9bb12a9e20dcbd7d98da40d39421becf77a25669f72350eadc95da2003f83de288f6a7d44b2ed0de7d5d051a1e3
+    SHA512 3e1e4b7d7b469300a41f382d45c6dd91998939862d07a8d7b1cd1b317667584c75ab113dba0a5b372a20186b06368b0772c945701d3db227c4b3e18b96d1b6d1
     HEAD_REF main
     PATCHES
-        pkgconfig-dependencies.patch
+        pkgconfig-dependencies.patch # https://github.com/Blosc/c-blosc2/pull/902
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BLOSC2_STATIC)
@@ -61,6 +61,12 @@ else()
     vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/Blosc2")
 endif()
 vcpkg_fixup_pkgconfig()
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/blosc2.pc" " -lblosc2" " -llibblosc2")
+    if(NOT VCPKG_BUILD_TYPE)
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/blosc2.pc" " -lblosc2" " -llibblosc2")
+    endif()
+endif()
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 vcpkg_install_copyright(
     FILE_LIST

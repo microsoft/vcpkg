@@ -4,13 +4,11 @@ vcpkg_download_distfile(ARCHIVE
         "https://download.gnome.org/sources/${PORT}/${VERSION_MAJOR_MINOR}/${PORT}-${VERSION}.tar.xz"
         "https://www.mirrorservice.org/sites/ftp.gnome.org/pub/GNOME/sources/${PORT}/${VERSION_MAJOR_MINOR}/${PORT}-${VERSION}.tar.xz"
     FILENAME "GNOME-${PORT}-${VERSION}.tar.xz"
-    SHA512 0fedd230d3c8b9bd3c783794e690752cf6388fc178854267effe3ba26aaa9248415cdf0ab994f596ace8bef59e0c1e41196f42a225221d7f0e1efc54683c310a
+    SHA512 c418ff854751c9fe3390948fcd09a2ab93183cf42dd067b8e190cd0ef72e0785d65861ed3d3e58ff9347b07eb69718c818b2c986f8c622a7cf065a1d6aab1ff6
 )
 
 vcpkg_extract_source_archive(SOURCE_PATH
     ARCHIVE "${ARCHIVE}"
-    PATCHES
-        0001-fix-parameter-name-omitted-error.patch
 )
 
 vcpkg_list(SET RELEASE_OPTIONS)
@@ -49,4 +47,9 @@ file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
     "${CURRENT_PACKAGES_DIR}/debug/share"
 )
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/libnotify/launch-context.h"
+    COMMENT "libnotify/launch-context.c and libnotify/launch-context.h are licensed under LGPL-3.0-or-later. The upstream release does not include the full license text; see https://www.gnu.org/licenses/lgpl-3.0.html."
+)

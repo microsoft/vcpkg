@@ -1,39 +1,35 @@
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
+vcpkg_download_distfile(ELEMENTS_BACKPORT_QUILL_COMP_PATCH
+    URLS https://github.com/cycfi/elements/commit/1359354a64c910441d4411f32a327a4cf31f9710.patch?full_index=1
+    FILENAME elements-backport-quill-comp.patch
+    SHA512 eb59cf098663fb951456d4a923d875ce38ca09ef1a3ccb0a1fdd2ff30ae4a96eb1562218108270da08eb2b29f063243936967a811df4c51fea2ba81a2f7324e0
+)
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO cycfi/elements
     REF "v${VERSION}"
-    SHA512 96db07185bed504890ff4b4d5e7de8be70b1179239e0f493784e184264da77892c337adeb488276f3c842ac7baaee84ee5086f082f30163c3a86de6c96536b56
+    SHA512 ce47e36a07870bd0851ed1896a5fdf897b2eadcc8d215a4d7042c78062defa58f73c3985b86bfbeb1e76219ccd1cf1bedc0cd5fd2204cb2b74d01cf8b78426a6
     HEAD_REF master
     PATCHES
         fix-dependencies.patch
+        "${ELEMENTS_BACKPORT_QUILL_COMP_PATCH}"
 )
 
 vcpkg_from_github(
     OUT_SOURCE_PATH INFRA_SOURCE_PATH
     REPO cycfi/artist
-    REF 528ad5fd7500a7f4206669674d9211250acbebd5
-    SHA512 f99f0c038cbffdf7314311be6d23880271a1b62207f046f58c911ba32dde608f8609e0350f8b532d64b548fa0241c85d8c5d8a2ab50e3836d69e7610a05dbf4b
+    REF d64fe8479ba2804cf20f578184bf5bd7550b0f8b
+    SHA512 d316883b1ba1b02af789d36292a22db7d1c344b805c437bf98d2650018fd31cb54cf8e2dc697157d9d77c06d77cbdc8d9a5afbaa8957ba453b0561aff1961aec
     HEAD_REF master
     PATCHES
         libunibreak.patch
+        use-vcpkg-infra.patch
 )
 if(NOT EXISTS "${SOURCE_PATH}/lib/artist/CMakeLists.txt")
     file(REMOVE_RECURSE "${SOURCE_PATH}/lib/artist")
     file(RENAME "${INFRA_SOURCE_PATH}" "${SOURCE_PATH}/lib/artist")
-endif()
-
-vcpkg_from_github(
-    OUT_SOURCE_PATH INFRA_SOURCE_PATH
-    REPO cycfi/infra
-    REF f78bd0815c4d4e852bdd89711217d7cef0e8575f
-    SHA512 d018c7a18aa530194085fe3e202ea55005f35518dfd89f52187f9e7d89157468b647ffe8e310390491f9abe445a9ed0345d9de2a5744161c7881c0f8948be541
-    HEAD_REF master
-)
-if(NOT EXISTS "${SOURCE_PATH}/lib/artist/lib/infra/CMakeLists.txt")
-    file(REMOVE_RECURSE "${SOURCE_PATH}/lib/artist/lib/infra")
-    file(RENAME "${INFRA_SOURCE_PATH}" "${SOURCE_PATH}/lib/artist/lib/infra")
 endif()
 
 if(VCPKG_TARGET_IS_WINDOWS)
@@ -61,6 +57,7 @@ vcpkg_cmake_configure(
         -DELEMENTS_BUILD_EXAMPLES=OFF
         -DELEMENTS_BUILD_TESTS=OFF
         -DELEMENTS_HOST_UI_LIBRARY=${ELEMENTS_HOST_UI_LIBRARY}
+        "-DARTIST_INFRA_INCLUDE_DIR=${CURRENT_INSTALLED_DIR}/include"
         "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
     MAYBE_UNUSED_VARIABLES
         PKG_CONFIG_EXECUTABLE
@@ -70,10 +67,6 @@ vcpkg_cmake_build()
 
 file(INSTALL "${SOURCE_PATH}/lib/include/elements.hpp" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
 file(INSTALL "${SOURCE_PATH}/lib/include/elements" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
-file(INSTALL "${SOURCE_PATH}/lib/artist/lib/infra/include/infra" DESTINATION "${CURRENT_PACKAGES_DIR}/include"
-    PATTERN "catch.hpp" EXCLUDE
-    PATTERN "doctest.hpp" EXCLUDE
-)
 file(INSTALL "${SOURCE_PATH}/lib/artist/lib/include/artist" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
 
 file(GLOB_RECURSE HPP_FILES "${CURRENT_PACKAGES_DIR}/include/artist/*.hpp")

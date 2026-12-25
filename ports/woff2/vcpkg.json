@@ -1,7 +1,6 @@
 {
   "name": "woff2",
-  "version": "1.0.2",
-  "port-version": 5,
+  "version": "1.0.3",
   "description": "font compression reference code",
   "dependencies": [
     "brotli",

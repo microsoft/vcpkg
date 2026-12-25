@@ -2,10 +2,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/sonnet
     REF "v${VERSION}"
-    SHA512 2d06bc82d692741ef8438303309616fb9c9fbd5a86ed453d52b1e04ec7c73f43edae76c679002c0af05bd46266be68b0fd81c7acdef24dd5eb720c548d1a8ca6
+    SHA512 e0f1854b2d1369162dfcefe01820b022edcf8f770abced9b6ce78bb155f988c462f9ee83df7961149ba6d35d49a4ee3c2f7b9d7e964c1c03c58882aac73f7c95
     HEAD_REF master
     PATCHES
         use-given-parsetrigrams.patch
+        export-qml-modules.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure
@@ -58,6 +59,15 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install(${install_options})
 vcpkg_cmake_config_fixup(PACKAGE_NAME kf6sonnet CONFIG_PATH lib/cmake/KF6Sonnet)
+
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND "qml" IN_LIST FEATURES AND NOT VCPKG_BUILD_TYPE)
+    # The static QML module objects are installed in the QML directory, debug/Qt6/qml for the debug build
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/kf6sonnet/KF6SonnetTargets-debug.cmake"
+        [[${_IMPORT_PREFIX}/Qt6/qml/]]
+        [[${_IMPORT_PREFIX}/debug/Qt6/qml/]]
+    )
+endif()
+
 
 if(NOT VCPKG_CROSSCOMPILING)
     vcpkg_copy_tools(TOOL_NAMES parsetrigrams6 AUTO_CLEAN)

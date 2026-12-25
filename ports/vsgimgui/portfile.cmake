@@ -1,20 +1,21 @@
+# ImGui and ImPlot are static libraries. Keep their contexts shared with the application.
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO vsg-dev/vsgImGui
     REF "v${VERSION}"
-    SHA512 1d3e673a718769bb6ea6de723a398712220e9a91fa4ca21bce449613e18cd9ccd0030669db8bbf86c468fa26f7a872acfef194989ccc453e7d60959f697fd000
+    SHA512 89f0dc7bc63fb7bd22de9dcf7530abb7bfa1268d9307c3d19e8c2dee1d13870900314700066f3882137e58287fc7619aae9b810a68cae5c1365c1cc9f586b2a1
     HEAD_REF master
     PATCHES
         devendor.patch
-        remove-manual-font-creation.patch
-        fix-imgui-1.92.5.patch
 )
-file(REMOVE "${SOURCE_PATH}/include/vsgImGui/imgui.h")
+foreach(header IN ITEMS imgui.h implot.h)
+    file(WRITE "${SOURCE_PATH}/include/vsgImGui/${header}" "#pragma once\n#include <${header}>\n")
+endforeach()
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
-    OPTIONS
-        -DSHOW_DEMO_WINDOW=OFF
 )
 vcpkg_cmake_install()
 vcpkg_copy_pdbs()

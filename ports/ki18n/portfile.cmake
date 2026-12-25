@@ -2,11 +2,12 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/ki18n
     REF "v${VERSION}"
-    SHA512 76a6dbe451f5d33f983eb3e76dde0607060519d01946d71f164cf776b7643408013ca37226cd6cfe43b831a51676c918eab8b5b84244ab8c34793078b9b0c174
+    SHA512 c164b07490d83138885bebe358c7d0237953ba2e202a0ce009560adae6b29f35716aeccd657d54e24f5a37a8b36a1b11863bfcdf8e546cdfd32e8272ece2e431
     HEAD_REF master
     PATCHES
         use-cmake-intl.patch
         fix-qml-dependencies.patch
+        fix-static-duplicate-symbol.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure

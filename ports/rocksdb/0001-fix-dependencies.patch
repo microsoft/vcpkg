@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index ca3bc58..74e35ba 100644
+index 7e9e5f5..f56bd98 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -111,7 +111,7 @@ endif()
@@ -72,7 +72,7 @@ index ca3bc58..74e35ba 100644
  endif()
  
  # Stall notifications eat some performance from inserts
-@@ -1398,7 +1392,6 @@ if(NOT WIN32 OR ROCKSDB_INSTALL_ON_WINDOWS)
+@@ -1410,7 +1404,6 @@ if(NOT WIN32 OR ROCKSDB_INSTALL_ON_WINDOWS)
      endforeach()
    endforeach()
  

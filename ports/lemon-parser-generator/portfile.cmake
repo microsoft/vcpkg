@@ -4,7 +4,7 @@ set(VCPKG_POLICY_EMPTY_INCLUDE_FOLDER enabled)
 vcpkg_download_distfile(LEMON_C
     URLS "https://github.com/sqlite/sqlite/raw/version-${VERSION}/tool/lemon.c"
     FILENAME "lemon-${VERSION}.c"
-    SHA512 ee4d939f024d56b6568383b921aecd65c9d6e148f4590dda767ff3024aafc99287543cdca68ba4e49700665ea0df2039e6d473110f92bee893b4477f5067bd91
+    SHA512 997a2f90ea39d221bee75bf811a8887df4f432287fb9b2c4efec1f9fc58084084221f232ac056baf5d31b6aa719ffe20a5e24d72ab2966fb73def4010240cebf
 )
 
 vcpkg_download_distfile(LEMPAR_C

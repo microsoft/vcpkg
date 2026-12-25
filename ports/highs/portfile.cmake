@@ -2,11 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ERGO-Code/HiGHS
     REF v${VERSION}
-    SHA512 0ea407784bc6c8e31c72fbcdcab201e8a7cc7debbca57504e74177658208151e90637e5fb1e0cdf1b1ae6b677e7865e77771ec025b17f8223f74d00fc6420546
+    SHA512 cacecd9b24d5f887d5057cb4ee585ea22eef14e3bda3a9333f4f1cfba14f7ed247de796e70276c77b898eb56c96ab2c326c4e40702c18aa8f1a686410575d93a
     HEAD_REF master
     PATCHES
         respect-user-selected-compiler.patch
-        fix-pkgconfig.patch
         fix-extras-metadata.patch
 )
 
@@ -52,12 +51,13 @@ set(HIGHS_COPYRIGHT_FILES
     "${SOURCE_PATH}/extern/cli11/CLI11.hpp"
     "${SOURCE_PATH}/extern/pdqsort/license.txt"
     "${SOURCE_PATH}/extern/zstr/LICENSE"
+    "${SOURCE_PATH}/highs/pdlp/cupdlp/LICENSE"
 )
 if("extras" IN_LIST FEATURES)
-    # amd, metis/GKlib, and rcm are only compiled in when HIPO (the "extras" feature) is enabled.
+    # amd, metis/GKlib, qdldl, and rcm are only compiled in when HIPO (the "extras" feature) is enabled.
+    # The Apache-2.0 text for metis and qdldl is in THIRD_PARTY_NOTICES.md.
     list(APPEND HIGHS_COPYRIGHT_FILES
         "${SOURCE_PATH}/extern/amd/License.txt"
-        "${SOURCE_PATH}/extern/metis/LICENSE.txt"
         "${SOURCE_PATH}/extern/rcm/LICENSE"
     )
 endif()

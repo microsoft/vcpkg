@@ -1,33 +1,48 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index bbb647c..a04ae6b 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1628,6 +1628,20 @@ list(REMOVE_DUPLICATES LINKFLAGS)
+@@ -1648,8 +1648,28 @@
+ # used when parsing netcdf.pc.in
+ 
+ set(NC_LIBS "")
++set(NC_REQUIRES_PRIVATE "")
+ 
+ foreach(_LIB ${ALL_TLL_LIBS})
++  if(_LIB STREQUAL "CURL::libcurl")
++    list(APPEND NC_REQUIRES_PRIVATE libcurl)
++    continue()
++  elseif(_LIB STREQUAL "HDF5::HDF5")
++    list(APPEND NC_REQUIRES_PRIVATE hdf5)
++    continue()
++  elseif(_LIB STREQUAL "hdf5::hdf5_hl")
++    list(APPEND NC_REQUIRES_PRIVATE hdf5_hl)
++    continue()
++  elseif(_LIB STREQUAL "tinyxml2::tinyxml2")
++    list(APPEND NC_REQUIRES_PRIVATE tinyxml2)
++    continue()
++  elseif(_LIB STREQUAL "libzip::zip")
++    list(APPEND NC_REQUIRES_PRIVATE libzip)
++    continue()
++  elseif(_LIB STREQUAL "ZLIB::ZLIB")
++    list(APPEND NC_REQUIRES_PRIVATE zlib)
++    continue()
++  endif()
+   get_filename_component(_LIB_NAME ${_LIB} NAME_WE)
+   string(REGEX REPLACE "^lib" "" _NAME ${_LIB_NAME})
+   list(APPEND NC_LIBS "-l${_NAME}")
+@@ -1671,6 +1691,8 @@
+ 
  set(LIBS ${NC_LIBS})
  set(NC_LIBS "-lnetcdf")
++list(REMOVE_DUPLICATES NC_REQUIRES_PRIVATE)
++string(JOIN " " NC_REQUIRES_PRIVATE ${NC_REQUIRES_PRIVATE})
  
-+set(NC_LIBS_PRIVATE " ${LIBS} ")
-+set(NC_REQUIRES_PRIVATE "")
-+macro(replace_pkgconfig_module PATTERN MODULE)
-+  if(NC_LIBS_PRIVATE MATCHES " ${PATTERN} ")
-+    string(REPLACE "${CMAKE_MATCH_0}" " " NC_LIBS_PRIVATE "${NC_LIBS_PRIVATE}")
-+    string(APPEND NC_REQUIRES_PRIVATE " ${MODULE}")
-+  endif()
-+endmacro()
-+replace_pkgconfig_module("-lCURL[^ ]*"          "libcurl")
-+replace_pkgconfig_module("-lHDF5::HDF5"         "hdf5")
-+replace_pkgconfig_module("-lhdf5::hdf5_hl"      "hdf5_hl")
-+replace_pkgconfig_module("-ltinyxml2::tinyxml2" "tinyxml2")
-+replace_pkgconfig_module("-lzip::zip"           "libzip")
-+
  configure_file(
    ${netCDF_SOURCE_DIR}/netcdf.pc.in
-   ${netCDF_BINARY_DIR}/netcdf.pc @ONLY)
 diff --git a/netcdf.pc.in b/netcdf.pc.in
-index 238e113..5593c16 100644
 --- a/netcdf.pc.in
 +++ b/netcdf.pc.in
-@@ -2,12 +2,13 @@ prefix=@prefix@
+@@ -2,7 +2,7 @@
  exec_prefix=@exec_prefix@
  libdir=@libdir@
  includedir=@includedir@
@@ -36,10 +51,9 @@ index 238e113..5593c16 100644
  
  Name: @PACKAGE@
  Description: NetCDF Client Library for C
- URL: https://www.unidata.ucar.edu/netcdf
+@@ -10,4 +10,5 @@
  Version: @PACKAGE_VERSION@
  Libs: -L${libdir} @NC_LIBS@
--Libs.private: @LIBS@
-+Libs.private: @NC_LIBS_PRIVATE@
- Cflags: -I${includedir}
+ Libs.private: @LIBS@
 +Requires.private: @NC_REQUIRES_PRIVATE@
+ Cflags: -I${includedir}
