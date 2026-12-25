@@ -1,8 +1,9 @@
 {
   "name": "tobias-loew-flags",
-  "version-date": "2024-09-10",
+  "version": "1.0.0",
   "description": "type-safe bitwise operations in C++, to be proposed for Boost",
-  "homepage": "https://tobias-loew.github.io/flags/doc/html/flags.html",
+  "homepage": "https://github.com/tobias-loew/flags",
+  "documentation": "https://tobias-loew.github.io/flags",
   "license": "BSL-1.0",
   "dependencies": [
     {
