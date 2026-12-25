@@ -21,7 +21,7 @@ vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup(
     PACKAGE_NAME thread-pool
-    CONFIG_PATH lib/cmake/thread-pool-${VERSION}
+    CONFIG_PATH lib/cmake/thread-pool
 )
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib")
