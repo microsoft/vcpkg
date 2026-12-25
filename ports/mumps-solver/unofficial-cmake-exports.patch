@@ -1,8 +1,8 @@
 diff --git a/cmake/config.cmake.in b/cmake/config.cmake.in
-index b701a36..d6dee65 100644
+index 4814e97..aa35ed6 100644
 --- a/cmake/config.cmake.in
 +++ b/cmake/config.cmake.in
-@@ -39,13 +39,9 @@ else()
+@@ -41,13 +41,9 @@ else()
    find_dependency(LAPACK COMPONENTS ${MUMPS_LAPACK_VENDOR})
    find_dependency(BLAS)
  
@@ -18,8 +18,8 @@ index b701a36..d6dee65 100644
 +  # repeated find_package() and any project that also uses a real MPI.
  endif()
  
- set(MUMPS_scotch @MUMPS_scotch@)
-@@ -157,6 +153,6 @@ if(MUMPS_openmp)
+ set(MUMPS_pord @MUMPS_pord@)
+@@ -162,6 +158,6 @@ if(MUMPS_openmp)
  endif()
  
  # all dependencies must be determined before this project's targets
@@ -29,7 +29,7 @@ index b701a36..d6dee65 100644
 -check_required_components(@PROJECT_NAME@)
 +check_required_components(@MUMPS_PACKAGE_NAME@)
 diff --git a/cmake/install.cmake b/cmake/install.cmake
-index d6062b2..3af3a44 100644
+index 1812328..7ff938d 100644
 --- a/cmake/install.cmake
 +++ b/cmake/install.cmake
 @@ -2,24 +2,29 @@
