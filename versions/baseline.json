@@ -9357,7 +9357,7 @@
       "port-version": 0
     },
     "safeint": {
-      "baseline": "3.0.29",
+      "baseline": "3.0.30",
       "port-version": 0
     },
     "safetyhook": {
