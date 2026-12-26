@@ -1,8 +1,8 @@
 diff --git a/cmake/server.cmake b/cmake/server.cmake
-index ef65cdc..82ca46d 100644
+index dfe6b47a..dfa30aaf 100644
 --- a/cmake/server.cmake
 +++ b/cmake/server.cmake
-@@ -32,7 +32,7 @@ list(TRANSFORM TRACY_SERVER_SOURCES PREPEND "${TRACY_SERVER_DIR}/")
+@@ -31,7 +31,7 @@ list(TRANSFORM TRACY_SERVER_SOURCES PREPEND "${TRACY_SERVER_DIR}/")
  
  add_library(TracyServer STATIC EXCLUDE_FROM_ALL ${TRACY_COMMON_SOURCES} ${TRACY_SERVER_SOURCES})
  target_include_directories(TracyServer PUBLIC ${TRACY_COMMON_DIR} ${TRACY_SERVER_DIR})
@@ -12,10 +12,10 @@ index ef65cdc..82ca46d 100644
      target_compile_definitions(TracyServer PUBLIC TRACY_NO_STATISTICS)
  endif()
 diff --git a/cmake/vendor.cmake b/cmake/vendor.cmake
-index 4ce5dc1..9576068 100644
+index 888a3ed7..1b15ab0f 100644
 --- a/cmake/vendor.cmake
 +++ b/cmake/vendor.cmake
-@@ -4,81 +4,19 @@ include_guard(GLOBAL)
+@@ -3,81 +3,19 @@
  
  set (ROOT_DIR "${CMAKE_CURRENT_LIST_DIR}/../")
  
@@ -92,7 +92,7 @@ index 4ce5dc1..9576068 100644
 -CPMAddPackage(
 -    NAME zstd
 -    GITHUB_REPOSITORY facebook/zstd
--    GIT_TAG v1.5.7
+-    GIT_TAG v1.6.0
 -    OPTIONS
 -        "ZSTD_BUILD_SHARED OFF"
 -    EXCLUDE_FROM_ALL TRUE
@@ -102,7 +102,7 @@ index 4ce5dc1..9576068 100644
  
  # Diff Template Library
  
-@@ -98,93 +36,26 @@ target_include_directories(TracyGetOpt PUBLIC ${GETOPT_DIR})
+@@ -97,93 +35,26 @@ target_include_directories(TracyGetOpt PUBLIC ${GETOPT_DIR})
  
  # PPQSort
  
@@ -186,7 +186,7 @@ index 4ce5dc1..9576068 100644
 -    CPMAddPackage(
 -        NAME ImGui
 -        GITHUB_REPOSITORY ocornut/imgui
--        GIT_TAG v1.93.0-docking
+-        GIT_TAG v1.93.1-docking
 -        DOWNLOAD_ONLY TRUE
 -        PATCHES
 -            "${CMAKE_CURRENT_LIST_DIR}/imgui-emscripten.patch"
@@ -200,7 +200,7 @@ index 4ce5dc1..9576068 100644
      set(IMGUI_SOURCES
          imgui_widgets.cpp
          imgui_draw.cpp
-@@ -200,7 +71,7 @@ if(VENDOR_GUI)
+@@ -199,7 +70,7 @@ if(VENDOR_GUI)
      add_library(TracyImGui STATIC EXCLUDE_FROM_ALL ${IMGUI_SOURCES})
      target_include_directories(TracyImGui PUBLIC ${ImGui_SOURCE_DIR})
      target_link_libraries(TracyImGui PUBLIC
@@ -209,7 +209,7 @@ index 4ce5dc1..9576068 100644
          ${CMAKE_DL_LIBS}
      )
      target_compile_definitions(TracyImGui PRIVATE "IMGUI_ENABLE_FREETYPE")
-@@ -222,120 +93,33 @@ if(VENDOR_GUI)
+@@ -221,111 +92,29 @@ if(VENDOR_GUI)
  
      # NFD
  
@@ -239,7 +239,7 @@ index 4ce5dc1..9576068 100644
 -    CPMAddPackage(
 -        NAME md4c
 -        GITHUB_REPOSITORY mity/md4c
--        GIT_TAG 60e8065cfccd5d7ac561115f9a9bfbdf811f5cc9
+-        GIT_TAG f9e5eb232b95b737373ae706648cb75bd259ed1a
 -        OPTIONS
 -            "BUILD_SHARED_LIBS OFF"
 -        EXCLUDE_FROM_ALL TRUE
@@ -255,7 +255,7 @@ index 4ce5dc1..9576068 100644
 -        CPMAddPackage(
 -            NAME base64
 -            GITHUB_REPOSITORY aklomp/base64
--            GIT_TAG v0.5.2
+-            GIT_TAG v0.6.0
 -            OPTIONS
 -                "BASE64_BUILD_CLI OFF"
 -                "BASE64_WITH_OpenMP OFF"
@@ -275,16 +275,6 @@ index 4ce5dc1..9576068 100644
 -            EXCLUDE_FROM_ALL TRUE
 -        )
 +        find_package(unofficial-tidy-html5 CONFIG)
- 
-         # usearch
- 
--        CPMAddPackage(
--            NAME usearch
--            GITHUB_REPOSITORY unum-cloud/usearch
--            GIT_TAG v2.26.4
--            EXCLUDE_FROM_ALL TRUE
--        )
-+        find_package(usearch CONFIG)
  
          # pugixml
  
@@ -316,7 +306,7 @@ index 4ce5dc1..9576068 100644
 -            CPMAddPackage(
 -                NAME libcurl
 -                GITHUB_REPOSITORY curl/curl
--                GIT_TAG curl-8_23_0
+-                GIT_TAG curl-8_24_0
 -                OPTIONS
 -                    "BUILD_STATIC_LIBS ON"
 -                    "BUILD_SHARED_LIBS OFF"
@@ -338,10 +328,10 @@ index 4ce5dc1..9576068 100644
      endif()
  
 diff --git a/profiler/CMakeLists.txt b/profiler/CMakeLists.txt
-index 8423bf5..cada624 100644
+index 9d93cb45..702c12b6 100644
 --- a/profiler/CMakeLists.txt
 +++ b/profiler/CMakeLists.txt
-@@ -361,22 +361,16 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
+@@ -361,21 +361,15 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
      TracyImGui
      Threads::Threads
      nlohmann_json::nlohmann_json
@@ -361,16 +351,14 @@ index 8423bf5..cada624 100644
 -        base64
 -        tidy-static
 -        TracyPugixml
--        usearch
 +        CURL::libcurl
 +        aklomp::base64
 +        unofficial::tidy-html5::tidy
 +        pugixml::pugixml
-+        usearch::usearch
      )
  endif()
  
-@@ -389,7 +383,7 @@ if(NOT EMSCRIPTEN)
+@@ -388,7 +382,7 @@ if(NOT EMSCRIPTEN)
          target_compile_definitions(${PROJECT_NAME} PRIVATE TRACY_NO_FILESELECTOR)
      endif()
      if(NOT USE_WAYLAND)
