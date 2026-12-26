@@ -1,0 +1,50 @@
+diff --git a/src/alkwebpage.cpp b/src/alkwebpage.cpp
+index a5dfb78..73767f8 100644
+--- a/src/alkwebpage.cpp
++++ b/src/alkwebpage.cpp
+@@ -11,7 +11,6 @@
+ #include "alkwebview.h"
+ 
+ #if defined(BUILD_WITH_WEBENGINE)
+-#include "../3rdparty/qtwebengine/tests/auto/util/util.h"
+ 
+ #include <klocalizedstring.h>
+ 
+@@ -26,6 +25,8 @@
+ #include <QWebEngineProfile>
+ #include <QWebEngineView>
+ 
++#include <memory>
++
+ class AlkWebPage::Private : public QObject
+ {
+     Q_OBJECT
+@@ -60,10 +61,24 @@ void AlkWebPage::load(const QUrl &url, const QString &acceptLanguage)
+ 
+ QString AlkWebPage::toHtml()
+ {
+-    CallbackSpy<QString> spy;
+-    QWebEnginePage::toHtml(spy.ref());
+-    QString html = d->timeout != -1 ? spy.waitForResult(d->timeout) : spy.waitForResult();
+-    return html;
++    struct Result {
++        QString html;
++        bool done = false;
++    };
++    auto result = std::make_shared<Result>();
++    QEventLoop loop;
++    QPointer<QEventLoop> guard(&loop);
++    QWebEnginePage::toHtml([result, guard](const QString &html) {
++        result->html = html;
++        result->done = true;
++        if (guard)
++            guard->quit();
++    });
++    if (!result->done) {
++        QTimer::singleShot(d->timeout != -1 ? d->timeout : 20000, &loop, &QEventLoop::quit);
++        loop.exec();
++    }
++    return result->html;
+ }
+ 
+ QStringList AlkWebPage::getAllElements(const QString &symbol)
