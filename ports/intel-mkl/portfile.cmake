@@ -4,32 +4,32 @@
 #   - dynamic CRT: intel_thread, static CRT: sequential
 
 set(VCPKG_POLICY_EMPTY_PACKAGE enabled)
-# https://registrationcenter-download.intel.com/akdlm/IRC_NAS/22e1bcc9-3bba-4d66-8b82-96b963fff5a3/intel-onemkl-2026.2.2.9_offline.exe # windows
-# https://registrationcenter-download.intel.com/akdlm/IRC_NAS/21985c73-68ae-4909-bbd5-0727107dbeef/intel-onemkl-2026.2.2.8_offline.sh # linux
+
 set(sha "")
-set(mkl_version 2026.2.2)
-set(mkl_openmp_version 2026.2.1)
-set(mkl_short_version 2026.2)
-if(NOT VCPKG_TARGET_ARCHITECTURE STREQUAL "x64")
-    # nop
-elseif(VCPKG_TARGET_IS_WINDOWS)
-    set(filename intel-onemkl-2026.2.2.9_offline.exe)
-    set(magic_number 22e1bcc9-3bba-4d66-8b82-96b963fff5a3)
-    set(sha 155d9270b38540c4a5ef4c774150142f0f1d1b67f987b06553c60966415529a65341b89c89f3c9e9bddf9966af3ba222b62663f6d532643075f44b10a60fc2b2)
+set(mkl_version 2026.3.0)
+set(mkl_openmp_version 2026.3.0)
+set(mkl_short_version 2026.3)
+if(VCPKG_TARGET_IS_WINDOWS)
+    set(mkl_url "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/b1b75697-af1b-4478-9678-e4b9ad3d1ca8/intel-onemkl-2026.3.0.545_offline.exe")
+    set(sha "b62fbacb6bb3e1be283ec66e37c549db4572b5c2d8706e20ac26a4e2dc10b2dcafc77e5d319b4ababd4a8d8425e95a700d7a0a57d9d6b1e88150d797d0ae05ec")
+
     set(package_infix "win")
     set(package_libdir "lib")
     set(runtime_dir "bin")
 elseif(VCPKG_TARGET_IS_LINUX)
-    set(filename intel-onemkl-2026.2.2.8_offline.sh)
-    set(magic_number 21985c73-68ae-4909-bbd5-0727107dbeef)
-    set(sha 9d2eddc95680663f6536de6604a50e4c5b237b93a4bfbfa804f23ae2b809dc736300edeb8c2b3e8268ad2b1568e432dbb919936fa3be05d5d97d346bdb727ccd)
+    set(mkl_url "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/8bb65dac-70f7-470f-aafb-2dd600a1c1b3/intel-onemkl-2026.3.0.546_offline.sh")
+    set(sha "a1592e28da0438a579ddda4c02e98e77099b3943335179bc8cd63bd0bd68ae5c553e9e454150e636defa858021399471d272a9af4d833fa994de96e6c397a8ff")
+
     set(package_infix "lin")
     set(package_libdir "lib")
     set(runtime_dir "lib")
+else()
+    message(FATAL_ERROR "Unsupported target platform!")
 endif()
 
+cmake_path(GET mkl_url FILENAME filename)
 vcpkg_download_distfile(installer_path
-    URLS "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/${magic_number}/${filename}"
+    URLS "${mkl_url}"
     FILENAME "${filename}"
     SHA512 "${sha}"
 )
