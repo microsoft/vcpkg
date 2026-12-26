@@ -39,6 +39,7 @@ PORT_LIST = [
     "kdbusaddons",
     "kdeclarative",
     "kf6-solid",
+    "kfilemetadata",
     "kglobalaccel",
     "kguiaddons",
     "kholidays",
