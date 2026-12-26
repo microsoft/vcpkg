@@ -3445,7 +3445,7 @@
       "port-version": 1
     },
     "geographiclib": {
-      "baseline": "2.7",
+      "baseline": "2.8",
       "port-version": 0
     },
     "geos": {
