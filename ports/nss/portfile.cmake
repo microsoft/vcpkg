@@ -10,7 +10,7 @@ string(REPLACE "." "_" V_URL ${VERSION})
 vcpkg_download_distfile(ARCHIVE
     URLS "https://ftp.mozilla.org/pub/security/nss/releases/NSS_${V_URL}_RTM/src/nss-${VERSION}.tar.gz"
     FILENAME "nss-${VERSION}.tar.gz"
-    SHA512 5ffb1182e7d65f8895c09656d20bc7146d1616cd4f09046469b2f79f60b57083094c78da39a3f3faa5087742a19f706ce9e7928a662f9f0d3c410514cba2028f
+    SHA512 ae1cce026c0052595b851992c012437206ad40e719b6f0b67fb6f8a74eb0aaf60dbfa9d1cbea1ed7828fa211f27edc74018b78049b40e388fe574d415edc89fd
 )
 
 vcpkg_extract_source_archive(
@@ -77,6 +77,8 @@ elseif(VCPKG_TARGET_IS_LINUX)
     list(APPEND OPTIONS "-DOS=linux")
 elseif(VCPKG_TARGET_IS_OSX)
     list(APPEND OPTIONS "-DOS=mac")
+    # Leave space for vcpkg to set the rpath.
+    string(APPEND VCPKG_LINKER_FLAGS " -headerpad_max_install_names")
 elseif(VCPKG_TARGET_IS_OPENBSD)
     list(APPEND OPTIONS "-DOS=openbsd")
 elseif(VCPKG_TARGET_IS_WINDOWS)
@@ -230,6 +232,7 @@ vcpkg_make_configure(
         -v
         -j "${VCPKG_CONCURRENCY}"
         ${OPTIONS}
+        --python=python # from the gyp-next venv
         -Ddisable_tests=1
         -Ddisable_werror=1
         -Dsign_libs=0
@@ -283,7 +286,7 @@ string(REPLACE "%exec_prefix%" "\${prefix}" pkgconfig "${pkgconfig}")
 string(REPLACE "%libdir%" "\${prefix}/lib" pkgconfig "${pkgconfig}")
 string(REPLACE "%includedir%" "\${prefix}/include/nss" pkgconfig "${pkgconfig}")
 string(REPLACE "%NSS_VERSION%" "${VERSION}" pkgconfig "${pkgconfig}")
-string(REPLACE "%NSPR_VERSION%" "4.36" pkgconfig "${pkgconfig}")
+string(REPLACE "%NSPR_VERSION%" "4.41" pkgconfig "${pkgconfig}")
 string(APPEND pkgconfig "Requires.private: sqlite3\n")
 file(WRITE "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/nss.pc" "${pkgconfig}")
 if(NOT VCPKG_BUILD_TYPE)
@@ -302,7 +305,6 @@ vcpkg_copy_tools(
         "pk12util"
         "pwdecrypt"
         "shlibsign"
-        "signtool"
         "signver"
         "ssltap"
         "symkeyutil"

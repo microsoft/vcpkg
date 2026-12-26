@@ -7453,8 +7453,8 @@
       "port-version": 0
     },
     "nss": {
-      "baseline": "3.113.1",
-      "port-version": 4
+      "baseline": "3.135",
+      "port-version": 0
     },
     "nsync": {
       "baseline": "1.30.0",
