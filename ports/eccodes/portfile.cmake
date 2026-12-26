@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ecmwf/eccodes
     REF "${VERSION}"
-    SHA512 ecc8776ed47693afe8e56c8b2030823c165d96213554d574d22c22fac9d461497d86310ed32e352042b728c7dea1edeca98637f9b97783bf4911e0488a7a9763
+    SHA512 ab3a71906bd562b4236222ec07e1fb5cd5166ef8d2cf92443da177cfcd89f874cdedf98624b9ec9a5715f3e29c00b178fd3d0c1e4b5c742bcafb1f813a6577ce
     HEAD_REF develop
     PATCHES
         fix-netcdf-linkage.patch
