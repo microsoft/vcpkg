@@ -241,7 +241,7 @@ file(GLOB all_configs LIST_DIRECTORIES false
     "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug/wx-config")
 foreach(config IN LISTS all_configs)
     file(READ "${config}" _cfg)
-    string(REGEX REPLACE "-l[A-Za-z0-9_+.-]+::[A-Za-z0-9_+.-]+ *" "" _cfg "${_cfg}")
+    string(REGEX REPLACE "-l[<$:,>A-Za-z0-9_+.-]+::[<$:,>A-Za-z0-9_+.-]+ *" "" _cfg "${_cfg}")
     file(WRITE "${config}" "${_cfg}")
 endforeach()
 
