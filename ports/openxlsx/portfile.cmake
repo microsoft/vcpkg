@@ -1,13 +1,17 @@
-vcpkg_from_github(
-    OUT_SOURCE_PATH SOURCE_PATH
-    REPO troldal/OpenXLSX
-    REF 2eb596ac69d5ef8c1a1be1de8ee481b5ce39baea
-    SHA512 deeba306385569161a4c0f351a8be86222524392bffa263b90dd6f142369fc0ddfa46622536c858ef5f4eff75b70b19d642994b5e301cb4e7ead8872babe8ee4
-    HEAD_REF development-aral
+vcpkg_download_distfile(ARCHIVE
+    URLS "https://codeberg.org/lars_uffmann/OpenXLSX/archive/v${VERSION}.tar.gz"
+    FILENAME "v${VERSION}.tar.gz"
+    SHA512 707032394c5403d1f30c693875565a264d12bf22af89c865c1b209d7c07b3e746fe54a5b98992c08d9f7e742b000a1ae419ef8d46d384d40c3e60edf5e7b6220
+)
+
+vcpkg_extract_source_archive(
+    SOURCE_PATH
+    ARCHIVE "${ARCHIVE}"
+    SOURCE_BASE "${VERSION}"
 )
 
 vcpkg_cmake_configure(
-    SOURCE_PATH ${SOURCE_PATH}
+    SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
         -DOPENXLSX_CREATE_DOCS=OFF
@@ -25,6 +29,9 @@ vcpkg_copy_pdbs()
 vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/OpenXLSX")
 vcpkg_fixup_pkgconfig()
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+)
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")

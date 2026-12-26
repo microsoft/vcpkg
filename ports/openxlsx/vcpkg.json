@@ -1,9 +1,8 @@
 {
-  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "openxlsx",
-  "version": "0.5.1",
+  "version": "0.5.3",
   "description": "OpenXLSX is a C++ library for reading, writing, creating and modifying Microsoft Excel® files, with the .xlsx format.",
-  "homepage": "https://github.com/troldal/OpenXLSX",
+  "homepage": "https://codeberg.org/lars_uffmann/OpenXLSX",
   "license": "BSD-3-Clause",
   "dependencies": [
     {
