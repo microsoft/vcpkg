@@ -11,6 +11,8 @@ file(COPY "${CMAKE_CURRENT_LIST_DIR}/unofficial-mapbox-variant-config.cmake.in" 
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        "-DMAPBOX_VARIANT_VERSION=${VERSION}"
 )
 
 vcpkg_cmake_install()
