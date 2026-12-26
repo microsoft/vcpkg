@@ -1,0 +1,29 @@
+diff --git a/build/cmake/lib/regex.cmake b/build/cmake/lib/regex.cmake
+index 88705f9..4c20d07 100644
+--- a/build/cmake/lib/regex.cmake
++++ b/build/cmake/lib/regex.cmake
+@@ -8,7 +8,9 @@
+ #############################################################################
+ 
+ if(wxUSE_REGEX STREQUAL "sys")
+-    find_package(PCRE2)
++    find_package(PCRE2 NAMES pcre2)
++    set(PCRE2_LIBRARIES PCRE2::${PCRE2_CODE_UNIT_WIDTH}BIT)
++    set(PCRE2_INCLUDE_DIRS "")
+     if(NOT PCRE2_FOUND)
+         # If the sys library can not be found use builtin
+         wx_option_force_value(wxUSE_REGEX builtin)
+diff --git a/build/cmake/wxWidgetsConfig.cmake.in b/build/cmake/wxWidgetsConfig.cmake.in
+index 2b6bf24..7a60859 100644
+--- a/build/cmake/wxWidgetsConfig.cmake.in
++++ b/build/cmake/wxWidgetsConfig.cmake.in
+@@ -184,6 +184,9 @@ endforeach()
+ endforeach()
+ 
+ include(CMakeFindDependencyMacro)
++find_dependency(NanoSVG CONFIG)
++find_dependency(PCRE2 NAMES pcre2)
++find_dependency(TIFF MODULE)
+ 
+ if(TARGET wx::wxnet AND @wxUSE_WEBREQUEST_CURL@)
+     # make sure CURL targets are available:
