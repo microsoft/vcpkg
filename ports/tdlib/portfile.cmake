@@ -1,9 +1,9 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO tdlib/td
-    REF f10611ee1f03f91ddae8185483a1ccfd3d664668
+    REF 13dc0eb1222c037858df722cb0141ec436bb23b2
     HEAD_REF master
-    SHA512 683bbce0ce41ca38bfc60da28b8eaff4e5c4d50093b581a29ad722d80f92498da8ce6012667a83b259af721c081d811042a073735ccae97d9b67f4c2eaa3907f
+    SHA512 2a6a990b66832ad9712176f9581ea58853649c7202a3f3c40296e5d08c4c37c83e3d3afe05b7f13a4d0e36ea9fb4ac5efec97ea469b9e353afbd770488fb541d
     PATCHES
         fix-cross-compile.patch
         # Exclude uninstalled benchmarks/CLI from default builds and disable ambient PHP documentation generation.
