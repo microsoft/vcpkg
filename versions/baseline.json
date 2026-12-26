@@ -10796,7 +10796,7 @@
       "baseline": "1.2.0",
       "port-version": 0
     },
-    "unirate-c": {
+    "unirate-api": {
       "baseline": "0.1.0",
       "port-version": 0
     },

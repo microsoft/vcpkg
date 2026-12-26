@@ -1,5 +1,5 @@
 {
-  "name": "unirate-c",
+  "name": "unirate-api",
   "version": "0.1.0",
   "description": "C client for the UniRate currency exchange-rate API: current rates and currency conversion over libcurl.",
   "homepage": "https://unirateapi.com",
