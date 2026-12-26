@@ -3366,7 +3366,7 @@
     },
     "g2o": {
       "baseline": "2024-12-28",
-      "port-version": 0
+      "port-version": 1
     },
     "g3log": {
       "baseline": "2.6",
