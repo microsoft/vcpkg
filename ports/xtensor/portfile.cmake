@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO xtensor-stack/xtensor
     REF "${VERSION}"
-    SHA512 8671859e831c4eab9aff91273fb71deca1380f4e4cb64ce69aa8937464166906f259d3cd27aa5ddd969d7ced136f3306b6ce7daf8d09486bf0d45f299e8a7061
+    SHA512 613f3e4b37001a8dbf3e229d85cdb3161fa902cdcfa5e95362bf2fbbea66649be0f37a45601d8dc92bb901fdb15513b6423ea6713365599553dc9f6f208e0046
     HEAD_REF master
     PATCHES
         fix-find-tbb-and-install-destination.patch

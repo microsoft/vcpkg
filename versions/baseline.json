@@ -11577,7 +11577,7 @@
       "port-version": 0
     },
     "xtensor": {
-      "baseline": "0.27.2",
+      "baseline": "0.28.0",
       "port-version": 0
     },
     "xtensor-blas": {
