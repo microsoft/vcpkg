@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 6a3d178..27b93c2 100644
+index 9414736844..e8413cb7df 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -167,6 +167,7 @@ install(FILES "${JUCE_BINARY_DIR}/JUCEConfigVersion.cmake"
+@@ -177,6 +177,7 @@ install(FILES "${JUCE_BINARY_DIR}/JUCEConfigVersion.cmake"
                "${JUCE_CMAKE_UTILS_DIR}/JUCECheckAtomic.cmake"
                "${JUCE_CMAKE_UTILS_DIR}/JUCEHelperTargets.cmake"
                "${JUCE_CMAKE_UTILS_DIR}/JUCEModuleSupport.cmake"
@@ -11,22 +11,28 @@ index 6a3d178..27b93c2 100644
                "${JUCE_CMAKE_UTILS_DIR}/JuceLV2Defines.h.in"
                "${JUCE_CMAKE_UTILS_DIR}/LaunchScreen.storyboard"
 diff --git a/extras/AudioPluginHost/CMakeLists.txt b/extras/AudioPluginHost/CMakeLists.txt
-index 2018d66..d8d557c 100644
+index 82cd2de345..43d6fe9421 100644
 --- a/extras/AudioPluginHost/CMakeLists.txt
 +++ b/extras/AudioPluginHost/CMakeLists.txt
-@@ -56,7 +56,6 @@ juce_add_binary_data(AudioPluginHostData SOURCES
+@@ -59,12 +59,10 @@ juce_add_binary_data(AudioPluginHostData SOURCES
      ../../examples/Assets/singing.ogg)
  
  target_compile_definitions(AudioPluginHost PRIVATE
 -    JUCE_ALSA=1
+-    JUCE_ASIO=1
      JUCE_CONTENT_SHARING=1
      JUCE_DIRECTSOUND=1
      JUCE_DISABLE_CAUTIOUS_PARAMETER_ID_CHECKING=1
+-    JUCE_PLUGINHOST_LADSPA=1
++    JUCE_PLUGINHOST_LADSPA=$<BOOL:${JUCE_PLUGINHOST_LADSPA}>
+     JUCE_PLUGINHOST_LV2=1
+     JUCE_PLUGINHOST_VST3=1
+     JUCE_PLUGINHOST_VST=0
 diff --git a/extras/Build/CMake/JUCEModuleSupport.cmake b/extras/Build/CMake/JUCEModuleSupport.cmake
-index 9d4d0c5..91b3311 100644
+index 0855a68b70..414e62a340 100644
 --- a/extras/Build/CMake/JUCEModuleSupport.cmake
 +++ b/extras/Build/CMake/JUCEModuleSupport.cmake
-@@ -94,8 +94,10 @@ endif()
+@@ -90,8 +90,10 @@ endif()
  
  # ==================================================================================================
  
