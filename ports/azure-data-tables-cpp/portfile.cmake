@@ -4,8 +4,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Azure/azure-sdk-for-cpp
-    REF "azure-data-tables_${VERSION}"
-    SHA512 71db8f45a2ba2c1ab8b90ff039652f86fadc2544f46ad3c103d0cbebcf67d8cf2f818e34d4aaf8909c2f489226aae810ce7700a1d56778ada02108c04b2ff71f
+    REF 899fb07b15b637d82d8c6f704b1417e46b31e864
+    SHA512 7e7bd925ddfafbaacbd1b945e9460cd862c739d2cd48749e2bb3a00f48e0486256111bd2c7c8abdead4afaf85835f2bec84a7c1578295765b815a58832a951d4
     HEAD_REF main
 )
 
