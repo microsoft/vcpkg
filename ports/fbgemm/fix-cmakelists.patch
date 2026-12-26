@@ -1,18 +1,8 @@
---- a/cmake/modules/CppLibrary.cmake
-+++ b/cmake/modules/CppLibrary.cmake
-@@ -206,8 +206,8 @@
-         EXPORT fbgemmLibraryConfig
-         ARCHIVE DESTINATION ${lib_install_destination}
-         LIBRARY DESTINATION ${lib_install_destination}
-         # For Windows
--        RUNTIME DESTINATION ${lib_install_destination})
-+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
- 
-     ############################################################################
-     # Set the Output Variable(s)
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index aba76f701..fb4979a96 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -126,6 +126,15 @@
+@@ -126,6 +126,15 @@ endif()
  # Setup OpenMP Flags
  ################################################################################
  
@@ -28,7 +18,7 @@
  find_package(OpenMP)
  
  if(OpenMP_FOUND)
-@@ -430,6 +439,8 @@
+@@ -415,6 +424,8 @@ cpp_library(
    DEPS
      fbgemm_generic
      ${fbgemm_targets}
@@ -37,3 +27,57 @@
  )
  
  get_filelist("get_fbgemm_public_headers()" FBGEMM_PUBLIC_HEADERS)
+diff --git a/cmake/modules/CppLibrary.cmake b/cmake/modules/CppLibrary.cmake
+index 7ebe77fb7..26479660d 100644
+--- a/cmake/modules/CppLibrary.cmake
++++ b/cmake/modules/CppLibrary.cmake
+@@ -564,6 +564,11 @@ function(cpp_library)
+                 PUBLIC FBGEMM_STATIC)
+         endif()
+ 
++        if(FBGEMM_LIBRARY_TYPE STREQUAL SHARED)
++            target_compile_definitions(${lib_name}
++                PRIVATE FBGEMM_EXPORTS)
++        endif()
++
+         fbgemm_get_warning_flags(
+             MSVC_FLAGS_VAR  _msvc_flags
+             CC_FLAGS_VAR    _cc_flags
+@@ -652,7 +657,7 @@ function(cpp_library)
+         ARCHIVE DESTINATION ${lib_install_destination}
+         LIBRARY DESTINATION ${lib_install_destination}
+         # For Windows
+-        RUNTIME DESTINATION ${lib_install_destination})
++        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+ 
+     ############################################################################
+     # Set the Output Variable(s)
+diff --git a/cmake/modules/Utilities.cmake b/cmake/modules/Utilities.cmake
+index 8c02a43fc..50db3e0bb 100644
+--- a/cmake/modules/Utilities.cmake
++++ b/cmake/modules/Utilities.cmake
+@@ -37,6 +37,11 @@ function(fbgemm_mark_target_includes_system target_name)
+     return()
+   endif()
+ 
++  get_target_property(_aliased_target ${target_name} ALIASED_TARGET)
++  if(_aliased_target)
++    set(target_name ${_aliased_target})
++  endif()
++
+   get_target_property(_includes ${target_name} INTERFACE_INCLUDE_DIRECTORIES)
+   # The property is `<name>-NOTFOUND` when unset; passing that through produces
+   # a confusing configure-time error.
+diff --git a/src/EmbeddingSpMDMAutovec.cc b/src/EmbeddingSpMDMAutovec.cc
+index a5c2386cf..caa5bf24d 100644
+--- a/src/EmbeddingSpMDMAutovec.cc
++++ b/src/EmbeddingSpMDMAutovec.cc
+@@ -2166,7 +2166,7 @@ GenerateEmbeddingSpMDMRowWiseSparse_autovec(
+       uint8_t,                                                                 \
+       INDEX_TYPE,                                                              \
+       OFFSET_TYPE,                                                             \
+-      OUT_TYPE>::Type FBGEMM_API                                               \
++      OUT_TYPE>::Type                                                          \
+   GenerateEmbeddingSpMDMNBitWithStrides_autovec<                               \
+       INDEX_TYPE,                                                              \
+       OFFSET_TYPE,                                                             \
