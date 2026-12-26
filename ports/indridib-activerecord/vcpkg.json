@@ -1,0 +1,37 @@
+{
+  "name": "indridib-activerecord",
+  "version": "1.0.1",
+  "description": "C++23 Active Record library with SQLite, MySQL, PostgreSQL and MS-SQL adapters",
+  "homepage": "https://github.com/indridib/activerecord",
+  "license": "MIT",
+  "supports": "(windows & x64 & !uwp & !mingw) | (linux & x64)",
+  "dependencies": [
+    "sqlite3",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "mssql": {
+      "description": "MS-SQL adapter (system ODBC)",
+      "supports": "windows"
+    },
+    "mysql": {
+      "description": "MySQL adapter",
+      "dependencies": [
+        "libmysql"
+      ]
+    },
+    "postgresql": {
+      "description": "PostgreSQL adapter",
+      "dependencies": [
+        "libpq"
+      ]
+    }
+  }
+}
