@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO "godotengine/godot-cpp"
     REF "${VERSION}-stable"
-    SHA512 "166421c32a4600b870d2bfe0393923afaa0ac8bbe7dab0042e6eef2fbb9c4a98b1516bc3e9a301ca661f489b1a3b7886874dc51bf0ee44765c6208743e41a84a"
+    SHA512 "0a4662e2ce2a947fc179a76d188acf23e6e3d38b29a6fb4b6a8cebd30ce699cc79262204a63ad0dc67bc088728747cfb781944711ce984e350d51e0c0dc6c06b"
     HEAD_REF "master"
     PATCHES
         "packagable.patch"
