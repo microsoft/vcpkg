@@ -1568,6 +1568,10 @@
       "baseline": "2.4.43",
       "port-version": 0
     },
+    "buraq": {
+      "baseline": "0.1.0",
+      "port-version": 0
+    },
     "bustache": {
       "baseline": "1.1.0",
       "port-version": 2
