@@ -2896,6 +2896,10 @@
       "baseline": "4.5.0",
       "port-version": 0
     },
+    "emlkit": {
+      "baseline": "0.1.0",
+      "port-version": 0
+    },
     "enchantum": {
       "baseline": "0.5.0",
       "port-version": 0
