@@ -1,0 +1,110 @@
+diff --git a/cmake/CMakeLists.txt b/cmake/CMakeLists.txt
+index ab9463b..b99cdcf 100644
+--- a/cmake/CMakeLists.txt
++++ b/cmake/CMakeLists.txt
+@@ -2002,7 +2002,7 @@ if (onnxruntime_ENABLE_EXTERNAL_CUSTOM_OP_SCHEMAS)
+ endif()
+ 
+ if (NOT onnxruntime_BUILD_SHARED_LIB AND
+-    (onnxruntime_USE_WEBGPU OR (CMAKE_SYSTEM_NAME STREQUAL "Emscripten" AND onnxruntime_USE_XNNPACK)))
++    ((onnxruntime_USE_WEBGPU AND NOT onnxruntime_USE_VCPKG) OR (CMAKE_SYSTEM_NAME STREQUAL "Emscripten" AND onnxruntime_USE_XNNPACK)))
+   message(WARNING
+     "CMake target files will not be generated for static onnxruntime builds "
+     "with WebGPU or Emscripten+XNNPACK support")
+@@ -2040,6 +2040,9 @@ else()
+     if(onnxruntime_USE_COREML)
+       string(APPEND PROJECT_CONFIG_CONTENT "find_dependency(unofficial-coremltools CONFIG)\n")
+     endif()
++    if(onnxruntime_USE_WEBGPU AND onnxruntime_USE_VCPKG)
++      string(APPEND PROJECT_CONFIG_CONTENT "find_dependency(Dawn CONFIG)\n")
++    endif()
+   endif()
+ 
+   string(APPEND PROJECT_CONFIG_CONTENT
+diff --git a/cmake/external/onnxruntime_external_deps.cmake b/cmake/external/onnxruntime_external_deps.cmake
+index 375b22d..e5b17dd 100644
+--- a/cmake/external/onnxruntime_external_deps.cmake
++++ b/cmake/external/onnxruntime_external_deps.cmake
+@@ -699,7 +699,9 @@ endif()
+ 
+ 
+ if (onnxruntime_USE_WEBGPU)
+-  if (onnxruntime_DAWN_PREBUILT_DIR)
++  if (onnxruntime_USE_VCPKG)
++    find_package(Dawn CONFIG REQUIRED)
++  elseif (onnxruntime_DAWN_PREBUILT_DIR)
+     if (CMAKE_SYSTEM_NAME STREQUAL "Emscripten" OR
+         onnxruntime_BUILD_DAWN_SHARED_LIBRARY OR
+         onnxruntime_ENABLE_PIX_FOR_WEBGPU_EP OR DAWN_USE_AGILITY_SDK)
+diff --git a/cmake/onnxruntime_providers_webgpu.cmake b/cmake/onnxruntime_providers_webgpu.cmake
+index e7dd0a7..cec9706 100644
+--- a/cmake/onnxruntime_providers_webgpu.cmake
++++ b/cmake/onnxruntime_providers_webgpu.cmake
+@@ -196,6 +196,9 @@
+   endif()
+ 
+   if (CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
++    if (onnxruntime_USE_VCPKG)
++      target_link_libraries(onnxruntime_providers_webgpu PUBLIC dawn::webgpu_dawn)
++    else()
+     # target "emdawnwebgpu_c" is created by Dawn, including "-fno-exceptions" in its compile options by default.
+     #
+     # in ONNX Runtime build, "-s DISABLE_EXCEPTION_CATCHING=0" is appended to CMAKE_CXX_FLAGS by default unless build flag
+@@ -229,6 +232,7 @@
+         "${dawn_BINARY_DIR}/gen/src/emdawnwebgpu/include"
+         "${dawn_SOURCE_DIR}/include"
+     )
++    endif()
+ 
+     if (onnxruntime_ENABLE_WEBASSEMBLY_JSPI)
+       target_link_options(onnxruntime_providers_webgpu PUBLIC
+@@ -242,7 +246,11 @@
+       )
+     endif()
+   else()
+-    onnxruntime_add_include_to_target(onnxruntime_providers_webgpu dawn::dawncpp_headers dawn::dawn_headers)
++    onnxruntime_add_include_to_target(onnxruntime_providers_webgpu dawn::webgpu_dawn)
++    get_target_property(onnxruntime_vcpkg_dawn_type dawn::webgpu_dawn TYPE)
++    if (NOT onnxruntime_vcpkg_dawn_type STREQUAL "STATIC_LIBRARY")
++      target_compile_definitions(onnxruntime_providers_webgpu PRIVATE WGPU_SHARED_LIBRARY)
++    endif()
+ 
+     set(onnxruntime_providers_webgpu_dll_deps)
+ 
+@@ -287,7 +295,9 @@
+         endif()
+       endif()
+ 
+-      list(APPEND onnxruntime_providers_webgpu_dll_deps "$<TARGET_FILE:dawn::webgpu_dawn>")
++      if (NOT onnxruntime_USE_VCPKG OR NOT onnxruntime_vcpkg_dawn_type STREQUAL "STATIC_LIBRARY")
++        list(APPEND onnxruntime_providers_webgpu_dll_deps "$<TARGET_FILE:dawn::webgpu_dawn>")
++      endif()
+     else()
+       if (NOT onnxruntime_USE_EXTERNAL_DAWN)
+         target_link_libraries(onnxruntime_providers_webgpu PRIVATE dawn::dawn_native)
+@@ -295,7 +305,7 @@
+       target_link_libraries(onnxruntime_providers_webgpu PRIVATE dawn::dawn_proc)
+     endif()
+ 
+-    if (WIN32 AND onnxruntime_ENABLE_DAWN_BACKEND_D3D12 AND NOT onnxruntime_DAWN_PREBUILT_DIR)
++    if (WIN32 AND onnxruntime_ENABLE_DAWN_BACKEND_D3D12 AND NOT onnxruntime_DAWN_PREBUILT_DIR AND NOT onnxruntime_USE_VCPKG)
+       # Ensure dxcompiler.dll exists in the output directory $<TARGET_FILE_DIR:dxcompiler>
+       # TODO: the following code is used to disable building Dawn using vcpkg temporarily
+       # until we figure out how to resolve the packaging pipeline failures
+diff --git a/onnxruntime/core/providers/webgpu/webgpu_context.cc b/onnxruntime/core/providers/webgpu/webgpu_context.cc
+index abf57ba..bfd15df 100644
+--- a/onnxruntime/core/providers/webgpu/webgpu_context.cc
++++ b/onnxruntime/core/providers/webgpu/webgpu_context.cc
+@@ -1751,10 +1751,10 @@ WebGpuContext& WebGpuContextFactory::CreateContextImpl(const WebGpuContextConfig
+   // Setup dawn proc table (only for non-WASM build)
+ 
+ #if !defined(__wasm__)
+-    const DawnProcTable* dawn_procs = reinterpret_cast<const DawnProcTable*>(dawn_proc_table);
+ #if defined(BUILD_DAWN_SHARED_LIBRARY)
+-    ORT_ENFORCE(dawn_procs == nullptr, "setting DawnProcTable is not allowed when dynamically linked to webgpu_dawn.");
++    ORT_ENFORCE(dawn_proc_table == nullptr, "setting DawnProcTable is not allowed when directly linked to webgpu_dawn.");
+ #else
++    const DawnProcTable* dawn_procs = reinterpret_cast<const DawnProcTable*>(dawn_proc_table);
+ #if !defined(USE_EXTERNAL_DAWN)
+     if (dawn_procs == nullptr) {
+       dawn_procs = &GetBundledDawnProcs();
