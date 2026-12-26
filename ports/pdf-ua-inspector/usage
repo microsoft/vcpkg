@@ -1,0 +1,4 @@
+pdf-ua-inspector provides CMake targets:
+
+    find_package(pdf-ua-inspector CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE pdf-ua-inspector::pdf_ua_inspector)

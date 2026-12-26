@@ -1,0 +1,17 @@
+{
+  "name": "pdf-ua-inspector",
+  "version-semver": "1.1.1",
+  "description": "Zero-dependency C99 byte-buffer auditor for ISO 14289-1 (PDF/UA-1), Matterhorn Protocol 1.1, and Section 508 PDF accessibility checkpoints.",
+  "homepage": "https://utilvo.com/pdf-tools/pdf-accessibility-checker",
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}
