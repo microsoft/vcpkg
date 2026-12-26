@@ -1,0 +1,4 @@
+tmodeler provides CMake targets:
+
+    find_package(TModeler CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE TModeler::TModeler)
