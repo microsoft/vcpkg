@@ -65,9 +65,6 @@
     "debug-support": {
       "description": "Enable wxWidgets debugging support hooks even for release builds (wxDEBUG_LEVEL 1)"
     },
-    "example": {
-      "description": "Example source code and CMake project"
-    },
     "fonts": {
       "description": "Enable to use the font functionality of wxWidgets",
       "dependencies": [

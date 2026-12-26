@@ -6,12 +6,23 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS OPTIONS
 )
 
 vcpkg_cmake_configure(
-    SOURCE_PATH "${CURRENT_INSTALLED_DIR}/share/wxwidgets/example"
+    SOURCE_PATH "${CURRENT_PORT_DIR}/project"
+    OPTIONS
+        ${OPTIONS}
+        -DFIND_PACKAGE_MODE=CONFIG
+)
+vcpkg_cmake_build()
+
+unset(Z_VCPKG_CMAKE_GENERATOR CACHE) # suppress warning
+
+vcpkg_cmake_configure(
+    SOURCE_PATH "${CURRENT_PORT_DIR}/project"
     DISABLE_PARALLEL_CONFIGURE # Need separate dbg log for following test
     OPTIONS
         ${OPTIONS}
+        -DFIND_PACKAGE_MODE=MODULE
         -DCMAKE_CONFIG_RUN=1
-        "-DPRINT_VARS=CMAKE_CONFIG_RUN;wxWidgets_LIBRARIES"
+        "-DPRINT_VARS=FIND_PACKAGE_MODE;CMAKE_CONFIG_RUN;wxWidgets_LIBRARIES"
 )
 vcpkg_cmake_build()
 
