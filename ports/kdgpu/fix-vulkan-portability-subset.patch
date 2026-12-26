@@ -1,0 +1,13 @@
+diff --git a/src/KDGpu/vulkan/vulkan_config.cpp b/src/KDGpu/vulkan/vulkan_config.cpp
+index 5b9d8e4..d7af9e8 100644
+--- a/src/KDGpu/vulkan/vulkan_config.cpp
++++ b/src/KDGpu/vulkan/vulkan_config.cpp
+@@ -128,7 +128,7 @@ std::vector<const char *> getDefaultRequestedDeviceExtensions()
+         VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
+ #endif
+ #if defined(KDGPU_PLATFORM_MACOS)
+-        VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME,
++        "VK_KHR_portability_subset",
+ #endif
+ #if VK_KHR_shader_non_semantic_info
+         VK_KHR_SHADER_NON_SEMANTIC_INFO_EXTENSION_NAME,

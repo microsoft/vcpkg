@@ -1,10 +1,15 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/SPIRV-Cross
     REF vulkan-sdk-${VERSION}
-    SHA512 10d1888cc430bb2bf39683d68054ab57e92b9474b3ddddbff4dd171a5c5da4dc332dd65b2d10f1a54dbbb1dd2e01d7c7735cbff97cd9512c2995673362c58cec
+    SHA512 055cd9149157e68f926874d79f626ada87d5d46013f8ea86e2db27fcb26f73b3e8afdc2c16291596bca4ff728ce29f5265ae06a797368a6d5b3a7e223b53020e
     HEAD_REF master
 )
 
