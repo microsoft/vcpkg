@@ -2,10 +2,8 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Blosc/c-blosc2
     REF "v${VERSION}"
-    SHA512 3e1e4b7d7b469300a41f382d45c6dd91998939862d07a8d7b1cd1b317667584c75ab113dba0a5b372a20186b06368b0772c945701d3db227c4b3e18b96d1b6d1
+    SHA512 96e9600a89239e7d3f4211cdf8ee92e6b8e2d44099fd55cd1284212c7b5619e0f957eff2aae2100e628e3128b9f78f734d2060408b4c7be63da6987ac278d2e6
     HEAD_REF main
-    PATCHES
-        pkgconfig-dependencies.patch # https://github.com/Blosc/c-blosc2/pull/902
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BLOSC2_STATIC)
