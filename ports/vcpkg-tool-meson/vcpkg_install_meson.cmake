@@ -2,7 +2,14 @@ function(vcpkg_install_meson)
     cmake_parse_arguments(PARSE_ARGV 0 arg "ADD_BIN_TO_PATH" "" "")
 
     vcpkg_find_acquire_program(NINJA)
-    unset(ENV{DESTDIR}) # installation directory was already specified with '--prefix' option
+    vcpkg_backup_env_variables(VARS DESTDIR)
+	if(VCPKG_HOST_IS_WINDOWS AND NOT VCPKG_TARGET_IS_WINDOWS)
+        # vcpkg_configure_meson uses a POSIX prefix ("/" and "/debug") for this host/target combination;
+        # stage the install into the packages directory.
+        set(ENV{DESTDIR} "${CURRENT_PACKAGES_DIR}")
+    else()
+        unset(ENV{DESTDIR}) # installation directory was already specified with '--prefix' option
+    endif()
 
     if(VCPKG_TARGET_IS_OSX)
         vcpkg_backup_env_variables(VARS SDKROOT MACOSX_DEPLOYMENT_TARGET)
@@ -68,4 +75,5 @@ function(vcpkg_install_meson)
     if(VCPKG_TARGET_IS_OSX)
         vcpkg_restore_env_variables(VARS SDKROOT MACOSX_DEPLOYMENT_TARGET)
     endif()
+    vcpkg_restore_env_variables(VARS DESTDIR)
 endfunction()

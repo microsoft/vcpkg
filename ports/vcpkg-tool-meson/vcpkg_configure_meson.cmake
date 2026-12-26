@@ -428,8 +428,19 @@ function(vcpkg_generate_meson_cmd_args)
     vcpkg_list(APPEND arg_OPTIONS --libdir lib) # else meson install into an architecture describing folder
     vcpkg_list(APPEND arg_OPTIONS --pkgconfig.relocatable)
 
+    if(VCPKG_HOST_IS_WINDOWS AND NOT VCPKG_TARGET_IS_WINDOWS)
+      # Meson (>= 1.10) validates --prefix against the *target* machine's path rules. Windows drive
+      # paths are rejected for POSIX targets (Android, Emscripten, ...). Use a POSIX prefix instead;
+      # vcpkg_install_meson stages the files into CURRENT_PACKAGES_DIR via DESTDIR.
+      set(prefix_release "/")
+      set(prefix_debug "/debug")
+    else()
+      set(prefix_release "${CURRENT_PACKAGES_DIR}")
+      set(prefix_debug "${CURRENT_PACKAGES_DIR}/debug")
+    endif()
+
     if(arg_CONFIG STREQUAL "RELEASE")
-      vcpkg_list(APPEND arg_OPTIONS -Ddebug=false --prefix "${CURRENT_PACKAGES_DIR}")
+      vcpkg_list(APPEND arg_OPTIONS -Ddebug=false --prefix "${prefix_release}")
       vcpkg_list(APPEND arg_OPTIONS "--pkg-config-path;['${CURRENT_INSTALLED_DIR}/lib/pkgconfig','${CURRENT_INSTALLED_DIR}/share/pkgconfig']")
       if(VCPKG_TARGET_IS_WINDOWS)
         vcpkg_list(APPEND arg_OPTIONS "-Dcmake_prefix_path=['${CURRENT_INSTALLED_DIR}','${CURRENT_INSTALLED_DIR}/debug','${CURRENT_INSTALLED_DIR}/share']")
@@ -437,7 +448,7 @@ function(vcpkg_generate_meson_cmd_args)
         vcpkg_list(APPEND arg_OPTIONS "-Dcmake_prefix_path=['${CURRENT_INSTALLED_DIR}','${CURRENT_INSTALLED_DIR}/debug']")
       endif()
     elseif(arg_CONFIG STREQUAL "DEBUG")
-      vcpkg_list(APPEND arg_OPTIONS -Ddebug=true --prefix "${CURRENT_PACKAGES_DIR}/debug" --includedir ../include)
+      vcpkg_list(APPEND arg_OPTIONS -Ddebug=true --prefix "${prefix_debug}" --includedir ../include)
       vcpkg_list(APPEND arg_OPTIONS "--pkg-config-path;['${CURRENT_INSTALLED_DIR}/debug/lib/pkgconfig','${CURRENT_INSTALLED_DIR}/share/pkgconfig']")
       if(VCPKG_TARGET_IS_WINDOWS)
         vcpkg_list(APPEND arg_OPTIONS "-Dcmake_prefix_path=['${CURRENT_INSTALLED_DIR}/debug','${CURRENT_INSTALLED_DIR}','${CURRENT_INSTALLED_DIR}/share']")
