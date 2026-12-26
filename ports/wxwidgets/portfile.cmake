@@ -136,6 +136,7 @@ vcpkg_cmake_configure(
         -DwxUSE_ZLIB=sys
         -DCMAKE_DISABLE_FIND_PACKAGE_GSPELL=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_MSPACK=ON
+        -DCMAKE_DISABLE_FIND_PACKAGE_SDL2=ON
         ${OPTIONS}
         # The minimum cmake version requirement for Cotire is 2.8.12.
         # however, we need to declare that the minimum cmake version requirement is at least 3.1 to use CMAKE_PREFIX_PATH as the path to find .pc.
@@ -145,6 +146,7 @@ vcpkg_cmake_configure(
     MAYBE_UNUSED_VARIABLES
         CMAKE_DISABLE_FIND_PACKAGE_GSPELL
         CMAKE_DISABLE_FIND_PACKAGE_MSPACK
+        CMAKE_DISABLE_FIND_PACKAGE_SDL2
 )
 
 vcpkg_cmake_install()
