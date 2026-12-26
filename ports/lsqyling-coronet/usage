@@ -2,3 +2,8 @@ The package coronet provides CMake targets:
 
     find_package(coronet CONFIG REQUIRED)
     target_link_libraries(main PRIVATE coronet::coronet)
+
+The default `tls` feature adds OpenSSL and exports the `CORONET_HAS_TLS`
+compile definition from the `coronet::coronet` target. When including
+`<coronet/net/tls.hpp>` directly without the CMake target, define
+`CORONET_HAS_TLS` and link OpenSSL yourself.
