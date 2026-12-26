@@ -102,8 +102,9 @@ if ("macos-keyboard-grab" IN_LIST FEATURES)
     string(APPEND VCPKG_CXX_FLAGS " -DSDL_MAC_NO_SANDBOX")
 endif()
 
-# option for not need to show windows
-list(APPEND FEATURE_OPTIONS -DSDL_UNIX_CONSOLE_BUILD=ON)
+if (NOT VCPKG_TARGET_IS_WINDOWS)
+    list(APPEND FEATURE_OPTIONS -DSDL_UNIX_CONSOLE_BUILD=ON)
+endif()
 if (VCPKG_TARGET_IS_LINUX AND NOT (
         "x11" IN_LIST FEATURES OR
         "wayland" IN_LIST FEATURES OR
