@@ -1,55 +1,121 @@
+diff --git a/cmake/DeflateCodec.cmake b/cmake/DeflateCodec.cmake
+index 7d36c2b..5cbaf58 100644
+--- a/cmake/DeflateCodec.cmake
++++ b/cmake/DeflateCodec.cmake
+@@ -47,7 +47,12 @@ set(LIBDEFLATE_SUPPORT FALSE)
+ # libdeflate is only useful with zlib, so when unset it is searched for
+ # only if zlib support is enabled.
+ if((NOT DEFINED libdeflate AND ZIP_SUPPORT) OR libdeflate)
+-    find_package(Deflate)
++    find_package(Deflate NAMES libdeflate)
++    if(TARGET libdeflate::libdeflate_shared)
++        add_library(Deflate::Deflate ALIAS libdeflate::libdeflate_shared)
++    elseif(TARGET libdeflate::libdeflate_static)
++        add_library(Deflate::Deflate ALIAS libdeflate::libdeflate_static)
++    endif()
+ endif()
+ set(LIBDEFLATE_DEFAULT FALSE)
+ if(Deflate_FOUND AND ZIP_SUPPORT)
 diff --git a/cmake/LERCCodec.cmake b/cmake/LERCCodec.cmake
-index c21dad3d..3d06367f 100644
+index 20c047f..dc9ada8 100644
 --- a/cmake/LERCCodec.cmake
 +++ b/cmake/LERCCodec.cmake
-@@ -26,7 +26,10 @@
- # libLerc
- set(LERC_SUPPORT FALSE)
- set(LERC_STATIC FALSE)
--find_package(LERC)
-+find_package(LERC NAMES unofficial-lerc)
-+if(TARGET unofficial::Lerc::Lerc)
-+    add_library(LERC::LERC ALIAS unofficial::Lerc::Lerc)
-+endif()
- option(lerc "use libLerc (required for LERC compression)" ${LERC_FOUND})
- if (lerc AND LERC_FOUND AND ZIP_SUPPORT)
-     set(LERC_SUPPORT TRUE)
+@@ -29,7 +29,10 @@ set(LERC_STATIC FALSE)
+ # libLerc is only usable with zlib, so when unset it is searched for
+ # only if zlib support is enabled.
+ if((NOT DEFINED lerc AND ZIP_SUPPORT) OR lerc)
+-    find_package(LERC)
++    find_package(LERC NAMES unofficial-lerc)
++    if(TARGET unofficial::Lerc::Lerc)
++        add_library(LERC::LERC ALIAS unofficial::Lerc::Lerc)
++    endif()
+ endif()
+ set(LERC_DEFAULT FALSE)
+ if(LERC_FOUND AND ZIP_SUPPORT)
+diff --git a/cmake/LZMACodec.cmake b/cmake/LZMACodec.cmake
+index 52de3b6..6e60c1d 100644
+--- a/cmake/LZMACodec.cmake
++++ b/cmake/LZMACodec.cmake
+@@ -29,7 +29,7 @@ set(LZMA_SUPPORT FALSE)
+ # Only search when the option is unset (its default comes from the
+ # search) or enabled; -Dlzma=OFF skips the search entirely.
+ if(NOT DEFINED lzma OR lzma)
+-    find_package(liblzma)
++    find_package(LIBLZMA NAMES liblzma)
+ endif()
+ 
+ option(lzma "use liblzma (required for LZMA2 compression)" ${LIBLZMA_FOUND})
 diff --git a/cmake/WebPCodec.cmake b/cmake/WebPCodec.cmake
-index 1d676a78..77769171 100644
+index 3595624..c4ff1b1 100644
 --- a/cmake/WebPCodec.cmake
 +++ b/cmake/WebPCodec.cmake
-@@ -26,7 +26,7 @@
- # libwebp
- set(WEBP_SUPPORT FALSE)
- 
--find_package(WebP)
-+find_package(WebP CONFIG)
+@@ -29,7 +29,7 @@ set(WEBP_SUPPORT FALSE)
+ # Only search when the option is unset (its default comes from the
+ # search) or enabled; -Dwebp=OFF skips the search entirely.
+ if(NOT DEFINED webp OR webp)
+-    find_package(WebP)
++    find_package(WebP CONFIG)
+ endif()
  
  option(webp "use libwebp (required for WEBP compression)" ${WebP_FOUND})
- 
 diff --git a/cmake/ZSTDCodec.cmake b/cmake/ZSTDCodec.cmake
-index 3fac861a..2957aa3a 100644
+index faa55a7..9288292 100644
 --- a/cmake/ZSTDCodec.cmake
 +++ b/cmake/ZSTDCodec.cmake
-@@ -28,7 +28,7 @@
- set(ZSTD_SUPPORT FALSE)
- set(ZSTD_USABLE FALSE)
+@@ -31,7 +31,7 @@ set(ZSTD_SUPPORT FALSE)
+ # search) or enabled; -Dzstd=OFF skips the search entirely.
+ if(NOT DEFINED zstd OR zstd)
+     set(ZSTD_USABLE FALSE)
+-    find_package(ZSTD)
++    find_package(ZSTD NAMES zstd)
  
--find_package(ZSTD)
-+find_package(ZSTD NAMES zstd)
- 
- if(ZSTD_FOUND)
-     if(TARGET zstd::libzstd_shared)
+     if(ZSTD_FOUND)
+         if(TARGET zstd::libzstd_shared)
 diff --git a/libtiff/CMakeLists.txt b/libtiff/CMakeLists.txt
-index 2d76d1ee..68502a35 100755
+index 9ee435a..dbae3fa 100755
 --- a/libtiff/CMakeLists.txt
 +++ b/libtiff/CMakeLists.txt
-@@ -161,7 +161,7 @@ if(JBIG_SUPPORT)
+@@ -192,12 +192,12 @@ function(tiff_link_dependency)
+ endfunction()
+ 
+ if(ZIP_SUPPORT)
+-  tiff_link_dependency(LINK ZLIB::ZLIB CMAKE ZLIB PKGCONFIG zlib)
++  tiff_link_dependency(LINK ZLIB::ZLIB CMAKE ZLIB MODULE PKGCONFIG zlib)
+ endif()
+ if(ZIP_SUPPORT AND LIBDEFLATE_SUPPORT)
+   # libdeflate installs a pkg-config module from version 1.9.
+-  if(Deflate_VERSION_STRING VERSION_GREATER_EQUAL "1.9")
+-    tiff_link_dependency(LINK Deflate::Deflate CMAKE Deflate
++  if(1)
++    tiff_link_dependency(LINK Deflate::Deflate CMAKE libdeflate CONFIG
+                          PKGCONFIG libdeflate)
+   else()
+     tiff_link_dependency(LINK Deflate::Deflate CMAKE Deflate
+@@ -230,22 +230,22 @@ if(JBIG_SUPPORT)
  endif()
  if(LERC_SUPPORT)
-   target_link_libraries(tiff PRIVATE LERC::LERC)
+   # LERC installs a pkg-config module from version 4.0.
 -  if(LERC_VERSION_STRING VERSION_GREATER_EQUAL "4.0")
+-    tiff_link_dependency(LINK LERC::LERC CMAKE LERC PKGCONFIG Lerc)
 +  if(1)
-     string(APPEND tiff_requires_private " Lerc")
++    tiff_link_dependency(LINK LERC::LERC CMAKE unofficial-lerc CONFIG PKGCONFIG Lerc)
    else()
-     list(APPEND tiff_libs_private_list "${LERC_LIBRARY}")
+     tiff_link_dependency(LINK LERC::LERC CMAKE LERC
+                          LIBRARIES "${LERC_LIBRARY}")
+   endif()
+ endif()
+ if(LZMA_SUPPORT)
+-  tiff_link_dependency(LINK liblzma::liblzma CMAKE liblzma
++  tiff_link_dependency(LINK LibLZMA::LibLZMA CMAKE liblzma CONFIG
+                        PKGCONFIG liblzma)
+ endif()
+ if(ZSTD_SUPPORT)
+-  tiff_link_dependency(LINK ZSTD::ZSTD CMAKE ZSTD PKGCONFIG libzstd)
++  tiff_link_dependency(LINK ZSTD::ZSTD CMAKE zstd CONFIG PKGCONFIG libzstd)
+ endif()
+ if(WEBP_SUPPORT)
+-  tiff_link_dependency(LINK WebP::webp CMAKE WebP PKGCONFIG libwebp)
++  tiff_link_dependency(LINK WebP::webp CMAKE WebP CONFIG PKGCONFIG libwebp)
+ endif()
+ if(CMath_LIBRARY)
+   tiff_link_dependency(LINK ${CMath_LIBRARIES}

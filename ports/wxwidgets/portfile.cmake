@@ -5,15 +5,22 @@ vcpkg_from_github(
     SHA512 4f78d7f3d8a844614e6f8b47e1c0a2118e422209a6f98c4375b8caad37c1764470808197d07c1618ba3180997b64c0bf08c45bdca9a9537b56999b47885b56c2
     HEAD_REF master
     PATCHES
+        dependencies.diff
         install-layout.patch
         relocatable-wx-config.patch
-        nanosvg-ext-depend.patch
         fix-libs-export.patch
-        fix-pcre2.patch
         gtk3-link-libraries.patch
-        sdl3.patch
         libsecret-link-dirs.patch
         wayland-static-xdg-shell.patch
+)
+file(REMOVE_RECURSE
+    "${SOURCE_PATH}/3rdparty"
+    "${SOURCE_PATH}/src/expat"
+    "${SOURCE_PATH}/src/jpeg"
+    "${SOURCE_PATH}/src/pcre"
+    "${SOURCE_PATH}/src/png"
+    "${SOURCE_PATH}/src/tiff"
+    "${SOURCE_PATH}/src/zlib"
 )
 
 # Submodule dependencies
@@ -25,6 +32,7 @@ vcpkg_from_github(
     HEAD_REF wx
 )
 file(COPY "${lexilla_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/stc/lexilla")
+
 vcpkg_from_github(
     OUT_SOURCE_PATH scintilla_SOURCE_PATH
     REPO wxWidgets/scintilla
@@ -37,11 +45,11 @@ file(COPY "${scintilla_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/stc/scinti
 vcpkg_check_features(
     OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
-        fonts   wxUSE_PRIVATE_FONTS
-        media   wxUSE_MEDIACTRL
-        secretstore wxUSE_SECRETSTORE
-        sound   wxUSE_SOUND
-        webview wxUSE_WEBVIEW
+        fonts           wxUSE_PRIVATE_FONTS
+        media           wxUSE_MEDIACTRL
+        secretstore     wxUSE_SECRETSTORE
+        sound           wxUSE_SOUND
+        webview         wxUSE_WEBVIEW
 )
 
 # Only use wxUSE_WEBVIEW_EDGE on Windows (webview2)
@@ -91,6 +99,7 @@ if(VCPKG_TARGET_IS_WINDOWS AND "webview" IN_LIST FEATURES AND VCPKG_LIBRARY_LINK
 endif()
 
 vcpkg_find_acquire_program(PKGCONFIG)
+set(ENV{PKG_CONFIG} "${PKGCONFIG}")
 
 # This may be set to ON by users in a custom triplet.
 # The use of 'WXWIDGETS_USE_STD_CONTAINERS' (ON or OFF) is not API compatible
@@ -110,25 +119,25 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
-        -DwxUSE_REGEX=sys
-        -DwxUSE_ZLIB=sys
+        -DwxBUILD_INSTALL_RUNTIME_DIR:PATH=bin
         -DwxUSE_EXPAT=sys
-        -DwxUSE_LIBJPEG=sys
-        -DwxUSE_LIBPNG=sys
-        -DwxUSE_LIBTIFF=sys
-        -DwxUSE_NANOSVG=sys
-        -DwxUSE_LIBWEBP=sys
         -DwxUSE_GLCANVAS=ON
         -DwxUSE_LIBGNOMEVFS=OFF
+        -DwxUSE_LIBJPEG=sys
         -DwxUSE_LIBNOTIFY=OFF
-        -DwxUSE_STD_STRING_CONV_IN_WXSTRING=${WXWIDGETS_USE_STL}
+        -DwxUSE_LIBPNG=sys
+        -DwxUSE_LIBTIFF=sys
+        -DwxUSE_LIBWEBP=sys
+        -DwxUSE_NANOSVG=sys
+        -DwxUSE_REGEX=sys
         -DwxUSE_STD_CONTAINERS=${WXWIDGETS_USE_STD_CONTAINERS}
+        -DwxUSE_STD_STRING_CONV_IN_WXSTRING=${WXWIDGETS_USE_STL}
         -DwxUSE_UIACTIONSIMULATOR=OFF
+        -DwxUSE_ZLIB=sys
         -DCMAKE_DISABLE_FIND_PACKAGE_GSPELL=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_MSPACK=ON
-        -DwxBUILD_INSTALL_RUNTIME_DIR:PATH=bin
+        -DCMAKE_DISABLE_FIND_PACKAGE_SDL2=ON
         ${OPTIONS}
-        "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
         # The minimum cmake version requirement for Cotire is 2.8.12.
         # however, we need to declare that the minimum cmake version requirement is at least 3.1 to use CMAKE_PREFIX_PATH as the path to find .pc.
         -DPKG_CONFIG_USE_CMAKE_PREFIX_PATH=ON
@@ -137,6 +146,7 @@ vcpkg_cmake_configure(
     MAYBE_UNUSED_VARIABLES
         CMAKE_DISABLE_FIND_PACKAGE_GSPELL
         CMAKE_DISABLE_FIND_PACKAGE_MSPACK
+        CMAKE_DISABLE_FIND_PACKAGE_SDL2
 )
 
 vcpkg_cmake_install()
@@ -232,7 +242,7 @@ file(GLOB all_configs LIST_DIRECTORIES false
     "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug/wx-config")
 foreach(config IN LISTS all_configs)
     file(READ "${config}" _cfg)
-    string(REGEX REPLACE "-l[A-Za-z0-9_+.-]+::[A-Za-z0-9_+.-]+ *" "" _cfg "${_cfg}")
+    string(REGEX REPLACE "-l[<$:,>A-Za-z0-9_+.-]+::[<$:,>A-Za-z0-9_+.-]+ *" "" _cfg "${_cfg}")
     file(WRITE "${config}" "${_cfg}")
 endforeach()
 
@@ -249,16 +259,6 @@ if(NOT "debug-support" IN_LIST FEATURES)
     else()
         vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/wx-3.4/wx/debug.h" "#define wxDEBUG_LEVEL 1" "#define wxDEBUG_LEVEL 0")
     endif()
-endif()
-
-if("example" IN_LIST FEATURES)
-    file(INSTALL
-        "${CMAKE_CURRENT_LIST_DIR}/example/CMakeLists.txt"
-        "${SOURCE_PATH}/samples/popup/popup.cpp"
-        "${SOURCE_PATH}/samples/sample.xpm"
-        DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}/example"
-    )
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/${PORT}/example/popup.cpp" "../sample.xpm" "sample.xpm")
 endif()
 
 configure_file("${CMAKE_CURRENT_LIST_DIR}/vcpkg-cmake-wrapper.cmake" "${CURRENT_PACKAGES_DIR}/share/${PORT}/vcpkg-cmake-wrapper.cmake" @ONLY)
