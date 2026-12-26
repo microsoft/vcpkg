@@ -341,7 +341,7 @@
       "port-version": 1
     },
     "asock": {
-      "baseline": "1.0.7",
+      "baseline": "2.1.0",
       "port-version": 0
     },
     "assimp": {
