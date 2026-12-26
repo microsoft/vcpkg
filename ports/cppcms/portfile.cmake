@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO artyom-beilis/cppcms
     REF "v${VERSION}"
-    SHA512 3235aeb6e5fbb5686ad62af5573f20c1984673601366bd070584f244477d018c15e0e8a8b4771a3e0b378ee1568f18cba9541912e4670c73d6e7f8d75876943c
+    SHA512 7185a31e10f7cbbb76f0196ad1a248692e6dc644805ee483c635bea5fd44ecf8cd840c8b9ebce07e6c6bdb59059c8428101e433d7f76d098159081d420bc2299
     PATCHES
         dependencies.diff
         dllexport.diff
