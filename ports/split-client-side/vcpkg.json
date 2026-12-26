@@ -1,0 +1,22 @@
+{
+  "name": "split-client-side",
+  "version-semver": "0.3.0-beta",
+  "description": "Harness FME (Split) C++ SDK, the client-side product: a client is bound to its key; several keys per factory; persistent cache.",
+  "homepage": "https://github.com/splitio/cpp-client",
+  "license": "Apache-2.0",
+  "supports": "!uwp",
+  "dependencies": [
+    {
+      "name": "split-commons",
+      "version>=": "0.3.0-beta"
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}

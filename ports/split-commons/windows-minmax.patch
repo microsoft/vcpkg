@@ -1,0 +1,42 @@
+diff --git a/src/runtime/http.cpp b/src/runtime/http.cpp
+index 9123d83..47e4e1f 100644
+--- a/src/runtime/http.cpp
++++ b/src/runtime/http.cpp
+@@ -59,7 +59,7 @@ struct ResponseBody {
+ 
+ size_t WriteBody(char* data, size_t size, size_t count, void* user) {
+     auto& body = *static_cast<ResponseBody*>(user);
+-    if (size != 0 && count > std::numeric_limits<std::size_t>::max() / size) return 0;
++    if (size != 0 && count > (std::numeric_limits<std::size_t>::max)() / size) return 0;
+     const auto bytes = size * count;
+     if (body.limit != 0 && bytes > body.limit - body.text.size()) {
+         body.too_large = true;
+@@ -148,8 +148,8 @@ HttpClient::HttpClient(const RuntimeConfig& config) {
+     s->low_speed_seconds = std::max<long>(1, static_cast<long>((config.read_timeout.count() + 999) / 1000));
+     const Millis overall = config.request_timeout
+                                ? *config.request_timeout
+-                               : std::max(kDefaultRequestTimeout, ClampDuration(config.read_timeout) * 60);
+-    s->overall_timeout_ms = static_cast<long>(std::max(ClampDuration(overall), Millis(1)).count());
++                               : (std::max)(kDefaultRequestTimeout, ClampDuration(config.read_timeout) * 60);
++    s->overall_timeout_ms = static_cast<long>((std::max)(ClampDuration(overall), Millis(1)).count());
+     s->proxy = config.proxy;
+     s->tls = config.tls;
+     s->hook = config.header_hook;
+@@ -591,7 +591,7 @@ thread_local std::optional<std::chrono::steady_clock::time_point> t_request_dead
+ 
+ ScopedRequestDeadline::ScopedRequestDeadline(std::chrono::steady_clock::time_point deadline)
+     : previous_(t_request_deadline) {
+-    t_request_deadline = previous_ ? std::min(*previous_, deadline) : deadline;
++    t_request_deadline = previous_ ? (std::min)(*previous_, deadline) : deadline;
+ }
+ 
+ ScopedRequestDeadline::~ScopedRequestDeadline() { t_request_deadline = previous_; }
+@@ -609,7 +609,7 @@ long TimeoutWithinDeadline(long limit_ms) {
+         std::chrono::duration_cast<std::chrono::milliseconds>(*deadline - std::chrono::steady_clock::now());
+     if (left.count() <= 0)
+         throw HttpError(HttpError::Kind::kTransport, "HTTP request not sent: the flush deadline has passed");
+-    return limit_ms > 0 ? std::min(limit_ms, static_cast<long>(left.count())) : static_cast<long>(left.count());
++    return limit_ms > 0 ? (std::min)(limit_ms, static_cast<long>(left.count())) : static_cast<long>(left.count());
+ }
+ 
+ // A curl failure as a transport error whose message carries neither the SDK key nor the query string.
