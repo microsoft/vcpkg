@@ -1621,7 +1621,7 @@
       "port-version": 0
     },
     "cachelib": {
-      "baseline": "2026.02.23.00",
+      "baseline": "2026.11.23.00",
       "port-version": 0
     },
     "cadons-ctus": {
@@ -3085,8 +3085,8 @@
       "port-version": 0
     },
     "fbthrift": {
-      "baseline": "2026.02.23.00",
-      "port-version": 1
+      "baseline": "2026.11.23.00",
+      "port-version": 0
     },
     "fcftest": {
       "baseline": "1.2.14",
@@ -3153,7 +3153,7 @@
       "port-version": 0
     },
     "fizz": {
-      "baseline": "2026.02.23.00",
+      "baseline": "2026.11.23.00",
       "port-version": 0
     },
     "fkyaml": {
@@ -3245,8 +3245,8 @@
       "port-version": 0
     },
     "folly": {
-      "baseline": "2026.02.23.00",
-      "port-version": 2
+      "baseline": "2026.11.23.00",
+      "port-version": 0
     },
     "font-chef": {
       "baseline": "1.1.0",
@@ -7165,7 +7165,7 @@
       "port-version": 7
     },
     "mvfst": {
-      "baseline": "2026.02.23.00",
+      "baseline": "2026.11.23.00",
       "port-version": 0
     },
     "mxml": {
@@ -11241,7 +11241,7 @@
       "port-version": 0
     },
     "wangle": {
-      "baseline": "2026.02.23.00",
+      "baseline": "2026.11.23.00",
       "port-version": 0
     },
     "wasmedge": {
