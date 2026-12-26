@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
-    URLS "https://www.aquamaniac.de/rdm/attachments/download/664/gwenhywfar-${VERSION}.tar.gz"
+    URLS "https://www.aquamaniac.de/rdm/attachments/download/672/gwenhywfar-${VERSION}.tar.gz"
     FILENAME "gwenhywfar-${VERSION}.tar.gz"
-    SHA512 d5bc410c33dae0dc8faa0ae88f689199879417291ce5ab95675b2e5613aa9427087fa4d2e5b0aae571f24ffb1371e5daff0c43de295131f40a97c2bacd44eefb
+    SHA512 5dc44dae341f3a55996d52cfea6f32bc002a177845ada2f8defa15f5e67b5564647dd2bf045a36a0a2aefae6fc8cc76bd6d3304f6f34bbed987e2502203063e5
 )
 
 vcpkg_extract_source_archive(
