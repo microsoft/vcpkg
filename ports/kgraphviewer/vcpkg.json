@@ -1,0 +1,55 @@
+{
+  "name": "kgraphviewer",
+  "version": "26.12.0",
+  "description": "Graphviz dot graph viewer, as application and KPart",
+  "homepage": "https://apps.kde.org/kgraphviewer/",
+  "license": "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later",
+  "dependencies": [
+    "boost-spirit",
+    "boost-throw-exception",
+    "ecm",
+    {
+      "name": "gettext",
+      "host": true,
+      "features": [
+        "tools"
+      ]
+    },
+    "graphviz",
+    "kconfig",
+    {
+      "name": "kconfig",
+      "host": true
+    },
+    "kcoreaddons",
+    "ki18n",
+    "kparts",
+    "kwidgetsaddons",
+    "kxmlgui",
+    {
+      "name": "qtbase",
+      "default-features": false,
+      "features": [
+        "dbus",
+        "widgets"
+      ]
+    },
+    {
+      "name": "qtsvg",
+      "default-features": false
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "translations": {
+      "description": "Build and install translation files"
+    }
+  }
+}

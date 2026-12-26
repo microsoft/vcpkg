@@ -4640,6 +4640,10 @@
       "baseline": "6.33.0",
       "port-version": 0
     },
+    "kgraphviewer": {
+      "baseline": "26.12.0",
+      "port-version": 0
+    },
     "kguiaddons": {
       "baseline": "6.33.0",
       "port-version": 1
