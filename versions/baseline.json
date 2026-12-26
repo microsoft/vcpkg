@@ -5329,7 +5329,7 @@
       "port-version": 0
     },
     "libgwenhywfar": {
-      "baseline": "5.14.4",
+      "baseline": "5.14.6",
       "port-version": 0
     },
     "libgxps": {
