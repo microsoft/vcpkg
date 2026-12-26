@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO wolfssl/wolfssl
     REF "v${VERSION}-stable"
-    SHA512 a37624080dabb789f1f78acce758e9bdbbfad278bc73ab9ff3cdcd24d4aa9633daea1b82002bdf756219cd1d30da8083bdf1dfdc0c00d32565578ae288eb7e69
+    SHA512 2791c9efa248b1419c5eea1e3205884b69bb4beadbb5d50bc24a11a5c46316a30371579d6ca3da18e938f091288c615ac05acabaaa4d1a3a0d96d6e0e768db8c
     HEAD_REF master
 )
 
