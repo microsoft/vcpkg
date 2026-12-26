@@ -15,6 +15,8 @@ file(COPY
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        "-DJACK_VERSION=${VERSION}"
 )
 
 vcpkg_cmake_install()
@@ -22,4 +24,11 @@ vcpkg_fixup_pkgconfig()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/common/jack/control.h"
+        "${SOURCE_PATH}/common/jack/jack.h"
+        "${SOURCE_PATH}/common/JackWeakAPI.c"
+    COMMENT "common/jack/control.h is GPL-2.0-only; the other installed headers and the compiled common/JackWeakAPI.c shim are LGPL-2.1-or-later. The upstream release does not include the LGPL-2.1 license text; see https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt."
+)
