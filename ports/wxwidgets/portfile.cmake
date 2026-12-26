@@ -5,11 +5,10 @@ vcpkg_from_github(
     SHA512 4f78d7f3d8a844614e6f8b47e1c0a2118e422209a6f98c4375b8caad37c1764470808197d07c1618ba3180997b64c0bf08c45bdca9a9537b56999b47885b56c2
     HEAD_REF master
     PATCHES
+        dependencies.diff
         install-layout.patch
         relocatable-wx-config.patch
-        nanosvg-ext-depend.patch
         fix-libs-export.patch
-        fix-pcre2.patch
         gtk3-link-libraries.patch
         libsecret-link-dirs.patch
         wayland-static-xdg-shell.patch
