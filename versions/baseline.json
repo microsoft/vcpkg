@@ -5725,7 +5725,7 @@
       "port-version": 0
     },
     "libplist": {
-      "baseline": "2.8.1",
+      "baseline": "2.9.0",
       "port-version": 0
     },
     "libpmemobj-cpp": {
