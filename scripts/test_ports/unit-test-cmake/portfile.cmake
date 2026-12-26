@@ -43,5 +43,8 @@ endif()
 if("configure-cmake-ninja" IN_LIST FEATURES)
     include("${CMAKE_CURRENT_LIST_DIR}/test-vcpkg_cmake_configure.cmake")
 endif()
+if("sourcelink" IN_LIST FEATURES)
+    include("${CMAKE_CURRENT_LIST_DIR}/test-vcpkg_sourcelink.cmake")
+endif()
 
 unit_test_report_result()
