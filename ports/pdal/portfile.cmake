@@ -47,7 +47,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         draco       BUILD_PLUGIN_DRACO
         e57         BUILD_PLUGIN_E57
-        hdf5        BUILD_PLUGIN_HDF
+        hdf         BUILD_PLUGIN_HDF
         lzma        WITH_LZMA
         pgpointcloud BUILD_PLUGIN_PGPOINTCLOUD
         spz         BUILD_PLUGIN_SPZ
