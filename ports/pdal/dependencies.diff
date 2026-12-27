@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 09eb3b0..88417ed 100644
+index 09eb3b0..dfbc5bc 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -163,12 +163,9 @@ if (WITH_TESTS)
@@ -46,7 +46,7 @@ index 09eb3b0..88417ed 100644
  )
  
 +find_package(nanoflann CONFIG REQUIRED)
-+target_link_libraries(${PDAL_LIB_NAME} PRIVATE nanoflann::nanoflann)
++target_link_libraries(${PDAL_LIB_NAME} PUBLIC $<COMPILE_ONLY:nanoflann::nanoflann>)
 +
  if (ZSTD_FOUND)
      target_link_libraries(${PDAL_LIB_NAME}
@@ -61,6 +61,20 @@ index 09eb3b0..88417ed 100644
  
  if(WIN32)
      target_compile_definitions(${PDAL_LIB_NAME}
+diff --git a/PDALConfig.cmake.in b/PDALConfig.cmake.in
+index 768e6e4..21e93b7 100644
+--- a/PDALConfig.cmake.in
++++ b/PDALConfig.cmake.in
+@@ -1,5 +1,9 @@
+ @PACKAGE_INIT@
+ 
++include(CMakeFindDependencyMacro)
++find_dependency(CURL)
++find_dependency(nanoflann CONFIG)
++
+ set(PDAL_VERSION_MAJOR @PDAL_VERSION_MAJOR@)
+ set(PDAL_VERSION_MINOR @PDAL_VERSION_MINOR@)
+ set(PDAL_VERSION_PATCH @PDAL_VERSION_PATCH@)
 diff --git a/cmake/curl.cmake b/cmake/curl.cmake
 index b2f9da9..06492ae 100644
 --- a/cmake/curl.cmake
