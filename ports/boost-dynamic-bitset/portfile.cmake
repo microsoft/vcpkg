@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/dynamic_bitset
     REF boost-${VERSION}
-    SHA512 dbaa6b88ebef8406addca2200c6b30aa543f7a9a14952922dcc12b1131f0da610fb43739076274e10feeb5eda0ec89f050f1125ba39cb0ea5360aa574f4cca41
+    SHA512 6c84d5d07469090269f822171fda8a993cd4e253dab1d47dc824398b02b4f83da5c9a59a300dea0bed415e4c38d83b98ee0ea087cf3f18009fc29af2b8ab90b3
     HEAD_REF master
 )
 

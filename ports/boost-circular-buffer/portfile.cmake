@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/circular_buffer
     REF boost-${VERSION}
-    SHA512 039bbce015c88f9b247e786ef2c582eee57de5262cba4ba6cf87562bcb331810b57891db0ba4779316ba68df9a299f755aacac0cbd43d078680a7e0ea8160eff
+    SHA512 332391d00feff4ab445079a2bbff8091b912da424e2c07f1ebc6d1e82332ba0c917be4af53d97d25b581a7b2af5abf89cab87cdbc21fa5df9f308ca4b6b98578
     HEAD_REF master
 )
 
