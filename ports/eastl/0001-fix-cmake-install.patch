@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a5870f8..1553513 100644
+index 0124dc7..35ad723 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -5,6 +5,9 @@ cmake_minimum_required(VERSION 3.11)
@@ -62,7 +62,7 @@ index a5870f8..1553513 100644
 +
 +write_basic_package_version_file(
 +  "${CMAKE_CURRENT_BINARY_DIR}/EASTLConfigVersion.cmake"
-+  VERSION 3.16.05
++  VERSION "${EASTL_PACKAGE_VERSION}"
 +  COMPATIBILITY SameMajorVersion
 +)
 +
