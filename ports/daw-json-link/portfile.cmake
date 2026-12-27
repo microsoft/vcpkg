@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO beached/daw_json_link
     REF "v${VERSION}"
-    SHA512 5b4d75b4ca8e236a8b17e95439b5994c7e840611e3e277773f310cc2d41575975fe8fc4fd99ffdc3dfa265c4e8eeda9872f9b277ecd2336b411c4ec1ec2cfe88
+    SHA512 1990aac5dffc4bc9a7075b1588e54ed5127bc13b22e1e6ad2a87462620d3c1ecfba60185588f19d31a633efd02019d9efbfa4aa95d0d7fe8ded86a0bc0b8dca9
     HEAD_REF release
 )
 
