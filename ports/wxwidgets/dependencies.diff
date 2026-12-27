@@ -17,13 +17,12 @@ diff --git a/build/cmake/wxWidgetsConfig.cmake.in b/build/cmake/wxWidgetsConfig.
 index 2b6bf24..7a60859 100644
 --- a/build/cmake/wxWidgetsConfig.cmake.in
 +++ b/build/cmake/wxWidgetsConfig.cmake.in
-@@ -184,6 +184,9 @@ endforeach()
+@@ -184,6 +184,8 @@ endforeach()
  endforeach()
  
  include(CMakeFindDependencyMacro)
 +find_dependency(NanoSVG CONFIG)
 +find_dependency(PCRE2 NAMES pcre2)
-+find_dependency(TIFF MODULE)
  
  if(TARGET wx::wxnet AND @wxUSE_WEBREQUEST_CURL@)
      # make sure CURL targets are available:
