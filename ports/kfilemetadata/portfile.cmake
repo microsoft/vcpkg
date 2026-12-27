@@ -52,22 +52,23 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME kf6filemetadata CONFIG_PATH lib/cmake/KF6FileMetaData)
 vcpkg_copy_pdbs()
-vcpkg_copy_tools(TOOL_NAMES kfilemetadata_dump6 AUTO_CLEAN)
-
-# Without [Paths] Qt would look for the plugins next to the tool
-file(WRITE "${CURRENT_PACKAGES_DIR}/tools/${PORT}/qt.conf" [[
-[Paths]
-Prefix = ../..
-Plugins = Qt6/plugins
-Data = share
-]])
-
 if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    vcpkg_clean_executables_in_bin(FILE_NAMES kfilemetadata_dump6)
     # Static extractor and writer plugins are neither exported nor loadable
     file(REMOVE_RECURSE
         "${CURRENT_PACKAGES_DIR}/Qt6"
         "${CURRENT_PACKAGES_DIR}/debug/Qt6"
     )
+else()
+    vcpkg_copy_tools(TOOL_NAMES kfilemetadata_dump6 AUTO_CLEAN)
+
+    # Without [Paths] Qt would look for the plugins next to the tool
+    file(WRITE "${CURRENT_PACKAGES_DIR}/tools/${PORT}/qt.conf" [[
+[Paths]
+Prefix = ../..
+Plugins = Qt6/plugins
+Data = share
+]])
 endif()
 
 file(REMOVE_RECURSE

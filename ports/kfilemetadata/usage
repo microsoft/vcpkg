@@ -7,3 +7,7 @@ On static triplets the extractor and writer plugins are not installed, since
 KF6 only supports static plugins linked in the same build: no metadata or text
 is extracted, and no metadata is written. Properties, types and extended
 attributes (KFileMetaData::UserMetaData) work as usual.
+
+On Windows, running tools/kfilemetadata/kfilemetadata_dump6 requires the
+installed bin directory on PATH so dynamically loaded extractor plugins can
+find their runtime DLL dependencies.

@@ -42,12 +42,14 @@
   "features": {
     "archive": {
       "description": "Extractors for ZIP-based formats: OpenDocument, Office Open XML, FictionBook 2, Krita, compressed SVG",
+      "supports": "!static",
       "dependencies": [
         "karchive"
       ]
     },
     "exiv2": {
       "description": "Image metadata extractor for Exif, IPTC and XMP (GPL license)",
+      "supports": "!static",
       "dependencies": [
         {
           "name": "exiv2",
@@ -62,6 +64,7 @@
     },
     "ffmpeg": {
       "description": "Audio and video metadata extractor",
+      "supports": "!static",
       "dependencies": [
         {
           "name": "ffmpeg",
@@ -75,6 +78,7 @@
     },
     "pdf": {
       "description": "PDF metadata and text extractor (GPL license)",
+      "supports": "!static",
       "dependencies": [
         {
           "name": "poppler",
@@ -87,6 +91,7 @@
     },
     "taglib": {
       "description": "Audio metadata extractor and writer",
+      "supports": "!static",
       "dependencies": [
         "taglib"
       ]
