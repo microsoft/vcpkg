@@ -1,0 +1,12 @@
+{
+  "name": "vcpkg-ci-vowpal-wabbit",
+  "version-string": "ci",
+  "description": "Validates vowpal-wabbit CMake integration",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    "vowpal-wabbit"
+  ]
+}

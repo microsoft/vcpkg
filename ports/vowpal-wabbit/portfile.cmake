@@ -8,6 +8,7 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         fix-android-build.patch
+        string-view-lite-dependency.patch
 )
 
 vcpkg_cmake_configure(
@@ -33,5 +34,5 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
 
-vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/VowpalWabbit)
+vcpkg_cmake_config_fixup(PACKAGE_NAME VowpalWabbit CONFIG_PATH lib/cmake/VowpalWabbit)
 vcpkg_fixup_pkgconfig()
