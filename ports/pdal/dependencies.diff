@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 09eb3b0..95c1dbe 100644
+index 09eb3b0..88417ed 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -163,12 +163,9 @@ if (WITH_TESTS)
@@ -31,15 +31,17 @@ index 09eb3b0..95c1dbe 100644
  target_include_directories(${PDAL_LIB_NAME}
      PRIVATE
          ${ROOT_DIR}
-@@ -264,6 +262,7 @@ target_link_libraries(${PDAL_LIB_NAME}
+@@ -264,14 +262,19 @@ target_link_libraries(${PDAL_LIB_NAME}
          ${PDAL_LEPCC_LIB_NAME}
          ${PDAL_LAZPERF_LIB_NAME}
          ${BACKTRACE_LIBRARIES}
 +        ${UTFCPP_LIB_NAME}
         "$<$<AND:$<CXX_COMPILER_ID:GNU>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,9.0>>:-lstdc++fs>"
      PUBLIC
++        $<COMPILE_ONLY:CURL::libcurl> # replaces include_directories(${CURL_INCLUDE_DIR})
          ${WINSOCK_LIBRARY}
-@@ -272,6 +271,9 @@ target_link_libraries(${PDAL_LIB_NAME}
+     INTERFACE
+         ${PDAL_LIBDIR}
          ${WINSOCK_LIBRARY}
  )
  
@@ -49,7 +51,7 @@ index 09eb3b0..95c1dbe 100644
  if (ZSTD_FOUND)
      target_link_libraries(${PDAL_LIB_NAME}
          PRIVATE
-@@ -306,9 +308,6 @@ target_include_directories(${PDAL_LIB_NAME}
+@@ -306,9 +309,6 @@ target_include_directories(${PDAL_LIB_NAME}
      INTERFACE
          $<INSTALL_INTERFACE:include>)
  
@@ -59,7 +61,18 @@ index 09eb3b0..95c1dbe 100644
  
  if(WIN32)
      target_compile_definitions(${PDAL_LIB_NAME}
-
+diff --git a/cmake/curl.cmake b/cmake/curl.cmake
+index b2f9da9..06492ae 100644
+--- a/cmake/curl.cmake
++++ b/cmake/curl.cmake
+@@ -6,7 +6,6 @@ find_package(CURL REQUIRED)
+ if (CURL_FOUND)
+     set(CMAKE_THREAD_PREFER_PTHREAD TRUE)
+     find_package(Threads REQUIRED)
+-    include_directories(${CURL_INCLUDE_DIR})
+     if (WIN32)
+         add_definitions("-DWINDOWS")
+     else()
 diff --git a/cmake/h3.cmake b/cmake/h3.cmake
 index 398ad6d..fb3c9ad 100644
 --- a/cmake/h3.cmake
@@ -85,7 +98,7 @@ index 1f9f996..aeb598c 100644
 +find_package(nlohmann_json_schema_validator CONFIG REQUIRED)
 +set(JSON_SCHEMA_LIB_NAME nlohmann_json_schema_validator::validator)
 diff --git a/cmake/utfcpp.cmake b/cmake/utfcpp.cmake
-index 6543ff6..e7ab077 100644
+index 6543ff6..d61002e 100644
 --- a/cmake/utfcpp.cmake
 +++ b/cmake/utfcpp.cmake
 @@ -1,6 +1,7 @@
@@ -96,7 +109,7 @@ index 6543ff6..e7ab077 100644
 -set(UTFCPP_LIB_NAME utf8::cpp)
 +find_package(utf8cpp CONFIG REQUIRED)
 +set(UTFCPP_INCLUDE_DIR "${utf8cpp_INCLUDE_DIRS}")
-+set(UTFCPP_LIB_NAME utf8::cpp utf8cpp::utf8cpp)
++set(UTFCPP_LIB_NAME utf8cpp::utf8cpp)
  
 diff --git a/pdal/JsonFwd.hpp b/pdal/JsonFwd.hpp
 index 507c456..6b502d0 100644

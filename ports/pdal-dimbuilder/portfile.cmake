@@ -13,7 +13,7 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         namespace-nl.diff
-        disable-tests.patch
+        disable-gtest.diff
 )
 file(REMOVE_RECURSE "${SOURCE_PATH}/vendor")
 

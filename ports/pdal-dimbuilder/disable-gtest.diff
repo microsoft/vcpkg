@@ -1,0 +1,9 @@
+diff --git a/cmake/gtest.cmake b/cmake/gtest.cmake
+index 7ca3eb1..bbbe027 100644
+--- a/cmake/gtest.cmake
++++ b/cmake/gtest.cmake
+@@ -1,3 +1,4 @@
++return()
+ include_guard(GLOBAL)
+ 
+ set(MIN_GTest_VERSION "1.12.1")
