@@ -6,6 +6,8 @@ include_directories(common)
 add_library(jack common/JackWeakAPI.c)
 if(WIN32 AND BUILD_SHARED_LIBS)
   target_sources(jack PRIVATE jack.def)
+  # Match the DLL named by jack.def even when MinGW defaults to a lib prefix.
+  set_target_properties(jack PROPERTIES PREFIX "")
 endif()
 target_link_libraries(jack PRIVATE ${CMAKE_DL_LIBS})
 
