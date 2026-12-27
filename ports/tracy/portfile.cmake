@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO wolfpld/tracy
     REF "v${VERSION}"
-    SHA512 a274fbb62ec25ab9b6025eeeb6e0458ba282fe61509dcd0daf824bdbcf3215c25eb992271d33cc88544068f83e00d791833e980eed7c8f4a1cd3ef71841cf38e
+    SHA512 ec1991aa6689219e10f6390dddd648f62fcd5b55a28ee398fa0723af2af1169a01fd71fcd2e34f9d74e073c0b7cccc932509ac801062a10e287d0a248f7d71fd
     HEAD_REF master
     PATCHES
         fix-debug-install-dirs.patch # vcpkg splits debug/release prefixes; upstream nests non-Release output in a $<CONFIG> subdir (microsoft/vcpkg#52343)
@@ -40,8 +40,8 @@ if ("gui-tools" IN_LIST FEATURES)
    vcpkg_from_github(
        OUT_SOURCE_PATH tracy_imgui_path
        REPO ocornut/imgui
-       REF "v1.93.0-docking"
-       SHA512 00ade7a3e2c2e34465f1bb9fafd78733d3e659617b0857cf1b3c7f04cfc1d8566d1fd6a8697946f0de7c808cce1c4d0a4b2195c7bc20144cfd8b1e9b1cfba621
+       REF "v1.93.1-docking"
+       SHA512 2f4383abab4f01fe9787d63a2fe4684eb51d9eba4c626568afcf6817aad0e04463f5079c4508de4ea09f9cd2326fafb62018b447c30de45c63128d24c903959a
        PATCHES
            "${SOURCE_PATH}/cmake/imgui-emscripten.patch"
            "${CURRENT_PORT_DIR}/imgui-loader.patch" # upstream's copy has stale line numbers that git apply rejects
@@ -120,6 +120,7 @@ vcpkg_cmake_configure(
         -DLEGACY=ON
         -DCMAKE_FIND_PACKAGE_TARGETS_GLOBAL=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_Git=ON # embeds a git hash in the binaries; see build-tools.patch
+        -DCMAKE_DISABLE_FIND_PACKAGE_rocprofiler-sdk=ON
         ${FEATURE_OPTIONS}
     OPTIONS_RELEASE
         ${TOOLS_OPTIONS}
