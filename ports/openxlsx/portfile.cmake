@@ -8,6 +8,8 @@ vcpkg_extract_source_archive(
     SOURCE_PATH
     ARCHIVE "${ARCHIVE}"
     SOURCE_BASE "${VERSION}"
+    PATCHES
+        fix-build-system.patch
 )
 
 vcpkg_cmake_configure(
