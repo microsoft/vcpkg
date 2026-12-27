@@ -1,8 +1,8 @@
 diff --git a/CMake/Dependencies.cmake b/CMake/Dependencies.cmake
-index 77c0bab..8e15949 100644
+index c57ee0ec8..8876387c5 100644
 --- a/CMake/Dependencies.cmake
 +++ b/CMake/Dependencies.cmake
-@@ -213,11 +213,11 @@ endif()
+@@ -309,11 +309,11 @@ endif()
  #######################################################################
  
  # Find FreeImage
@@ -16,8 +16,8 @@ index 77c0bab..8e15949 100644
  macro_log_feature(FREETYPE_FOUND "freetype" "Portable font engine" "http://www.freetype.org")
  
  # Find X11
-@@ -284,13 +284,17 @@ endif ()
- macro_log_feature(ENV{VULKAN_SDK} "Vulkan SDK" "Vulkan RenderSystem, glslang Plugin. Alternatively use system packages" "https://vulkan.lunarg.com/")
+@@ -381,13 +381,17 @@ set(VULKAN_SDK_FOUND "$ENV{VULKAN_SDK}")
+ macro_log_feature(VULKAN_SDK_FOUND "Vulkan SDK" "Vulkan RenderSystem, glslang Plugin. Alternatively use system packages" "https://vulkan.lunarg.com/")
  
  # OpenEXR
 -find_package(OpenEXR)
@@ -37,34 +37,25 @@ index 77c0bab..8e15949 100644
  macro_log_feature(PYTHONLIBS_FOUND "Python" "Language bindings to use OGRE from Python" "http://www.python.org/")
  
  # SWIG
-@@ -298,7 +302,7 @@ find_package(SWIG 3.0.8 QUIET)
+@@ -395,7 +399,7 @@ find_package(SWIG 3.0.8 QUIET)
  macro_log_feature(SWIG_FOUND "SWIG" "Language bindings (Python, Java, C#) for OGRE" "http://www.swig.org/")
  
  # pugixml
 -find_package(pugixml QUIET)
 +find_package(pugixml CONFIG REQUIRED)
+ ogre_map_imported_config(pugixml::pugixml)
+ ogre_map_imported_config(pugixml::static)
  macro_log_feature(pugixml_FOUND "pugixml" "Needed for XMLConverter and DotScene Plugin" "https://pugixml.org/")
- 
- # Find zlib
-@@ -306,7 +310,7 @@ find_package(ZLIB)
+@@ -406,7 +410,7 @@ ogre_map_imported_config(ZLIB::ZLIB)
  macro_log_feature(ZLIB_FOUND "zlib" "Simple data compression library" "http://www.zlib.net")
  
  # Assimp
 -find_package(assimp QUIET)
 +find_package(assimp CONFIG)
+ ogre_map_imported_config(assimp::assimp)
  macro_log_feature(assimp_FOUND "Assimp" "Needed for the AssimpLoader Plugin" "https://www.assimp.org/")
  
- # Bullet
-@@ -314,6 +318,8 @@ find_package(Bullet QUIET)
- macro_log_feature(BULLET_FOUND "Bullet" "Bullet physics" "https://pybullet.org")
- 
- if(assimp_FOUND)
-+  add_library(fix::assimp ALIAS assimp::assimp)
-+elseif(0)
-   # workaround horribly broken assimp cmake, fixed with assimp 5.1
-   add_library(fix::assimp INTERFACE IMPORTED)
-   set_target_properties(fix::assimp PROPERTIES
-@@ -332,7 +338,7 @@ endif()
+@@ -439,7 +443,7 @@ endif()
  # Find sdl2
  if(NOT ANDROID AND NOT EMSCRIPTEN)
    # find script does not work in cross compilation environment
@@ -74,7 +65,7 @@ index 77c0bab..8e15949 100644
    if(SDL2_FOUND AND NOT TARGET SDL2::SDL2)
      add_library(SDL2::SDL2 INTERFACE IMPORTED)
 diff --git a/CMake/Templates/OGREConfig.cmake.in b/CMake/Templates/OGREConfig.cmake.in
-index 2047f66..a5c7cd0 100644
+index 1da027d59..72291a5a4 100644
 --- a/CMake/Templates/OGREConfig.cmake.in
 +++ b/CMake/Templates/OGREConfig.cmake.in
 @@ -35,6 +35,25 @@ set(OGRE_LIBRARIES)
@@ -104,10 +95,10 @@ index 2047f66..a5c7cd0 100644
      list(APPEND OGRE_INCLUDE_DIRS @Boost_INCLUDE_DIRS@)
  endif()
 diff --git a/Components/Bites/CMakeLists.txt b/Components/Bites/CMakeLists.txt
-index 9e990b8..16c0ae4 100644
+index 343001819..2fa80b48a 100644
 --- a/Components/Bites/CMakeLists.txt
 +++ b/Components/Bites/CMakeLists.txt
-@@ -185,6 +185,12 @@ elseif(NOT EMSCRIPTEN)
+@@ -186,6 +186,12 @@ elseif(NOT EMSCRIPTEN)
    message(WARNING "SDL2 not found - no input handling and reduced window creation capabilites")
  endif()
  
@@ -121,7 +112,7 @@ index 9e990b8..16c0ae4 100644
      EXPORT_MACRO_NAME _OgreBitesExport
      EXPORT_FILE_NAME ${PROJECT_BINARY_DIR}/include/OgreBitesPrerequisites.h)
 diff --git a/Components/Bites/src/OgreImGuiInputListener.cpp b/Components/Bites/src/OgreImGuiInputListener.cpp
-index 3cb2379..5629bb5 100644
+index 3cb237946..5629bb5d7 100644
 --- a/Components/Bites/src/OgreImGuiInputListener.cpp
 +++ b/Components/Bites/src/OgreImGuiInputListener.cpp
 @@ -116,7 +116,7 @@ static bool keyEvent(const KeyboardEvent& arg)
@@ -134,7 +125,7 @@ index 3cb2379..5629bb5 100644
  }
  
 diff --git a/Components/Overlay/CMakeLists.txt b/Components/Overlay/CMakeLists.txt
-index e12e53a..fc41612 100644
+index af23763c1..ee8fcdb4f 100644
 --- a/Components/Overlay/CMakeLists.txt
 +++ b/Components/Overlay/CMakeLists.txt
 @@ -19,6 +19,8 @@ list(APPEND HEADER_FILES
@@ -143,10 +134,10 @@ index e12e53a..fc41612 100644
  if(OGRE_BUILD_COMPONENT_OVERLAY_IMGUI)
 +  find_package(imgui CONFIG REQUIRED)
 +elseif(0)
-   set(IMGUI_DIR "${PROJECT_BINARY_DIR}/imgui-1.91.9b" CACHE PATH "")
+   set(IMGUI_VERSION 1.92.9b)
+   set(IMGUI_DIR "${PROJECT_BINARY_DIR}/imgui-${IMGUI_VERSION}" CACHE PATH "")
    if(NOT EXISTS ${IMGUI_DIR})
-     message(STATUS "Downloading imgui")
-@@ -63,6 +65,8 @@ elseif(UNIX)
+@@ -61,6 +63,8 @@ elseif(UNIX)
  endif()
  
  if(OGRE_BUILD_COMPONENT_OVERLAY_IMGUI)
@@ -156,7 +147,7 @@ index e12e53a..fc41612 100644
      PUBLIC "$<BUILD_INTERFACE:${IMGUI_DIR}>"
      PRIVATE "$<BUILD_INTERFACE:${IMGUI_DIR}/misc/freetype>")
 diff --git a/PlugIns/EXRCodec/src/OgreEXRCodec.cpp b/PlugIns/EXRCodec/src/OgreEXRCodec.cpp
-index efd4b32..1e3ea23 100644
+index efd4b32de..1e3ea2316 100644
 --- a/PlugIns/EXRCodec/src/OgreEXRCodec.cpp
 +++ b/PlugIns/EXRCodec/src/OgreEXRCodec.cpp
 @@ -36,6 +36,9 @@ THE SOFTWARE.
@@ -170,7 +161,7 @@ index efd4b32..1e3ea23 100644
  #include <ImfInputFile.h>
  #include <ImfChannelList.h>
 diff --git a/PlugIns/STBICodec/CMakeLists.txt b/PlugIns/STBICodec/CMakeLists.txt
-index 10283f5..e7edfd3 100644
+index 10283f51e..e7edfd32e 100644
 --- a/PlugIns/STBICodec/CMakeLists.txt
 +++ b/PlugIns/STBICodec/CMakeLists.txt
 @@ -19,8 +19,10 @@ endif()
@@ -185,19 +176,19 @@ index 10283f5..e7edfd3 100644
  
  if(CMAKE_COMPILER_IS_GNUCXX)
 diff --git a/PlugIns/STBICodec/src/OgreSTBICodec.cpp b/PlugIns/STBICodec/src/OgreSTBICodec.cpp
-index 746ebf3..dfca7b7 100644
+index b96fe4505..b3da53750 100644
 --- a/PlugIns/STBICodec/src/OgreSTBICodec.cpp
 +++ b/PlugIns/STBICodec/src/OgreSTBICodec.cpp
-@@ -40,7 +40,7 @@ THE SOFTWARE.
- #define STBI_NO_STDIO
- #define STB_IMAGE_IMPLEMENTATION
+@@ -46,7 +46,7 @@ THE SOFTWARE.
  #define STB_IMAGE_STATIC
+ // guard against wrong image headers, limits to 16K x 16K
+ #define STBI_MAX_DIMENSIONS 16384
 -#include "stbi/stb_image.h"
 +#include "stb_image.h"
  
  #ifdef HAVE_ZLIB
  #include <zlib.h>
-@@ -63,7 +63,7 @@ static Ogre::uchar* custom_zlib_compress(Ogre::uchar* data, int data_len, int* o
+@@ -69,7 +69,7 @@ static Ogre::uchar* custom_zlib_compress(Ogre::uchar* data, int data_len, int* o
  
  #define STB_IMAGE_WRITE_IMPLEMENTATION
  #define STBI_WRITE_NO_STDIO
@@ -206,7 +197,7 @@ index 746ebf3..dfca7b7 100644
  
  namespace Ogre {
  
-@@ -74,7 +74,7 @@ namespace Ogre {
+@@ -90,7 +90,7 @@ namespace Ogre {
          stbi_convert_iphone_png_to_rgb(1);
          stbi_set_unpremultiply_on_load(1);
  

@@ -14,7 +14,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO OGRECave/ogre
     REF "v${VERSION}"
-    SHA512 74c83cd4248bce7c8ee603845e753acde0fe2efaa8edb5f3f0205bc43534d9334acd3e16c0f3836888aa77fc0ed43f739184181548509c59389aac494dac722b
+    SHA512 4d88301739e6e77ddf41d300550af8e417892d7448ad4ac62bf4ee76d9faabc6d08cf8c431d66705a6682dfe9513b8a921ee99cbd38907caa3b093143516d966
     HEAD_REF master
     PATCHES
         fix-dependencies.patch
@@ -23,7 +23,6 @@ vcpkg_from_github(
         pkgconfig.patch
         same-install-rules-all-platforms.patch
         cmake4.patch
-        assimp-cxx17.patch
 )
 
 file(REMOVE "${SOURCE_PATH}/CMake/Packages/FindOpenEXR.cmake")
@@ -107,9 +106,11 @@ vcpkg_cmake_configure(
         -DOGRE_BUILD_TOOLS=OFF
         -DOGRE_INSTALL_TOOLS=OFF
     MAYBE_UNUSED_VARIABLES
+        CMAKE_DISABLE_FIND_PACKAGE_Python3
         CMAKE_DISABLE_FIND_PACKAGE_Qt5
         CMAKE_DISABLE_FIND_PACKAGE_Qt6
         CMAKE_REQUIRE_FIND_PACKAGE_OpenEXR
+        CMAKE_REQUIRE_FIND_PACKAGE_Python3
         OGRE_COPY_DEPENDENCIES
         OGRE_BUILD_MSVC_MP
         OGRE_BUILD_MSVC_ZM
