@@ -1,0 +1,14 @@
+{
+  "name": "vcpkg-ci-firebird",
+  "version-string": "ci",
+  "description": "Port to validate firebird",
+  "homepage": "https://github.com/microsoft/vcpkg",
+  "license": "MIT",
+  "dependencies": [
+    "firebird",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    }
+  ]
+}

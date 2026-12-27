@@ -1,0 +1,15 @@
+diff --git a/configure.ac b/configure.ac
+index 64009a062e..e459c29d3a 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -1031,8 +1031,8 @@ if test "$WITH_TOMCRYPT" = "Y"; then
+ fi
+ AC_SUBST(CRYPTLIB)
+ 
+-dnl Check for termcap support
+-if test "$EDITLINE_FLG" = "Y"; then
++dnl Check for termcap support (used only by isql, which is not built in client-only mode)
++if test "$EDITLINE_FLG" = "Y" && test "$CLIENT_ONLY_FLG" = "N"; then
+ 	if test -z "$TERMLIB"; then
+ 		AC_CHECK_LIB(curses, tgetent, TERMLIB=curses, \
+ 			AC_CHECK_LIB(ncurses, tgetent, TERMLIB=ncurses, \
