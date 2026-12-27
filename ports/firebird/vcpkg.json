@@ -4,7 +4,7 @@
   "description": "Firebird SQL DBMS client library",
   "homepage": "https://firebirdsql.org/",
   "license": "LicenseRef-IDPL AND LicenseRef-IPL AND BSD-3-Clause AND ICU",
-  "supports": "(windows & !uwp & !arm32 & !staticcrt) | linux | osx",
+  "supports": "(windows & !mingw & !uwp & !arm32 & !staticcrt) | linux | osx",
   "dependencies": [
     "boost-preprocessor",
     {

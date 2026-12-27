@@ -4,7 +4,7 @@ endif()
 
 include(CMakeFindDependencyMacro)
 
-set(_FIREBIRD_ROOT "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
+get_filename_component(_FIREBIRD_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 set(_FIREBIRD_ROOT_DEBUG "${_FIREBIRD_ROOT}/debug")
 set(_FIREBIRD_INCLUDE_DIR "${_FIREBIRD_ROOT}/include")
 set(_FIREBIRD_LIB_DIR "${_FIREBIRD_ROOT}/lib")
@@ -87,6 +87,9 @@ set_target_properties(unofficial::firebird::fbclient PROPERTIES
 if(WIN32)
     set(_FIREBIRD_LIB_RELEASE "${_FIREBIRD_LIB_DIR}/fbclient_static_ms.lib")
     set(_FIREBIRD_LIB_DEBUG "${_FIREBIRD_LIB_DIR_DEBUG}/fbclient_static_ms.lib")
+    if(NOT EXISTS "${_FIREBIRD_LIB_DEBUG}")
+        set(_FIREBIRD_LIB_DEBUG "${_FIREBIRD_LIB_RELEASE}")
+    endif()
 
     if(EXISTS "${_FIREBIRD_LIB_RELEASE}")
         set_target_properties(unofficial::firebird::fbclient PROPERTIES

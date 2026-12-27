@@ -121,7 +121,6 @@ if(NOT VCPKG_BUILD_TYPE OR VCPKG_BUILD_TYPE STREQUAL "debug")
             run_all.bat
             JUSTBUILD
             DEBUG
-            CLIENT_ONLY
             ${FB_BUILD_ARGS}
         WORKING_DIRECTORY "${SOURCE_PATH}/builds/win32"
         LOGNAME configure-${TARGET_TRIPLET}-dbg
