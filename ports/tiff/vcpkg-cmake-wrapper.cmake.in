@@ -1,3 +1,9 @@
+if("${z_vcpkg_tiff_nested}" STREQUAL "true")
+    # Prevent nested CONFIG mode call from FindTIFF.cmake:
+    # We construct TIFF_LIBRARIES with file paths, not import targets.
+    return()
+endif()
+
 cmake_policy(PUSH)
 cmake_policy(SET CMP0012 NEW)
 cmake_policy(SET CMP0057 NEW)
@@ -9,7 +15,9 @@ if("QUIET" IN_LIST ARGS)
     list(APPEND z_vcpkg_tiff_find_options "QUIET")
 endif()
 
+set(z_vcpkg_tiff_nested "true")
 _find_package(${ARGS})
+unset(z_vcpkg_tiff_nested)
 
 if(TIFF_FOUND AND "@VCPKG_LIBRARY_LINKAGE@" STREQUAL "static")
     include(SelectLibraryConfigurations)
