@@ -46,19 +46,7 @@ if(VCPKG_TARGET_IS_XBOX)
     endif()
 
     if(GDKEditionNumber LESS 251000)
-        # GameInput NuGet package works on Xbox, but only for October 2025 or later.
-        message(STATUS "Using GameInput files from the installed GDKX")
-        set(_installNuGet OFF)
-        set(LIB_NAME "gameinput.lib")
-
-        file(INSTALL ${GAMEINPUT_H} DESTINATION "${CURRENT_PACKAGES_DIR}/include")
-        file(INSTALL ${GAMEINPUT_LIB} DESTINATION "${CURRENT_PACKAGES_DIR}/lib")
-
-        if(NOT VCPKG_BUILD_TYPE)
-            file(INSTALL ${GAMEINPUT_LIB} DESTINATION "${CURRENT_PACKAGES_DIR}/debug/lib")
-        endif()
-
-        set(VCPKG_POLICY_SKIP_COPYRIGHT_CHECK enabled)
+        message(FATAL_ERROR "Microsoft GDK with Xbox Extensions prior to October 2025 are not supported")
     endif()
 
 endif()

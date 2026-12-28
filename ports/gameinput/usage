@@ -13,5 +13,6 @@ For Windows, you should also include GameInputRawInputProxy.exe:
       if(runtime_Files)
          # copy ${runtime_Files} to your TARGET_FILE_DIR
       endif()
+    endif()
 
 Note that the GameInputRedist.msi must be installed on the target system for Windows.
