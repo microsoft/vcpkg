@@ -4,9 +4,10 @@ Installs WSL with wslc (WSL containers) in this VM. Run it in the VM.
 
 .DESCRIPTION
 Enables the Windows features Microsoft-Windows-Subsystem-Linux and
-VirtualMachinePlatform, and installs the latest WSL release from
-https://github.com/microsoft/WSL/releases, which includes wslc.exe. Restart
-the VM when the script asks, then check with: wslc run --rm hello-world
+VirtualMachinePlatform, and installs the newest WSL release, including
+pre-releases, from https://github.com/microsoft/WSL/releases, which includes
+wslc.exe. Restart the VM when the script asks, then check with:
+wslc run --rm hello-world
 
 Also creates %LOCALAPPDATA%\wslc\settings.yaml with a workaround for wslc
 hanging until a restart (https://github.com/microsoft/WSL/issues/42254). An
@@ -25,7 +26,10 @@ foreach ($feature in 'Microsoft-Windows-Subsystem-Linux', 'VirtualMachinePlatfor
 }
 
 if (-not (Get-Command wslc.exe -ErrorAction SilentlyContinue)) {
-    $tag = (& curl.exe -fsSL -o NUL -w '%{url_effective}' https://github.com/microsoft/WSL/releases/latest).Split('/')[-1]
+    # Include pre-releases: 3.1.0 fixes hangs in wslc and in the NAT networking that the settings below select.
+    $releases = (& curl.exe -fsSL https://api.github.com/repos/microsoft/WSL/releases) -join "`n" | ConvertFrom-Json
+    $tag = $releases.tag_name | Sort-Object { [version]$_ } -Descending | Select-Object -First 1
+    if (-not $tag) { throw 'Could not get the WSL releases from GitHub.' }
     $assets = (& curl.exe -fsSL "https://github.com/microsoft/WSL/releases/expanded_assets/$tag") -join "`n"
     if ($assets -notmatch 'href="(/microsoft/WSL/releases/download/[^"]+\.x64\.msi)"') { throw "No x64 MSI in WSL release $tag." }
     $url = "https://github.com$($Matches[1])"
