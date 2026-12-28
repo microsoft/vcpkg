@@ -1,0 +1,39 @@
+{
+  "name": "kmime",
+  "version": "6.33.0",
+  "description": "Library for handling mail messages (MIME, RFC 2822)",
+  "homepage": "https://invent.kde.org/frameworks/kmime",
+  "documentation": "https://api.kde.org/kmime-index.html",
+  "license": "LGPL-2.0-or-later AND BSD-3-Clause",
+  "dependencies": [
+    "ecm",
+    "kcodecs",
+    {
+      "name": "qtbase",
+      "default-features": false
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "translations": {
+      "description": "Install translations",
+      "license": "LGPL-2.0-or-later AND (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL)",
+      "dependencies": [
+        {
+          "name": "qttools",
+          "host": true,
+          "features": [
+            "linguist"
+          ]
+        }
+      ]
+    }
+  }
+}
