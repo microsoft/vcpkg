@@ -1,0 +1,16 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5faa30663..cffa57185 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -161,11 +161,6 @@ if(BUILD_LAYERMGR)
+             # Minimize what Windows.h leaks
+             add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
+ 
+-            # If the Qt we are linking against was built as a static library then we need to ensure everything uses the static CRT.
+-            if (QT_TARGET_TYPE STREQUAL STATIC_LIBRARY AND NOT STATIC_LINK_MSVC_RUNTIME_LIBRARY)
+-                set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+-                message(STATUS "INFO: Using a static Qt, linking vkconfig against static MSVC CRT. ")
+-            endif()
+         endif()
+ 
+         add_subdirectory(vkconfig_core)
