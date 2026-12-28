@@ -202,7 +202,7 @@ try {
 
     $reviews = Join-Path $root 'reviews'
     $legacyIndex = Join-Path $reviews 'index.md'
-    $retryNumbers = 8..14
+    $retryNumbers = 8..15
     foreach ($number in $retryNumbers) {
         $dir = Join-Path $reviews "pr-$number"
         [IO.Directory]::CreateDirectory($dir) | Out-Null
@@ -232,14 +232,15 @@ try {
         '- (1d) [#9](https://github.com/microsoft/vcpkg/pull/9) - [report](pr-9/report.md) (Linux toolchain missing (ARM64))'
         '### waiting-for-contributor'
         '- (1d) [#14](https://github.com/microsoft/vcpkg/pull/14) - [report](pr-14/report.md) (@maintainer responded 2026-12-07 (>1d, consider draft)) (review incomplete: Android consumer was not run)'
+        '- (1d) [#15](https://github.com/microsoft/vcpkg/pull/15) - [report](pr-15/report.md) (@maintainer responded 2026-12-07 (>1d, consider draft))'
     ) | Set-Content -LiteralPath $legacyIndex
     $retryPrs = @(
         $prs | Where-Object { $_.number -eq 8 }
-        foreach ($number in 9..14) {
+        foreach ($number in 9..15) {
             $pr = if ($number -eq 13) {
                 New-TestPr -Number $number -Author 'contributor' -ReplyFrom 'contributor'
             }
-            elseif ($number -eq 14) {
+            elseif ($number -in @(14, 15)) {
                 $waitingPr = New-TestPr -Number $number -Author 'contributor' -ReplyFrom 'contributor'
                 $waitingPr.comments = @($waitingPr.comments[0])
                 $waitingPr
@@ -285,6 +286,14 @@ try {
     $waiting = $rows | Where-Object number -EQ 14
     if ($waiting.status -ne 'waiting-for-contributor' -or !$waiting.reason) {
         throw 'Recovering an incomplete note from the index must preserve the waiting status and reason.'
+    }
+    $retainedWaiting = $rows | Where-Object number -EQ 15
+    if ($retainedWaiting.status -ne 'waiting-for-contributor' -or !$retainedWaiting.retainedReview) {
+        throw 'An exact-head report for a waiting PR must remain marked as a verified review.'
+    }
+    $retainedTriage = $rows | Where-Object number -EQ 13
+    if ($retainedTriage.status -ne 'needs-maintainer' -or !$retainedTriage.retainedReview) {
+        throw 'An exact-head report for a triage PR must remain marked as a verified review.'
     }
     $changed = $rows | Where-Object number -eq 11
     if ($changed.status -ne 'pending' -or $changed.reviewIncompleteReason) {

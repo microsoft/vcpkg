@@ -1230,6 +1230,20 @@ $waiting = [System.Collections.Generic.List[pscustomobject]]::new()
 $nonCandidates = [System.Collections.Generic.List[pscustomobject]]::new()
 $snapshot = [System.Collections.Generic.List[pscustomobject]]::new()
 
+function Set-CurrentReviewMarker {
+    param(
+        [Parameter(Mandatory)]
+        [pscustomobject]$Entry,
+
+        [Parameter(Mandatory)]
+        [bool]$HasCurrentReview
+    )
+
+    if ($HasCurrentReview) {
+        $Entry | Add-Member -NotePropertyName retainedReview -NotePropertyValue $true -Force
+    }
+}
+
 foreach ($num in $sortedNumbers) {
     $pr = $prDetails[$num]
     if ($null -eq $pr) { continue }
@@ -1474,6 +1488,7 @@ foreach ($num in $sortedNumbers) {
     }
 
     if ($approvalActive) {
+        Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
         $blockers = [System.Collections.Generic.List[string]]::new()
         if ($pr.mergeStateStatus -eq 'DIRTY') {
             $blockers.Add('merge conflict')
@@ -1524,6 +1539,7 @@ foreach ($num in $sortedNumbers) {
     if ($hasTeamReviewLabel) {
         $entry.status = 'team-review'
         $entry.reason = 'requires:vcpkg-team-review'
+        Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
         $waiting.Add($entry)
         continue
     }
@@ -1543,6 +1559,7 @@ foreach ($num in $sortedNumbers) {
             else {
                 "@$($latestMaintainerEvent.login) responded $maintainerDate"
             }
+            Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
             $waiting.Add($entry)
             continue
         }
@@ -1550,6 +1567,7 @@ foreach ($num in $sortedNumbers) {
         if ($noNewCommits -and (-not $noNewContributorReply)) {
             $entry.status = 'needs-maintainer'
             $entry.reason = "contributor replied after @$($latestMaintainerEvent.login) (no new commits)"
+            Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
             $triage.Add($entry)
             continue
         }
@@ -1567,6 +1585,7 @@ foreach ($num in $sortedNumbers) {
             if ($allBenign) {
                 $entry.status = 'needs-maintainer'
                 $entry.reason = "merged fixup/master after @$($latestMaintainerEvent.login)"
+                Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
                 $triage.Add($entry)
                 continue
             }
