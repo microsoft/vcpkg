@@ -11,7 +11,9 @@ an initial snapshot JSON for Write-ReviewIndex.ps1 with PR activity timestamps.
 Queues matching reports with outstanding validation in plan.followUp rather
 than plan.reuse, and carries their verdict rows into the initial snapshot.
 An author reply after maintainer feedback sends the PR back to maintainer
-triage when there are no new commits; bot replies do not count.
+triage when there are no new commits; bot replies do not count. An explicit
+CLA request without the author's signature waits on the contributor; a
+signature with a non-passing CLA check is a maintainer blocker.
 
 .PARAMETER ReviewsRoot
 Directory containing per-PR review reports (pr-<N>/result.json, report.md).
@@ -839,6 +841,9 @@ function Merge-McpPrEntry {
                 name       = [string]$cr.name
                 status     = if ($cr.PSObject.Properties['status'] -and $cr.status) { ([string]$cr.status).ToUpperInvariant() } else { '' }
                 conclusion = if ($cr.PSObject.Properties['conclusion'] -and $cr.conclusion) { ([string]$cr.conclusion).ToUpperInvariant() } else { '' }
+                title      = if ($cr.PSObject.Properties['title'] -and $cr.title) { [string]$cr.title }
+                              elseif ($cr.PSObject.Properties['output'] -and $cr.output -and $cr.output.PSObject.Properties['title']) { [string]$cr.output.title }
+                              else { '' }
                 completedAt = Get-PrMetadataTimestamp -Item $cr -Name 'completedAt' -RestName 'completed_at'
             })
         }
@@ -879,10 +884,53 @@ function Test-IsBot {
     $login = [string]$Author.login
     if ([string]::IsNullOrWhiteSpace($login)) { return $true }
     if ($login.EndsWith('[bot]', [StringComparison]::OrdinalIgnoreCase) -or
-        $login -in @('copilot-pull-request-reviewer', 'github-actions', 'vcpkg-pr-bot', 'dependabot')) {
+        $login -in @('copilot-pull-request-reviewer', 'github-actions', 'vcpkg-pr-bot', 'dependabot', 'microsoft-github-policy-service')) {
         return $true
     }
     return $false
+}
+
+function Get-ClaState {
+    param($Pr, $HeadCommit)
+
+    $prAuthor = if ($Pr.author) { [string]$Pr.author.login } else { '' }
+    $requested = $false
+    $signatureAt = $null
+    foreach ($comment in $Pr.comments.nodes) {
+        $login = if ($comment.author) { [string]$comment.author.login } else { '' }
+        $body = [string]$comment.body
+        if ($login -match '^microsoft-github-policy-service(?:\[bot\])?$' -and
+            $body -match '(?i)please read the following Contributor License Agreement\s*\(CLA\)') {
+            $requested = $true
+        }
+        elseif ($prAuthor -and $login -ieq $prAuthor -and
+                $body -match '(?im)^\s*@microsoft-github-policy-service(?:\[bot\])?\s+agree(?:\s+company\s*=\s*(?:"[^"\r\n]*"|''[^''\r\n]*''))?\s*$') {
+            $at = Get-PrMetadataTimestamp -Item $comment -Name 'createdAt' -RestName 'created_at'
+            if ($at) { $signatureAt = Get-LatestPrTimestamp @($signatureAt, $at) }
+        }
+    }
+
+    $check = $null
+    if ($HeadCommit -and $HeadCommit.PSObject.Properties['statusCheckRollup'] -and
+        $HeadCommit.statusCheckRollup -and $HeadCommit.statusCheckRollup.contexts) {
+        foreach ($ctx in $HeadCommit.statusCheckRollup.contexts.nodes) {
+            if ($ctx.__typename -eq 'CheckRun' -and $ctx.name -ieq 'license/cla') {
+                $check = $ctx
+                break
+            }
+        }
+    }
+    $checkPassed = $null -ne $check -and $check.PSObject.Properties['conclusion'] -and $check.conclusion -ieq 'SUCCESS'
+    $checkSaysUnsigned = $null -ne $check -and $check.PSObject.Properties['title'] -and
+        $check.title -imatch 'Contributor License Agreement is not agreed yet'
+    if ($checkPassed) { return $null }
+    if ($signatureAt -and $null -ne $check) {
+        return [pscustomobject]@{ status = 'needs-maintainer'; reason = "CLA signed by @$prAuthor; license/cla check has not passed"; signatureAt = $signatureAt }
+    }
+    if (-not $signatureAt -and ($requested -or $checkSaysUnsigned)) {
+        return [pscustomobject]@{ status = 'waiting-for-contributor'; reason = 'CLA bot requested a signature; contributor has not signed'; signatureAt = $null }
+    }
+    return $null
 }
 
 function Get-PrMetadataTimestamp {
@@ -1155,7 +1203,7 @@ query($q: String!, $cursor: String) {
               contexts(first: 100) {
                 nodes {
                   __typename
-                  ... on CheckRun { name status conclusion completedAt }
+                  ... on CheckRun { name status conclusion title completedAt }
                   ... on StatusContext { context state createdAt }
                 }
               }
@@ -1180,7 +1228,7 @@ query($q: String!, $cursor: String) {
           comments { totalCount }
         }
       }
-      comments(last: 30) {
+      comments(last: 100) {
         nodes {
           author { login __typename }
           authorAssociation
@@ -1311,7 +1359,8 @@ foreach ($num in $sortedNumbers) {
     if ($headCommitNode -and $headCommitNode.PSObject.Properties['statusCheckRollup'] -and
         $headCommitNode.statusCheckRollup -and $headCommitNode.statusCheckRollup.contexts) {
         foreach ($ctx in $headCommitNode.statusCheckRollup.contexts.nodes) {
-            if ($ctx.__typename -eq 'CheckRun' -and $ctx.conclusion -in @('FAILURE', 'TIMED_OUT', 'ACTION_REQUIRED')) {
+            if ($ctx.__typename -eq 'CheckRun' -and $ctx.PSObject.Properties['conclusion'] -and
+                $ctx.conclusion -in @('FAILURE', 'TIMED_OUT', 'ACTION_REQUIRED')) {
                 $failedChecks.Add([string]$ctx.name)
                 $at = Get-PrMetadataTimestamp -Item $ctx -Name 'completedAt' -RestName 'completed_at'
                 if ($at) { $failedCheckTimes.Add($at) }
@@ -1445,6 +1494,7 @@ foreach ($num in $sortedNumbers) {
         continue
     }
 
+    $claState = Get-ClaState -Pr $pr -HeadCommit $headCommitNode
     $hasReview = $local.valid -and $local.hasReport
     $incompleteReason = $null
     if ($hasReview) {
@@ -1471,6 +1521,19 @@ foreach ($num in $sortedNumbers) {
             verdict                = $local.data.verdict
             reviewIncompleteReason = $incompleteReason
         })
+    }
+
+    if ($claState) {
+        $entry.status = $claState.status
+        $entry.reason = $claState.reason
+        if ($claState.status -eq 'needs-maintainer') {
+            $entry.maintainerAttentionAt = Get-LatestPrTimestamp @($entry.maintainerAttentionAt, $claState.signatureAt)
+            $triage.Add($entry)
+        }
+        else {
+            $waiting.Add($entry)
+        }
+        continue
     }
 
     if ($approvalActive) {

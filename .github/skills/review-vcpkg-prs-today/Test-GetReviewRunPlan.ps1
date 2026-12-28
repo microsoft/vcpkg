@@ -280,6 +280,98 @@ try {
     if ($changed.status -ne 'pending' -or $changed.reviewIncompleteReason) {
         throw 'A previously incomplete report must not keep its verdict on an unverified new head.'
     }
+
+    $claBot = 'microsoft-github-policy-service[bot]'
+    $claPrompt = '@contributor please read the following Contributor License Agreement(CLA).'
+    $claSignature = '@microsoft-github-policy-service agree'
+    $claTitle = 'Contributor License Agreement is not agreed yet.'
+    $claPrs = @(
+        foreach ($number in 21..33) {
+            $pr = @{
+                number = $number
+                state = 'OPEN'
+                headRefOid = 'c' * 40
+                author = @{ login = 'contributor'; __typename = 'User' }
+                created_at = '2026-12-06T17:00:00Z'
+                updated_at = '2026-12-09T08:00:00Z'
+                comments = @()
+                check_runs = @()
+            }
+            if ($number -in @(21, 22, 23, 24, 25, 28, 29, 30, 33)) {
+                $pr.comments += @{ author = @{ login = $claBot; type = 'Bot' }; body = $claPrompt; createdAt = '2026-12-08T10:00:00Z' }
+            }
+            if ($number -in @(22, 23, 24, 26, 29, 32)) {
+                $pr.comments += @{ author = @{ login = 'contributor'; type = 'User' }; body = $claSignature; createdAt = '2026-12-08T12:00:00Z' }
+            }
+            if ($number -eq 25) {
+                $pr.comments += @{ author = @{ login = 'contributor'; type = 'User' }; body = "Thanks!`n> $claSignature"; createdAt = '2026-12-08T12:00:00Z' }
+            }
+            if ($number -eq 27) {
+                $pr.comments += @{ author = @{ login = 'bystander'; type = 'User' }; body = $claSignature; createdAt = '2026-12-08T12:00:00Z' }
+            }
+            if ($number -eq 29) {
+                $pr.comments[1].body = '@microsoft-github-policy-service agree company="Example Co"'
+            }
+            if ($number -eq 30) {
+                $pr.comments += @{ author = @{ login = 'maintainer'; type = 'User' }; authorAssociation = 'MEMBER'; body = 'Please fix'; createdAt = '2026-12-08T09:00:00Z' }
+                $pr.comments[0].createdAt = '2026-12-08T11:00:00Z'
+            }
+            if ($number -in @(21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 33)) {
+                $pr.check_runs += @{
+                    name = 'license/cla'
+                    status = 'queued'
+                    conclusion = $null
+                    output = @{ title = $claTitle }
+                }
+            }
+            if ($number -in @(24, 33)) {
+                $pr.check_runs[0].status = 'completed'
+                $pr.check_runs[0].conclusion = 'success'
+            }
+            if ($number -in @(28, 32)) {
+                $pr.check_runs = @()
+            }
+            if ($number -eq 29) {
+                $pr.check_runs[0].status = 'completed'
+                $pr.check_runs[0].conclusion = 'failure'
+            }
+            if ($number -eq 23) {
+                $pr.headCommit = @{ nodes = @(@{ commit = @{ statusCheckRollup = @{ contexts = @{ nodes = @(
+                    @{ __typename = 'CheckRun'; name = 'license/cla'; status = 'QUEUED'; title = $claTitle }
+                ) } } } }) }
+                $pr.check_runs = @()
+            }
+            if ($number -eq 31) {
+                $pr.check_runs[0].output.title = 'Checking'
+            }
+            $pr
+        }
+    )
+    @{ candidates = @(21..33); prs = $claPrs } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $fixture
+    $claPlan = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot (Join-Path $root 'reviews') `
+        -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
+        -PreFetchedDataPath $fixture -SnapshotOutPath $snapshot | ConvertFrom-Json
+    $claRows = Get-Content -LiteralPath $snapshot -Raw | ConvertFrom-Json
+    foreach ($number in @(21, 25, 27, 28, 30)) {
+        $row = $claRows | Where-Object number -eq $number
+        if ($row.status -ne 'waiting-for-contributor' -or $row.reason -ne 'CLA bot requested a signature; contributor has not signed') {
+            throw "PR #${number}: expected an unsigned CLA to wait for the contributor."
+        }
+    }
+    foreach ($number in @(22, 23, 26, 29)) {
+        $row = $claRows | Where-Object number -eq $number
+        if ($row.status -ne 'needs-maintainer' -or $row.reason -ne 'CLA signed by @contributor; license/cla check has not passed' -or
+            $null -eq $row.maintainerAttentionAt -or
+            ([datetime]$row.maintainerAttentionAt).ToUniversalTime() -ne ([datetime]'2026-12-08T12:00:00Z').ToUniversalTime()) {
+            throw "PR #${number}: expected a signed CLA with a non-passing check to need maintainer action."
+        }
+    }
+    foreach ($number in @(24, 31, 32, 33)) {
+        $row = $claRows | Where-Object number -eq $number
+        if ($row.status -ne 'pending' -or $row.reason) {
+            throw "PR #${number}: a successful CLA check or insufficient CLA evidence must not create a blocker."
+        }
+    }
 }
 finally {
     Remove-Item -LiteralPath $fixture, $snapshot -ErrorAction SilentlyContinue
