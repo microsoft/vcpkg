@@ -4816,6 +4816,10 @@
       "baseline": "4.0.0",
       "port-version": 0
     },
+    "kunitconversion": {
+      "baseline": "6.33.0",
+      "port-version": 0
+    },
     "kuserfeedback": {
       "baseline": "6.33.0",
       "port-version": 0
