@@ -10342,7 +10342,7 @@
     },
     "syntax-highlighting": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "syscalls-cpp": {
       "baseline": "1.2.1",
