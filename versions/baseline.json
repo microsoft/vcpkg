@@ -4461,7 +4461,7 @@
       "port-version": 1
     },
     "kdstatemachineeditor": {
-      "baseline": "2.3.1",
+      "baseline": "2.4.0",
       "port-version": 0
     },
     "kdutils": {
