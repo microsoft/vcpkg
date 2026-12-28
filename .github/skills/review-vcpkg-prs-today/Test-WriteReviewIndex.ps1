@@ -165,6 +165,7 @@ $incompleteRow.status = 'pending'
 $pendingIndex = [IO.File]::ReadAllText($indexPath)
 $pendingSection = ($pendingIndex -split '(?m)^### pending\n\n', 2)[1] -split '(?m)^### ', 2
 if ($pendingSection[0] -notmatch '(?m)^- \(5h\) \[#904\]\([^)]+\) - \[report\]\(pr-904/report\.md\) \(previous verdict: request-changes\) \(review incomplete: Android consumer could not run without a device\)$' -or
+    $pendingIndex -notmatch '3 reviewed, 2 maintainer-only, 3 waiting, 2 pending,' -or
     -not (Test-Path -LiteralPath (Join-Path $reviews 'pr-904' 'fixing') -PathType Leaf) -or
     [IO.File]::ReadAllText($priorResult) -cne $priorResultText -or [IO.File]::ReadAllText($priorReport) -cne $priorReportText) {
     throw 'Pending validation must show the previous verdict and report without modifying review artifacts.'
@@ -183,6 +184,41 @@ if ($completedIndex -notmatch '(?m)^### request-changes\n\n- \(5h\) ✨ \[#904\]
     $completedIndex -notmatch '4 reviewed,.*1 skipped' -or
     -not (Test-Path -LiteralPath (Join-Path $reviews 'pr-904' 'fixing') -PathType Leaf)) {
     throw 'Completing validation must remove the note without changing the verdict or fixing state.'
+}
+
+foreach ($row in ($results | Where-Object { $_.status -in @('waiting-for-contributor', 'needs-maintainer') })) {
+    $row.reason = 'No new PR activity'
+    $row.reviewIncompleteReason = 'Linux validation timed out'
+}
+[IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
+& $writer @render
+$retryIndex = [IO.File]::ReadAllText($indexPath)
+if ($retryIndex -notmatch '(?m)^### waiting-for-contributor\n\n- \(<1h\) \[#910\]\([^)]+\) - \[report\]\(pr-910/report\.md\) \(No new PR activity\) \(review incomplete: Linux validation timed out\)$' -or
+    $retryIndex -notmatch '(?m)^### needs-maintainer\n\n- \(5h\) ✨ \[#903\]\([^)]+\) - \[report\]\(pr-903/report\.md\) \(No new PR activity\) \(review incomplete: Linux validation timed out\)$' -or
+    $retryIndex -notmatch '6 reviewed \(2 incomplete\), 2 maintainer-only, 3 waiting,') {
+    throw 'A failed validation retry must keep the SLA category, reason, age, and report while showing the blocker.'
+}
+
+Remove-Item -LiteralPath (Join-Path $reviews 'pr-910' 'report.md')
+try {
+    & $writer @render
+    throw 'Expected an incomplete waiting row without a report to be rejected.'
+}
+catch {
+    if ($_.Exception.Message -notmatch 'Missing report for PR #910') { throw }
+}
+$skippedRow = $results | Where-Object status -EQ 'skipped'
+$skippedRow.reviewIncompleteReason = 'Linux validation timed out'
+[IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject @($skippedRow) -Depth 5))
+try {
+    & $writer @render
+    throw 'Expected a skipped row with an incomplete validation note to be rejected.'
+}
+catch {
+    if ($_.Exception.Message -notmatch "Invalid reviewIncompleteReason for PR #$($skippedRow.number)") { throw }
+}
+if ([IO.File]::ReadAllText($indexPath) -cne $retryIndex) {
+    throw 'Rejecting invalid validation evidence must not replace the index.'
 }
 
 $originalIndex = [IO.File]::ReadAllText($indexPath)

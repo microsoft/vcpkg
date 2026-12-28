@@ -230,14 +230,19 @@ try {
         '- (1d) [#12](https://github.com/microsoft/vcpkg/pull/12) - [report](pr-12/report.md) (previous verdict: approve-with-notes) (review incomplete: Linux build timed out (Debug))'
         '### skipped'
         '- (1d) [#9](https://github.com/microsoft/vcpkg/pull/9) - [report](pr-9/report.md) (Linux toolchain missing (ARM64))'
-        '### needs-maintainer'
-        '- (1d) [#14](https://github.com/microsoft/vcpkg/pull/14) - [report](pr-14/report.md) (contributor replied)'
+        '### waiting-for-contributor'
+        '- (1d) [#14](https://github.com/microsoft/vcpkg/pull/14) - [report](pr-14/report.md) (@maintainer responded 2026-12-07 (>1d, consider draft)) (review incomplete: Android consumer was not run)'
     ) | Set-Content -LiteralPath $legacyIndex
     $retryPrs = @(
         $prs | Where-Object { $_.number -eq 8 }
         foreach ($number in 9..14) {
             $pr = if ($number -eq 13) {
                 New-TestPr -Number $number -Author 'contributor' -ReplyFrom 'contributor'
+            }
+            elseif ($number -eq 14) {
+                $waitingPr = New-TestPr -Number $number -Author 'contributor' -ReplyFrom 'contributor'
+                $waitingPr.comments = @($waitingPr.comments[0])
+                $waitingPr
             }
             else {
                 @{ number = $number; state = 'OPEN'; updatedAt = '2026-12-09T08:00:00Z' }
@@ -250,7 +255,7 @@ try {
     $plan = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot $reviews `
         -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
         -PreFetchedDataPath $fixture -SnapshotOutPath $snapshot | ConvertFrom-Json
-    if (($plan.followUp.number -join ',') -ne '8,9,12,13' -or ($plan.reuse.number -join ',') -ne '10,14' -or
+    if (($plan.followUp.number -join ',') -ne '8,9,12,13,14' -or ($plan.reuse.number -join ',') -ne '10' -or
         ($plan.review.number -join ',') -ne '11') {
         throw 'Expected exact-head incomplete reviews in followUp regardless of SLA status, completed reviews in reuse, and changed head in review.'
     }
@@ -260,6 +265,7 @@ try {
         9 = 'Linux toolchain missing (ARM64)'
         12 = 'Linux build timed out (Debug)'
         13 = 'Windows consumer was not run'
+        14 = 'Android consumer was not run'
     }
     foreach ($work in $plan.followUp) {
         if ($work.reviewIncompleteReason -cne $expectedNotes[[int]$work.number]) {
@@ -275,6 +281,10 @@ try {
         if ($row.status -ne 'needs-maintainer' -or !$row.reason) {
             throw "PR $($row.number) lost its SLA classification when queued for validation."
         }
+    }
+    $waiting = $rows | Where-Object number -EQ 14
+    if ($waiting.status -ne 'waiting-for-contributor' -or !$waiting.reason) {
+        throw 'Recovering an incomplete note from the index must preserve the waiting status and reason.'
     }
     $changed = $rows | Where-Object number -eq 11
     if ($changed.status -ne 'pending' -or $changed.reviewIncompleteReason) {

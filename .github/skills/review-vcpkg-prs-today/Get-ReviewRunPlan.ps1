@@ -1213,7 +1213,7 @@ if (Test-Path -LiteralPath $indexPath -PathType Leaf) {
         if ($line -cmatch '^#{1,6}\s+(?<section>.+)$') {
             $section = $Matches.section.Trim()
         }
-        elseif ($line -cmatch ($reportRow + '(?: \(previous verdict: [^)]+\))? \(review incomplete: (?<reason>.+)\)$') -or
+        elseif ($line -cmatch ($reportRow + '.*? \(review incomplete: (?<reason>.+)\)$') -or
                 ($section -ceq 'skipped' -and $line -cmatch ($reportRow + ' \((?<reason>.+)\)$'))) {
             $legacyIncomplete[[int]$Matches.number] = $Matches.reason
         }
