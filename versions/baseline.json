@@ -7845,7 +7845,7 @@
       "port-version": 0
     },
     "openxr-loader": {
-      "baseline": "1.1.65",
+      "baseline": "1.1.67",
       "port-version": 0
     },
     "openzl": {
