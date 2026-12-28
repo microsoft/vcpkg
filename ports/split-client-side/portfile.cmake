@@ -5,11 +5,9 @@ endif()
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO splitio/cpp-client
-    REF 7e98713bf45c3191539d6d4bfb64ecb35f87a39a  # split-client-side-v0.3.0-beta
-    SHA512 3ef6f87660ca9ab87ca262a8bd238539705860d7586f36aab531931ced7949c2790974fdaf19ed585b8bb97aa1274fdbf968023ddb7e7d7fb826abc7ac8c75da
+    REF 0198fa0f96c4d277188168993e4e3f0a88733887  # split-client-side-v0.3.1-beta
+    SHA512 3b102cf8ec06af714b385cddd3993ed1d09a88bb350d4ffd560952f74da52a6591f1b33f60e75df1ffb1cdfef06d6b154c0a08ac6a00762c71b6e4b84a0cdddd
     HEAD_REF main
-    PATCHES
-        windows-minmax.patch
 )
 
 include("${SOURCE_PATH}/packaging/vcpkg/split_install_component.cmake")

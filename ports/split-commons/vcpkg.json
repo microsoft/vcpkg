@@ -1,15 +1,12 @@
 {
   "name": "split-commons",
-  "version-semver": "0.3.0-beta",
+  "version-semver": "0.3.1-beta",
   "description": "Harness FME (Split) C++ SDK: the core both products share (evaluation, synchronization, streaming, recording).",
   "homepage": "https://github.com/splitio/cpp-client",
   "license": "Apache-2.0",
   "supports": "!uwp",
   "dependencies": [
-    {
-      "name": "curl",
-      "version>=": "7.74.0#5"
-    },
+    "curl",
     {
       "name": "nlohmann-json",
       "version>=": "3.11.2"
