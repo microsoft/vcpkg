@@ -86,8 +86,14 @@ $initialIndex = [IO.File]::ReadAllText($indexPath)
 if ($initialIndex -notmatch '\(2h\) \[#998\]\([^)]+\)') {
     throw 'Draft age must use the latest PR activity even when it has no replies.'
 }
-if ($initialIndex -notmatch '(?m)^- `shared-port`: \(5h\) \[#902\]\([^)]+\), \(5h\) \[#901\]\([^)]+\)$') {
+if ($initialIndex -notmatch '(?m)^- `shared-port`: \(5h\) \[#902\]\([^)]+\) \(\[report\]\(pr-902/report\.md\)\), \(5h\) \[#901\]\([^)]+\) \(\[report\]\(pr-901/report\.md\)\)$') {
     throw 'Competing PR notices must list the older PR first even when displayed ages match.'
+}
+$noPortsSection = (($initialIndex -split '(?m)^### No modified port directories\n\n', 2)[1] -split '(?m)^#', 2)[0]
+if ($noPortsSection -notmatch '(?m)^- \(5h\) \[#903\]\([^)]+\) - \[report\]\(pr-903/report\.md\)$' -or
+    $initialIndex -notmatch '(?m)^- \(5h\) \[#906\]\([^)]+\) - \[report\]\(pr-906/report\.md\) \(test\)$' -or
+    $initialIndex -notmatch '(?m)^- \(5h\) \[#908\]\([^)]+\) - \[report\]\(pr-908/report\.md\)$') {
+    throw 'Every PR entry with an existing report, including notices, pending, and failed rows, must link it.'
 }
 if ($initialIndex -notmatch '(?m)^### draft\n\n- \(2h\) \[#998\]\([^)]+\)\n- \(2h\) \[#997\]\([^)]+\)\n- \(<1h\) \[#913\]\(') {
     throw 'Drafts must sort oldest first by exact activity timestamp.'
@@ -134,7 +140,8 @@ $text = [IO.File]::ReadAllText($indexPath)
 $waitingEntry = @($text -split "`n" | Where-Object { $_ -match "^- \([^)]+\) \[#$waitingNumber\]\(.* - \[report\]" })[-1]
 if (-not $waitingEntry) { throw 'Missing waiting-for-contributor status entry.' }
 $markerOffset = $waitingEntry.IndexOf("[#$waitingNumber]")
-[IO.File]::WriteAllText($indexPath, $text.Replace($waitingEntry, $waitingEntry.Insert($markerOffset, '✨ ')))
+$entryOffset = $text.LastIndexOf($waitingEntry)
+[IO.File]::WriteAllText($indexPath, $text.Remove($entryOffset, $waitingEntry.Length).Insert($entryOffset, $waitingEntry.Insert($markerOffset, '✨ ')))
 & $writer -RefreshFixingReviewsRoot $reviews -FixingPrNumber $waitingNumber
 if ([IO.File]::ReadAllText($indexPath) -cne $text) {
     throw 'Refresh did not remove a stale non-sticky indicator.'

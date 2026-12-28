@@ -90,7 +90,7 @@ Write only final deliverables under the fixed `reviews-root`, not under `investi
 1. `index.md` at `reviews-root`.
 2. `report.md` and `result.json` in each worker's `{{REPORT_DIR}}`, following the shared guide's output schema.
 
-The index shows an age before each PR link (`<1h`, whole hours, or whole days) and lists PRs within each category oldest first by the underlying timestamp, with unknown ages last.
+The index shows an age before each PR link (`<1h`, whole hours, or whole days), links each existing `report.md` wherever that PR appears, and lists PRs within each category oldest first by the underlying timestamp, with unknown ages last.
 For SLA-required rows it measures from the most recent actionable event: opening the PR, marking it ready for review, updating its commits, a non-bot contributor reply, a current maintainer approval, or a check failure blocking an approved PR. The earliest check suite on the head commit estimates when it reached the PR; without that timestamp, the planner uses the commit date. All other rows, including `waiting-for-contributor` and `draft`, measure from the latest PR activity. Preserve the snapshot's activity timestamps when updating row statuses; each render recalculates the display age.
 Reviews with outstanding validation show a `review incomplete` note beside the report link. A retained incomplete review in an explicit SLA category counts as both reviewed and in that category; a queued or running validation retry counts as pending only.
 

@@ -46,10 +46,10 @@ A coordinator-owned JSON array of live run state, with one row per PR:
                           retained report and result. Omit when complete.
 Exclude merged and closed PRs. At the start of a first run, supply pending
 rows for candidates that need review. Report and result files are required
-only for verdict rows and rows with a reviewIncompleteReason; other rows may
-link to an existing report. Coverage counts incomplete reviews in explicit
-SLA categories as both reviewed and in their category, but does not count
-pending validation retries as reviewed.
+only for verdict rows and rows with a reviewIncompleteReason. Every index
+entry links pr-<number>/report.md when it exists. Coverage counts incomplete
+reviews in explicit SLA categories as both reviewed and in their category, but
+does not count pending validation retries as reviewed.
 
 .PARAMETER DiscoveryDate
 The date used to calculate the 30-day GitHub search cutoff.
@@ -328,12 +328,16 @@ foreach ($result in $results) {
 
     $timestamp = Get-PrActivityTimestamp -Row $result -Status $effectiveStatus
     $age = Format-PrAge -Timestamp $timestamp
+    $reportRelative = "pr-$number/report.md"
+    $hasReport = Test-Path -LiteralPath (Join-Path $ReviewsRoot "pr-$number" 'report.md') -PathType Leaf
     $resolved.Add([pscustomobject]@{
         number    = $number
         sortTimestamp = $timestamp ?? [datetimeoffset]::MaxValue
         age       = $age
         link      = "[#$number](https://github.com/microsoft/vcpkg/pull/$number)"
         agedLink  = "($age) [#$number](https://github.com/microsoft/vcpkg/pull/$number)"
+        reportRelative = $reportRelative
+        hasReport = $hasReport
         status    = $effectiveStatus
         candidate = $result.candidate
         ports     = $result.ports
@@ -376,7 +380,11 @@ $lines.AddRange([string[]]@(
 $lines.AddRange([string[]]@('', '## Notices', '', '### Competing PRs by port', ''))
 $ports = foreach ($result in $candidates) {
     foreach ($port in ($result.ports | Sort-Object -Unique)) {
-        [pscustomobject]@{ Port = $port; Link = $result.agedLink }
+        $link = $result.agedLink
+        if ($result.hasReport) {
+            $link += " ([report]($($result.reportRelative)))"
+        }
+        [pscustomobject]@{ Port = $port; Link = $link }
     }
 }
 $groups = @($ports | Group-Object Port | Where-Object Count -GT 1 | Sort-Object Name)
@@ -393,7 +401,11 @@ if (!$withoutPorts.Count) {
     $lines.Add('None.')
 }
 foreach ($result in $withoutPorts) {
-    $lines.Add("- $($result.agedLink)")
+    $entry = "- $($result.agedLink)"
+    if ($result.hasReport) {
+        $entry += " - [report]($($result.reportRelative))"
+    }
+    $lines.Add($entry)
 }
 
 function Add-StatusSection {
@@ -409,12 +421,12 @@ function Add-StatusSection {
     }
     foreach ($result in $group) {
         $number = $result.number
-        $relative = "pr-$number/report.md"
-        $hasReport = Test-Path -LiteralPath (Join-Path $ReviewsRoot "pr-$number" 'report.md') -PathType Leaf
+        $relative = $result.reportRelative
+        $hasReport = $result.hasReport
         if (($Status -in $verdicts -or $result.retainedVerdict) -and !$hasReport) {
             throw "Missing report for PR #${number}: $relative"
         }
-        $reportLink = $hasReport -and ($Status -notin @('pending', 'failed') -or $result.retainedVerdict)
+        $reportLink = $hasReport
         # PRs /fix-reviewed-vcpkg-pr are working on fixing get a "sparkles" emoji
         $prefix = if ($result.fixing) { "`u{2728} " } else { '' }
         $entry = "- ($($result.age)) $prefix$($result.link)"
