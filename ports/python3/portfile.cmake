@@ -281,6 +281,9 @@ else()
         if(NOT PYTHON3_NO_PTMX)
             list(APPEND OPTIONS "ac_cv_file__dev_ptmx=yes" "ac_cv_file__dev_ptc=no")
         endif()
+        if(VCPKG_TARGET_IS_OSX AND NOT PYTHON3_NO_SENDFILE)
+            list(APPEND OPTIONS "ac_cv_func_sendfile=no")
+        endif()
     endif()
 
     # The version of the build Python must match the version of the cross compiled host Python.
