@@ -65,7 +65,7 @@ Before starting, use the available PR metadata and changed files to determine wh
 
 ## Example validation
 
-When shell, compiler, and network tools are available, validate on the host for a supported triplet it can build and run. If the host cannot validate the required platform (for example, Linux-only or Android-only ports on a Windows host) or lacks build or network access, report the limitation in the review summary rather than treating it as a PR defect.
+These instructions apply only after the required-container gate has passed or when containers are not needed. When shell, compiler, and network tools are available, validate on the host for a supported triplet it can build and run. If other platform, build, or network limitations arise during the review, report them in the review summary rather than treating them as PR defects.
 
 Use an environment-owned, isolated scratch workspace at the reviewed head for mutable validation, with a short path on Windows. Do not switch branches or clean the provided checkout. Reuse an installation only when its provenance matches the reviewed port revision, features, and triplet; do not test an unrelated system installation.
 
@@ -92,6 +92,6 @@ Inspect the installed package and generated usage alongside the consumer result.
 - Use repository file/line references and upstream commit permalinks, not ephemeral local paths. For experimentally confirmed failures, include the essential command, triplet, features, configuration, and decisive error excerpt so the finding stands on its own.
 - Avoid duplicate comments, speculative failures, passing-check lists, and cosmetic preferences presented as correctness bugs. Missing tools, timeout, inaccessible upstream sources, or unavailable CI do not by themselves justify a defect comment.
 - If the host provides a review summary, briefly state the actual validation coverage: which port, triplet, and features were installed, which configurations and integrations were compiled and run, and what remained untested and why. Distinguish CI results from checks you ran. Keep coverage limitations out of inline defect comments unless needed to qualify the evidence.
-- Complete the review with the evidence available; no report file, patch series, maintainer verdict vocabulary, or separate feedback-writing agent is required. Do not claim approval authority or that untested configurations passed.
+- If the required-container gate failed, return only the environment blocker. Otherwise, complete the review with the evidence available; no report file, patch series, maintainer verdict vocabulary, or separate feedback-writing agent is required. Do not claim approval authority or that untested configurations passed.
 
 For example, report an exported target's missing dependency when the target references it but its config omits the required dependency discovery, citing the target/config and a consumer failure if available. Do not report missing pkg-config support when the project does not provide it, or a broad `supports` expression solely because a transitive dependency currently excludes one triplet.

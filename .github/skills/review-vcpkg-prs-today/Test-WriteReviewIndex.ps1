@@ -156,7 +156,7 @@ $number = 900
 foreach ($status in ($sticky + $clear)) {
     ++$number
     $marker = Join-Path $reviews "pr-$number" 'fixing'
-    if ((Test-Path -LiteralPath $marker) -ne ($status -in $sticky)) {
+    if ((Test-Path -LiteralPath $marker) -ne ($status -in ($sticky + @('pending')))) {
         throw "Unexpected snapshot marker retention for $status."
     }
 }
@@ -193,7 +193,8 @@ if ($completedIndex -notmatch '(?m)^### request-changes\n\n- \(5h\) ✨ \[#904\]
     throw 'Completing validation must remove the note without changing the verdict or fixing state.'
 }
 
-foreach ($row in ($results | Where-Object { $_.status -in @('waiting-for-contributor', 'needs-maintainer') })) {
+$slaRows = $results | Where-Object { $_.status -in @('waiting-for-contributor', 'needs-maintainer') }
+foreach ($row in $slaRows) {
     $row.reason = 'No new PR activity'
     $row.reviewIncompleteReason = 'Linux validation timed out'
 }
@@ -226,6 +227,28 @@ catch {
 }
 if ([IO.File]::ReadAllText($indexPath) -cne $retryIndex) {
     throw 'Rejecting invalid validation evidence must not replace the index.'
+}
+
+[IO.File]::WriteAllText((Join-Path $reviews 'pr-910' 'report.md'), 'report')
+$waitingRow = $slaRows | Where-Object status -EQ 'waiting-for-contributor'
+$waitingRow.Remove('reviewIncompleteReason')
+$waitingRow.retainedReview = $true
+$skippedRow.Remove('reviewIncompleteReason')
+[IO.File]::WriteAllText($resultsPath, (ConvertTo-Json -InputObject $results -Depth 5))
+& $writer @render
+$completedRetryIndex = [IO.File]::ReadAllText($indexPath)
+if ($completedRetryIndex -notmatch '6 reviewed \(1 incomplete\), 2 maintainer-only, 3 waiting,' -or
+    $completedRetryIndex -notmatch '(?m)^### waiting-for-contributor\n\n- \(<1h\) \[#910\]\([^)]+\) - \[report\]\(pr-910/report\.md\) \(No new PR activity\)$') {
+    throw 'Completing validation must preserve reviewed coverage without changing the waiting category.'
+}
+
+Remove-Item -LiteralPath (Join-Path $reviews 'pr-910' 'result.json')
+try {
+    & $writer @render
+    throw 'Expected a retained review without a sidecar to be rejected.'
+}
+catch [System.Management.Automation.ItemNotFoundException] {
+    if ($_.Exception.Message -notmatch 'pr-910[/\\]result\.json') { throw }
 }
 
 $originalIndex = [IO.File]::ReadAllText($indexPath)

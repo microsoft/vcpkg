@@ -11,7 +11,8 @@ pr-<number>/result.json next to report.md and annotates incomplete validation
 without changing the PR's verdict or SLA group. When pr-<number>/fixing exists, it
 places U+2728 (sparkles) before the PR link while the PR remains in a
 waiting-on-maintainer state, and removes pr-<number>/fixing once the PR
-transitions to a maintainer-done state or a fresh review is pending. It creates ReviewsRoot if
+transitions to a maintainer-done state. Pending rows preserve the marker
+without displaying it. It creates ReviewsRoot if
 needed and does not read an existing index or query GitHub.
 
 .PARAMETER ReviewsRoot
@@ -44,11 +45,13 @@ A coordinator-owned JSON array of live run state, with one row per PR:
   reviewIncompleteReason: optional single-line note on a verdict, waiting,
                           maintainer-only, or pending validation row with a
                           retained report and result. Omit when complete.
+  retainedReview: optional boolean for waiting or maintainer-only rows. Set
+                  to true only for a verified current or equivalent review.
 Exclude merged and closed PRs. At the start of a first run, supply pending
 rows for candidates that need review. Report and result files are required
-only for verdict rows and rows with a reviewIncompleteReason. Every index
-entry links pr-<number>/report.md when it exists. Coverage counts incomplete
-reviews in explicit SLA categories as both reviewed and in their category, but
+only for verdict rows, rows with a reviewIncompleteReason, and verified
+retained reviews. Every index entry links pr-<number>/report.md when it exists.
+Coverage counts retained reviews both as reviewed and in their category, but
 does not count pending validation retries as reviewed.
 
 .PARAMETER DiscoveryDate
@@ -267,6 +270,7 @@ foreach ($result in $results) {
     $explicitStatus = $result.status
     $reason = $result.reason
     $reviewIncompleteReason = $result.reviewIncompleteReason
+    $retainedReview = $result.retainedReview
 
     if ($null -eq $explicitStatus -or ($explicitStatus -is [string] -and $explicitStatus -eq '')) {
         if (!$hasResultJson) {
@@ -293,14 +297,13 @@ foreach ($result in $results) {
 
     $fixingMarkerPath = Join-Path $ReviewsRoot "pr-$number" 'fixing'
     $retainedValidation = $null -ne $reviewIncompleteReason -and $effectiveStatus -in $validationOverrideStatuses
-    $pendingValidation = $effectiveStatus -eq 'pending' -and $retainedValidation
     $isFixing = $false
     $clearFixing = $false
     if (Test-Path -LiteralPath $fixingMarkerPath -PathType Leaf) {
         if ($effectiveStatus -in $fixingStickyStatuses) {
             $isFixing = $true
         }
-        elseif ($effectiveStatus -in $fixingClearStatuses -and !$pendingValidation) {
+        elseif ($effectiveStatus -in $fixingClearStatuses -and $effectiveStatus -ne 'pending') {
             $clearFixing = $true
         }
     }
@@ -322,7 +325,13 @@ foreach ($result in $results) {
         )) {
         throw "Invalid reviewIncompleteReason for PR #${number}; expected a single-line note on a verdict, waiting, maintainer-only, or pending validation row."
     }
-    $retainedVerdict = if ($retainedValidation) {
+    if ($result.PSObject.Properties['retainedReview'] -and (
+            $retainedReview -isnot [bool] -or
+            ($retainedReview -and $effectiveStatus -notin ($maintainerOnlyStatuses + $waitingStatuses))
+        )) {
+        throw "Invalid retainedReview for PR #${number}; expected a boolean, true only on a waiting or maintainer-only row."
+    }
+    $retainedVerdict = if ($retainedValidation -or $retainedReview) {
         (Read-PrResult -Number $number -Path $resultJsonPath).verdict
     }
 

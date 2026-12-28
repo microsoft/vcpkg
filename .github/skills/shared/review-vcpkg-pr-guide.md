@@ -161,6 +161,6 @@ Field rules:
 
 # Stop rules
 
-Do not stop until both `report.md` and `result.json` exist in `{{REPORT_DIR}}` and are complete.
+If the [container preflight](#container-preflight) fails, stop and report the blocker to the user without writing either file. Otherwise, do not stop until both `report.md` and `result.json` exist in `{{REPORT_DIR}}` and are complete.
 
 If a required claim cannot be proven or refuted after reasonable investigation, say so in the report and use unknown when the uncertainty prevents an approve or request-changes verdict.
