@@ -10,6 +10,7 @@ vcpkg_from_github(
         fix_export.patch
         mingw.diff
         clang-gnu-driver.patch
+        pkgconfig-libs.patch
 )
 
 vcpkg_cmake_configure(
