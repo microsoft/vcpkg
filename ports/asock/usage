@@ -1,0 +1,9 @@
+asock provides CMake targets:
+
+  find_package(asock CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE asock::asock)
+
+With the feature "tls":
+
+  find_package(asock CONFIG REQUIRED COMPONENTS tls)
+  target_link_libraries(main PRIVATE asock::tls)
