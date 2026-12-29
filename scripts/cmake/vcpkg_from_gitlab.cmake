@@ -107,9 +107,9 @@ function(vcpkg_from_gitlab)
         set(VCPKG_HEAD_VERSION "${CMAKE_MATCH_2}" PARENT_SCOPE)
     endif()
 
-    # download the file information from gitlab
+    # Keep the format explicit in both the filename and query to preserve the gzip checksum.
     z_vcpkg_download_distfile(archive
-        URLS "${gitlab_link}/-/archive/${ref_to_use}/${repo_name}-${ref_to_use}.tar.gz"
+        URLS "${gitlab_link}/-/archive/${ref_to_use}/${repo_name}-${ref_to_use}.tar.gz?format=tar.gz"
         FILENAME "${downloaded_file_name}"
         ${headers_param}
         ${sha512_param}
