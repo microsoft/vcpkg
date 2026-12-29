@@ -3,7 +3,7 @@ vcpkg_from_github(
     REPO fallahn/tmxlite
     REF "v${VERSION}"
     HEAD_REF master
-    SHA512 323b8ce20c4d2c7dd98c96ddb4d4d3ba6a3862dbda1e7880086cb493b22e79f1891dda6a4d3145de44b78dfa6258ded366e32f31781f08b1657a1da080013415
+    SHA512 df6615c04e5db7704c8417448e3dab5c8748b8409db659ba9977b9385c8b0cdd54ff36a8ddb42cfa8c106e5f8d5261c1e0364f4db331c148fca02bb9d506428e
     PATCHES
         dependencies.patch
 )
