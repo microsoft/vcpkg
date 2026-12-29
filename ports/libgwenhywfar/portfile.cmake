@@ -9,6 +9,7 @@ vcpkg_extract_source_archive(
     ARCHIVE "${ARCHIVE}"
     SOURCE_BASE "${VERSION}"
     PATCHES
+        cmake-relocation.diff
         control-openssl.diff
         fd_set-android.diff
         pkgconfig.diff

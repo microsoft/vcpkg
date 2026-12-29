@@ -1,0 +1,106 @@
+diff --git a/configure.ac b/configure.ac
+index 39578e4..18d0ccc 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -257,25 +257,8 @@ else
+ fi
+ AC_SUBST(GWEN_IMPLIB_PREFIX)
+ AC_SUBST(GWEN_IMPLIB_SUFFIX)
+-# Prefix for the CMake package files in $libdir/cmake/<package>: relative
+-# to their directory when libdir is inside the prefix, so that the
+-# installation can move and native CMake on Windows sees no MSYS paths
+-gwen_prefix=$prefix
+-test "x$gwen_prefix" = xNONE && gwen_prefix=$ac_default_prefix
+-gwen_libdir=`
+-  prefix=$gwen_prefix
+-  test "x$exec_prefix" = xNONE && exec_prefix=$prefix
+-  eval gwen_dir="$libdir"
+-  eval echo "$gwen_dir"`
+-case $gwen_libdir in
+-  "$gwen_prefix"/*)
+-    gwen_up=`echo "${gwen_libdir#"$gwen_prefix"/}/cmake/x" | sed 's|[^/][^/]*|..|g'`
+-    GWEN_CMAKE_PREFIX="\${CMAKE_CURRENT_LIST_DIR}/$gwen_up"
+-    ;;
+-  *)
+-    GWEN_CMAKE_PREFIX=$gwen_prefix
+-    ;;
+-esac
++# vcpkg relocates the CMake package files to share/<package>.
++GWEN_CMAKE_PREFIX="\${CMAKE_CURRENT_LIST_DIR}/../.."
+ AC_SUBST(GWEN_CMAKE_PREFIX)
+ AM_SUBST_NOTMAKE(GWEN_CMAKE_PREFIX)
+ AC_PROG_CXX
+diff --git a/gui/cpp/gwengui-cpp-config.cmake.in b/gui/cpp/gwengui-cpp-config.cmake.in
+index 953189a..c95cf3e 100644
+--- a/gui/cpp/gwengui-cpp-config.cmake.in
++++ b/gui/cpp/gwengui-cpp-config.cmake.in
+@@ -38,10 +38,10 @@ set(GWENGUI_CPP_FOUND true)
+ if(GWENGUI_CPP_FOUND AND NOT TARGET gwenhywfar::gui-cpp)
+   add_library(gwenhywfar::gui-cpp UNKNOWN IMPORTED)
+   set_target_properties(gwenhywfar::gui-cpp PROPERTIES
+-    IMPORTED_LOCATION "${GWENGUI_CPP_LIBRARIES}"
+     INTERFACE_INCLUDE_DIRECTORIES "${GWENGUI_CPP_INCLUDE_DIRS}"
+     INTERFACE_LINK_LIBRARIES gwenhywfar::core
+   )
++  gwenhywfar_set_imported_library(gwenhywfar::gui-cpp "${GWENGUI_CPP_LIBRARIES}")
+ endif()
+ 
+ set(GWENGUI_CPP_LIBRARIES ${GWENGUI_CPP_LIBRARIES} ${GWENHYWFAR_LIBRARIES})
+diff --git a/gui/qt5/gwengui-qt5-config.cmake.in b/gui/qt5/gwengui-qt5-config.cmake.in
+index dc8873e..3782d26 100644
+--- a/gui/qt5/gwengui-qt5-config.cmake.in
++++ b/gui/qt5/gwengui-qt5-config.cmake.in
+@@ -42,10 +42,10 @@ set(${CMAKE_FIND_PACKAGE_NAME}_FOUND true)
+ if(NOT TARGET gwenhywfar::gui-qt@QT_MAJOR_VERSION@)
+   add_library(gwenhywfar::gui-qt@QT_MAJOR_VERSION@ UNKNOWN IMPORTED)
+   set_target_properties(gwenhywfar::gui-qt@QT_MAJOR_VERSION@ PROPERTIES
+-    IMPORTED_LOCATION "${${CMAKE_FIND_PACKAGE_NAME}_LIBRARIES}"
+     INTERFACE_INCLUDE_DIRECTORIES "${${CMAKE_FIND_PACKAGE_NAME}_INCLUDE_DIRS}"
+     INTERFACE_LINK_LIBRARIES "gwenhywfar::core;gwenhywfar::gui-cpp;Qt@QT_MAJOR_VERSION@::Core;Qt@QT_MAJOR_VERSION@::Widgets"
+   )
++  gwenhywfar_set_imported_library(gwenhywfar::gui-qt@QT_MAJOR_VERSION@ "${${CMAKE_FIND_PACKAGE_NAME}_LIBRARIES}")
+ endif()
+ 
+ set(${CMAKE_FIND_PACKAGE_NAME}_LIBRARIES "${${CMAKE_FIND_PACKAGE_NAME}_LIBRARIES};gwenhywfar::core;gwenhywfar::gui-cpp")
+diff --git a/gwenhywfar-config.cmake.in b/gwenhywfar-config.cmake.in
+index 636a927..5fce5bf 100644
+--- a/gwenhywfar-config.cmake.in
++++ b/gwenhywfar-config.cmake.in
+@@ -19,6 +19,26 @@ macro(check_required_components _NAME)
+   endforeach()
+ endmacro()
+ 
++function(gwenhywfar_set_imported_library target libraries)
++  list(GET libraries 0 library)
++  get_filename_component(library_dir "${library}" DIRECTORY)
++  get_filename_component(library_dir_name "${library_dir}" NAME)
++  get_filename_component(library_name "${library}" NAME)
++  get_filename_component(debug_library "${library_dir}/../debug/${library_dir_name}/${library_name}" ABSOLUTE)
++  set(configurations RELEASE)
++  if(EXISTS "${debug_library}")
++    list(APPEND configurations DEBUG)
++  else()
++    set(debug_library "${library}")
++  endif()
++  set_target_properties(${target} PROPERTIES
++    IMPORTED_LOCATION "${library}"
++    IMPORTED_LOCATION_RELEASE "${library}"
++    IMPORTED_LOCATION_DEBUG "${debug_library}"
++    IMPORTED_CONFIGURATIONS "${configurations}"
++  )
++endfunction()
++
+ get_filename_component(prefix "@GWEN_CMAKE_PREFIX@" ABSOLUTE)
+ set_and_check(prefix "${prefix}")
+ set_and_check(exec_prefix "@exec_prefix@")
+@@ -85,9 +105,9 @@ check_required_components(GWENHYWFAR)
+ if(GWENHYWFAR_FOUND AND NOT TARGET gwenhywfar::core)
+   add_library(gwenhywfar::core UNKNOWN IMPORTED)
+   set_target_properties(gwenhywfar::core PROPERTIES
+-    IMPORTED_LOCATION "${GWENHYWFAR_LIBRARIES}"
+     INTERFACE_INCLUDE_DIRECTORIES "${GWENHYWFAR_INCLUDE_DIRS}"
+   )
++  gwenhywfar_set_imported_library(gwenhywfar::core "${GWENHYWFAR_LIBRARIES}")
+ endif()
+ 
+ mark_as_advanced( GWENHYWFAR_INCLUDE_DIRS GWENHYWFAR_LIBRARIES )
