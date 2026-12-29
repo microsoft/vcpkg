@@ -1,0 +1,51 @@
+diff --git a/packages/ecpack_ccsds/CMakeLists.txt b/packages/ecpack_ccsds/CMakeLists.txt
+index ea10580cb..02c49ea33 100644
+--- a/packages/ecpack_ccsds/CMakeLists.txt
++++ b/packages/ecpack_ccsds/CMakeLists.txt
+@@ -68,8 +68,10 @@ if(ECPACK_CCSDS_NATIVE_ARCH AND NOT CMAKE_CROSSCOMPILING)
+ endif()
+ include(${PROJECT_SOURCE_DIR}/cmake/ecpack_ccsdsFloatingPoint.cmake)
+ ecpack_ccsds_floating_point_flags(${ECPACK_CCSDS_ARCH_FLAGS})
+-# MSVC has no -O3: /O2 (its highest optimisation level)
+-if(MSVC)
++# MSVC has no -O3; vcpkg supplies /O2 in Release and /RTC1 in Debug.
++if(MSVC AND VCPKG_TARGET_TRIPLET)
++  set(ECPACK_CCSDS_OPT_LEVEL "")
++elseif(MSVC)
+   set(ECPACK_CCSDS_OPT_LEVEL /O2)
+ else()
+   set(ECPACK_CCSDS_OPT_LEVEL -O3)
+diff --git a/packages/ecpack_simple/CMakeLists.txt b/packages/ecpack_simple/CMakeLists.txt
+index a76c52570..0f593d431 100644
+--- a/packages/ecpack_simple/CMakeLists.txt
++++ b/packages/ecpack_simple/CMakeLists.txt
+@@ -79,8 +79,10 @@ if(ECPACK_SIMPLE_NATIVE_ARCH AND NOT CMAKE_CROSSCOMPILING)
+ endif()
+ include(${PROJECT_SOURCE_DIR}/cmake/ecpack_simpleFloatingPoint.cmake)
+ ecpack_simple_floating_point_flags(${ECPACK_SIMPLE_ARCH_FLAGS})
+-# MSVC has no -O3: /O2 (its highest optimisation level)
+-if(MSVC)
++# MSVC has no -O3; vcpkg supplies /O2 in Release and /RTC1 in Debug.
++if(MSVC AND VCPKG_TARGET_TRIPLET)
++  set(ECPACK_SIMPLE_OPT_LEVEL "")
++elseif(MSVC)
+   set(ECPACK_SIMPLE_OPT_LEVEL /O2)
+ else()
+   set(ECPACK_SIMPLE_OPT_LEVEL -O3)
+diff --git a/packages/ecpack_spectral_complex/CMakeLists.txt b/packages/ecpack_spectral_complex/CMakeLists.txt
+index 9f7eb3bba..2d2e933d0 100644
+--- a/packages/ecpack_spectral_complex/CMakeLists.txt
++++ b/packages/ecpack_spectral_complex/CMakeLists.txt
+@@ -98,8 +98,10 @@ if(ECPACK_SPECTRAL_COMPLEX_NATIVE_ARCH AND NOT CMAKE_CROSSCOMPILING)
+ endif()
+ include(${PROJECT_SOURCE_DIR}/cmake/ecpack_spectral_complexFloatingPoint.cmake)
+ ecpack_spectral_complex_floating_point_flags(${ECPACK_SPECTRAL_COMPLEX_ARCH_FLAGS})
+-# MSVC has no -O3: /O2 (its highest optimisation level)
+-if(MSVC)
++# MSVC has no -O3; vcpkg supplies /O2 in Release and /RTC1 in Debug.
++if(MSVC AND VCPKG_TARGET_TRIPLET)
++  set(ECPACK_SPECTRAL_COMPLEX_OPT_LEVEL "")
++elseif(MSVC)
+   set(ECPACK_SPECTRAL_COMPLEX_OPT_LEVEL /O2)
+ else()
+   set(ECPACK_SPECTRAL_COMPLEX_OPT_LEVEL -O3)

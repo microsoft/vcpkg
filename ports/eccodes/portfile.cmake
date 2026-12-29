@@ -9,6 +9,7 @@ vcpkg_from_github(
         fix-png-linkage.patch
         use-external-tl-expected.patch
         fix-static-dependencies.patch
+        fix-msvc-optimization.patch
 )
 
 if(VCPKG_HOST_IS_WINDOWS)
@@ -42,6 +43,7 @@ endif()
 set(ECCODES_OPTIONS
     ${FEATURE_OPTIONS}
     -DBUILD_TESTING=OFF
+    -DENABLE_TESTS=OFF
     -DCMAKE_DISABLE_FIND_PACKAGE_Git=ON
     -DVCPKG_LOCK_FIND_PACKAGE_Jasper=OFF
     -DENABLE_MEMFS=ON
