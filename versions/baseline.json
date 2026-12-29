@@ -8470,7 +8470,7 @@
     },
     "python3": {
       "baseline": "3.15.3",
-      "port-version": 0
+      "port-version": 1
     },
     "qca": {
       "baseline": "2.3.12",
