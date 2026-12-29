@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO jasper-software/jasper
     REF "version-${VERSION}"
-    SHA512 875d2a999b223fc8ac2a00ca80655872462c12c78b354351a3e4fcaa8fddce75ca97f608cdec85fe3dc5cb523a7949ba1a025f6b75ab0b2c269d11d8467f4fc0
+    SHA512 92f22980c25f838862896ed9522c779c85b9e19ff06feeee294bf912c0761aaf106ea000c3cdeec05e07ee32e920176ed007c35432f0a0714f41a656ce468f2e
     HEAD_REF master
     PATCHES
         no_stdc_check.patch
