@@ -904,7 +904,7 @@ function Get-ClaState {
             $requested = $true
         }
         elseif ($prAuthor -and $login -ieq $prAuthor -and
-                $body -match '(?im)^\s*@microsoft-github-policy-service(?:\[bot\])?\s+agree(?:\s+company\s*=\s*(?:"[^"\r\n]*"|''[^''\r\n]*''))?\s*$') {
+                $body -match '(?im)^[ \t]*@microsoft-github-policy-service(?:\[bot\])?[ \t]+agree(?:[ \t]+company[ \t]*=[ \t]*(?:"[^"\r\n]*"|''[^''\r\n]*''))?[ \t]*\r?$') {
             $at = Get-PrMetadataTimestamp -Item $comment -Name 'createdAt' -RestName 'created_at'
             if ($at) { $signatureAt = Get-LatestPrTimestamp @($signatureAt, $at) }
         }
