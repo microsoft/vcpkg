@@ -313,4 +313,10 @@ vcpkg_copy_tools(
     DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}"
 )
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/nss/COPYING")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/nss/COPYING"
+        "${SOURCE_PATH}/nss/lib/freebl/libcrux/libcrux_mlkem768_portable.h"
+        "${SOURCE_PATH}/nss/lib/freebl/libcrux/karamel/target.h"
+    COMMENT "The vendored libcrux and Karamel headers offer MIT or Apache-2.0; this package selects MIT. Their full license texts are not included upstream: https://spdx.org/licenses/MIT.html and https://www.apache.org/licenses/LICENSE-2.0."
+)
