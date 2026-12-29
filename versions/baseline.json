@@ -2490,7 +2490,7 @@
     },
     "dav1d": {
       "baseline": "1.6.0",
-      "port-version": 0
+      "port-version": 1
     },
     "daw-header-libraries": {
       "baseline": "2.140.0",
@@ -3114,7 +3114,7 @@
     },
     "ffmpeg": {
       "baseline": "9.1",
-      "port-version": 3
+      "port-version": 4
     },
     "ffmpeg-bin2c": {
       "baseline": "9.1",
@@ -11462,7 +11462,7 @@
     },
     "x264": {
       "baseline": "0.165.3222",
-      "port-version": 0
+      "port-version": 1
     },
     "x265": {
       "baseline": "4.4",
