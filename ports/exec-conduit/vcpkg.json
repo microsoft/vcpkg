@@ -1,11 +1,12 @@
 {
   "name": "exec-conduit",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "description": "Sender/receiver-native async channels, composable streams, and callback bridges for stdexec and C++26 std::execution",
   "homepage": "https://github.com/deretame/exec-conduit",
   "license": "MIT",
   "supports": "!uwp",
   "dependencies": [
+    "stdexec",
     {
       "name": "vcpkg-cmake",
       "host": true
@@ -14,10 +15,6 @@
       "name": "vcpkg-cmake-config",
       "host": true
     }
-  ],
-  "default-features": [
-    "bridge",
-    "stdexec"
   ],
   "features": {
     "bridge": {
@@ -30,15 +27,6 @@
       "description": "Enable mpsc::lockfree_unbounded backed by moodycamel::ConcurrentQueue",
       "dependencies": [
         "concurrentqueue"
-      ]
-    },
-    "std-execution": {
-      "description": "Use C++26 <execution> and <stop_token> instead of stdexec (mutually exclusive with stdexec)"
-    },
-    "stdexec": {
-      "description": "Use NVIDIA stdexec as the sender/receiver backend (mutually exclusive with std-execution)",
-      "dependencies": [
-        "stdexec"
       ]
     }
   }
