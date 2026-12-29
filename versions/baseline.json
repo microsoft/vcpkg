@@ -4640,6 +4640,10 @@
       "baseline": "6.33.0",
       "port-version": 0
     },
+    "kfilemetadata": {
+      "baseline": "6.33.0",
+      "port-version": 0
+    },
     "kfr": {
       "baseline": "6.3.1",
       "port-version": 0
@@ -5502,7 +5506,7 @@
     },
     "libmagic": {
       "baseline": "5.48",
-      "port-version": 0
+      "port-version": 1
     },
     "libmariadb": {
       "baseline": "3.4.12",
@@ -7654,7 +7658,7 @@
     },
     "onnxruntime": {
       "baseline": "1.32.0",
-      "port-version": 1
+      "port-version": 2
     },
     "oof": {
       "baseline": "2021-11-23",
@@ -9585,8 +9589,8 @@
       "port-version": 0
     },
     "sfcgal": {
-      "baseline": "2.3.0",
-      "port-version": 1
+      "baseline": "2.3.1",
+      "port-version": 0
     },
     "sfgui": {
       "baseline": "1.0.1",
@@ -11589,7 +11593,7 @@
       "port-version": 0
     },
     "xtensor": {
-      "baseline": "0.27.2",
+      "baseline": "0.28.0",
       "port-version": 0
     },
     "xtensor-blas": {
