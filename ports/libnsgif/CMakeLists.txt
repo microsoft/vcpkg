@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.15)
-project(libnsgif VERSION 1.0.0 LANGUAGES C)
+project(libnsgif VERSION "${PACKAGE_VERSION}" LANGUAGES C)
 
 add_library(nsgif src/gif.c src/lzw.c)
 
-target_compile_definitions(nsgif PRIVATE NSGIF_NAME=nsgif NSGIF_VERSION=1.0.0)
+target_compile_definitions(nsgif PRIVATE NSGIF_NAME=nsgif NSGIF_VERSION=${PACKAGE_VERSION})
 target_include_directories(nsgif PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
     "$<INSTALL_INTERFACE:include>")

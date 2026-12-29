@@ -353,6 +353,15 @@ vcpkg_copy_pdbs()
 # =============================================================================
 # Fixup target files
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/vtk-${VTK_SHORT_VERSION})
+if(NOT TARGET_TRIPLET STREQUAL HOST_TRIPLET)
+    # vcpkg_cmake_config_fixup only makes paths into CURRENT_INSTALLED_DIR relative.
+    # Keep the host's vtk-compile-tools relative too, so that binary cached packages
+    # and moved install trees don't point to the machine which built the package.
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/vtk/vtk-config.cmake"
+        "\"${CURRENT_HOST_INSTALLED_DIR}/share/vtk-compile-tools\""
+        "\"\${CMAKE_CURRENT_LIST_DIR}/../../../${HOST_TRIPLET}/share/vtk-compile-tools\""
+    )
+endif()
 
 # =============================================================================
 # Clean-up other directories

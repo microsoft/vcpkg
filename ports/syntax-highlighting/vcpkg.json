@@ -1,9 +1,11 @@
 {
   "name": "syntax-highlighting",
   "version": "6.33.0",
+  "port-version": 1,
   "description": "Syntax highlighting engine for Kate syntax definitions",
   "homepage": "https://invent.kde.org/frameworks/syntax-highlighting",
   "documentation": "https://api.kde.org/ksyntaxhighlighting-index.html",
+  "license": "MIT AND BSD-3-Clause",
   "supports": "!android & !(windows & arm64)",
   "dependencies": [
     "ecm",
@@ -29,6 +31,10 @@
     }
   ],
   "features": {
+    "definitions": {
+      "description": "Build all the syntax definitions into the library, including the ones with other or unclear licenses (by default, only the ones declared as MIT or BSD-3-Clause)",
+      "license": null
+    },
     "qml": {
       "description": "Build the QML module",
       "dependencies": [

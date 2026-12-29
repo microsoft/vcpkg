@@ -8,6 +8,10 @@ Be technical, precise, concise, and autonomous. Prove or refute claims with evid
 
 Create a thorough maintainer-facing `report.md` in the absolute `{{REPORT_DIR}}` supplied by the invoking skill.
 
+## Container preflight
+
+Use PR metadata and changed files to identify required validation platforms before starting the review. If Linux or Android validation requires a container, use [the required-container review gate](review-environment.md#required-container-review-gate) before workspace setup, builds, or report generation. Reuse a coordinator's probe result if supplied; do not probe again. If the gate fails, immediately report the environment blocker to the user and stop without writing a review or changing an existing one.
+
 # Success criteria
 
 Verify consistent application of the [maintainer guide](https://raw.githubusercontent.com/MicrosoftDocs/vcpkg-docs/refs/heads/main/vcpkg/contributing/maintainer-guide.md) and that each port's installed contents work for end users.
@@ -106,8 +110,6 @@ Use web and repository tooling as needed. In the report, prefer concrete evidenc
 
 Building ports and compiling and executing consumer examples are required to validate catalog readiness, respecting any opt-out passed by the invoking skill or coordinator. Protect GitHub authentication: do not pass `GITHUB_TOKEN`, `GH_TOKEN`, `gh` credentials, or SSH keys into port builds or example runs, and flag ports that invoke system-modifying tools (`sudo`, `apt`, `brew`, etc.).
 
-For Linux or Android validation the host cannot perform, follow [the review environment probe](review-environment.md#linux-and-android-probe).
-
 Keep intermediate files, logs, manually downloaded archives, raw API responses, builds, and examples in `investigation-root`. Mention created examples and supporting-file paths in the report's evidence, never in Contributor Feedback.
 
 For unpatched upstream GitHub code, prefer citations at upstream's reviewed commit SHA, not local paths or `main`.
@@ -159,6 +161,6 @@ Field rules:
 
 # Stop rules
 
-Do not stop until both `report.md` and `result.json` exist in `{{REPORT_DIR}}` and are complete.
+If the [container preflight](#container-preflight) fails, stop and report the blocker to the user without writing either file. Otherwise, do not stop until both `report.md` and `result.json` exist in `{{REPORT_DIR}}` and are complete.
 
 If a required claim cannot be proven or refuted after reasonable investigation, say so in the report and use unknown when the uncertainty prevents an approve or request-changes verdict.

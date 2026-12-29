@@ -8,6 +8,7 @@ vcpkg_from_github(
         fix-crt-linkage.patch
         fix-dependency-protobuf.patch
         fix-protobuf-34.patch # https://github.com/protobuf-c/protobuf-c/pull/797
+        fix-dll-copy.patch # https://github.com/protobuf-c/protobuf-c/pull/787
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS

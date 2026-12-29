@@ -128,3 +128,27 @@ install(
   DESTINATION
     share/aubio
 )
+
+# The port uses a snapshot date. Read the package version from aubio.
+file(STRINGS VERSION version_lines REGEX "^AUBIO_")
+foreach(line IN LISTS version_lines)
+    if(line MATCHES "^([A-Z_]+)='?([^']*)'?$")
+        set("${CMAKE_MATCH_1}" "${CMAKE_MATCH_2}")
+    endif()
+endforeach()
+set(VERSION "${AUBIO_MAJOR_VERSION}.${AUBIO_MINOR_VERSION}.${AUBIO_PATCH_VERSION}${AUBIO_VERSION_STATUS}")
+set(prefix "${CMAKE_INSTALL_PREFIX}")
+set(exec_prefix "${prefix}")
+set(libdir "${prefix}/lib")
+set(includedir "${prefix}/include")
+configure_file(aubio.pc.in aubio.pc @ONLY)
+set(pc_file "${CMAKE_CURRENT_BINARY_DIR}/aubio.pc")
+if(WITH_DEPENDENCIES)
+    file(APPEND "${pc_file}" "Requires.private: sndfile libavformat libavcodec libswresample libavutil bzip2 liblzma\n")
+endif()
+if(WIN32)
+    file(APPEND "${pc_file}" "Libs.private: -lws2_32\n")
+else()
+    file(APPEND "${pc_file}" "Libs.private: -lm\n")
+endif()
+install(FILES "${pc_file}" DESTINATION lib/pkgconfig)

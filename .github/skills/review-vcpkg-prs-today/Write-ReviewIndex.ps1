@@ -7,10 +7,12 @@ Renders maintainer notices (competing ports and PRs with no modified port
 directories), maintainer-triage status groups, and below them waiting, skipped,
 draft, and retained PRs. Each PR link shows the elapsed time for its status's
 activity timestamp. For AI-reviewed PRs, it reads verdicts from
-pr-<number>/result.json next to report.md. When pr-<number>/fixing exists, it
+pr-<number>/result.json next to report.md and annotates incomplete validation
+without changing the PR's verdict or SLA group. When pr-<number>/fixing exists, it
 places U+2728 (sparkles) before the PR link while the PR remains in a
 waiting-on-maintainer state, and removes pr-<number>/fixing once the PR
-transitions to a maintainer-done or pending state. It creates ReviewsRoot if
+transitions to a maintainer-done state. Pending rows preserve the marker
+without displaying it. It creates ReviewsRoot if
 needed and does not read an existing index or query GitHub.
 
 .PARAMETER ReviewsRoot
@@ -29,8 +31,8 @@ A coordinator-owned JSON array of live run state, with one row per PR:
                   and draft.
   Supply timestamps as ISO 8601 strings and preserve them when changing status.
   Missing timestamps in older snapshots are shown as "age unknown".
-  status: optional; omit (or null) for AI-reviewed candidates so the verdict is
-          read from pr-<number>/result.json. Otherwise supply one of
+  status: optional; omit (or null) to use the AI verdict read from
+          pr-<number>/result.json. Otherwise supply one of
           approved-no-autocomplete, needs-maintainer, pending, failed,
           auto-complete, waiting-for-contributor, team-review, skipped, draft,
           or retained.
@@ -40,10 +42,17 @@ A coordinator-owned JSON array of live run state, with one row per PR:
           verdict in pr-<number>/result.json when usable; warns and omits the
           annotation if the sidecar cannot be read or is invalid). Omit for
           routine verdict verification.
+  reviewIncompleteReason: optional single-line note on a verdict, waiting,
+                          maintainer-only, or pending validation row with a
+                          retained report and result. Omit when complete.
+  retainedReview: optional boolean for waiting or maintainer-only rows. Set
+                  to true only for a verified current or equivalent review.
 Exclude merged and closed PRs. At the start of a first run, supply pending
-rows for candidates that need review; no reports need to exist for those rows.
-Statuses other than AI verdicts do not require report.md, though an existing
-report is linked when present.
+rows for candidates that need review. Report and result files are required
+only for verdict rows, rows with a reviewIncompleteReason, and verified
+retained reviews. Every index entry links pr-<number>/report.md when it exists.
+Coverage counts retained reviews both as reviewed and in their category, but
+does not count pending validation retries as reviewed.
 
 .PARAMETER DiscoveryDate
 The date used to calculate the 30-day GitHub search cutoff.
@@ -150,8 +159,10 @@ if ($PSCmdlet.ParameterSetName -eq 'RefreshFixing') {
 
 $ReviewsRoot = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($ReviewsRoot)
 $verdicts = @('approve', 'approve-with-notes', 'request-changes', 'unknown')
-$triageOverrideStatuses = @('approved-no-autocomplete', 'needs-maintainer', 'pending', 'failed')
+$maintainerOnlyStatuses = @('approved-no-autocomplete', 'needs-maintainer')
+$triageOverrideStatuses = $maintainerOnlyStatuses + @('pending', 'failed')
 $waitingStatuses = @('auto-complete', 'waiting-for-contributor', 'team-review')
+$validationOverrideStatuses = $maintainerOnlyStatuses + $waitingStatuses + @('pending')
 $otherStatuses = @('skipped', 'draft', 'retained')
 $overrideStatuses = $triageOverrideStatuses + $waitingStatuses + $otherStatuses
 $nonCandidateStatuses = @('draft', 'retained')
@@ -258,6 +269,8 @@ foreach ($result in $results) {
     $hasResultJson = Test-Path -LiteralPath $resultJsonPath -PathType Leaf
     $explicitStatus = $result.status
     $reason = $result.reason
+    $reviewIncompleteReason = $result.reviewIncompleteReason
+    $retainedReview = $result.retainedReview
 
     if ($null -eq $explicitStatus -or ($explicitStatus -is [string] -and $explicitStatus -eq '')) {
         if (!$hasResultJson) {
@@ -283,13 +296,14 @@ foreach ($result in $results) {
     }
 
     $fixingMarkerPath = Join-Path $ReviewsRoot "pr-$number" 'fixing'
+    $retainedValidation = $null -ne $reviewIncompleteReason -and $effectiveStatus -in $validationOverrideStatuses
     $isFixing = $false
     $clearFixing = $false
     if (Test-Path -LiteralPath $fixingMarkerPath -PathType Leaf) {
         if ($effectiveStatus -in $fixingStickyStatuses) {
             $isFixing = $true
         }
-        elseif ($effectiveStatus -in $fixingClearStatuses) {
+        elseif ($effectiveStatus -in $fixingClearStatuses -and $effectiveStatus -ne 'pending') {
             $clearFixing = $true
         }
     }
@@ -305,19 +319,40 @@ foreach ($result in $results) {
         ($null -ne $reason -and ($reason -isnot [string] -or $reason -match '[\r\n]'))) {
         throw "Invalid or missing status reason for PR #${number}."
     }
+    if ($null -ne $reviewIncompleteReason -and (
+            ($effectiveStatus -notin $verdicts -and !$retainedValidation) -or $reviewIncompleteReason -isnot [string] -or
+            [string]::IsNullOrWhiteSpace($reviewIncompleteReason) -or $reviewIncompleteReason -match '[\r\n]'
+        )) {
+        throw "Invalid reviewIncompleteReason for PR #${number}; expected a single-line note on a verdict, waiting, maintainer-only, or pending validation row."
+    }
+    if ($result.PSObject.Properties['retainedReview'] -and (
+            $retainedReview -isnot [bool] -or
+            ($retainedReview -and $effectiveStatus -notin ($maintainerOnlyStatuses + $waitingStatuses))
+        )) {
+        throw "Invalid retainedReview for PR #${number}; expected a boolean, true only on a waiting or maintainer-only row."
+    }
+    $retainedVerdict = if ($retainedValidation -or $retainedReview) {
+        (Read-PrResult -Number $number -Path $resultJsonPath).verdict
+    }
 
     $timestamp = Get-PrActivityTimestamp -Row $result -Status $effectiveStatus
     $age = Format-PrAge -Timestamp $timestamp
+    $reportRelative = "pr-$number/report.md"
+    $hasReport = Test-Path -LiteralPath (Join-Path $ReviewsRoot "pr-$number" 'report.md') -PathType Leaf
     $resolved.Add([pscustomobject]@{
         number    = $number
         sortTimestamp = $timestamp ?? [datetimeoffset]::MaxValue
         age       = $age
         link      = "[#$number](https://github.com/microsoft/vcpkg/pull/$number)"
         agedLink  = "($age) [#$number](https://github.com/microsoft/vcpkg/pull/$number)"
+        reportRelative = $reportRelative
+        hasReport = $hasReport
         status    = $effectiveStatus
         candidate = $result.candidate
         ports     = $result.ports
         reason    = $reason
+        reviewIncompleteReason = $reviewIncompleteReason
+        retainedVerdict = $retainedVerdict
         fixing    = $isFixing
         fixingMarkerPath = $fixingMarkerPath
         clearFixing = $clearFixing
@@ -326,8 +361,15 @@ foreach ($result in $results) {
 
 $results = @($resolved | Sort-Object sortTimestamp, number)
 $candidates = @($results | Where-Object candidate)
-$reviewed = @($candidates | Where-Object status -In $verdicts).Count
-$maintainerOnly = @($candidates | Where-Object status -In @('approved-no-autocomplete', 'needs-maintainer')).Count
+$reviewed = @($candidates | Where-Object {
+    $_.status -in $verdicts -or ($_.retainedVerdict -and $_.status -ne 'pending')
+})
+$incomplete = @($reviewed | Where-Object reviewIncompleteReason).Count
+$reviewCoverage = "$($reviewed.Count) reviewed"
+if ($incomplete) {
+    $reviewCoverage += " ($incomplete incomplete)"
+}
+$maintainerOnly = @($candidates | Where-Object status -In $maintainerOnlyStatuses).Count
 $waiting = @($candidates | Where-Object status -In $waitingStatuses).Count
 $pending = @($candidates | Where-Object status -EQ 'pending').Count
 $skipped = @($candidates | Where-Object status -EQ 'skipped').Count
@@ -341,13 +383,17 @@ $lines.AddRange([string[]]@(
     ''
     ('Discovery: open, non-draft `microsoft/vcpkg` pull requests updated on or after {0}.' -f $cutoff)
     ''
-    "**Coverage:** $($candidates.Count) candidates; $reviewed reviewed, $maintainerOnly maintainer-only, $waiting waiting, $pending pending, $skipped skipped, $failed failed."
+    "**Coverage:** $($candidates.Count) candidates; $reviewCoverage, $maintainerOnly maintainer-only, $waiting waiting, $pending pending, $skipped skipped, $failed failed."
 ))
 
 $lines.AddRange([string[]]@('', '## Notices', '', '### Competing PRs by port', ''))
 $ports = foreach ($result in $candidates) {
     foreach ($port in ($result.ports | Sort-Object -Unique)) {
-        [pscustomobject]@{ Port = $port; Link = $result.agedLink }
+        $link = $result.agedLink
+        if ($result.hasReport) {
+            $link += " ([report]($($result.reportRelative)))"
+        }
+        [pscustomobject]@{ Port = $port; Link = $link }
     }
 }
 $groups = @($ports | Group-Object Port | Where-Object Count -GT 1 | Sort-Object Name)
@@ -364,7 +410,11 @@ if (!$withoutPorts.Count) {
     $lines.Add('None.')
 }
 foreach ($result in $withoutPorts) {
-    $lines.Add("- $($result.agedLink)")
+    $entry = "- $($result.agedLink)"
+    if ($result.hasReport) {
+        $entry += " - [report]($($result.reportRelative))"
+    }
+    $lines.Add($entry)
 }
 
 function Add-StatusSection {
@@ -380,12 +430,12 @@ function Add-StatusSection {
     }
     foreach ($result in $group) {
         $number = $result.number
-        $relative = "pr-$number/report.md"
-        $hasReport = Test-Path -LiteralPath (Join-Path $ReviewsRoot "pr-$number" 'report.md') -PathType Leaf
-        if ($Status -in $verdicts -and !$hasReport) {
+        $relative = $result.reportRelative
+        $hasReport = $result.hasReport
+        if (($Status -in $verdicts -or $result.retainedVerdict) -and !$hasReport) {
             throw "Missing report for PR #${number}: $relative"
         }
-        $reportLink = $hasReport -and $Status -notin @('pending', 'failed')
+        $reportLink = $hasReport
         # PRs /fix-reviewed-vcpkg-pr are working on fixing get a "sparkles" emoji
         $prefix = if ($result.fixing) { "`u{2728} " } else { '' }
         $entry = "- ($($result.age)) $prefix$($result.link)"
@@ -403,6 +453,12 @@ function Add-StatusSection {
         }
         if ($result.reason) {
             $entry += " ($($result.reason))"
+        }
+        if ($Status -eq 'pending' -and $result.retainedVerdict) {
+            $entry += " (previous verdict: $($result.retainedVerdict))"
+        }
+        if ($result.reviewIncompleteReason) {
+            $entry += " (review incomplete: $($result.reviewIncompleteReason))"
         }
         $lines.Add($entry)
     }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(variant-library VERSION 1.1.3 LANGUAGES CXX)
+project(variant-library VERSION "${MAPBOX_VARIANT_VERSION}" LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

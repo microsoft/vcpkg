@@ -1,0 +1,10 @@
+krabsetw is header-only and can be used from CMake via:
+
+    find_path(KRABSETW_INCLUDE_DIRS "krabs.hpp")
+    target_include_directories(main PRIVATE ${KRABSETW_INCLUDE_DIRS})
+
+The umbrella header <krabs.hpp> requires C++17 and Unicode. Enable Unicode
+for targets that include it:
+
+    target_compile_features(main PRIVATE cxx_std_17)
+    target_compile_definitions(main PRIVATE UNICODE _UNICODE)

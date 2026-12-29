@@ -1,6 +1,6 @@
 {
   "name": "cpp-rotor",
-  "version": "0.41",
+  "version": "0.42",
   "description": "Event loop friendly C++ actor micro-framework, supervisable",
   "homepage": "https://github.com/basiliscos/cpp-rotor",
   "license": "MIT",

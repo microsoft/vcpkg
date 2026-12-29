@@ -81,6 +81,7 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         fix-zlib-include.patch
+        fix-empty-source-group.patch
 )
 
 vcpkg_find_acquire_program(PYTHON3)

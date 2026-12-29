@@ -1,0 +1,47 @@
+From a4a6e95cfa302b187135dd988e6fa38b0fc3a504 Mon Sep 17 00:00:00 2001
+From: Your Name <you@example.com>
+Date: Thu, 17 Dec 2026 23:11:17 -0300
+Subject: [PATCH] patch
+
+---
+ CMakeLists.txt                       | 11 ++++++++++-
+ cmake/msdf-atlas-gen-config.cmake.in |  1 +
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index faccfee..bda2fbb 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -114,7 +114,16 @@ target_include_directories(msdf-atlas-gen INTERFACE
+ if(MSDF_ATLAS_NO_ARTERY_FONT)
+     target_compile_definitions(msdf-atlas-gen PUBLIC MSDF_ATLAS_NO_ARTERY_FONT)
+ else()
+-    target_include_directories(msdf-atlas-gen PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/artery-font-format)
++    find_path(ARTERY_FONT_INCLUDE_DIR
++        NAMES artery-font.h
++        PATH_SUFFIXES artery-font
++        REQUIRED
++    )
++    get_filename_component(ARTERY_FONT_INCLUDE_DIR
++        "${ARTERY_FONT_INCLUDE_DIR}"
++        DIRECTORY
++    )
++    target_include_directories(msdf-atlas-gen PRIVATE "${ARTERY_FONT_INCLUDE_DIR}")
+ endif()
+ set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT msdf-atlas-gen)
+ 
+diff --git a/cmake/msdf-atlas-gen-config.cmake.in b/cmake/msdf-atlas-gen-config.cmake.in
+index b5b2317..ce6e68e 100644
+--- a/cmake/msdf-atlas-gen-config.cmake.in
++++ b/cmake/msdf-atlas-gen-config.cmake.in
+@@ -7,6 +7,7 @@ set(MSDF_ATLAS_NO_PNG @MSDFGEN_DISABLE_PNG@)
+ if(NOT MSDF_ATLAS_NO_PNG)
+     find_dependency(PNG REQUIRED)
+ endif()
++find_dependency(Threads REQUIRED)
+ find_dependency(msdfgen REQUIRED)
+ 
+ include("${CMAKE_CURRENT_LIST_DIR}/msdf-atlas-gen-targets.cmake")
+-- 
+2.53.0
+

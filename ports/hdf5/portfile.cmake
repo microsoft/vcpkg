@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO  HDFGroup/hdf5
     REF "${VERSION}"
-    SHA512 19d8bccd63b4114caff4e0cb16728a92500b7364d19fb23219a2961dae05c4e14567606ff529c5942b35e497c126e8de261673f94f38a4d9389942ec3b6ba088
+    SHA512 37356abdff59606cceb30536e243b6e028cf9090a05bded4dc68b8b5bdc9a8ebd6e04e1b0b2087108bbad5f7f75f31a87e2b0029c9fc70c81afcd223ddaed705
     HEAD_REF develop
     PATCHES
         default-plugin-dir.diff # avoid absolute path
@@ -12,7 +12,6 @@ vcpkg_from_github(
         mpi-flags.diff
         win-compile-flags.diff
         arm64-msvc-ice.diff
-        pthread-cancellation-capability.diff # https://github.com/HDFGroup/hdf5/pull/6916
 )
 
 set(HDF5_ALLOW_UNSUPPORTED OFF)

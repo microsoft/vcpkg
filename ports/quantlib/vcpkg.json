@@ -1,8 +1,8 @@
 {
   "name": "quantlib",
-  "version": "1.44",
+  "version": "1.44.1",
   "description": "The QuantLib C++ library",
-  "homepage": "https://www.quantlib.org/",
+  "homepage": "https://www.quantlib.org",
   "license": "BSD-3-Clause AND Minpack",
   "supports": "!(windows & !static)",
   "dependencies": [

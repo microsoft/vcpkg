@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO brazier-tech/brazier
     REF "v${VERSION}"
-    SHA512 254b10e917ff6dcbfbd030f1ec712a6d711f0d83b314c1c09311dc5a2a199f19e172c07e5c95d173837ae44e8409412c01fef4dcce393eb6b799c6ee6b33d20e
+    SHA512 d97f1fb6e416fccb9f5f09663e824eaa491e6b2831a4d6726c4630a4f83ccfae55e2d3c074aec40719bd97d0abbd9ce965a7b82ce668cee6d57f68cec3816826
     HEAD_REF master
 )
 

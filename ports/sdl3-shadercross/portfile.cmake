@@ -8,9 +8,14 @@ vcpkg_from_github(
         fix-directx-shader-compiler-includes.patch
 )
 
+if(VCPKG_TARGET_IS_OSX)
+    set(dxc_option -DSDLSHADERCROSS_DXC=OFF)
+endif()
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
+        ${dxc_option}
         -DSDLSHADERCROSS_INSTALL=ON
         -DSDLSHADERCROSS_INSTALL_CMAKEDIR_ROOT=share/sdl3_shadercross
         -DSDLSHADERCROSS_INSTALL_RUNTIME=OFF
@@ -29,6 +34,18 @@ file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
     "${CURRENT_PACKAGES_DIR}/debug/share"
 )
+
+if(VCPKG_TARGET_IS_OSX)
+    # The installed metadata still requests DXC even when it was disabled.
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/sdl3_shadercross/SDL3_shadercrossConfig.cmake"
+        "find_dependency(DirectXShaderCompiler)" "")
+    foreach(config IN ITEMS "" "debug/")
+        set(pc "${CURRENT_PACKAGES_DIR}/${config}lib/pkgconfig/sdl3-shadercross.pc")
+        if(EXISTS "${pc}")
+            vcpkg_replace_string("${pc}" "-ldxcompiler" "")
+        endif()
+    endforeach()
+endif()
 
 vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()

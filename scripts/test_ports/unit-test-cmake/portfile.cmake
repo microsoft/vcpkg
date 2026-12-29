@@ -40,5 +40,8 @@ endif()
 if("execute-required-process" IN_LIST FEATURES)
     include("${CMAKE_CURRENT_LIST_DIR}/test-vcpkg_execute_required_process.cmake")
 endif()
+if("configure-cmake-ninja" IN_LIST FEATURES)
+    include("${CMAKE_CURRENT_LIST_DIR}/test-vcpkg_cmake_configure.cmake")
+endif()
 
 unit_test_report_result()

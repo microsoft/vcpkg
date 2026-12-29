@@ -1,4 +1,6 @@
 sdl3-shadercross provides CMake targets:
 
+  enable_language(CXX) # Static SPIRV-Cross requires C++
+  find_package(SDL3 CONFIG REQUIRED)
   find_package(SDL3_shadercross CONFIG REQUIRED)
-  target_link_libraries(main PRIVATE SDL3_shadercross::SDL3_shadercross)
+  target_link_libraries(main PRIVATE SDL3_shadercross::SDL3_shadercross SDL3::SDL3)

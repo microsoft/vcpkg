@@ -1,0 +1,17 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 41325a5..395a405 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -524,7 +524,11 @@ if (NOT WIN32)
+     foreach (LIB ${CMAKE_CXX_IMPLICIT_LINK_LIBRARIES})
+         # this is fragile, but protects us from toolchain specific files
+         if (NOT EXISTS ${LIB})
+-            set(PRIVATE_LIBS "${PRIVATE_LIBS} -l${LIB}")
++            if (LIB MATCHES "^-")
++                set(PRIVATE_LIBS "${PRIVATE_LIBS} ${LIB}")
++            else()
++                set(PRIVATE_LIBS "${PRIVATE_LIBS} -l${LIB}")
++            endif()
+         endif()
+     endforeach()
+     set(PRIVATE_LIBS "${PRIVATE_LIBS} -lcrypto")

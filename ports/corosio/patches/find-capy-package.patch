@@ -1,0 +1,31 @@
+diff --git a/cmake/CorosioBuild.cmake b/cmake/CorosioBuild.cmake
+index 7069d8bd..f2c6d99e 100644
+--- a/cmake/CorosioBuild.cmake
++++ b/cmake/CorosioBuild.cmake
+@@ -29,17 +29,25 @@ macro(corosio_resolve_deps)
+         set(CMAKE_FOLDER _deps)
+         add_subdirectory(../.. ${CMAKE_CURRENT_BINARY_DIR}/deps/boost EXCLUDE_FROM_ALL)
+         unset(CMAKE_FOLDER)
+-    elseif(BOOST_COROSIO_IS_ROOT AND NOT TARGET Boost::capy
++    elseif(BOOST_COROSIO_IS_ROOT AND NOT TARGET Boost::capy)
++    # Try to find an installed Capy package first.
++    find_package(boost_capy CONFIG QUIET)
++    # Fall back to building Capy from the sibling source directory.
++    if(NOT TARGET Boost::capy
+             AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../capy/CMakeLists.txt")
+         set(BOOST_CAPY_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+         set(BOOST_CAPY_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+         set(BOOST_CAPY_BUILD_BENCH OFF CACHE BOOL "" FORCE)
++
+         set(CMAKE_FOLDER _deps)
+         add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../capy"
+             "${CMAKE_CURRENT_BINARY_DIR}/_deps/capy" EXCLUDE_FROM_ALL)
+         unset(CMAKE_FOLDER)
++
+     endif()
+ 
++endif()
++
+     find_package(Threads REQUIRED)
+ 
+     # liburing 2.5+ for the optional io_uring backend on Linux.

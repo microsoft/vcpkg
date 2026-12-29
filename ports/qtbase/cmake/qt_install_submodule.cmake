@@ -450,6 +450,18 @@ function(qt_install_submodule)
         endif()
     endif()
 
+    if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
+        # Use the C++/WinRT headers of the Windows SDK, also when the cppwinrt port
+        # is installed: its headers come first otherwise, and objects built with
+        # different C++/WinRT versions can't be linked together (LNK2038).
+        # CL options come before the command line ones, so they are searched first.
+        file(TO_CMAKE_PATH "$ENV{WindowsSdkDir}Include/$ENV{WindowsSDKVersion}cppwinrt" cppwinrt_sdk_dir)
+        if(EXISTS "${cppwinrt_sdk_dir}/winrt/base.h")
+            file(TO_NATIVE_PATH "${cppwinrt_sdk_dir}" cppwinrt_sdk_dir)
+            set(ENV{CL} "/I\"${cppwinrt_sdk_dir}\" $ENV{CL}")
+        endif()
+    endif()
+
     if(_qis_DISABLE_NINJA)
         set(_opt DISABLE_NINJA)
     endif()

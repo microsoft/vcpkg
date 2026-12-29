@@ -1,7 +1,7 @@
 {
   "name": "tinyexif",
-  "version": "1.2.1",
-  "description": "tiny ISO-compliant C++ EXIF and XMP parsing library for JPEG images",
+  "version": "1.3.0",
+  "description": "tiny ISO-compliant C++ EXIF and XMP parsing library for JPEG, TIFF and JPEG XL images",
   "homepage": "https://github.com/cdcseacave/TinyEXIF",
   "license": "MIT AND BSD-2-Clause",
   "dependencies": [

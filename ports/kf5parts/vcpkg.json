@@ -1,6 +1,7 @@
 {
   "name": "kf5parts",
   "version": "5.116.0",
+  "port-version": 1,
   "description": "Plugin framework for user interface component",
   "homepage": "https://api.kde.org/kparts-index.html",
   "license": "LGPL-2.0-or-later",

@@ -1,6 +1,6 @@
 {
   "name": "brazier-core",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Core library for brazier",
   "homepage": "https://github.com/brazier-tech/brazier",
   "license": "LGPL-3.0-or-later",
