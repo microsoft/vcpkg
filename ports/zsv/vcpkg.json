@@ -4,7 +4,7 @@
   "description": "World's fastest (SIMD) CSV parser",
   "homepage": "https://github.com/liquidaty/zsv",
   "license": "MIT",
-  "supports": "linux | osx | windows | mingw | wasm32 | freebsd",
+  "supports": "linux | osx | mingw | wasm32 | freebsd",
   "dependencies": [
     {
       "name": "vcpkg-cmake",
