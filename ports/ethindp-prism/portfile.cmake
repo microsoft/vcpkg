@@ -53,5 +53,6 @@ vcpkg_install_copyright(FILE_LIST
   "${SOURCE_PATH}/LICENSE"
   "${SOURCE_PATH}/LICENSES/djinni/LICENSE"
   "${SOURCE_PATH}/LICENSES/moderncom/LICENSE"
+  "${SOURCE_PATH}/LICENSES/nvgt/LICENSE.md"
   "${SOURCE_PATH}/LICENSES/wayland-protocols/LICENSE"
 )
