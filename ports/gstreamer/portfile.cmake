@@ -126,6 +126,10 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
 string(REPLACE "OFF" "disabled" FEATURE_OPTIONS "${FEATURE_OPTIONS}")
 string(REPLACE "ON" "enabled" FEATURE_OPTIONS "${FEATURE_OPTIONS}")
 
+if("adaptivedemux2" IN_LIST FEATURES)
+    list(APPEND FEATURE_OPTIONS "-Dgst-plugins-good:hls-crypto=openssl")
+endif()
+
 # Align with dependencies of feature gl.
 if(NOT "gl" IN_LIST FEATURES)
     set(PLUGIN_BASE_GL_API "")
@@ -207,6 +211,7 @@ vcpkg_configure_meson(
         -Dgst-plugins-base:gl_winsys=${PLUGIN_BASE_WINDOW_SYSTEM}
         -Dgst-plugins-base:gl_platform=${PLUGIN_BASE_GL_PLATFORM}
         -Dgst-plugins-base:cdparanoia=disabled
+        -Dgst-plugins-base:drm=disabled
         -Dgst-plugins-base:libvisual=disabled
         -Dgst-plugins-base:theora=disabled
         -Dgst-plugins-base:tremor=disabled

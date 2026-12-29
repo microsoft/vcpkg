@@ -31,7 +31,8 @@
           ]
         },
         "libsoup",
-        "libxml2"
+        "libxml2",
+        "openssl"
       ]
     },
     "aes": {
