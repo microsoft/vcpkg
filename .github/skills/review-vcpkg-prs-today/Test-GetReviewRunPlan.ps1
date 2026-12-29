@@ -299,12 +299,173 @@ try {
     if ($changed.status -ne 'pending' -or $changed.reviewIncompleteReason) {
         throw 'A previously incomplete report must not keep its verdict on an unverified new head.'
     }
+
+    $claBot = 'microsoft-github-policy-service[bot]'
+    $claPrompt = '@contributor please read the following Contributor License Agreement(CLA).'
+    $claSignature = '@microsoft-github-policy-service agree'
+    $claTitle = 'Contributor License Agreement is not agreed yet.'
+    $claPrs = @(
+        foreach ($number in 21..33) {
+            $pr = @{
+                number = $number
+                state = 'OPEN'
+                headRefOid = 'c' * 40
+                author = @{ login = 'contributor'; __typename = 'User' }
+                created_at = '2026-12-06T17:00:00Z'
+                updated_at = '2026-12-09T08:00:00Z'
+                comments = @()
+                check_runs = @()
+            }
+            if ($number -in @(21, 22, 23, 24, 25, 28, 29, 30, 33)) {
+                $pr.comments += @{ author = @{ login = $claBot; type = 'Bot' }; body = $claPrompt; createdAt = '2026-12-08T10:00:00Z' }
+            }
+            if ($number -in @(22, 23, 24, 26, 29, 32)) {
+                $pr.comments += @{ author = @{ login = 'contributor'; type = 'User' }; body = $claSignature; createdAt = '2026-12-08T12:00:00Z' }
+            }
+            if ($number -eq 25) {
+                $pr.comments += @{ author = @{ login = 'contributor'; type = 'User' }; body = "Thanks!`n> $claSignature"; createdAt = '2026-12-08T12:00:00Z' }
+            }
+            if ($number -eq 27) {
+                $pr.comments += @{ author = @{ login = 'bystander'; type = 'User' }; body = $claSignature; createdAt = '2026-12-08T12:00:00Z' }
+            }
+            if ($number -eq 29) {
+                $pr.comments[1].body = '@microsoft-github-policy-service agree company="Example Co"'
+            }
+            if ($number -eq 30) {
+                $pr.comments += @{ author = @{ login = 'maintainer'; type = 'User' }; authorAssociation = 'MEMBER'; body = 'Please fix'; createdAt = '2026-12-08T09:00:00Z' }
+                $pr.comments[0].createdAt = '2026-12-08T11:00:00Z'
+            }
+            if ($number -in @(21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 33)) {
+                $pr.check_runs += @{
+                    name = 'license/cla'
+                    status = 'queued'
+                    conclusion = $null
+                    output = @{ title = $claTitle }
+                }
+            }
+            if ($number -in @(24, 33)) {
+                $pr.check_runs[0].status = 'completed'
+                $pr.check_runs[0].conclusion = 'success'
+            }
+            if ($number -in @(28, 32)) {
+                $pr.check_runs = @()
+            }
+            if ($number -eq 29) {
+                $pr.check_runs[0].status = 'completed'
+                $pr.check_runs[0].conclusion = 'failure'
+            }
+            if ($number -eq 23) {
+                $pr.headCommit = @{ nodes = @(@{ commit = @{ statusCheckRollup = @{ contexts = @{ nodes = @(
+                    @{ __typename = 'CheckRun'; name = 'license/cla'; status = 'QUEUED'; title = $claTitle }
+                ) } } } }) }
+                $pr.check_runs = @()
+            }
+            if ($number -eq 31) {
+                $pr.check_runs[0].output.title = 'Checking'
+            }
+            $pr
+        }
+    )
+    @{ candidates = @(21..33); prs = $claPrs } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $fixture
+    $claPlan = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot (Join-Path $root 'reviews') `
+        -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
+        -PreFetchedDataPath $fixture -SnapshotOutPath $snapshot | ConvertFrom-Json
+    $claRows = Get-Content -LiteralPath $snapshot -Raw | ConvertFrom-Json
+    foreach ($number in @(21, 25, 27, 28, 30)) {
+        $row = $claRows | Where-Object number -eq $number
+        if ($row.status -ne 'waiting-for-contributor' -or $row.reason -ne 'CLA bot requested a signature; contributor has not signed') {
+            throw "PR #${number}: expected an unsigned CLA to wait for the contributor."
+        }
+    }
+    foreach ($number in @(22, 23, 26, 29)) {
+        $row = $claRows | Where-Object number -eq $number
+        if ($row.status -ne 'needs-maintainer' -or $row.reason -ne 'CLA signed by @contributor; license/cla check has not passed' -or
+            $null -eq $row.maintainerAttentionAt -or
+            ([datetime]$row.maintainerAttentionAt).ToUniversalTime() -ne ([datetime]'2026-12-08T12:00:00Z').ToUniversalTime()) {
+            throw "PR #${number}: expected a signed CLA with a non-passing check to need maintainer action."
+        }
+    }
+    foreach ($number in @(24, 31, 32, 33)) {
+        $row = $claRows | Where-Object number -eq $number
+        if ($row.status -ne 'pending' -or $row.reason) {
+            throw "PR #${number}: a successful CLA check or insufficient CLA evidence must not create a blocker."
+        }
+    }
+
+    $paginationPrs = @(
+        foreach ($number in 41..45) {
+            $recent = @(
+                @{ author = @{ login = $claBot; __typename = 'Bot' }; body = $claPrompt; createdAt = '2026-12-08T10:00:00Z' }
+                foreach ($i in 1..99) {
+                    @{ author = @{ login = 'activity[bot]'; __typename = 'Bot' }; body = 'activity'; createdAt = '2026-12-08T11:00:00Z' }
+                }
+            )
+            $check = @{ name = 'license/cla'; status = 'queued'; conclusion = $null; output = @{ title = $claTitle } }
+            if ($number -eq 43) { $check.conclusion = 'success'; $check.status = 'completed' }
+            if ($number -eq 44) { $recent[0].body = 'unrelated'; $check.output.title = 'Checking' }
+            if ($number -eq 45) { $recent[0].body = 'unrelated'; $check = $null }
+            @{
+                number = $number
+                state = 'OPEN'
+                headRefOid = 'c' * 40
+                author = @{ login = 'contributor'; __typename = 'User' }
+                comments = @{ nodes = $recent; pageInfo = @{ hasPreviousPage = $true; startCursor = "cursor-$number" } }
+                check_runs = if ($check) { @($check) } else { @() }
+            }
+        }
+    )
+    @{ candidates = @(41..45); prs = $paginationPrs } | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $fixture
+    $first = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot (Join-Path $root 'reviews') `
+        -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
+        -PreFetchedDataPath $fixture -SnapshotOutPath $snapshot | ConvertFrom-Json
+    if ($first.status -ne 'needs-mcp-enrichment' -or
+        (($first.mcpWorklist.prsNeedingClaHistory.number | Sort-Object) -join ',') -ne '41,42,44' -or
+        @($first.mcpWorklist.prsNeedingClaHistory | Where-Object page -ne 1).Count -ne 0) {
+        throw 'Only PRs with CLA evidence and truncated history should require targeted pagination.'
+    }
+
+    $historyFixture = Join-Path $root 'cla-history.json'
+    $signature = @{ author = @{ login = 'contributor'; __typename = 'User' }; body = $claSignature; createdAt = '2026-12-07T12:00:00Z' }
+    $history = @(
+        @{ number = 41; claHistoryPage = 1; claHistory = @(@{ author = @{ login = 'activity[bot]'; __typename = 'Bot' }; body = 'activity' }) }
+        @{ number = 42; claHistoryPage = 1; claHistoryComplete = $true; claHistory = @(@{ author = @{ login = 'activity[bot]'; __typename = 'Bot' }; body = 'activity' }) }
+        @{ number = 44; claHistoryPage = 1; claHistoryComplete = $true; claHistory = @() }
+    )
+    @{ prs = $history } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $historyFixture
+    $second = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot (Join-Path $root 'reviews') `
+        -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
+        -BaseDataPath $first.baseDataPath -PreFetchedDataPath $historyFixture -SnapshotOutPath $snapshot | ConvertFrom-Json
+    if ($second.status -ne 'needs-mcp-enrichment' -or
+        ($second.mcpWorklist.prsNeedingClaHistory.number -join ',') -ne '41' -or
+        $second.mcpWorklist.prsNeedingClaHistory[0].page -ne 2) {
+        throw 'An exhausted page without a signature must advance to the next targeted history page.'
+    }
+
+    @{ prs = @(@{ number = 41; claHistoryPage = 2; claHistoryComplete = $true; claHistory = @($signature) }) } |
+        ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $historyFixture
+    $last = & (Join-Path $PSScriptRoot 'Get-ReviewRunPlan.ps1') -ReviewsRoot (Join-Path $root 'reviews') `
+        -InvestigationRoot $root -RepoRoot $root -DiscoveryDate '2026-12-10' `
+        -BaseDataPath $second.baseDataPath -PreFetchedDataPath $historyFixture -SnapshotOutPath $snapshot | ConvertFrom-Json
+    $historyRows = Get-Content -LiteralPath $snapshot -Raw | ConvertFrom-Json
+    $signed = $historyRows | Where-Object number -eq 41
+    if ($signed.status -ne 'needs-maintainer' -or $signed.reason -notmatch 'CLA signed' -or
+        ([datetime]$signed.maintainerAttentionAt).ToUniversalTime() -ne ([datetime]'2026-12-07T12:00:00Z').ToUniversalTime()) {
+        throw 'An older exact author signature must override the non-passing CLA check.'
+    }
+    if (($historyRows | Where-Object number -eq 42).status -ne 'waiting-for-contributor' -or
+        ($historyRows | Where-Object number -eq 43).status -ne 'pending' -or
+        ($historyRows | Where-Object number -eq 44).status -ne 'pending' -or
+        ($historyRows | Where-Object number -eq 45).status -ne 'pending') {
+        throw 'Exhausted history, successful checks, and absent CLA evidence must retain their distinct classifications.'
+    }
 }
 finally {
     Remove-Item -LiteralPath $fixture, $snapshot -ErrorAction SilentlyContinue
+    if ($historyFixture) { Remove-Item -LiteralPath $historyFixture -ErrorAction SilentlyContinue }
     if ($reviews -and (Test-Path -LiteralPath $reviews)) {
         [IO.Directory]::Delete($reviews, $true)
     }
+    Remove-Item -LiteralPath (Join-Path $root 'review-plan-base.json') -ErrorAction SilentlyContinue
     [IO.Directory]::Delete($root)
 }
 
