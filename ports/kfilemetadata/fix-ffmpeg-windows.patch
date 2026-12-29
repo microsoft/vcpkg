@@ -1,0 +1,25 @@
+diff --git a/cmake/FindFFmpeg.cmake b/cmake/FindFFmpeg.cmake
+index de5a63f..796e462 100644
+--- a/cmake/FindFFmpeg.cmake
++++ b/cmake/FindFFmpeg.cmake
+@@ -73,14 +73,12 @@ endmacro()
+ #
+ macro(find_component _component _pkgconfig _library _header)
+ 
+-  if (NOT WIN32)
+-     # use pkg-config to get the directories and then use these values
+-     # in the FIND_PATH() and FIND_LIBRARY() calls
+-     find_package(PkgConfig)
+-     if (PKG_CONFIG_FOUND)
+-       pkg_check_modules(PC_${_component} QUIET ${_pkgconfig})
+-     endif ()
+-  endif (NOT WIN32)
++  # use pkg-config to get the directories and then use these values
++  # in the FIND_PATH() and FIND_LIBRARY() calls
++  find_package(PkgConfig)
++  if (PKG_CONFIG_FOUND)
++    pkg_check_modules(PC_${_component} QUIET ${_pkgconfig})
++  endif ()
+ 
+   find_path(${_component}_INCLUDE_DIRS ${_header}
+     HINTS
