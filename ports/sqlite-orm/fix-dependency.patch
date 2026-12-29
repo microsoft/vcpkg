@@ -1,20 +1,24 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a56294f29..d784c4d5f 100644
+index 4564e0c3..4aa070e6 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -44,8 +44,8 @@ set(SqliteOrm_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+@@ -55,11 +55,11 @@ set(SqliteOrm_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
  add_library(sqlite_orm INTERFACE)
  add_library(sqlite_orm::sqlite_orm ALIAS sqlite_orm)
  
 -find_package(SQLite3 REQUIRED)
--target_link_libraries(sqlite_orm INTERFACE SQLite::SQLite3)
 +find_package(unofficial-sqlite3 CONFIG REQUIRED)
+ if(NOT TARGET SQLite3::SQLite3)
+-    add_library(SQLite3::SQLite3 ALIAS SQLite::SQLite3)
++    add_library(SQLite3::SQLite3 ALIAS unofficial::sqlite3::sqlite3)
+ endif()
+-target_link_libraries(sqlite_orm INTERFACE SQLite3::SQLite3)
 +target_link_libraries(sqlite_orm INTERFACE unofficial::sqlite3::sqlite3)
  
  target_sources(sqlite_orm INTERFACE $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include/sqlite_orm/sqlite_orm.h>)
  
 diff --git a/cmake/SqliteOrmConfig.cmake.in b/cmake/SqliteOrmConfig.cmake.in
-index e0635d28a..30403cd41 100644
+index e0635d28..30403cd4 100644
 --- a/cmake/SqliteOrmConfig.cmake.in
 +++ b/cmake/SqliteOrmConfig.cmake.in
 @@ -1,4 +1,4 @@
