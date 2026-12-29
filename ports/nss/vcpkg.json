@@ -3,7 +3,7 @@
   "version": "3.135",
   "description": "Network Security Services from Mozilla",
   "homepage": "https://ftp.mozilla.org/pub/security/nss/releases/",
-  "license": "MPL-2.0",
+  "license": "MPL-2.0 AND MIT",
   "supports": "!arm32 & !(arm & windows)",
   "dependencies": [
     {
