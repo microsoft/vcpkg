@@ -1938,7 +1938,7 @@
     },
     "cocoyaxi": {
       "baseline": "2024-09-04",
-      "port-version": 0
+      "port-version": 1
     },
     "cofetch": {
       "baseline": "0.1.2",
