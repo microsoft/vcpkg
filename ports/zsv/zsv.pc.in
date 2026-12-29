@@ -1,10 +1,10 @@
-prefix=@PREFIX@
+prefix=@CMAKE_INSTALL_PREFIX@
 exec_prefix=${prefix}
-libdir=${prefix}/lib
-includedir=${prefix}/include
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
 
 Name: zsv
 Description: World's fastest (SIMD) CSV parser library
-Version: @VERSION@
+Version: @ZSV_VERSION@
 Libs: -L${libdir} -lzsv
 Cflags: -I${includedir}

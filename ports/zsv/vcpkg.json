@@ -1,13 +1,17 @@
 {
   "name": "zsv",
   "version": "1.4.4",
-  "description": "World's fastest (SIMD) CSV parser library",
+  "description": "World's fastest (SIMD) CSV parser",
   "homepage": "https://github.com/liquidaty/zsv",
   "license": "MIT",
-  "supports": "linux | osx | mingw | wasm32 | freebsd",
+  "supports": "linux | osx | windows | mingw | wasm32 | freebsd",
   "dependencies": [
     {
-      "name": "vcpkg-make",
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
       "host": true
     }
   ]
