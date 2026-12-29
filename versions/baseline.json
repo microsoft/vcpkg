@@ -7513,7 +7513,7 @@
       "port-version": 0
     },
     "nvidia-cutlass": {
-      "baseline": "4.8.1",
+      "baseline": "4.9.0",
       "port-version": 0
     },
     "nvrhi": {
