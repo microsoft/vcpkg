@@ -988,7 +988,7 @@ function Get-ClaHistoryCursor {
     $total = if ($Pr.PSObject.Properties['commentCount'] -and $null -ne $Pr.commentCount) { [int]$Pr.commentCount } else { $null }
     if ($null -ne $total) {
         $historyCount = if ($Pr.PSObject.Properties['claHistory']) { @($Pr.claHistory).Count } else { 0 }
-        if ($count + $historyCount -ge $total) { return $null }
+        if ($count -ge $total -or $historyCount -ge $total) { return $null }
         return 'rest'
     }
     # MCP's get_comments defaults to 30; a full page is not proof of complete history.
