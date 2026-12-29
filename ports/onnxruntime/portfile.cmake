@@ -17,6 +17,7 @@ vcpkg_from_github(
         use-vcpkg-coremltools.patch # use the coremltools port instead of building its sources
         fix-debug-schema-count.patch # https://github.com/microsoft/onnxruntime/pull/33456 (open, unreviewed)
         fix-cmake-static-include.patch
+        use-vcpkg-dawn.patch
 )
 
 find_program(PROTOC NAMES protoc PATHS "${CURRENT_HOST_INSTALLED_DIR}/tools/protobuf" REQUIRED NO_DEFAULT_PATH NO_CMAKE_PATH)
@@ -66,6 +67,10 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
         framework onnxruntime_BUILD_APPLE_FRAMEWORK
         framework onnxruntime_BUILD_OBJC
         nccl      onnxruntime_USE_NCCL
+        webgpu    onnxruntime_USE_WEBGPU
+        webgpu    onnxruntime_USE_EXTERNAL_DAWN
+        # Selects ONNX Runtime's direct Dawn API path for both static and shared Dawn.
+        webgpu    onnxruntime_BUILD_DAWN_SHARED_LIBRARY
     INVERTED_FEATURES
         cuda      onnxruntime_USE_MEMORY_EFFICIENT_ATTENTION
 )

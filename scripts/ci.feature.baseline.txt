@@ -811,7 +811,6 @@ onnx-optimizer[pybind11]:x64-windows-static-md=cascade
 onnx-optimizer[pybind11]:x64-windows-static=cascade
 onnx-optimizer[pybind11]:x86-windows=cascade
 onnxruntime[cuda]:x64-linux=skip # nvcc exceeds the memory of the CI agents (OOM) when building all CUDA architectures
-onnxruntime[cuda](x64 & windows & !static)=feature-fails
 onnxruntime[kleidiai](arm64)=feature-fails # needs KleidiAI 1.30.0, catalog has 1.25.0
 onnxruntime[openvino](!x64 | osx | uwp) = cascade
 onnxruntime[tensorrt](!((x64 & windows & !static) | (x64 & linux)))=cascade
