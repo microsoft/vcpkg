@@ -6081,7 +6081,7 @@
       "port-version": 3
     },
     "libupnp": {
-      "baseline": "22.4.1",
+      "baseline": "22.5.0",
       "port-version": 0
     },
     "liburcu": {
