@@ -1,3 +1,7 @@
+if (VCPKG_TARGET_IS_WINDOWS)
+    vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aeron-io/aeron
@@ -34,7 +38,7 @@ vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/aeron)
 
-# Aeron installs DLLs into lib; move them to bin and update the exported targets.
+# Aeron installs DLLs into lib; move them to bin
 if(NOT VCPKG_LIBRARY_LINKAGE STREQUAL "static")
     file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/bin" "${CURRENT_PACKAGES_DIR}/debug/bin")
     file(GLOB RELEASE_DLLS "${CURRENT_PACKAGES_DIR}/lib/*.dll")
@@ -47,17 +51,6 @@ if(NOT VCPKG_LIBRARY_LINKAGE STREQUAL "static")
         file(COPY ${DEBUG_DLLS} DESTINATION "${CURRENT_PACKAGES_DIR}/debug/bin")
         file(REMOVE ${DEBUG_DLLS})
     endif()
-
-    # The exported CMake targets still point at lib after the DLL relocation.
-    file(GLOB_RECURSE AERON_CMAKE_EXPORTS "${CURRENT_PACKAGES_DIR}/share/${PORT}/*.cmake")
-    foreach(cmake_file IN LISTS AERON_CMAKE_EXPORTS)
-        file(READ "${cmake_file}" cmake_contents)
-        foreach(dll IN LISTS RELEASE_DLLS DEBUG_DLLS)
-            get_filename_component(dll_name "${dll}" NAME)
-            string(REPLACE "/lib/${dll_name}" "/bin/${dll_name}" cmake_contents "${cmake_contents}")
-        endforeach()
-        file(WRITE "${cmake_file}" "${cmake_contents}")
-    endforeach()
 endif()
 
 # Copy aeronmd tools
