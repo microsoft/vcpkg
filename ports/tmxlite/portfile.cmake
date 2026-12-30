@@ -16,6 +16,7 @@ vcpkg_cmake_configure(
         -DTMXLITE_STATIC_LIB=${TMXLITE_STATIC_LIB}
         -DUSE_EXTLIBS=ON
         -DPKGCONF_REQ_PUB=pugixml
+        "-DPKGCONF_REQ_PRIV=zlib libzstd"
 )
 
 vcpkg_cmake_install()
