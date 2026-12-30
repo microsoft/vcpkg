@@ -19,4 +19,9 @@ file(GLOB SPB_PROTOC_DIR "${CURRENT_BUILDTREES_DIR}/*-rel/src/spb-proto-compiler
 vcpkg_copy_tools(TOOL_NAMES spb-protoc SEARCH_DIR "${SPB_PROTOC_DIR}" AUTO_CLEAN)
 
 file(COPY "${SOURCE_PATH}/include/" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${CMAKE_CURRENT_LIST_DIR}/NOTICE-LLVM.txt"
+    "${CMAKE_CURRENT_LIST_DIR}/NOTICE-Bjoern-Hoehrmann.txt"
+    "${CMAKE_CURRENT_LIST_DIR}/NOTICE-Google-BSD.txt"
+)
