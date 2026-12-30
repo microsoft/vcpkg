@@ -1,0 +1,39 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d9c0169..2f2dd21 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -7,7 +7,7 @@ endif()
+ project(alkimia VERSION 8.2.1)
+ 
+ find_package(ECM 0.0.11 REQUIRED NO_MODULE)
+-list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules ${ECM_MODULE_PATH})
++list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules ${ECM_MODULE_DIR} ${ECM_KDE_MODULE_DIR})
+ 
+ # adds option BUILD_WITH_QT6
+ include(QtVersionOption OPTIONAL)
+@@ -174,7 +174,9 @@ else()
+         TextWidgets
+         XmlGui
+     )
+-    find_package(KF${QT_MAJOR_VERSION} ${KF_MIN_VERSION} REQUIRED COMPONENTS ${KF_PRIVATE_COMPONENTS} ${KF_PUBLIC_COMPONENTS})
++    foreach(_component ${KF_PRIVATE_COMPONENTS} ${KF_PUBLIC_COMPONENTS})
++        find_package(KF${QT_MAJOR_VERSION}${_component} ${KF_MIN_VERSION} REQUIRED)
++    endforeach()
+ 
+     macro(ecm_add_executable)
+         add_executable(${ARGN})
+diff --git a/src/LibAlkimiaConfig.cmake.in b/src/LibAlkimiaConfig.cmake.in
+index 1568bb6..eb98c92 100644
+--- a/src/LibAlkimiaConfig.cmake.in
++++ b/src/LibAlkimiaConfig.cmake.in
+@@ -6,7 +6,9 @@ include(CMakeFindDependencyMacro)
+ 
+ find_dependency(@MP_CMAKE_MODULE@)
+ find_dependency(Qt@QT_MAJOR_VERSION@ @QT_MIN_VERSION@ COMPONENTS @CMAKECONFIG_QT_COMPONENTS@)
+-find_dependency(KF@QT_MAJOR_VERSION@ @KF_MIN_VERSION@ COMPONENTS @CMAKECONFIG_KF_COMPONENTS@)
++foreach(_component @CMAKECONFIG_KF_COMPONENTS@)
++    find_dependency(KF@QT_MAJOR_VERSION@${_component} @KF_MIN_VERSION@)
++endforeach()
+ 
+ include("${CMAKE_CURRENT_LIST_DIR}/LibAlkimia@ALKIMIA_PATH_SUFFIX@Targets.cmake")
+ message(STATUS "Found LibAlkimia: ${CMAKE_CURRENT_LIST_DIR}/LibAlkimia@ALKIMIA_PATH_SUFFIX@Config.cmake (version \"@PROJECT_VERSION@\")")
