@@ -10065,7 +10065,7 @@
       "port-version": 0
     },
     "sqlite-orm": {
-      "baseline": "1.9.1",
+      "baseline": "1.10",
       "port-version": 0
     },
     "sqlite-vec": {
