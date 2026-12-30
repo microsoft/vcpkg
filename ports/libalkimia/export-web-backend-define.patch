@@ -1,0 +1,17 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 99edd74..2b400c8 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -204,6 +204,12 @@ target_link_libraries(alkimia
+     Qt${QT_MAJOR_VERSION}::Core
+ )
+ 
++if(BUILD_WITH_WEBKIT)
++    target_compile_definitions(alkimia INTERFACE BUILD_WITH_WEBKIT)
++elseif(BUILD_WITH_WEBENGINE)
++    target_compile_definitions(alkimia INTERFACE BUILD_WITH_WEBENGINE)
++endif()
++
+ if(QT_MAJOR_VERSION GREATER_EQUAL 5 AND MSVC AND BUILD_WITH_WEBKIT)
+     message(WARNING "Applying fix for broken Qt WebKit package (see https://phabricator.kde.org/T10146 for details)")
+     target_link_libraries(alkimia
