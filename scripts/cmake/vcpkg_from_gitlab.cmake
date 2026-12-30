@@ -15,7 +15,7 @@ endfunction()
 
 function(vcpkg_from_gitlab)
     cmake_parse_arguments(PARSE_ARGV 0 "arg"
-        ""
+        "USE_BZIP2"
         "OUT_SOURCE_PATH;GITLAB_URL;REPO;REF;SHA512;HEAD_REF;FILE_DISAMBIGUATOR;AUTHORIZATION_TOKEN"
         "PATCHES")
 
@@ -80,10 +80,16 @@ function(vcpkg_from_gitlab)
     # avoid using either - or _, to allow both `foo/bar` and `foo-bar` to coexist
     # we assume that no one will name a ref "foo_-bar"
     string(REPLACE "/" "_-" sanitized_ref "${ref_to_use}")
+    # Keep the format explicit in both the filename and query to preserve the selected checksum.
+    # Gzip is the default; USE_BZIP2 opts in to tar.bz2.
+    set(archive_format "tar.gz")
+    if(arg_USE_BZIP2)
+        set(archive_format "tar.bz2")
+    endif()
     if(DEFINED arg_FILE_DISAMBIGUATOR AND NOT VCPKG_USE_HEAD_VERSION)
-        set(downloaded_file_name "${downloaded_file_name_base}-${sanitized_ref}-${arg_FILE_DISAMBIGUATOR}.tar.gz")
+        set(downloaded_file_name "${downloaded_file_name_base}-${sanitized_ref}-${arg_FILE_DISAMBIGUATOR}.${archive_format}")
     else()
-        set(downloaded_file_name "${downloaded_file_name_base}-${sanitized_ref}.tar.gz")
+        set(downloaded_file_name "${downloaded_file_name_base}-${sanitized_ref}.${archive_format}")
     endif()
 
 
@@ -107,9 +113,8 @@ function(vcpkg_from_gitlab)
         set(VCPKG_HEAD_VERSION "${CMAKE_MATCH_2}" PARENT_SCOPE)
     endif()
 
-    # download the file information from gitlab
     z_vcpkg_download_distfile(archive
-        URLS "${gitlab_link}/-/archive/${ref_to_use}/${repo_name}-${ref_to_use}.tar.gz"
+        URLS "${gitlab_link}/-/archive/${ref_to_use}/${repo_name}-${ref_to_use}.${archive_format}?format=${archive_format}"
         FILENAME "${downloaded_file_name}"
         ${headers_param}
         ${sha512_param}
