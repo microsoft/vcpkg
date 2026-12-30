@@ -11013,7 +11013,7 @@
       "port-version": 0
     },
     "vcpkg-cmake-get-vars": {
-      "baseline": "2026-12-18",
+      "baseline": "2026-12-30",
       "port-version": 0
     },
     "vcpkg-get-python": {
