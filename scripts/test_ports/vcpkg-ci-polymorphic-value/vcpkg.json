@@ -1,0 +1,12 @@
+{
+  "name": "vcpkg-ci-polymorphic-value",
+  "version-string": "ci",
+  "description": "Validates polymorphic-value CMake integration",
+  "dependencies": [
+    "polymorphic-value",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    }
+  ]
+}

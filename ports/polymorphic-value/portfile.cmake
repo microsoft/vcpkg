@@ -14,7 +14,11 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 
-vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/polymorphic_value)
+vcpkg_cmake_config_fixup(PACKAGE_NAME polymorphic_value CONFIG_PATH lib/cmake/polymorphic_value)
+file(RENAME
+	"${CURRENT_PACKAGES_DIR}/share/polymorphic_value/polymorphic_value-version.cmake"
+	"${CURRENT_PACKAGES_DIR}/share/polymorphic_value/polymorphic_value-config-version.cmake"
+)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib")
