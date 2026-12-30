@@ -1,0 +1,17 @@
+diff --git a/wolfcrypt/src/asn.c b/wolfcrypt/src/asn.c
+index 87b3b0b52e6..f816e29607d 100644
+--- a/wolfcrypt/src/asn.c
++++ b/wolfcrypt/src/asn.c
+@@ -14838,8 +14838,12 @@ int CalcHashId(const byte* data, word32 len, byte* hash)
+         }                                                           \
+         else {                                                      \
+             if ((int)KEYID_SIZE > (int)(digestSz)) {                \
++                /* silence Android bionic FORTIFY 0-byte memset diagnose_if */ \
++                PRAGMA_CLANG_DIAG_PUSH                              \
++                PRAGMA_CLANG("clang diagnostic ignored \"-Wuser-defined-warnings\"") \
+                 XMEMSET((hash) + (digestSz), 0,                     \
+                     (size_t)((int)KEYID_SIZE - (int)(digestSz)));   \
++                PRAGMA_CLANG_DIAG_POP                               \
+             }                                                       \
+             (ret) = 0;                                              \
+         }                                                           \
