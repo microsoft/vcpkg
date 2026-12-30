@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "description": "Lightweight C++ Protocol Buffers and JSON library",
   "homepage": "https://github.com/tonda-kriz/simple-protobuf",
-  "license": "MIT",
+  "license": "MIT AND Apache-2.0 WITH LLVM-exception AND BSD-3-Clause",
   "dependencies": [
     {
       "name": "vcpkg-cmake",
