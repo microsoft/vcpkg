@@ -4,6 +4,8 @@ vcpkg_from_github(
     REF "v${VERSION}"
     SHA512 71f172d0d79dc4ca3284b23680976ae04f366ac235bf836b94156fa374dd4ad818f5f5b1799535c6cbfd0dde1fe6add79824e06563be43ccb4e0c31e06a74f61
     HEAD_REF master
+    PATCHES
+        fix-qt-integration.patch # https://github.com/KDAB/KDStateMachineEditor/pull/131
 )
 
 set(KDSME_CMAKE_OPTIONS)
@@ -16,7 +18,6 @@ endif()
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DKDSME_INTERNAL_GRAPHVIZ=OFF
         -DKDSME_DOCS=OFF
         -DKDSME_EXAMPLES=OFF
         -DBUILD_TESTING=OFF

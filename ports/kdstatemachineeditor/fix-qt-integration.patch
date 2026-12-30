@@ -1,0 +1,49 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d632bc0b..89b3e8fe 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -324,6 +324,17 @@ endif()
+ set(CONFIG_DIR "KDSME${KDSME_LIBRARY_QTID}")
+ set(CMAKECONFIG_INSTALL_DIR ${LIB_INSTALL_DIR}/cmake/${CONFIG_DIR})
+ 
++set(KDSME_QT_COMPONENTS StateMachine)
++if(TARGET Qt${QT_VERSION_MAJOR}::GuiPrivate)
++    list(APPEND KDSME_QT_COMPONENTS GuiPrivate)
++endif()
++if(TARGET Qt${QT_VERSION_MAJOR}::RemoteObjects)
++    list(APPEND KDSME_QT_COMPONENTS RemoteObjects)
++endif()
++if(TARGET Qt${QT_VERSION_MAJOR}::Scxml)
++    list(APPEND KDSME_QT_COMPONENTS Scxml ScxmlPrivate)
++endif()
++
+ # Generate library version files
+ include(ECMSetupVersion)
+ ecm_setup_version(
+diff --git a/cmake/KDSMEConfig.cmake b/cmake/KDSMEConfig.cmake
+index dd464ab6..770d73e3 100644
+--- a/cmake/KDSMEConfig.cmake
++++ b/cmake/KDSMEConfig.cmake
+@@ -17,5 +17,6 @@ include(CMakeFindDependencyMacro)
+ find_dependency(Qt@QT_VERSION_MAJOR@Widgets)
+ find_dependency(Qt@QT_VERSION_MAJOR@Quick)
+ find_dependency(Qt@QT_VERSION_MAJOR@QuickWidgets)
++find_dependency(Qt@QT_VERSION_MAJOR@ COMPONENTS @KDSME_QT_COMPONENTS@)
+ 
+ include("${CMAKE_CURRENT_LIST_DIR}/KDSME@KDSME_LIBRARY_QTID@Targets.cmake")
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index 506892f6..e45756aa 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -120,8 +120,9 @@ set(build_iface_dirs
+     ${CMAKE_CURRENT_SOURCE_DIR}/layout ${CMAKE_CURRENT_SOURCE_DIR}/model ${CMAKE_CURRENT_SOURCE_DIR}/util
+ )
+ target_include_directories(
+-    kdstatemachineeditor_core PUBLIC "$<BUILD_INTERFACE:${build_iface_dirs}>"
+-                                     $<INSTALL_INTERFACE:${INCLUDE_INSTALL_ROOT}>
++    kdstatemachineeditor_core
++    PUBLIC "$<BUILD_INTERFACE:${build_iface_dirs}>" $<INSTALL_INTERFACE:${INCLUDE_INSTALL_ROOT}>
++           $<INSTALL_INTERFACE:${INCLUDE_INSTALL_DIR}/core>
+ )
+ 
+ set_target_properties(kdstatemachineeditor_core PROPERTIES OUTPUT_NAME "kdstatemachineeditor_core${KDSME_LIBRARY_QTID}")
