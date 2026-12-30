@@ -2,6 +2,27 @@
 
 This file is installed as `share/aeron/usage`.
 
+## Contents
+
+1. [CMake integration](#1-cmake-integration)
+2. [How 32-bit and 64-bit processes fit together](#2-how-32-bit-and-64-bit-processes-fit-together)
+3. [Large-address-aware x86 executables](#3-large-address-aware-x86-executables)
+4. [Building the same code for x86 and x64](#4-building-the-same-code-for-x86-and-x64)
+5. [C example that runs unchanged on x86 and x64](#5-c-example-that-runs-unchanged-on-x86-and-x64)
+6. [C++ wrapper example](#6-c-wrapper-example)
+7. [IPC examples (same host, x86 and x64 together)](#7-ipc-examples-same-host-x86-and-x64-together)
+8. [Minimum and maximum settings for x86/x64 interchange](#8-minimum-and-maximum-settings-for-x86x64-interchange)
+9. [Static libraries versus DLLs](#9-static-libraries-versus-dlls)
+10. [Tested x86 and x64 interoperability](#10-tested-x86-and-x64-interoperability)
+11. [What a failed x86 mapping looks like](#11-what-a-failed-x86-mapping-looks-like)
+12. [Dos and don'ts for x86 and x64 interoperability](#12-dos-and-donts-for-x86-and-x64-interoperability)
+13. [Performance measurements](#13-performance-measurements)
+    - [13.1 Throughput by message size](#131-throughput-by-message-size)
+    - [13.2 Throughput by publish method](#132-throughput-by-publish-method)
+    - [13.3 Round-trip latency](#133-round-trip-latency)
+    - [13.4 What the measurements show](#134-what-the-measurements-show)
+14. [Checklist](#14-checklist)
+
 ## 1. CMake integration
 
 ```cmake
@@ -600,6 +621,12 @@ client from section 5, built with this port (`x86-windows-static` and
 | IPC and UDP, x64 pub to x86 sub, term 1 GiB (the maximum) | x64 publisher succeeds, x86 subscriber never receives data |
 | UDP, mtu 65504 (the maximum), 200 messages of 60000 bytes | pass |
 | UDP, default mtu 1408, 200 messages of 100000 bytes (fragmented, reassembled with `aeron_fragment_assembler`) | pass |
+| Full-content check, IPC and UDP, x64 and x86 driver, all 4 pub/sub combinations (16 combinations): 3000 messages (IPC) or 500 messages (UDP) of 36 bytes up to 2 MiB, including 1376, 1377 (the fragmentation boundary) and the 2 MiB maximum. Each message carries a sequence number, `INT64_MIN`, `INT64_MAX`, -1 and a 64-bit pattern, a double, a length, pseudo-random bytes and a 64-bit checksum. The receiver regenerates and compares every byte and checks the sequence is gapless | pass in all 16 combinations, 0 mismatches, 0 gaps |
+
+The full-content check proves that 64-bit integers, doubles and all payload bytes survive
+a 32-bit/64-bit exchange unchanged. Note that Aeron moves bytes; the layout of your own
+messages is your responsibility (see the dos and don'ts below), and the test used fixed-width types
+with `memcpy`.
 
 Not covered by these tests: several large logs mapped in one x86 process at the
 same time, 4 GiB total, other operating systems, and subscribers that join in
@@ -694,7 +721,7 @@ x86 driver, IPC:
 
 | Size | 64/64 | 64/32 | 32/64 | 32/32 |
 |---|---|---|---|---|
-| 32 B | 2 (59k) | 2 (62k) | 2 (64k) | 434 (14,226k) |
+| 32 B (median of 5 runs) | 679 (22,250k) | 578 (18,940k) | 715 (23,420k) | 580 (19,020k) |
 | 1400 B | 2,060 (1,543k) | 2,035 (1,524k) | 1,540 (1,154k) | 2,040 (1,528k) |
 | 64 KiB | 6,298 (101k) | 5,698 (91k) | 5,209 (83k) | 6,009 (96k) |
 
@@ -706,8 +733,12 @@ x86 driver, UDP (loopback):
 | 1400 B | 46 (34.7k) | 47 (35.3k) | 39 (28.9k) | 47 (35.1k) |
 | 64 KiB | 48 (0.8k) | 52 (0.8k) | 59 (0.9k) | 48 (0.8k) |
 
-The three x86-driver IPC 32-byte cells with a 64-bit participant (about 60k messages per second) are
-outliers that I did not investigate; they are single runs and were not repeated.
+The 32-byte IPC row for the x86 driver was first measured with a single run per cell, and three
+cells (those with a 64-bit participant) came out at only about 60k messages per second. I repeated
+that test 5 times per combination: all 20 runs were between 17.8 and 27.0 million messages per second,
+with no slow runs. The first result was therefore a transient measurement artifact (the cause was not
+identified), not an x86-driver problem. The row above shows the median of the repeated runs. Differences of
+10 to 30 percent between the combinations remain within normal run-to-run variation at this message rate.
 
 ### 13.2 Throughput by publish method
 
@@ -780,8 +811,7 @@ Microseconds, echo round trip, `offer` on a shared publication. IPC and UDP are 
 - **Bitness of the client does not change the picture.** Within the noise of single runs, IPC and UDP
   results for 64/64, 64/32, 32/64 and 32/32 are the same order of magnitude, and every combination
   delivered every message intact. Differences of 10 to 20 percent between cells are not significant here.
-- **The driver's bitness does not matter either**, with the exception of the unexplained outliers above.
-  Mixed x86/x64 setups need no performance workaround.
+- **The driver's bitness does not matter either**, so mixed x86/x64 setups need no performance workaround.
 - **IPC is far faster than UDP on the same host**: 2 to 6 GB/s versus 20 to 90 MB/s, and about 15 us versus
   30 to 90 us median round-trip latency. Use IPC for same-host traffic.
 - **Message size dominates throughput.** Small messages are limited by per-message cost (millions per
