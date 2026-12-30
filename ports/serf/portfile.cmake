@@ -28,6 +28,14 @@ else()
     set(APR_STATIC "yes")
 endif()
 
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND NOT VCPKG_TARGET_IS_WINDOWS)
+    set(SCONS_LIB_TARGET_RELEASE "${CURRENT_PACKAGES_DIR}/lib/libserf-1.a")
+    set(SCONS_LIB_TARGET_DEBUG "${CURRENT_PACKAGES_DIR}/debug/lib/libserf-1.a")
+else()
+    set(SCONS_LIB_TARGET_RELEASE "install-lib")
+    set(SCONS_LIB_TARGET_DEBUG "install-lib")
+endif()
+
 vcpkg_find_acquire_program(SCONS)
 
 message(STATUS "Building ${TARGET_TRIPLET}-rel")
@@ -60,7 +68,7 @@ vcpkg_execute_build_process(
         ${apr_opts}
         "${SCONS_ARCH}"
         "DEBUG=no"
-        "install-lib" "install-inc" "install-pc"
+        "${SCONS_LIB_TARGET_RELEASE}" "install-inc" "install-pc"
     WORKING_DIRECTORY "${SOURCE_PATH}"
     LOGNAME "scons-rel"
 )
@@ -113,7 +121,7 @@ if(NOT VCPKG_BUILD_TYPE)
             ${apr_opts}
             "${SCONS_ARCH}"
             "DEBUG=yes"
-            "install-lib" "install-pc"
+            "${SCONS_LIB_TARGET_DEBUG}" "install-pc"
         WORKING_DIRECTORY "${SOURCE_PATH}"
         LOGNAME "scons-dbg"
     )
