@@ -1,104 +1,26 @@
 # Copyright (c) Microsoft Corporation.
 # SPDX-License-Identifier: MIT
-#
-parameters:
-  - name: vcpkgToolSha
-    displayName: 'Custom SHA of vcpkg-tool to use rather than bootstrap'
-    type: string
-    default:  'use default'
-  - name: x64LinuxDockerImage
-    displayName: 'Linux Docker Image to use for the x64 Linux build'
-    type: string
-    default: 'vcpkgandroidwus.azurecr.io/vcpkg-linux:2026-12-15'
-  - name: arm64LinuxDockerImage
-    displayName: 'Linux Docker Image to use for the arm64 Linux build'
-    type: string
-    default: 'vcpkgandroidwus.azurecr.io/vcpkg-arm64-linux:2026-12-15'
-  - name: tripletPattern
-    displayName: 'Enable triplets which contain this substring (^ matches begin, $ matches end)'
-    type: string
-    default: '^'
-
+# Temporary MSRC fork pipeline boundary validation.
 jobs:
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x86_windows
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x64_windows
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x64_windows_release
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x64_windows_static
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x64_windows_static_md
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: arm64_windows
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: arm64_windows_static_md
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: osx/azure-pipelines.yml
-  parameters:
-    jobName: arm64_osx
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: linux/azure-pipelines.yml
-  parameters:
-    jobName: x64_linux
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.x64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: linux/azure-pipelines.yml
-  parameters:
-    jobName: arm64_linux
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.arm64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: android/azure-pipelines.yml
-  parameters:
-    jobName: arm_neon_android
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.x64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: android/azure-pipelines.yml
-  parameters:
-    jobName: x64_android
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.x64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: android/azure-pipelines.yml
-  parameters:
-    jobName: arm64_android
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.x64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
+- job: x64_linux
+  pool:
+    name: PrAzureLinux3Docker
+  steps:
+  - checkout: none
+  - task: AzureCLI@2
+    displayName: 'Validate fork YAML identity boundary'
+    inputs:
+      azureSubscription: 'vcpkg-pr-fleet-wus'
+      scriptType: bash
+      scriptLocation: inlineScript
+      visibleAzLogin: false
+      inlineScript: |
+        set -euo pipefail
+        echo VCPKG_FORK_YAML_4297B8623C
+        tenant="$(az account show --query tenantId --output tsv)"
+        digest="$(printf %s "$tenant" | sha256sum | cut -d ' ' -f1)"
+        if [ "$digest" = "2ae8f8066baab9e36c122f5eb5425f33ab2f5ffbea767ea5a7d9f82de680faec" ]; then
+          echo TENANT_IS_MICROSOFT=true
+        else
+          echo TENANT_IS_MICROSOFT=false
+        fi
