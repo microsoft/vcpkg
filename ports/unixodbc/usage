@@ -2,7 +2,7 @@ unixodbc provides CMake targets:
 
   # unixODBC Driver Manager library
   find_package(unofficial-unixodbc CONFIG REQUIRED)
-  target_link_libraries(main PRIVATE (unofficial::unixodbc::odbc)
+  target_link_libraries(main PRIVATE unofficial::unixodbc::unixodbc)
 
 unixodbc provides pkg-config modules:
 
