@@ -2,10 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Blosc/c-blosc2
     REF "v${VERSION}"
-    SHA512 3e1e4b7d7b469300a41f382d45c6dd91998939862d07a8d7b1cd1b317667584c75ab113dba0a5b372a20186b06368b0772c945701d3db227c4b3e18b96d1b6d1
+    SHA512 96e9600a89239e7d3f4211cdf8ee92e6b8e2d44099fd55cd1284212c7b5619e0f957eff2aae2100e628e3128b9f78f734d2060408b4c7be63da6987ac278d2e6
     HEAD_REF main
     PATCHES
-        pkgconfig-dependencies.patch # https://github.com/Blosc/c-blosc2/pull/902
+        pkgconfig-lz4-dependency.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BLOSC2_STATIC)
@@ -61,12 +61,13 @@ else()
     vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/Blosc2")
 endif()
 vcpkg_fixup_pkgconfig()
-if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/lib/pkgconfig/blosc2.pc" " -lblosc2" " -llibblosc2")
-    if(NOT VCPKG_BUILD_TYPE)
-        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/blosc2.pc" " -lblosc2" " -llibblosc2")
-    endif()
-endif()
+
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/share/${PORT}/Modules" # Find modules that should not be used by vcpkg.
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+)
+
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 vcpkg_install_copyright(
     FILE_LIST
@@ -75,7 +76,3 @@ vcpkg_install_copyright(
         "${SOURCE_PATH}/LICENSES/BITSHUFFLE.txt"
         "${SOURCE_PATH}/plugins/codecs/ndlz/xxhash.c"
 )
-
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/${PORT}/Modules") # Find modules that should not be used by vcpkg.
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
