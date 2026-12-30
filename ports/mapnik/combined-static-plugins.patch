@@ -1,0 +1,24 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 4f3c19e93..f660748a6 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -10,6 +10,8 @@ target_link_libraries(mapnik PUBLIC mapnik::core)
+ target_link_libraries(mapnik PRIVATE
+     mapnik::agg
+     # expr: if(BUILD_SHARED_PLUGINS == OFF && <target> is build) then add link target
++    $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-gdal+ogr>>:input-gdal+ogr>
++    $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-postgis+pgraster>>:input-postgis+pgraster>
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-csv>>:input-csv>
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-gdal>>:input-gdal>
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-geobuf>>:input-geobuf>
+@@ -25,6 +27,10 @@ target_link_libraries(mapnik PRIVATE
+ )
+ target_compile_definitions(mapnik PRIVATE
+     # expr: if(BUILD_SHARED_PLUGINS == OFF && <target> is build) then add build definition
++    $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-gdal+ogr>>:MAPNIK_STATIC_PLUGIN_GDAL>
++    $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-gdal+ogr>>:MAPNIK_STATIC_PLUGIN_OGR>
++    $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-postgis+pgraster>>:MAPNIK_STATIC_PLUGIN_POSTGIS>
++    $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-postgis+pgraster>>:MAPNIK_STATIC_PLUGIN_PGRASTER>
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-csv>>:MAPNIK_STATIC_PLUGIN_CSV>
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-gdal>>:MAPNIK_STATIC_PLUGIN_GDAL>
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-geobuf>>:MAPNIK_STATIC_PLUGIN_GEOBUF>

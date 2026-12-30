@@ -1,0 +1,14 @@
+diff --git a/cmake/MapnikExportPkgConfig.cmake b/cmake/MapnikExportPkgConfig.cmake
+index f12ed57f1..d5ef302ec 100644
+--- a/cmake/MapnikExportPkgConfig.cmake
++++ b/cmake/MapnikExportPkgConfig.cmake
+@@ -59,6 +59,9 @@ function(create_pkg_config_file_mapnik _lib_name _description)
+     if(USE_PROJ)
+         list(APPEND m_requires "proj >= ${PROJ_MIN_VERSION}")
+     endif()
++    if(USE_AVIF)
++        list(APPEND m_requires libavif)
++    endif()
+     string(JOIN " " m_requires ${m_requires})
+     string(CONFIGURE [[
+ prefix=@CMAKE_INSTALL_PREFIX@
