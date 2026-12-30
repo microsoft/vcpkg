@@ -62,4 +62,3 @@ file(REMOVE_RECURSE
 )
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
-file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage.md" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME usage)
