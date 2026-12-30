@@ -15,7 +15,7 @@ vcpkg_cmake_configure(
 )
 vcpkg_cmake_build()
 
-vcpkg_copy_tools(TOOL_NAMES spb-protoc SEARCH_DIR "/-rel/src/spb-proto-compiler" AUTO_CLEAN)
+vcpkg_copy_tools(TOOL_NAMES spb-protoc SEARCH_DIR "${CURRENT_BUILDTREES_DIR}/${VCPKG_TARGET_TRIPLET}-rel/src/spb-proto-compiler" AUTO_CLEAN)
 
 file(COPY "${SOURCE_PATH}/include/" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
