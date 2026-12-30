@@ -28,12 +28,19 @@ vcpkg_configure_meson(
 vcpkg_install_meson()
 vcpkg_fixup_pkgconfig()
 
-if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/thorvg-1/thorvg.h" "#ifndef TVG_STATIC" "#if 0")
-else()
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/thorvg-1/thorvg.h" "#ifndef TVG_STATIC" "#if 1")
-endif()
+foreach(header IN ITEMS thorvg.h thorvg_capi.h)
+    if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/thorvg-1/${header}" "#ifndef TVG_STATIC" "#if 0")
+    else()
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/thorvg-1/${header}" "#ifndef TVG_STATIC" "#if 1")
+    endif()
+endforeach()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${SOURCE_PATH}/src/modules/png/static/load/tvgLodePng.h"
+    "${SOURCE_PATH}/src/modules/webp/static/LICENSE"
+    "${SOURCE_PATH}/src/modules/lottie/rapidjson/LICENSE"
+)

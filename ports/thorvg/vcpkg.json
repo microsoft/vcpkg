@@ -3,7 +3,7 @@
   "version": "1.2.0",
   "description": "ThorVG is a platform-independent portable library for drawing vector-based scenes and animations",
   "homepage": "https://www.thorvg.org",
-  "license": "MIT",
+  "license": "MIT AND Zlib AND BSD-3-Clause",
   "supports": "!uwp",
   "dependencies": [
     {
