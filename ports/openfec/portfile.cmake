@@ -16,6 +16,8 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    OPTIONS_DEBUG
+        -DDEBUG=ON
 )
 vcpkg_cmake_build()
 
