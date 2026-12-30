@@ -38,4 +38,7 @@ file(REMOVE ${OPENFEC_METADATA_FILES})
 
 vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/LICENCE_CeCILL-C_V1-en.txt"
+    "${SOURCE_PATH}/Licence_CeCILL_V2-en.txt"
+    "${CMAKE_CURRENT_LIST_DIR}/NOTICE-Radford-Neal.txt"
+    "${CMAKE_CURRENT_LIST_DIR}/NOTICE-CeCILL-V2.txt"
 )
