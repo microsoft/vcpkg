@@ -1,0 +1,13 @@
+{
+  "name": "simple-protobuf",
+  "version": "1.0.0",
+  "description": "Lightweight C++ Protocol Buffers and JSON library",
+  "homepage": "https://github.com/tonda-kriz/simple-protobuf",
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    }
+  ]
+}
