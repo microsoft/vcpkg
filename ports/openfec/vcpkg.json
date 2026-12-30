@@ -4,7 +4,7 @@
   "description": "Application-level forward error correction codes",
   "homepage": "https://openfec.inrialpes.fr/",
   "license": "CECILL-C",
-  "supports": "!uwp",
+  "supports": "linux | osx",
   "dependencies": [
     {
       "name": "vcpkg-cmake",
