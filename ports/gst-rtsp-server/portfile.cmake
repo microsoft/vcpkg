@@ -3,7 +3,7 @@ vcpkg_from_gitlab(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO gstreamer/gstreamer
     REF "${VERSION}"
-    SHA512 4ad7d88cecebff26a43ecc7bb1f31a403b303722d23ea02b175e733eadad7f27a4d0af5c7fbbc1e5555db756fec3dbb67f4b57248bd3b96b0271fc1b8be21b13
+    SHA512 6df4604d52e1323af46c4e026bd845a8d74b83476741bdc67138b04b107dbaa60a43e7122c06f088233c84cfe0a8a33ffc3c7a405cb9c4bd85ec4d8b9dffd424
     HEAD_REF main
 )
 
