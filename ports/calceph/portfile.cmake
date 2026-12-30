@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS "https://calceph.imcce.fr/releases/calceph-${VERSION}.tar.gz"
     FILENAME "calceph-${VERSION}.tar.gz"
-    SHA512 3503ebc4540534f45e9588179a41802081b15c8c8f1fc59ba5d17509822f31ab02f855e1940d307592bd365a7951cb7413a760c91f46c4a8e431a34531f9723e
+    SHA512 f58d3155500cb0c74610cec465770080861cd66da17626bbdbfe654d94372a4f710213404f36d39b124bdf4d9b4f577eecca9b2907db5f1a4498cc62d338d2cb
 )
 
 vcpkg_extract_source_archive(
