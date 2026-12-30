@@ -1,0 +1,13 @@
+diff --git a/cmake/ConnectorName.cmake b/cmake/ConnectorName.cmake
+index 176868d..d827efe 100644
+--- a/cmake/ConnectorName.cmake
++++ b/cmake/ConnectorName.cmake
+@@ -70,7 +70,7 @@ ELSEIF(MACHINE_NAME MATCHES "^(aarch64|arm64|ARM64)$")
+     # Linux - the same as in the rpm packages(and in uname)
+     SET(MACHINE_NAME "aarch64")
+   ENDIF()
+-ELSEIF(MACHINE_NAME TARGET_ARCH MATCHES "^(i[3-6]86|x86)$")
++ELSEIF(MACHINE_NAME MATCHES "^(i[3-6]86|x86)$")
+   SET(MACHINE_NAME "32")    # it can be only Windows and nothing else ever emerge. For windows - we need only32
+ ENDIF()
+ 
