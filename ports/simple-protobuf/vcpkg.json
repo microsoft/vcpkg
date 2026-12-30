@@ -4,6 +4,7 @@
   "description": "Lightweight C++ Protocol Buffers and JSON library",
   "homepage": "https://github.com/tonda-kriz/simple-protobuf",
   "license": "MIT",
+  "supports": "!windows",
   "dependencies": [
     {
       "name": "vcpkg-cmake",
