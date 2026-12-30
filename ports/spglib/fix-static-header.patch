@@ -1,0 +1,15 @@
+diff --git a/include/spglib.h b/include/spglib.h
+index 795dfd5..7ea0bef 100644
+--- a/include/spglib.h
++++ b/include/spglib.h
+@@ -5,6 +5,10 @@
+ #ifndef __spglib_H__
+ #define __spglib_H__
+ 
++#if defined(_MSC_VER) && !defined(SPG_STATIC_LIBRARY)
++#define SPG_STATIC_LIBRARY
++#endif
++
+ #ifdef __cplusplus
+ extern "C" {
+ #endif

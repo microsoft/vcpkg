@@ -1,0 +1,14 @@
+diff --git a/include/bux/StrUtil.h b/include/bux/StrUtil.h
+index 265c31a..42680c1 100644
+--- a/include/bux/StrUtil.h
++++ b/include/bux/StrUtil.h
+@@ -22,7 +22,9 @@ using string_char_t = typename decltype(std::basic_string_view{std::declval<cons
+ //      Externs
+ //
+ const char *ord_suffix(size_t i);
++#ifndef __ANDROID__
+ std::string expand_env(const char *s);
++#endif
+ 
+ std::string _HRTN(const char *originalName);
+ std::string OXCPT(const std::exception &e);

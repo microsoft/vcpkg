@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/bluez-qt
     REF "v${VERSION}"
-    SHA512 a75ecf1fd2d2bec6089746d4838a58df92f222405645f92720667d6ea87bc9269595c10de4b8cfaeab2eda5d9294616c0f00755b59793cc6725950c47dc6c9b2
+    SHA512 afe8e5622ee49f40513762d78057ce651d2f82cbd3eb1e04f75830711aeaef9deea272f9cab80182452dcd2c6dc179d86a3991f24dbe4fab5498f7585f3528bf
     HEAD_REF master
     PATCHES
         fix-static-dependencies.patch

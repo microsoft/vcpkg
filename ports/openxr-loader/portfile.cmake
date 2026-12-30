@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/OpenXR-SDK-Source
     REF "release-${VERSION}"
-    SHA512 4af064a55171e7119de8fddee7e3b9fabfc01207457fe2a316e549d4b55b7500c6f83b9795a541404f3be58dedb4eb9963896dc59288ab18088442c7c9baffe1
+    SHA512 2f0e04cc9e9f7e15df698ecc74b58b6851c358b1a24ed9379f97b2966d57b8012718c43bb68cd903aba534acaf51e6109695539a2ded2222d2c5ec838bdf4ca5
     HEAD_REF master
     PATCHES
         fix-openxr-sdk-jsoncpp.patch

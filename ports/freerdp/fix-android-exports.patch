@@ -1,0 +1,24 @@
+diff --git a/client/FreeRDP-ClientConfig.cmake.in b/client/FreeRDP-ClientConfig.cmake.in
+index f5018048..c195517e 100644
+--- a/client/FreeRDP-ClientConfig.cmake.in
++++ b/client/FreeRDP-ClientConfig.cmake.in
+@@ -14,4 +14,19 @@ set(FreeRDP-Client_VERSION_REVISION "@FREERDP_VERSION_REVISION@")
+ 
+ set_and_check(FreeRDP-Client_INCLUDE_DIR "@PACKAGE_FREERDP_INCLUDE_DIR@")
+ 
++if("@WITH_AAUDIO@" AND NOT TARGET AAudio::AAudio)
++	find_path(AAudio_INCLUDE_DIR NAMES aaudio/AAudio.h)
++	find_library(AAudio_LIBRARY NAMES aaudio)
++	if(AAudio_INCLUDE_DIR AND AAudio_LIBRARY)
++		add_library(AAudio::AAudio INTERFACE IMPORTED)
++		set_property(TARGET AAudio::AAudio PROPERTY
++			INTERFACE_INCLUDE_DIRECTORIES "${AAudio_INCLUDE_DIR}"
++			INTERFACE_LINK_LIBRARIES "${AAudio_LIBRARY}")
++	else()
++		set(${CMAKE_FIND_PACKAGE_NAME}_FOUND FALSE)
++		set(${CMAKE_FIND_PACKAGE_NAME}_NOT_FOUND_MESSAGE "AAudio headers or library are unavailable")
++		return()
++	endif()
++endif()
++
+ include("${CMAKE_CURRENT_LIST_DIR}/FreeRDP-ClientTargets.cmake")

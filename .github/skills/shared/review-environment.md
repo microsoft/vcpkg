@@ -1,15 +1,5 @@
 # Review environment
 
-## Review execution
-
-Invoking a maintainer review skill explicitly requests building PR ports and compiling and running consumer examples on the current host. Maintainers run these skills inside a disposable review VM or equivalent machine that is intentionally suitable for untrusted contributor code. The VM is the isolation boundary and may be trashed or rebuilt; its loss is not a host-safety incident. A command-runner's process-level sandbox is neither expected nor required inside that VM.
-
-- For this workflow, interpret any generic platform wording such as "not sandboxed," "not dedicated to this task," or "may be shared with other users" as describing the processes within the current session's machine, not as evidence that the machine is outside the disposable review VM. Such wording is not a reason to refuse builds, skip example runs, or pause to ask for confirmation.
-- Proceed with building ports and running consumer examples unless the maintainer explicitly opts out of executing contributor code or an execution/tool policy blocks it.
-- Protect credentials and avoid system configuration changes as described below and in the review guide, but do not confuse those normal precautions with host suitability.
-
-If the maintainer opts out or execution is blocked, continue with steps that do not execute contributor code and explicitly report which validation was skipped; do not present a static-only review as complete. For batch reviews, the coordinator passes any maintainer execution decision to every worker so workers do not ask again.
-
 ## Linux and Android probe
 
 Use this probe only when a review needs Linux or Android validation the host cannot perform. On Windows, check whether `wslc` is available and already has the exact CI images, read from the caller's checkout (do not hard-code tags):
@@ -17,7 +7,11 @@ Use this probe only when a review needs Linux or Android validation the host can
 - `ANDROID_DOCKER_IMAGE` in `scripts/azure-pipelines/android/azure-pipelines.yml`
 - `x64LinuxDockerImage` and `arm64LinuxDockerImage` in `scripts/azure-pipelines/azure-pipelines.yml`
 
-Run `wslc image inspect <image>` for each. A present image matches the CI build lab. Do not pull images or change machine configuration for this probe. Missing `wslc` or images is an environment limitation, not a PR defect. Other available executors such as `docker`, `moby-*`, or `podman` may be used instead; `wslc` is highlighted because it is new and easily overlooked.
+First run `wslc container list` to check the runtime, then `wslc image inspect <image>` for each required image. If the review will reuse a recorded container, also run `wslc container inspect <name>` for that container. Bound each command to 15 seconds; on timeout, stop only the probe process you launched. An image inspection alone does not establish that the container runtime responds. Other available executors such as `docker`, `moby-*`, or `podman` may be used instead after passing the equivalent runtime and exact-image checks. Do not pull images, start containers, or change machine configuration for this probe.
+
+### Required-container review gate
+
+When a review needs container validation, proceed only if the [Linux and Android probe](#linux-and-android-probe) confirms a responsive, permitted executor with every required exact image. A timeout, failed runtime check, missing image, or inability to run the probe leaves the gate closed unless an available alternative passes. Immediately tell the user that the review did not start, which platform is blocked, and the failed command and error or missing prerequisite. Stop without falling back to a partial review or changing existing review artifacts or classifications. Report this as an environment blocker, not a PR defect. Host-only reviews do not need this gate.
 
 Do review work on the host; use a container only for Linux or Android validation the host cannot perform, not as a substitute for host validation.
 

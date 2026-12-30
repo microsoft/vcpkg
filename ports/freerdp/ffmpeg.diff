@@ -15,3 +15,9 @@ index 0e5f7be..af23774 100644
      # use pkg-config to get the directories and then use these values
      # in the FIND_PATH() and FIND_LIBRARY() calls
      find_package(PkgConfig)
+@@ -207,3 +211,5 @@ list(INSERT _FFmpeg_REQUIRED_VARS 0 _FFmpeg_FOUND_LIBRARIES)
+ 
+ # Give a nice error message if some of the required vars are missing.
+ find_package_handle_standard_args(FFmpeg REQUIRED_VARS ${_FFmpeg_REQUIRED_VARS} HANDLE_COMPONENTS)
++
++set(z_vcpkg_using_vcpkg_find_ffmpeg ON)

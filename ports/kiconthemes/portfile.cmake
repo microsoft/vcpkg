@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kiconthemes
     REF "v${VERSION}"
-    SHA512 b9dd314d314718ed02c144a618282e29832c81158e7f2158dbb47c1fb051fc31e9989c3d45d25cd21e9843cb9023f8ed048cf17447d4d2970114bc4ad8d96084
+    SHA512 cc30361cef752bb5b9c10c2ea5ee2a3a4b958e8820022af1fc93df080c90986d9351b58a872a9ef8c155d1d857ac0ade64dcc3fea94307529731b2aabb40d89a
     HEAD_REF master
     PATCHES
         export-qml-modules.patch

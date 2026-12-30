@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kpackage
     REF "v${VERSION}"
-    SHA512 0687f71ccdfa3b36f72e1473b6b832e425c692e7a727c129e665ed90ad87a6b7a0c32f8a1835025dc44599f708bc79f75f8b0f39f5e6792665e4555ee2807b55
+    SHA512 ca29c652715bff3fb574f18fca3d8c1ef78462c89f4e404ddd2904e598914bed67181f3fef58f8384b8633149db43ddc9c54f32ee4d75d4b54ee626f33cbffbd
     HEAD_REF master
     PATCHES
         remove-stale-static-install.patch
@@ -44,11 +44,7 @@ file(REMOVE_RECURSE
 )
 
 file(GLOB LICENSE_FILES "${SOURCE_PATH}/LICENSES/*")
-# LICENSES/ lacks the text of the license of src/kpackage/private/utils.h
-vcpkg_download_distfile(LGPL_2_1_LICENSE
-    URLS "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
-    FILENAME "kpackage-LGPL-2.1.txt"
-    SHA512 e7e968ad0983d03f6bea8b35de580ce6d717fd4ade95e32ed26807d8ae89631c0f188a7a18f9eefba9a2eba46c31aa8b1f2aaa56621dea1df5140919b441ba39
+vcpkg_install_copyright(
+    FILE_LIST ${LICENSE_FILES}
+    COMMENT "src/kpackage/private/utils.h is licensed under LGPL-2.1-or-later, whose full text is not included in the upstream release. It can be obtained from https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt."
 )
-list(APPEND LICENSE_FILES "${LGPL_2_1_LICENSE}")
-vcpkg_install_copyright(FILE_LIST ${LICENSE_FILES})

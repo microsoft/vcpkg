@@ -8,7 +8,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO intel/gmmlib
     REF "intel-gmmlib-${VERSION}"
-    SHA512 577bb4b8ebe8d6e6dcf17b51bade741c0d523b462dfc188384e06d97f74419a27d3480c21f11f605801cb8b14c2d0d20c9d88e71e7da9af48a95590022081da5
+    SHA512 b20a18d5fa97d8dac34d920e2be0630479616753809add02bb3109f81dbba913e0750d0b64e022c98f923456cb4999f8defa7ce2a3c3c98277e12524fb2002ce
     HEAD_REF master
     PATCHES
         fix-installed-header-includes.patch

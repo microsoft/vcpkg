@@ -45,12 +45,15 @@ diff --git a/PCbuild/pcbuild.proj b/PCbuild/pcbuild.proj
 index 00e132f..d49973e 100644
 --- a/PCbuild/pcbuild.proj
 +++ b/PCbuild/pcbuild.proj
-@@ -60,7 +60,7 @@
+@@ -60,9 +60,9 @@
        <BuildInParallel>false</BuildInParallel>
      </Projects>
      <!-- python3.dll -->
 -    <Projects Include="python3dll.vcxproj" />
 +    <Projects Include="python3dll.vcxproj" Condition="false" />
+     <!-- python3t.dll -->
+-    <Projects Include="python3tdll.vcxproj" />
++    <Projects Include="python3tdll.vcxproj" Condition="false" />
      <!-- py[w].exe -->
      <Projects Include="pylauncher.vcxproj;pywlauncher.vcxproj" Condition="false" />
      <!-- pyshellext.dll -->

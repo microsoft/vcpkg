@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO robotraconteur/robotraconteur
     REF "v${VERSION}"
-    SHA512 fe64fbbad01ab8b52b1fdc9a1b8ef29e3ef4588c76249650ffdad34c4cde958b87b9ab5f814f55a9dbaaaf1a94856eaf32d7caa3a8bd52ef45cd92fbe00705d9
+    SHA512 8cf2e1f6be73a1400b4f2721eaf09bf3ff47bdfa583c225bdb1ecbb3326bf21f247b721075461af3b1baa821010b5b0d262eba5d12daec0a696b8e2cb51d942c
     HEAD_REF master
 )
 
@@ -32,4 +32,4 @@ vcpkg_copy_pdbs()
 file(REMOVE_RECURSE ${CURRENT_PACKAGES_DIR}/debug/include)
 file(REMOVE_RECURSE ${CURRENT_PACKAGES_DIR}/debug/share)
 
-file(INSTALL "${SOURCE_PATH}/LICENSE.txt" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")

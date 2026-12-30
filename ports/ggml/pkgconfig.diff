@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index b1018cb..5730f67 100644
+index 7f365b4..fc1ae7a 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -376,6 +376,7 @@ set(variable_set_statements
+@@ -379,6 +379,7 @@ set(variable_set_statements
  set(GGML_SHARED_LIB ${BUILD_SHARED_LIBS})
  
  get_cmake_property(all_variables VARIABLES)
@@ -25,7 +25,7 @@ index 3e0291e..a762733 100644
 +Libs.private: @GGML_PKGCONFIG_LIBS_PRIVATE@
 +Requires.private: @GGML_PKGCONFIG_REQUIRES_PRIVATE@
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 5ff78f2..6f66de6 100644
+index 74ddb51..93e4bbd 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -179,6 +179,10 @@ endif()
@@ -87,7 +87,7 @@ index 5ff78f2..6f66de6 100644
      endif()
  endfunction()
  
-@@ -625,10 +650,14 @@ if (DEFINED MATH_LIBRARY)
+@@ -625,10 +650,14 @@ if (MATH_LIBRARY)
      target_link_libraries(ggml-base PRIVATE ${MATH_LIBRARY})
  elseif (NOT WIN32 AND NOT DEFINED ENV{ONEAPI_ROOT})
      target_link_libraries(ggml-base PRIVATE m)
@@ -126,7 +126,7 @@ index 5b46b79..b967075 100644
  else()
      message(FATAL_ERROR "BLAS not found, please refer to "
 diff --git a/src/ggml-cpu/CMakeLists.txt b/src/ggml-cpu/CMakeLists.txt
-index 8327c52..4f58106 100644
+index 172789b..dd7b232 100644
 --- a/src/ggml-cpu/CMakeLists.txt
 +++ b/src/ggml-cpu/CMakeLists.txt
 @@ -61,6 +61,9 @@ function(ggml_add_cpu_backend_variant_impl tag_name)
@@ -161,7 +161,7 @@ index 8327c52..4f58106 100644
          message(STATUS "ARM detected")
          list(APPEND GGML_CPU_SOURCES
 diff --git a/src/ggml-metal/CMakeLists.txt b/src/ggml-metal/CMakeLists.txt
-index 91691b2..a18fc4e 100644
+index 0ecc07c..1ed8276 100644
 --- a/src/ggml-metal/CMakeLists.txt
 +++ b/src/ggml-metal/CMakeLists.txt
 @@ -21,6 +21,11 @@ target_link_libraries(ggml-metal PRIVATE
@@ -177,7 +177,7 @@ index 91691b2..a18fc4e 100644
      add_compile_definitions(GGML_METAL_NDEBUG)
  endif()
 diff --git a/src/ggml-opencl/CMakeLists.txt b/src/ggml-opencl/CMakeLists.txt
-index cdf4a5d..75b66bd 100644
+index 66d32a8..4f0e133 100644
 --- a/src/ggml-opencl/CMakeLists.txt
 +++ b/src/ggml-opencl/CMakeLists.txt
 @@ -9,6 +9,7 @@ ggml_add_backend_library(${TARGET_NAME}
@@ -189,13 +189,13 @@ index cdf4a5d..75b66bd 100644
  
  if (GGML_OPENCL_PROFILING)
 diff --git a/src/ggml-vulkan/CMakeLists.txt b/src/ggml-vulkan/CMakeLists.txt
-index 682b90e..1af969a 100644
+index d8fa6ef..1609b0d 100644
 --- a/src/ggml-vulkan/CMakeLists.txt
 +++ b/src/ggml-vulkan/CMakeLists.txt
-@@ -121,6 +121,11 @@ if (Vulkan_FOUND)
+@@ -132,6 +132,11 @@ if (Vulkan_FOUND)
      )
  
-     target_link_libraries(ggml-vulkan PRIVATE Vulkan::Vulkan)
+     target_link_libraries(ggml-vulkan PRIVATE Vulkan::Vulkan SPIRV-Headers::SPIRV-Headers)
 +    if(ANDROID)
 +        set(GGML_PKGCONFIG_LIBS_PRIVATE "${GGML_PKGCONFIG_LIBS_PRIVATE} -lvulkan" PARENT_SCOPE)
 +    else()

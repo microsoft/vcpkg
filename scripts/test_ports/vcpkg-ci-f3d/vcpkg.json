@@ -1,0 +1,12 @@
+{
+  "name": "vcpkg-ci-f3d",
+  "version-string": "ci",
+  "description": "Validation port",
+  "dependencies": [
+    "f3d",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    }
+  ]
+}

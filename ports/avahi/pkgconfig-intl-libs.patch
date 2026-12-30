@@ -1,0 +1,57 @@
+diff --git a/Makefile.am b/Makefile.am
+index aeafa64..54a0d65 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -174,6 +174,7 @@ pkgconfigdir = $(libdir)/pkgconfig
+ 	    -e 's,@PTHREAD_CFLAGS\@,$(PTHREAD_CFLAGS),g' \
+ 	    -e 's,@PTHREAD_LIBS\@,$(PTHREAD_LIBS),g' \
+ 	    -e 's,@DL_LIBS\@,$(DL_LIBS),g' \
++	    -e 's,@INTL_PC_LIBS\@,$(INTL_PC_LIBS),g' \
+ 	    -e 's,@PACKAGE_VERSION\@,$(PACKAGE_VERSION),g' $< > $@
+ 
+ pkgconfig_DATA = avahi-core.pc
+diff --git a/avahi-client.pc.in b/avahi-client.pc.in
+index 12bbc33..345d4ba 100644
+--- a/avahi-client.pc.in
++++ b/avahi-client.pc.in
+@@ -7,6 +7,6 @@ Name: avahi-client
+ Description: Avahi Multicast DNS Responder (Client Support)
+ Version: @PACKAGE_VERSION@
+ Libs: -L${libdir} -lavahi-client -lavahi-common
+-Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@ @DL_LIBS@
++Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@ @DL_LIBS@ @INTL_PC_LIBS@
+ Cflags: -D_REENTRANT -I${includedir}
+ Requires.private: dbus-1
+diff --git a/avahi-core.pc.in b/avahi-core.pc.in
+index 9a21a53..fa2ea6b 100644
+--- a/avahi-core.pc.in
++++ b/avahi-core.pc.in
+@@ -7,5 +7,5 @@ Name: avahi-core
+ Description: Avahi Multicast DNS Responder (Embeddable Stack)
+ Version: @PACKAGE_VERSION@
+ Libs: -L${libdir} -lavahi-core -lavahi-common
+-Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@
++Libs.private: @PTHREAD_CFLAGS@ @PTHREAD_LIBS@ @INTL_PC_LIBS@
+ Cflags: -D_REENTRANT -I${includedir}
+diff --git a/configure.ac b/configure.ac
+index c58b8f9..a1bd23d 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -430,6 +430,17 @@ AC_DEFINE_UNQUOTED([GETTEXT_PACKAGE],["$GETTEXT_PACKAGE"],[Gettext package])
+ AM_GNU_GETTEXT_VERSION([0.19.8])
+ AM_GNU_GETTEXT([external])
+ 
++# libintl for static consumers (Libs.private in the .pc files), without
++# libtool's -R<dir> runtime path options
++INTL_PC_LIBS=
++for flag in $LTLIBINTL; do
++    case $flag in
++        -R*) ;;
++        *) INTL_PC_LIBS="${INTL_PC_LIBS:+$INTL_PC_LIBS }$flag" ;;
++    esac
++done
++AC_SUBST(INTL_PC_LIBS)
++
+ # Check for pkg-config manually first, as if its not installed the
+ # PKG_PROG_PKG_CONFIG macro won't be defined.
+ AC_CHECK_PROG(have_pkg_config, pkg-config, yes, no)

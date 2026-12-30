@@ -1,6 +1,6 @@
 {
   "name": "kconfig",
-  "version": "6.32.0",
+  "version": "6.33.0",
   "description": "Configuration system",
   "homepage": "https://invent.kde.org/frameworks/kconfig",
   "documentation": "https://api.kde.org/kconfig-index.html",
@@ -9,7 +9,10 @@
     "ecm",
     {
       "name": "qtbase",
-      "default-features": false
+      "default-features": false,
+      "features": [
+        "concurrent"
+      ]
     },
     {
       "name": "qtbase",

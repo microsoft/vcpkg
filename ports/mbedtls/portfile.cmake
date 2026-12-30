@@ -6,7 +6,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Mbed-TLS/mbedtls
     REF "v${VERSION}"
-    SHA512 d7a1e0098fed7b000ac2e4de31d43f427e8a046aeace91719f58222e1289470e15af5ed2a5390cf3693cf93a1efd79f34de9a6a960dc63cc0fd135072809e6e4
+    SHA512 cb5af08fbcad576bb81212171b55d2a3d8dbc9612268c1dd3fd1e5c0cac3aa5f13c37656f94a9fbed6c3c1aff8c63d4f37e49d5dcce6b7be7fdc405cc2746cad
     HEAD_REF development
     PATCHES
         enable-pthread.patch

@@ -1,0 +1,6 @@
+libfabric provides a compiled library and can be used from CMake via:
+
+  find_path(LIBFABRIC_INCLUDE_DIR "rdma/fabric.h" PATH_SUFFIXES libfabric)
+  find_library(LIBFABRIC_LIBRARY NAMES libfabric)
+  target_include_directories(main PRIVATE "${LIBFABRIC_INCLUDE_DIR}" "${LIBFABRIC_INCLUDE_DIR}/windows")
+  target_link_libraries(main PRIVATE "${LIBFABRIC_LIBRARY}")

@@ -1,0 +1,58 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bec9ba9..2d0d7fc 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -139,7 +139,7 @@ set_target_properties(boost_capy PROPERTIES EXPORT_NAME capy)
+ 
+ include(GNUInstallDirs)
+ 
+-if(NOT TARGET boost_capy_test_suite)
++if(BOOST_CAPY_BUILD_TESTS AND NOT TARGET boost_capy_test_suite)
+     add_subdirectory(extra/test_suite)
+ endif()
+ 
+@@ -159,19 +159,25 @@ else()
+     set(BOOST_CAPY_INSTALL_CMAKEDIR
+         ${CMAKE_INSTALL_LIBDIR}/cmake/boost_capy)
+ 
+-    install(TARGETS boost_capy boost_capy_test_suite boost_capy_test_suite_main
++    set(BOOST_CAPY_INSTALL_TARGETS boost_capy)
++    if(BOOST_CAPY_BUILD_TESTS)
++        list(APPEND BOOST_CAPY_INSTALL_TARGETS boost_capy_test_suite boost_capy_test_suite_main)
++    endif()
++    install(TARGETS ${BOOST_CAPY_INSTALL_TARGETS}
+         EXPORT boost_capy-targets
+         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+     install(DIRECTORY include/
+         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+-    install(FILES extra/test_suite/test_suite.hpp
+-        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/boost/capy/extra/test_suite)
+-    install(FILES
+-        extra/test_suite/DiscoverTests.cmake
+-        extra/test_suite/DiscoverAndWriteTestsScripts.cmake
+-        DESTINATION ${BOOST_CAPY_INSTALL_CMAKEDIR})
++    if(BOOST_CAPY_BUILD_TESTS)
++        install(FILES extra/test_suite/test_suite.hpp
++            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/boost/capy/extra/test_suite)
++        install(FILES
++            extra/test_suite/DiscoverTests.cmake
++            extra/test_suite/DiscoverAndWriteTestsScripts.cmake
++            DESTINATION ${BOOST_CAPY_INSTALL_CMAKEDIR})
++    endif()
+     install(EXPORT boost_capy-targets
+         NAMESPACE Boost::
+         DESTINATION ${BOOST_CAPY_INSTALL_CMAKEDIR})
+diff --git a/cmake/boost_capy-config.cmake.in b/cmake/boost_capy-config.cmake.in
+index e095a4d..be06245 100644
+--- a/cmake/boost_capy-config.cmake.in
++++ b/cmake/boost_capy-config.cmake.in
+@@ -1,4 +1,6 @@
+ @PACKAGE_INIT@
+ include("${CMAKE_CURRENT_LIST_DIR}/boost_capy-targets.cmake")
+-include("${CMAKE_CURRENT_LIST_DIR}/DiscoverTests.cmake")
++if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/DiscoverTests.cmake")
++    include("${CMAKE_CURRENT_LIST_DIR}/DiscoverTests.cmake")
++endif()
+ check_required_components(boost_capy)

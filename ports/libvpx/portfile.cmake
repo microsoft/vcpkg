@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO webmproject/libvpx
     REF "v${VERSION}"
-    SHA512 07f5e352411d6c0be331706d1835ac89bafbeddcbbac5542b473323766e9e974f4f68b33590f2aa50a7d8d69468a642b508cbb0a7c49a82c9933b07820f9c9d9
+    SHA512 be98d1b913575e538fefefe657c9944df85118fe2d0558361495a72c75ac6a2251048cb645fca49e60d6941c823a923f31d4ebc4de9b778008c267c42805b339
     HEAD_REF master
     PATCHES
         0003-add-uwp-v142-and-v143-support.patch
@@ -94,10 +94,6 @@ if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
         endif()
     endif()
 
-    if("realtime" IN_LIST FEATURES)
-        list(APPEND OPTIONS --enable-realtime-only)
-    endif()
-
     if("highbitdepth" IN_LIST FEATURES)
         list(APPEND OPTIONS --enable-vp9-highbitdepth)
     endif()
@@ -170,28 +166,22 @@ else()
         list(APPEND OPTIONS --enable-static --disable-shared)
     endif()
 
-    if("realtime" IN_LIST FEATURES)
-        list(APPEND OPTIONS --enable-realtime-only)
-    endif()
-
     if("highbitdepth" IN_LIST FEATURES)
         list(APPEND OPTIONS --enable-vp9-highbitdepth)
     endif()
 
-    if(VCPKG_TARGET_ARCHITECTURE STREQUAL x86)
+    if(VCPKG_TARGET_ARCHITECTURE STREQUAL "x86")
         set(LIBVPX_TARGET_ARCH "x86")
-    elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL x64)
+    elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "x64")
         set(LIBVPX_TARGET_ARCH "x86_64")
-    elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL arm)
+    elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm")
         set(LIBVPX_TARGET_ARCH "armv7")
-    elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL arm64)
+    elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm64")
         set(LIBVPX_TARGET_ARCH "arm64")
-    elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL riscv64)
-        set(LIBVPX_TARGET_ARCH "riscv64")
-    elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL wasm32)
-        set(LIBVPX_TARGET_ARCH "wasm32")
+    elseif(VCPKG_TARGET_ARCHITECTURE MATCHES "^(loongarch32|loongarch64|mips64|ppc64le)$")
+        set(LIBVPX_TARGET_ARCH "${VCPKG_TARGET_ARCHITECTURE}")
     else()
-        message(FATAL_ERROR "libvpx does not support architecture ${VCPKG_TARGET_ARCHITECTURE}")
+        set(LIBVPX_TARGET_ARCH "")
     endif()
 
     vcpkg_cmake_get_vars(cmake_vars_file)
@@ -221,11 +211,10 @@ else()
         # WASM use target generic-gnu
         set(LIBVPX_TARGET "generic-gnu")
     elseif(VCPKG_TARGET_IS_LINUX)
-        # RISCV64 use target generic-gnu
-        if(LIBVPX_TARGET_ARCH STREQUAL "riscv64")
-            set(LIBVPX_TARGET "generic-gnu")
-        else()
+        if(LIBVPX_TARGET_ARCH)
             set(LIBVPX_TARGET "${LIBVPX_TARGET_ARCH}-linux-gcc")
+        else()
+            set(LIBVPX_TARGET "generic-gnu")
         endif()
     elseif(VCPKG_TARGET_IS_ANDROID)
         set(LIBVPX_TARGET "generic-gnu")

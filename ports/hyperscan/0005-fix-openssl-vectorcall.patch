@@ -1,0 +1,18 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 80492d1..a93ed24 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -179,8 +179,11 @@ if(MSVC OR MSVC_IDE)
+         endif ()
+ 
+         # flags only used to build hs libs
+-        set(HS_C_FLAGS "/Gv")
+-        set(HS_CXX_FLAGS "/Gv")
++        set(HS_C_FLAGS "/Gd")
++        set(HS_CXX_FLAGS "/Gd")
++        if(CMAKE_SIZEOF_VOID_P EQUAL 4)
++            set_source_files_properties(src/nfa/limex_simd256.c PROPERTIES COMPILE_FLAGS "/Od /bigobj")
++        endif()
+     endif()
+ 
+ else()

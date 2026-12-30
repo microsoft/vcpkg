@@ -45,6 +45,10 @@ if(APPLE)
     endif()
 endif()
 
+if ("directwrite" IN_LIST HARFBUZZ_FEATURES AND "@VCPKG_LIBRARY_LINKAGE@" STREQUAL "static")
+    target_link_libraries(harfbuzz INTERFACE dwrite)
+endif()
+
 if ("freetype" IN_LIST HARFBUZZ_FEATURES)
     find_dependency(freetype CONFIG)
     target_link_libraries(harfbuzz INTERFACE freetype)

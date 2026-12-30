@@ -1,6 +1,6 @@
 {
   "name": "llama-cpp",
-  "version-semver": "1.0.0",
+  "version-semver": "1.1.1",
   "description": "LLM inference in C/C++",
   "homepage": "https://github.com/ggml-org/llama.cpp",
   "license": "MIT AND Unlicense",
@@ -11,7 +11,7 @@
     },
     {
       "name": "ggml",
-      "version>=": "1.0.0"
+      "version>=": "1.2.0"
     },
     "nlohmann-json",
     {

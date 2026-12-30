@@ -1,11 +1,10 @@
 {
   "name": "manifold",
-  "version": "3.5.5",
+  "version": "4.0.0",
   "description": "Geometry library for topological robustness.",
   "homepage": "https://github.com/elalish/manifold",
   "license": "Apache-2.0",
   "dependencies": [
-    "clipper2",
     {
       "name": "vcpkg-cmake",
       "host": true

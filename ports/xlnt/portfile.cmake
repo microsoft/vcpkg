@@ -1,8 +1,9 @@
 # Download the xlnt source code
 set(ARCHIVE_NAME "xlnt-${VERSION}.tar.gz")
-set(ARCHIVE_SHA512 2d016416447b56c3902fc86c0441fd1d10cb86c3a542a2a38929e32f8f55470c33e4a3938f9c47b1a672ac4d6784a981c4738a61fd076622a2baa64dbc632810)
+set(ARCHIVE_SHA512 4b82aecc46528ffd8d3a6542c373a986ebca10c5712d9ada903eec9461c0fa05a624366b581d1d1fe17a8cfcc74bb8b33091ee8e2d96ac28a6dea21fe8c70ab7)
 vcpkg_download_distfile(ARCHIVE
-    URLS "https://github.com/xlnt-community/xlnt/archive/v${VERSION}.tar.gz"
+    URLS "https://github.com/xlnt-community/xlnt/archive/5e9031609de48ebc5bcecd14828216b4928d0eb4.tar.gz"
+#    URLS "https://github.com/xlnt-community/xlnt/archive/v${VERSION}.tar.gz"
     FILENAME "${ARCHIVE_NAME}"
     SHA512 ${ARCHIVE_SHA512}
 )
@@ -12,7 +13,6 @@ vcpkg_extract_source_archive(
     SOURCE_PATH
     ARCHIVE "${ARCHIVE}"
     PATCHES
-        fix-not-found-include.patch
         fix-configure-dependencies.patch
 )
 
@@ -20,8 +20,8 @@ vcpkg_extract_source_archive(
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH_LIBSTUDXML
     URL https://git.codesynthesis.com/libstudxml/libstudxml.git
-    FETCH_REF v1.1.0-b.10+2
-    REF c8015cb75d7d3b3c499ec86b84d099c4c1ab942b
+    FETCH_REF v1.1.0
+    REF 4b801ce48b65cc12972b3a817024541614b03395
     HEAD_REF master
 )
 file(COPY "${SOURCE_PATH_LIBSTUDXML}/" DESTINATION "${SOURCE_PATH}/third-party/libstudxml")
@@ -46,7 +46,6 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/man")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")
-file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 
 vcpkg_copy_pdbs()
 

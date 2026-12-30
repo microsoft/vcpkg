@@ -25,22 +25,11 @@ vcpkg_from_github(
     HEAD_REF master
     PATCHES
         libunibreak.patch
+        use-vcpkg-infra.patch
 )
 if(NOT EXISTS "${SOURCE_PATH}/lib/artist/CMakeLists.txt")
     file(REMOVE_RECURSE "${SOURCE_PATH}/lib/artist")
     file(RENAME "${INFRA_SOURCE_PATH}" "${SOURCE_PATH}/lib/artist")
-endif()
-
-vcpkg_from_github(
-    OUT_SOURCE_PATH INFRA_SOURCE_PATH
-    REPO cycfi/infra
-    REF f78bd0815c4d4e852bdd89711217d7cef0e8575f
-    SHA512 d018c7a18aa530194085fe3e202ea55005f35518dfd89f52187f9e7d89157468b647ffe8e310390491f9abe445a9ed0345d9de2a5744161c7881c0f8948be541
-    HEAD_REF master
-)
-if(NOT EXISTS "${SOURCE_PATH}/lib/artist/lib/infra/CMakeLists.txt")
-    file(REMOVE_RECURSE "${SOURCE_PATH}/lib/artist/lib/infra")
-    file(RENAME "${INFRA_SOURCE_PATH}" "${SOURCE_PATH}/lib/artist/lib/infra")
 endif()
 
 if(VCPKG_TARGET_IS_WINDOWS)
@@ -68,6 +57,7 @@ vcpkg_cmake_configure(
         -DELEMENTS_BUILD_EXAMPLES=OFF
         -DELEMENTS_BUILD_TESTS=OFF
         -DELEMENTS_HOST_UI_LIBRARY=${ELEMENTS_HOST_UI_LIBRARY}
+        "-DARTIST_INFRA_INCLUDE_DIR=${CURRENT_INSTALLED_DIR}/include"
         "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
     MAYBE_UNUSED_VARIABLES
         PKG_CONFIG_EXECUTABLE
@@ -77,10 +67,6 @@ vcpkg_cmake_build()
 
 file(INSTALL "${SOURCE_PATH}/lib/include/elements.hpp" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
 file(INSTALL "${SOURCE_PATH}/lib/include/elements" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
-file(INSTALL "${SOURCE_PATH}/lib/artist/lib/infra/include/infra" DESTINATION "${CURRENT_PACKAGES_DIR}/include"
-    PATTERN "catch.hpp" EXCLUDE
-    PATTERN "doctest.hpp" EXCLUDE
-)
 file(INSTALL "${SOURCE_PATH}/lib/artist/lib/include/artist" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
 
 file(GLOB_RECURSE HPP_FILES "${CURRENT_PACKAGES_DIR}/include/artist/*.hpp")

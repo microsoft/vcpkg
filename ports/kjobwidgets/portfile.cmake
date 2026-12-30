@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kjobwidgets
     REF "v${VERSION}"
-    SHA512 5f39574dc8589a5ef87fce979da2c9cbde1c275c6bbba0c094983f4bce6ade574f498612da534216b1f34ccfe18596d75857cafb36f049bdb77c5bacf6d807b0
+    SHA512 f171236541a9562345f5f880ffe6afba6a628915c58760d4ce76e2cef05bc3ceba7097c28cf648bc990b85ca3d2c7f5f537fcb3fa7c2cc9f609fe6630c9de724
     HEAD_REF master
     PATCHES
         001_fix_static_dependencies.patch

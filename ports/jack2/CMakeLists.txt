@@ -1,11 +1,13 @@
 cmake_minimum_required(VERSION 3.1)
-project(jack VERSION 1.9 LANGUAGES C)
+project(jack VERSION "${JACK_VERSION}" LANGUAGES C)
 
 include_directories(common)
 
 add_library(jack common/JackWeakAPI.c)
 if(WIN32 AND BUILD_SHARED_LIBS)
   target_sources(jack PRIVATE jack.def)
+  # Match the DLL named by jack.def even when MinGW defaults to a lib prefix.
+  set_target_properties(jack PROPERTIES PREFIX "")
 endif()
 target_link_libraries(jack PRIVATE ${CMAKE_DL_LIBS})
 
@@ -19,7 +21,6 @@ install(TARGETS jack
 set(PREFIX "${CMAKE_INSTALL_PREFIX}")
 set(LIBDIR "\${prefix}/${CMAKE_INSTALL_LIBDIR}")
 set(INCLUDEDIR "\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
-set(JACK_VERSION "${CMAKE_PROJECT_VERSION}")
 # JackWeak dynamically loads the real JACK library which requires linking CMAKE_DL_LIBS
 if(CMAKE_DL_LIBS)
   set(CLIENTLIB "jack -l${CMAKE_DL_LIBS}")

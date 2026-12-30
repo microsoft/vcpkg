@@ -15,7 +15,7 @@ import time
 # ============================================================
 # CONFIGURATION - Set version, port list, and paths here
 # ============================================================
-NEW_VERSION = "6.32.0"           # <-- TARGET VERSION
+NEW_VERSION = "6.33.0"           # <-- TARGET VERSION
 
 PORT_LIST = [
     "attica",
@@ -32,11 +32,14 @@ PORT_LIST = [
     "kcompletion",
     "kconfig",
     "kconfigwidgets",
+    "kcontacts",
     "kcoreaddons",
     "kcrash",
+    "kdav",
     "kdbusaddons",
     "kdeclarative",
     "kf6-solid",
+    "kfilemetadata",
     "kglobalaccel",
     "kguiaddons",
     "kholidays",
@@ -48,19 +51,24 @@ PORT_LIST = [
     "kitemmodels",
     "kitemviews",
     "kjobwidgets",
+    "knewstuff",
     "knotifications",
     "kpackage",
+    "kpty",
+    "kparts",
     "kplotting",
     "kquickcharts",
     "kservice",
     "kstatusnotifieritem",
     "ktexttemplate",
     "ktextwidgets",
+    "kuserfeedback",
     "kwallet",
     "kwidgetsaddons",
     "kwindowsystem",
     "kxmlgui",
     "modemmanager-qt",
+    "networkmanager-qt",
     "oxygen-icons",
     "prison",
     "sonnet",

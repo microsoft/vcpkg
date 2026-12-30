@@ -1,11 +1,11 @@
 {
   "name": "directxsdk",
   "version-string": "jun10",
-  "port-version": 8,
+  "port-version": 9,
   "description": "Legacy DirectX SDK",
   "homepage": "https://docs.microsoft.com/en-us/windows/win32/directx-sdk--august-2009-",
   "license": null,
-  "supports": "windows & !uwp & !xbox & !arm",
+  "supports": "windows & !uwp & !xbox & !arm & !mingw",
   "features": {
     "xaudio2-7": {
       "description": "Include headers/libs for legacy XAudio 2.7 (prefer use of XAudio2Redist)"

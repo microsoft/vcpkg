@@ -1,0 +1,16 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bfe722e..904b697 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -256,7 +256,10 @@ add_custom_target(regenerate-source
+ )
+ 
+ add_subdirectory(source)
+-add_subdirectory(samples)
++option(BUILD_L0_LOADER_SAMPLES "Build Level Zero loader samples" ON)
++if(BUILD_L0_LOADER_SAMPLES)
++    add_subdirectory(samples)
++endif()
+ 
+ if(BUILD_L0_LOADER_TESTS)
+     include(CTest)

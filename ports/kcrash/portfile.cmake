@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kcrash
     REF "v${VERSION}"
-    SHA512 15f9f63d8f845f3b7cd4dcbc1d1e052cc67826f8cebfe6f5b7c1de296a52cb3fc53335bacb6ee0dee598a4120aaaff88107a598c34d62f8446b5d570a59ba98a
+    SHA512 b26441bf1e0edc4b37d466bd3099d9bb28f7234396bdbac9191b54fca7ba79ea24ba42ffadb8cd363789963adc0358357240dfef3e1e31a8ca101855ed18783c
     HEAD_REF master
 )
 

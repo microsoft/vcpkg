@@ -10,7 +10,7 @@ vcpkg_download_distfile(GLIB_ARCHIVE
         "https://download.gnome.org/sources/${PORT}/${VERSION_MAJOR_MINOR}/${PORT}-${VERSION}.tar.xz"
         "https://www.mirrorservice.org/sites/ftp.gnome.org/pub/GNOME/sources/${PORT}/${VERSION_MAJOR_MINOR}/${PORT}-${VERSION}.tar.xz"
     FILENAME "${PORT}-${VERSION}.tar.xz"
-    SHA512 a696dff41555d67fba4dd9f9105253886394852b2f4f654e016da87d3c0986592c6994dee3ba6c788c73769814dc5a22fec507145d54612298215144f3397dbf
+    SHA512 8914f78f21b9e3b2114713de60d5d13bc5fbe04b99b4c19a46bf0d9bf76757da42f4cb453a4a252b0e4eb86bb0f2646b9a32a8ef57466a13610df67abe33b5c5
 )
 
 vcpkg_extract_source_archive(SOURCE_PATH

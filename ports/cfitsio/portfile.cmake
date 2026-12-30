@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO HEASARC/cfitsio
     REF "cfitsio-${VERSION}"
-    SHA512 8892efb8d248adb4882084da99aad9e0d2a58b393b16d74953f7eb2c219f285230276cbe99c3aa5a845e675c9901bdc81c90f3a667d58dc0416de8f730b9f12a
+    SHA512 64e7b602dba2a1b031a58886b9bf80aa25620df5cf48ac79d3e8d960ce798781a4dbe3cfeee3458c7fb3a84fff65714cd75a58fef0cc11f1155f22fe96e711bd
     HEAD_REF master
     PATCHES
         dependencies.diff

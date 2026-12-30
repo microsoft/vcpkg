@@ -16,8 +16,8 @@ index 7a5327b..6976adc 100644
 --- a/PCbuild/pcbuild.proj
 +++ b/PCbuild/pcbuild.proj
 @@ -62,19 +62,19 @@
-     <!-- python3.dll -->
-     <Projects Include="python3dll.vcxproj" />
+     <!-- python3t.dll -->
+     <Projects Include="python3tdll.vcxproj" />
      <!-- py[w].exe -->
 -    <Projects Include="pylauncher.vcxproj;pywlauncher.vcxproj" />
 +    <Projects Include="pylauncher.vcxproj;pywlauncher.vcxproj" Condition="false" />

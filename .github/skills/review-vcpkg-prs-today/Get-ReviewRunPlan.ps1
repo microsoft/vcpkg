@@ -7,7 +7,13 @@ Queries GitHub in batched GraphQL requests for all open non-draft
 microsoft/vcpkg PRs updated in the last 30 days plus any PRs tracked locally
 under ReviewsRoot, InvestigationRoot, or local pr-<N>-* git branches/worktrees.
 Classifies each PR against the vcpkg PR SLA state machine and optionally writes
-an initial snapshot JSON for Write-ReviewIndex.ps1.
+an initial snapshot JSON for Write-ReviewIndex.ps1 with PR activity timestamps.
+Queues matching reports with outstanding validation in plan.followUp rather
+than plan.reuse, and carries their verdict rows into the initial snapshot.
+An author reply after maintainer feedback sends the PR back to maintainer
+triage when there are no new commits; bot replies do not count. An explicit
+CLA request without the author's signature waits on the contributor; a
+signature with a non-passing CLA check is a maintainer blocker.
 
 .PARAMETER ReviewsRoot
 Directory containing per-PR review reports (pr-<N>/result.json, report.md).
@@ -314,16 +320,6 @@ function Convert-RestPrToNormalized {
         $false
     }
 
-    $updatedAt = if ($Item.PSObject.Properties['updatedAt'] -and $Item.updatedAt) {
-        [string]$Item.updatedAt
-    }
-    elseif ($Item.PSObject.Properties['updated_at'] -and $Item.updated_at) {
-        [string]$Item.updated_at
-    }
-    else {
-        ''
-    }
-
     $baseRefName = if ($Item.PSObject.Properties['baseRefName'] -and $Item.baseRefName) {
         [string]$Item.baseRefName
     }
@@ -405,7 +401,9 @@ function Convert-RestPrToNormalized {
         number           = [int]$Item.number
         state            = $state
         isDraft          = $isDraft
-        updatedAt        = $updatedAt
+        createdAt        = Get-PrMetadataTimestamp -Item $Item -Name 'createdAt' -RestName 'created_at'
+        updatedAt        = Get-PrMetadataTimestamp -Item $Item -Name 'updatedAt' -RestName 'updated_at'
+        readyForReviewAt = $null
         baseRefName      = $baseRefName
         headRefOid       = $headRefOid
         mergeStateStatus = $mergeStateStatus
@@ -419,6 +417,9 @@ function Convert-RestPrToNormalized {
         headCommit       = [pscustomobject]@{ nodes = @() }
         reviews          = [pscustomobject]@{ nodes = @() }
         comments         = [pscustomobject]@{ nodes = @() }
+        commentCount     = if ($Item.PSObject.Properties['comments'] -and $Item.comments -is [ValueType]) { [int]$Item.comments } else { $null }
+        claHistory       = @()
+        claHistoryComplete = $false
     }
 }
 
@@ -582,6 +583,20 @@ function Invoke-UnauthenticatedRestFallback {
         $restSucceeded = $false
     }
 
+    foreach ($num in ($candidateSet | Sort-Object)) {
+        $timelineUri = "https://api.github.com/repos/microsoft/vcpkg/issues/$num/timeline?per_page=100"
+        try {
+            $pages = Invoke-RestMethod -Uri $timelineUri -Headers $headers -FollowRelLink -ErrorAction Stop
+        }
+        catch [Microsoft.PowerShell.Commands.HttpResponseException] {
+            Write-Warning "Unable to fetch ready-for-review events for PR #${num}: $($_.Exception.Message)"
+            if ([int]$_.Exception.Response.StatusCode -in @(403, 429)) { break }
+            continue
+        }
+        $events = @($pages | ForEach-Object { $_ })
+        $prDetails[$num].readyForReviewAt = Get-PrReadyForReviewTimestamp -Pr ([pscustomobject]@{ timelineItems = $events })
+    }
+
     $prsNeedingBasicInfo = @($TrackedNumbers | Where-Object { -not $prDetails.ContainsKey($_) } | Sort-Object)
     $candidateList = @($candidateSet | Sort-Object)
 
@@ -620,7 +635,11 @@ function Invoke-UnauthenticatedRestFallback {
             needsSearch                 = (-not $restSucceeded)
             searchQuery                 = "is:open draft:false updated:>=$cutoffDate"
             prsNeedingBasicInfo         = $prsNeedingBasicInfo
-            prsNeedingReviewsAndComments = $candidateList
+            prsNeedingReviewsAndComments = @(
+                $prDetails.Keys | Where-Object {
+                    $candidateSet.Contains($_) -or ($prDetails[$_].state -eq 'OPEN' -and $prDetails[$_].isDraft)
+                } | Sort-Object
+            )
             prsNeedingGitData           = $prsNeedingGitData
         }
     }
@@ -655,6 +674,14 @@ function Merge-McpPrEntry {
         if ($Entry.PSObject.Properties['reviewDecision'] -and $Entry.reviewDecision) {
             $existing.reviewDecision = [string]$Entry.reviewDecision
         }
+        $createdAt = Get-PrMetadataTimestamp -Item $Entry -Name 'createdAt' -RestName 'created_at'
+        if ($createdAt) {
+            $existing | Add-Member -NotePropertyName createdAt -NotePropertyValue $createdAt -Force
+        }
+        $updatedAt = Get-PrMetadataTimestamp -Item $Entry -Name 'updatedAt' -RestName 'updated_at'
+        if ($updatedAt) {
+            $existing.updatedAt = Get-LatestPrTimestamp @($existing.updatedAt, $updatedAt)
+        }
         if ($Entry.PSObject.Properties['state'] -and $Entry.state -and [string]::IsNullOrWhiteSpace($existing.state)) {
             $norm = Convert-RestPrToNormalized -Item $Entry -AutoMergeKnown $existing.autoMergeKnown
             $existing.state = $norm.state
@@ -663,6 +690,17 @@ function Merge-McpPrEntry {
     }
 
     $target = $PrDetails[$num]
+    if ($Entry.PSObject.Properties['headCommit'] -and $Entry.headCommit -and
+        $Entry.headCommit.PSObject.Properties['nodes'] -and $Entry.headCommit.nodes.Count -gt 0) {
+        $target.headCommit = $Entry.headCommit
+    }
+    $readyForReviewAt = Get-PrReadyForReviewTimestamp -Pr $Entry
+    if ($readyForReviewAt) {
+        $previousReadyForReviewAt = Get-PrReadyForReviewTimestamp -Pr $target
+        $target | Add-Member -NotePropertyName readyForReviewAt -NotePropertyValue (
+            Get-LatestPrTimestamp @($previousReadyForReviewAt, $readyForReviewAt)
+        ) -Force
+    }
 
     # Merge files
     if ($Entry.PSObject.Properties['files'] -and $Entry.files) {
@@ -694,13 +732,13 @@ function Merge-McpPrEntry {
                 }
                 else { '' }
                 $cDate = if ($c.PSObject.Properties['commit'] -and $c.commit -and $c.commit.PSObject.Properties['committer'] -and $c.commit.committer.date) {
-                    [string]$c.commit.committer.date
+                    $c.commit.committer.date
                 }
                 elseif ($c.PSObject.Properties['commit'] -and $c.commit -and $c.commit.PSObject.Properties['author'] -and $c.commit.author.date) {
-                    [string]$c.commit.author.date
+                    $c.commit.author.date
                 }
                 elseif ($c.PSObject.Properties['committedDate']) {
-                    [string]$c.committedDate
+                    $c.committedDate
                 }
                 else { '' }
                 $pCount = if ($c.PSObject.Properties['parents']) {
@@ -743,9 +781,6 @@ function Merge-McpPrEntry {
                 [pscustomobject]@{ login = [string]$rAuthor.login; __typename = $tName }
             }
             else { $null }
-            $subAt = if ($r.PSObject.Properties['submittedAt'] -and $r.submittedAt) { [string]$r.submittedAt }
-                     elseif ($r.PSObject.Properties['submitted_at'] -and $r.submitted_at) { [string]$r.submitted_at }
-                     else { $null }
             $assoc = if ($r.PSObject.Properties['authorAssociation'] -and $r.authorAssociation) { [string]$r.authorAssociation }
                      elseif ($r.PSObject.Properties['author_association'] -and $r.author_association) { [string]$r.author_association }
                      else { '' }
@@ -758,7 +793,7 @@ function Merge-McpPrEntry {
                 authorAssociation = $assoc
                 state             = ([string]$r.state).ToUpperInvariant()
                 body              = if ($r.PSObject.Properties['body']) { [string]$r.body } else { '' }
-                submittedAt       = $subAt
+                submittedAt       = Get-PrMetadataTimestamp -Item $r -Name 'submittedAt' -RestName 'submitted_at'
                 commit            = if ($cOid) { [pscustomobject]@{ oid = $cOid } } else { $null }
                 comments          = if ($hasCommentsProp) { $r.comments } else { $null }
                 fromRest          = (-not $hasCommentsProp)
@@ -768,34 +803,38 @@ function Merge-McpPrEntry {
     }
 
     # Merge comments (supports raw MCP get_comments or GraphQL comments.nodes)
-    if ($Entry.PSObject.Properties['comments'] -and $Entry.comments) {
-        $rawComments = if ($Entry.comments.PSObject.Properties['nodes']) { @($Entry.comments.nodes) } else { @($Entry.comments) }
-        $commentNodes = foreach ($c in $rawComments) {
-            $cAuthor = if ($c.PSObject.Properties['author'] -and $c.author) { $c.author }
-                       elseif ($c.PSObject.Properties['user'] -and $c.user) { $c.user }
-                       else { $null }
-            $normAuthor = if ($cAuthor) {
-                $tName = if ($cAuthor.PSObject.Properties['__typename'] -and $cAuthor.__typename) { [string]$cAuthor.__typename }
-                         elseif ($cAuthor.PSObject.Properties['type'] -and $cAuthor.type) { [string]$cAuthor.type }
-                         else { 'User' }
-                [pscustomobject]@{ login = [string]$cAuthor.login; __typename = $tName }
+    if ($Entry.PSObject.Properties['comments'] -and $Entry.comments -is [ValueType]) {
+        $target | Add-Member -NotePropertyName commentCount -NotePropertyValue ([int]$Entry.comments) -Force
+    }
+    elseif ($Entry.PSObject.Properties['comments'] -and $Entry.comments) {
+        $commentConnection = $Entry.comments.PSObject.Properties['nodes']
+        $rawComments = if ($commentConnection) { @($Entry.comments.nodes) } else { @($Entry.comments) }
+        $commentNodes = @(Convert-PrComments -Comments $rawComments)
+        $target.comments = [pscustomobject]@{ nodes = $commentNodes }
+        if ($commentConnection) {
+            if ($Entry.comments.PSObject.Properties['pageInfo']) {
+                $target.comments | Add-Member -NotePropertyName pageInfo -NotePropertyValue $Entry.comments.pageInfo
             }
-            else { $null }
-            $crAt = if ($c.PSObject.Properties['createdAt'] -and $c.createdAt) { [string]$c.createdAt }
-                    elseif ($c.PSObject.Properties['created_at'] -and $c.created_at) { [string]$c.created_at }
-                    else { $null }
-            $assoc = if ($c.PSObject.Properties['authorAssociation'] -and $c.authorAssociation) { [string]$c.authorAssociation }
-                     elseif ($c.PSObject.Properties['author_association'] -and $c.author_association) { [string]$c.author_association }
-                     else { '' }
-            [pscustomobject]@{
-                author            = $normAuthor
-                authorAssociation = $assoc
-                body              = if ($c.PSObject.Properties['body']) { [string]$c.body } else { '' }
-                createdAt         = $crAt
+            if ($Entry.comments.PSObject.Properties['totalCount']) {
+                $target | Add-Member -NotePropertyName commentCount -NotePropertyValue ([int]$Entry.comments.totalCount) -Force
             }
         }
-        $target.comments = [pscustomobject]@{ nodes = @($commentNodes) }
     }
+    if ($Entry.PSObject.Properties['claHistory'] -and $Entry.claHistory) {
+        $history = if ($Entry.claHistory.PSObject.Properties['nodes']) { @($Entry.claHistory.nodes) } else { @($Entry.claHistory) }
+        $previous = if ($target.PSObject.Properties['claHistory']) { @($target.claHistory) } else { @() }
+        $target | Add-Member -NotePropertyName claHistory -NotePropertyValue (@($previous) + @(Convert-PrComments -Comments $history)) -Force
+    }
+    if ($Entry.PSObject.Properties['claHistoryComplete'] -and $Entry.claHistoryComplete) {
+        $target | Add-Member -NotePropertyName claHistoryComplete -NotePropertyValue $true -Force
+    }
+    if ($Entry.PSObject.Properties['claHistoryPage'] -and $Entry.claHistoryPage) {
+        $target | Add-Member -NotePropertyName claHistoryPage -NotePropertyValue ([int]$Entry.claHistoryPage) -Force
+    }
+
+    # Restore check-suite metadata when it was fetched independently of check runs.
+    $headCommit = if ($target.headCommit.nodes.Count -gt 0) { $target.headCommit.nodes[0].commit } else { $null }
+    $checkSuites = if ($headCommit -and $headCommit.PSObject.Properties['checkSuites']) { $headCommit.checkSuites } else { $null }
 
     # Merge check_runs and statuses into headCommit.statusCheckRollup.contexts
     $contexts = [System.Collections.Generic.List[pscustomobject]]::new()
@@ -808,6 +847,10 @@ function Merge-McpPrEntry {
                 name       = [string]$cr.name
                 status     = if ($cr.PSObject.Properties['status'] -and $cr.status) { ([string]$cr.status).ToUpperInvariant() } else { '' }
                 conclusion = if ($cr.PSObject.Properties['conclusion'] -and $cr.conclusion) { ([string]$cr.conclusion).ToUpperInvariant() } else { '' }
+                title      = if ($cr.PSObject.Properties['title'] -and $cr.title) { [string]$cr.title }
+                              elseif ($cr.PSObject.Properties['output'] -and $cr.output -and $cr.output.PSObject.Properties['title']) { [string]$cr.output.title }
+                              else { '' }
+                completedAt = Get-PrMetadataTimestamp -Item $cr -Name 'completedAt' -RestName 'completed_at'
             })
         }
     }
@@ -819,6 +862,7 @@ function Merge-McpPrEntry {
                 __typename = 'StatusContext'
                 context    = [string]$st.context
                 state      = if ($st.PSObject.Properties['state'] -and $st.state) { ([string]$st.state).ToUpperInvariant() } else { '' }
+                createdAt  = Get-PrMetadataTimestamp -Item $st -Name 'createdAt' -RestName 'created_at'
             })
         }
     }
@@ -827,6 +871,7 @@ function Merge-McpPrEntry {
             nodes = @(
                 [pscustomobject]@{
                     commit = [pscustomobject]@{
+                        checkSuites = $checkSuites
                         statusCheckRollup = [pscustomobject]@{
                             state    = $null
                             contexts = [pscustomobject]@{ nodes = @($contexts) }
@@ -838,16 +883,221 @@ function Merge-McpPrEntry {
     }
 }
 
+function Convert-PrComments {
+    param($Comments)
+
+    foreach ($c in $Comments) {
+        if ($null -eq $c) { continue }
+        $cAuthor = if ($c.PSObject.Properties['author'] -and $c.author) { $c.author }
+                   elseif ($c.PSObject.Properties['user'] -and $c.user) { $c.user }
+                   else { $null }
+        $normAuthor = if ($cAuthor) {
+            $tName = if ($cAuthor.PSObject.Properties['__typename'] -and $cAuthor.__typename) { [string]$cAuthor.__typename }
+                     elseif ($cAuthor.PSObject.Properties['type'] -and $cAuthor.type) { [string]$cAuthor.type }
+                     else { 'User' }
+            [pscustomobject]@{ login = [string]$cAuthor.login; __typename = $tName }
+        }
+        else { $null }
+        $assoc = if ($c.PSObject.Properties['authorAssociation'] -and $c.authorAssociation) { [string]$c.authorAssociation }
+                 elseif ($c.PSObject.Properties['author_association'] -and $c.author_association) { [string]$c.author_association }
+                 else { '' }
+        [pscustomobject]@{
+            author            = $normAuthor
+            authorAssociation = $assoc
+            body              = if ($c.PSObject.Properties['body']) { [string]$c.body } else { '' }
+            createdAt         = Get-PrMetadataTimestamp -Item $c -Name 'createdAt' -RestName 'created_at'
+        }
+    }
+}
+
 function Test-IsBot {
     param($Author)
     if ($null -eq $Author) { return $true }
     if ($Author.PSObject.Properties['__typename'] -and $Author.__typename -eq 'Bot') { return $true }
     $login = [string]$Author.login
     if ([string]::IsNullOrWhiteSpace($login)) { return $true }
-    if ($login -like '*[bot]' -or $login -in @('copilot-pull-request-reviewer', 'github-actions', 'vcpkg-pr-bot', 'dependabot')) {
+    if ($login.EndsWith('[bot]', [StringComparison]::OrdinalIgnoreCase) -or
+        $login -in @('copilot-pull-request-reviewer', 'github-actions', 'vcpkg-pr-bot', 'dependabot', 'microsoft-github-policy-service')) {
         return $true
     }
     return $false
+}
+
+function Get-ClaState {
+    param($Pr, $HeadCommit)
+
+    $prAuthor = if ($Pr.author) { [string]$Pr.author.login } else { '' }
+    $requested = $false
+    $signatureAt = $null
+    $history = if ($Pr.PSObject.Properties['claHistory']) { @($Pr.claHistory) } else { @() }
+    foreach ($comment in (@($Pr.comments.nodes) + $history)) {
+        $login = if ($comment.author) { [string]$comment.author.login } else { '' }
+        $body = [string]$comment.body
+        if ($login -match '^microsoft-github-policy-service(?:\[bot\])?$' -and
+            $body -match '(?i)please read the following Contributor License Agreement\s*\(CLA\)') {
+            $requested = $true
+        }
+        elseif ($prAuthor -and $login -ieq $prAuthor -and
+                $body -match '(?im)^[ \t]*@microsoft-github-policy-service(?:\[bot\])?[ \t]+agree(?:[ \t]+company[ \t]*=[ \t]*(?:"[^"\r\n]*"|''[^''\r\n]*''))?[ \t]*\r?$') {
+            $at = Get-PrMetadataTimestamp -Item $comment -Name 'createdAt' -RestName 'created_at'
+            if ($at) { $signatureAt = Get-LatestPrTimestamp @($signatureAt, $at) }
+        }
+    }
+
+    $check = $null
+    if ($HeadCommit -and $HeadCommit.PSObject.Properties['statusCheckRollup'] -and
+        $HeadCommit.statusCheckRollup -and $HeadCommit.statusCheckRollup.contexts) {
+        foreach ($ctx in $HeadCommit.statusCheckRollup.contexts.nodes) {
+            if ($ctx.__typename -eq 'CheckRun' -and $ctx.name -ieq 'license/cla') {
+                $check = $ctx
+                break
+            }
+        }
+    }
+    $checkPassed = $null -ne $check -and $check.PSObject.Properties['conclusion'] -and $check.conclusion -ieq 'SUCCESS'
+    $checkSaysUnsigned = $null -ne $check -and $check.PSObject.Properties['title'] -and
+        $check.title -imatch 'Contributor License Agreement is not agreed yet'
+    if ($checkPassed) { return $null }
+    if ($signatureAt -and $null -ne $check) {
+        return [pscustomobject]@{ status = 'needs-maintainer'; reason = "CLA signed by @$prAuthor; license/cla check has not passed"; signatureAt = $signatureAt }
+    }
+    if (-not $signatureAt) {
+        $hasPrevious = Get-ClaHistoryCursor -Pr $Pr
+        if ($hasPrevious -and ($requested -or $null -ne $check)) { return [pscustomobject]@{ status = 'needs-history'; cursor = $hasPrevious } }
+        if ($requested -or $checkSaysUnsigned) {
+            return [pscustomobject]@{ status = 'waiting-for-contributor'; reason = 'CLA bot requested a signature; contributor has not signed'; signatureAt = $null }
+        }
+    }
+    return $null
+}
+
+function Get-ClaHistoryCursor {
+    param($Pr)
+
+    if ($Pr.PSObject.Properties['claHistoryComplete'] -and $Pr.claHistoryComplete) { return $null }
+    $comments = $Pr.comments
+    $count = @($comments.nodes).Count
+    $pageInfo = if ($comments.PSObject.Properties['pageInfo']) { $comments.pageInfo } else { $null }
+    if ($pageInfo -and $pageInfo.PSObject.Properties['hasPreviousPage']) {
+        if ($pageInfo.hasPreviousPage) {
+            if ($pageInfo.PSObject.Properties['startCursor'] -and $pageInfo.startCursor) { return [string]$pageInfo.startCursor }
+            throw "Missing CLA comment history cursor for PR #$($Pr.number)."
+        }
+        return $null
+    }
+    $total = if ($Pr.PSObject.Properties['commentCount'] -and $null -ne $Pr.commentCount) { [int]$Pr.commentCount } else { $null }
+    if ($null -ne $total) {
+        $historyCount = if ($Pr.PSObject.Properties['claHistory']) { @($Pr.claHistory).Count } else { 0 }
+        if ($count -ge $total -or $historyCount -ge $total) { return $null }
+        return 'rest'
+    }
+    # MCP's get_comments defaults to 30; a full page is not proof of complete history.
+    if ($count -ge 30) { return 'rest' }
+    return $null
+}
+
+function Get-ClaHistory {
+    param($Prs, $Auth)
+
+    $query = @'
+query {
+  repository(owner: "microsoft", name: "vcpkg") {
+    REPLACE
+  }
+}
+'@
+    $pending = @($Prs | Where-Object {
+        $head = if ($_.headCommit.nodes.Count -gt 0) { $_.headCommit.nodes[0].commit } else { $null }
+        $state = Get-ClaState -Pr $_ -HeadCommit $head
+        $state -and $state.status -eq 'needs-history'
+    })
+    while ($pending.Count -gt 0) {
+        $batch = @($pending | Select-Object -First 10)
+        $fragments = foreach ($pr in $batch) {
+            $cursor = Get-ClaHistoryCursor -Pr $pr
+            if ($cursor -eq 'rest') { throw "Missing GraphQL CLA comment history cursor for PR #$($pr.number)." }
+@"
+    pr$($pr.number): pullRequest(number: $($pr.number)) {
+      comments(last: 100, before: "$cursor") {
+        pageInfo { hasPreviousPage startCursor }
+        nodes { author { login __typename } authorAssociation body createdAt }
+      }
+    }
+"@
+        }
+        $data = Invoke-GhGraphQl -Query ($query.Replace('REPLACE', ($fragments -join "`n"))) -Auth $Auth
+        foreach ($pr in $batch) {
+            $prop = "pr$($pr.number)"
+            $comments = $data.repository.$prop.comments
+            $pr.comments.pageInfo = $comments.pageInfo
+            $previous = if ($pr.PSObject.Properties['claHistory']) { @($pr.claHistory) } else { @() }
+            $pr | Add-Member -NotePropertyName claHistory -NotePropertyValue (@($previous) + @($comments.nodes)) -Force
+            if (-not $comments.pageInfo.hasPreviousPage) {
+                $pr | Add-Member -NotePropertyName claHistoryComplete -NotePropertyValue $true -Force
+            }
+        }
+        $pending = @($pending | Where-Object {
+            $pr = $_
+            $head = if ($pr.headCommit.nodes.Count -gt 0) { $pr.headCommit.nodes[0].commit } else { $null }
+            $state = Get-ClaState -Pr $pr -HeadCommit $head
+            $state -and $state.status -eq 'needs-history'
+        })
+    }
+}
+
+function Get-PrMetadataTimestamp {
+    param($Item, [string]$Name, [string]$RestName)
+
+    foreach ($property in @($Name, $RestName)) {
+        if ($Item.PSObject.Properties[$property] -and $Item.$property) {
+            return ([datetime]$Item.$property).ToUniversalTime()
+        }
+    }
+}
+
+function Get-LatestPrTimestamp {
+    param([object[]]$Timestamps)
+
+    $latest = $null
+    foreach ($timestamp in $Timestamps) {
+        if (-not $timestamp) { continue }
+        $at = ([datetime]$timestamp).ToUniversalTime()
+        if ($null -eq $latest -or $at -gt $latest) {
+            $latest = $at
+        }
+    }
+    return $latest
+}
+
+function Get-EarliestPrTimestamp {
+    param([object[]]$Timestamps)
+
+    $earliest = $null
+    foreach ($timestamp in $Timestamps) {
+        if (-not $timestamp) { continue }
+        $at = ([datetime]$timestamp).ToUniversalTime()
+        if ($null -eq $earliest -or $at -lt $earliest) {
+            $earliest = $at
+        }
+    }
+    return $earliest
+}
+
+function Get-PrReadyForReviewTimestamp {
+    param($Pr)
+
+    return Get-LatestPrTimestamp @(
+        Get-PrMetadataTimestamp -Item $Pr -Name 'readyForReviewAt' -RestName 'ready_for_review_at'
+        if ($Pr.PSObject.Properties['timelineItems'] -and $Pr.timelineItems) {
+            $events = if ($Pr.timelineItems.PSObject.Properties['nodes']) { $Pr.timelineItems.nodes } else { $Pr.timelineItems }
+            foreach ($event in $events) {
+                if (($event.PSObject.Properties['__typename'] -and $event.__typename -eq 'ReadyForReviewEvent') -or
+                    ($event.PSObject.Properties['event'] -and $event.event -eq 'ready_for_review')) {
+                    Get-PrMetadataTimestamp -Item $event -Name 'createdAt' -RestName 'created_at'
+                }
+            }
+        }
+    )
 }
 
 function Test-IsMaintainer {
@@ -875,7 +1125,8 @@ function Test-IsMasterOrFixupMergeCommit {
     $parentCount = if ($Commit.parents) { [int]$Commit.parents.totalCount } else { 1 }
     if ($parentCount -le 1) { return $false }
 
-    if ($headline -match "^Merge (branch|remote-tracking branch) ['`"]?(origin/|upstream/)?$([regex]::Escape($BaseRefName))['`"]?") {
+    $baseMergePattern = '^Merge (?:branch|remote-tracking branch) ([''"]?)(?:origin/|upstream/)?{0}\1(?:$| (?:into|of) )' -f [regex]::Escape($BaseRefName)
+    if ($headline -cmatch $baseMergePattern) {
         return $true
     }
     if ($headline -match "^Merge pull request #\d+ from ([^/\s]+)/") {
@@ -1032,6 +1283,7 @@ query($q: String!, $cursor: String) {
       number
       state
       isDraft
+      createdAt
       updatedAt
       baseRefName
       headRefOid
@@ -1055,17 +1307,26 @@ query($q: String!, $cursor: String) {
       headCommit: commits(last: 1) {
         nodes {
           commit {
+            checkSuites(first: 100) {
+              nodes { createdAt }
+            }
             statusCheckRollup {
               state
               contexts(first: 100) {
                 nodes {
                   __typename
-                  ... on CheckRun { name status conclusion }
-                  ... on StatusContext { context state }
+                  ... on CheckRun { name status conclusion title completedAt }
+                  ... on StatusContext { context state createdAt }
                 }
               }
             }
           }
+        }
+      }
+      timelineItems(itemTypes: [READY_FOR_REVIEW_EVENT], last: 1) {
+        nodes {
+          __typename
+          ... on ReadyForReviewEvent { createdAt }
         }
       }
       reviews(last: 30) {
@@ -1079,7 +1340,9 @@ query($q: String!, $cursor: String) {
           comments { totalCount }
         }
       }
-      comments(last: 30) {
+      comments(last: 100) {
+        totalCount
+        pageInfo { hasPreviousPage startCursor }
         nodes {
           author { login __typename }
           authorAssociation
@@ -1102,14 +1365,88 @@ query($q: String!, $cursor: String) {
     }
 }
 
+if (-not $Full) {
+    $claPrs = @($sortedNumbers | ForEach-Object { $prDetails[$_] } | Where-Object {
+        $_ -and $_.state -eq 'OPEN' -and (-not $_.isDraft) -and $candidateSet.Contains([int]$_.number)
+    })
+    if ($PreFetchedDataPath -and $PreFetchedDataPath.Count -gt 0) {
+        $missingClaHistory = @($claPrs | Where-Object {
+            $head = if ($_.headCommit.nodes.Count -gt 0) { $_.headCommit.nodes[0].commit } else { $null }
+            $state = Get-ClaState -Pr $_ -HeadCommit $head
+            $state -and $state.status -eq 'needs-history'
+        })
+        if ($missingClaHistory.Count -gt 0) {
+            [IO.Directory]::CreateDirectory($InvestigationRoot) | Out-Null
+            $baseOutPath = Join-Path $InvestigationRoot 'review-plan-base.json'
+            $prsMap = [ordered]@{}
+            foreach ($num in ($prDetails.Keys | Sort-Object)) { $prsMap["$num"] = $prDetails[$num] }
+            $basePayload = [pscustomobject]@{
+                discoveryDate = $DiscoveryDate.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+                cutoffDate = $cutoffDate
+                candidates = @($candidateSet | Sort-Object)
+                prs = $prsMap
+            }
+            [IO.File]::WriteAllText($baseOutPath, (ConvertTo-Json -InputObject $basePayload -Depth 10) + "`n")
+            $worklist = [pscustomobject]@{
+                status = 'needs-mcp-enrichment'
+                reason = 'Targeted CLA comment history is required'
+                baseDataPath = $baseOutPath
+                mcpWorklist = [pscustomobject]@{
+                    prsNeedingClaHistory = @($missingClaHistory | ForEach-Object {
+                        $nextPage = if ($_.PSObject.Properties['claHistoryPage'] -and $_.claHistoryPage) { [int]$_.claHistoryPage + 1 } else { 1 }
+                        [pscustomobject]@{ number = [int]$_.number; page = $nextPage }
+                    })
+                }
+            }
+            ConvertTo-Json -InputObject $worklist -Depth 6
+            exit 0
+        }
+    }
+    else {
+        Get-ClaHistory -Prs $claPrs -Auth $auth
+    }
+}
+
+# Recover incomplete validation recorded only in the previous index.
+$legacyIncomplete = @{}
+$indexPath = Join-Path $ReviewsRoot 'index.md'
+if (Test-Path -LiteralPath $indexPath -PathType Leaf) {
+    $section = ''
+    $reportRow = '^-\s+\([^)]*\) .*\[#(?<number>\d+)\]\(https://github\.com/microsoft/vcpkg/pull/\k<number>\) - .+\(pr-\k<number>/report\.md\)'
+    foreach ($line in [IO.File]::ReadLines($indexPath)) {
+        if ($line -cmatch '^#{1,6}\s+(?<section>.+)$') {
+            $section = $Matches.section.Trim()
+        }
+        elseif ($line -cmatch ($reportRow + '.*? \(review incomplete: (?<reason>.+)\)$') -or
+                ($section -ceq 'skipped' -and $line -cmatch ($reportRow + ' \((?<reason>.+)\)$'))) {
+            $legacyIncomplete[[int]$Matches.number] = $Matches.reason
+        }
+    }
+}
+
 # 4. Classify each PR
 $cleanup = [System.Collections.Generic.List[pscustomobject]]::new()
 $review = [System.Collections.Generic.List[pscustomobject]]::new()
+$followUp = [System.Collections.Generic.List[pscustomobject]]::new()
 $reuse = [System.Collections.Generic.List[pscustomobject]]::new()
 $triage = [System.Collections.Generic.List[pscustomobject]]::new()
 $waiting = [System.Collections.Generic.List[pscustomobject]]::new()
 $nonCandidates = [System.Collections.Generic.List[pscustomobject]]::new()
 $snapshot = [System.Collections.Generic.List[pscustomobject]]::new()
+
+function Set-CurrentReviewMarker {
+    param(
+        [Parameter(Mandatory)]
+        [pscustomobject]$Entry,
+
+        [Parameter(Mandatory)]
+        [bool]$HasCurrentReview
+    )
+
+    if ($HasCurrentReview) {
+        $Entry | Add-Member -NotePropertyName retainedReview -NotePropertyValue $true -Force
+    }
+}
 
 foreach ($num in $sortedNumbers) {
     $pr = $prDetails[$num]
@@ -1134,30 +1471,35 @@ foreach ($num in $sortedNumbers) {
         continue
     }
 
+    $isCandidate = (-not $pr.isDraft) -and $candidateSet.Contains($num)
+    $lastReplyAt = Get-LatestPrTimestamp @(
+        foreach ($rev in $pr.reviews.nodes) { $rev.submittedAt }
+        foreach ($comment in $pr.comments.nodes) { $comment.createdAt }
+    )
+    $readyForReviewAt = Get-PrReadyForReviewTimestamp -Pr $pr
+    $entry = [pscustomobject]@{
+        number                = $num
+        candidate             = $isCandidate
+        ports                 = $ports
+        status                = $null
+        reason                = $null
+        maintainerAttentionAt = $null
+        lastReplyAt           = $lastReplyAt
+        lastActivityAt        = Get-LatestPrTimestamp @($pr.updatedAt, $lastReplyAt, $readyForReviewAt)
+    }
+    $snapshot.Add($entry)
+
     # Draft -> retain artifacts, non-candidate
     if ($pr.isDraft) {
-        $entry = [pscustomobject]@{
-            number    = $num
-            candidate = $false
-            ports     = $ports
-            status    = 'draft'
-        }
+        $entry.status = 'draft'
         $nonCandidates.Add($entry)
-        $snapshot.Add($entry)
         continue
     }
 
     # Open, non-draft, outside 30-day window -> retained
-    $isCandidate = $candidateSet.Contains($num)
     if (-not $isCandidate) {
-        $entry = [pscustomobject]@{
-            number    = $num
-            candidate = $false
-            ports     = $ports
-            status    = 'retained'
-        }
+        $entry.status = 'retained'
         $nonCandidates.Add($entry)
-        $snapshot.Add($entry)
         continue
     }
 
@@ -1171,18 +1513,32 @@ foreach ($num in $sortedNumbers) {
     $hasTeamReviewLabel = @($labelNames | Where-Object { $_ -ieq 'requires:vcpkg-team-review' }).Count -gt 0
     $commits = @($pr.commits.nodes | ForEach-Object { $_.commit })
     $latestCommit = if ($commits.Count -gt 0) { $commits[$commits.Count - 1] } else { $null }
-    $latestCommitAt = if ($latestCommit) { ([datetime]$latestCommit.committedDate).ToUniversalTime() } else { [datetime]::MinValue }
+    $latestCommitAt = if ($latestCommit -and $latestCommit.committedDate) { ([datetime]$latestCommit.committedDate).ToUniversalTime() } else { [datetime]::MinValue }
+    $headCommitNode = if ($pr.headCommit -and $pr.headCommit.nodes.Count -gt 0) { $pr.headCommit.nodes[0].commit } else { $null }
+    # Suite creation approximates the push time; it is not used to decide whether an approval is current.
+    $headCommitArrivalAt = if ($headCommitNode -and $headCommitNode.PSObject.Properties['checkSuites'] -and $headCommitNode.checkSuites) {
+        Get-EarliestPrTimestamp @($headCommitNode.checkSuites.nodes | ForEach-Object { $_.createdAt })
+    }
+    if ($latestCommitAt -ne [datetime]::MinValue -and $latestCommitAt -gt $entry.lastActivityAt) {
+        $entry.lastActivityAt = $latestCommitAt
+    }
 
     # Failed checks summary on latest commit
     $failedChecks = [System.Collections.Generic.List[string]]::new()
-    $headCommitNode = if ($pr.headCommit -and $pr.headCommit.nodes.Count -gt 0) { $pr.headCommit.nodes[0].commit } else { $null }
-    if ($headCommitNode -and $headCommitNode.statusCheckRollup -and $headCommitNode.statusCheckRollup.contexts) {
+    $failedCheckTimes = [System.Collections.Generic.List[datetime]]::new()
+    if ($headCommitNode -and $headCommitNode.PSObject.Properties['statusCheckRollup'] -and
+        $headCommitNode.statusCheckRollup -and $headCommitNode.statusCheckRollup.contexts) {
         foreach ($ctx in $headCommitNode.statusCheckRollup.contexts.nodes) {
-            if ($ctx.__typename -eq 'CheckRun' -and $ctx.conclusion -in @('FAILURE', 'TIMED_OUT', 'ACTION_REQUIRED')) {
+            if ($ctx.__typename -eq 'CheckRun' -and $ctx.PSObject.Properties['conclusion'] -and
+                $ctx.conclusion -in @('FAILURE', 'TIMED_OUT', 'ACTION_REQUIRED')) {
                 $failedChecks.Add([string]$ctx.name)
+                $at = Get-PrMetadataTimestamp -Item $ctx -Name 'completedAt' -RestName 'completed_at'
+                if ($at) { $failedCheckTimes.Add($at) }
             }
             elseif ($ctx.__typename -eq 'StatusContext' -and $ctx.state -in @('FAILURE', 'ERROR')) {
                 $failedChecks.Add([string]$ctx.context)
+                $at = Get-PrMetadataTimestamp -Item $ctx -Name 'createdAt' -RestName 'created_at'
+                if ($at) { $failedCheckTimes.Add($at) }
             }
         }
     }
@@ -1248,23 +1604,13 @@ foreach ($num in $sortedNumbers) {
         }
     }
 
-    if ($Full) {
-        $review.Add([pscustomobject]@{
-            number                  = $num
-            ports                   = $ports
-            headRefOid              = $pr.headRefOid
-            baseRefName             = $pr.baseRefName
-            previousReviewedHeadSha = if ($local.valid) { $local.data.reviewedHeadSha } else { $null }
-            reason                  = 'full'
-        })
-        $snapshot.Add([pscustomobject]@{
-            number    = $num
-            candidate = $true
-            ports     = $ports
-            status    = 'pending'
-        })
-        continue
-    }
+    $entry.maintainerAttentionAt = Get-LatestPrTimestamp @(
+        if ($pr.PSObject.Properties['createdAt']) { $pr.createdAt }
+        if ($headCommitArrivalAt) { $headCommitArrivalAt }
+        elseif ($latestCommitAt -ne [datetime]::MinValue) { $latestCommitAt }
+        if ($latestContributorComment) { $latestContributorComment.at }
+        $readyForReviewAt
+    )
 
     # Check whether maintainer approval is current (not superseded by CHANGES_REQUESTED or unseen commits)
     $approvalActive = $false
@@ -1296,7 +1642,72 @@ foreach ($num in $sortedNumbers) {
         }
     }
 
+    # A current approval can leave a maintainer action outstanding even in a full run.
     if ($approvalActive) {
+        $entry.maintainerAttentionAt = Get-LatestPrTimestamp @(
+            $entry.maintainerAttentionAt
+            $latestApproval.at
+            $failedCheckTimes
+        )
+    }
+
+    if ($Full) {
+        $review.Add([pscustomobject]@{
+            number                  = $num
+            ports                   = $ports
+            headRefOid              = $pr.headRefOid
+            baseRefName             = $pr.baseRefName
+            previousReviewedHeadSha = if ($local.valid) { $local.data.reviewedHeadSha } else { $null }
+            reason                  = 'full'
+        })
+        $entry.status = 'pending'
+        continue
+    }
+
+    $claState = Get-ClaState -Pr $pr -HeadCommit $headCommitNode
+    $hasReview = $local.valid -and $local.hasReport
+    $incompleteReason = $null
+    if ($hasReview) {
+        $incompleteReason = if ($local.data.PSObject.Properties['reviewIncompleteReason']) {
+            $local.data.reviewIncompleteReason
+        }
+        else {
+            $legacyIncomplete[$num]
+        }
+        if ($null -ne $incompleteReason -and (
+            $incompleteReason -isnot [string] -or [string]::IsNullOrWhiteSpace($incompleteReason) -or $incompleteReason -match '[\r\n]'
+        )) {
+            throw "Invalid reviewIncompleteReason for PR #${num}; expected a single-line reason or null."
+        }
+    }
+
+    $hasCurrentReview = $hasReview -and $local.data.reviewedHeadSha -eq $pr.headRefOid
+    if ($hasCurrentReview -and $incompleteReason) {
+        $followUp.Add([pscustomobject]@{
+            number                 = $num
+            ports                  = $ports
+            headRefOid             = $pr.headRefOid
+            baseRefName            = $pr.baseRefName
+            verdict                = $local.data.verdict
+            reviewIncompleteReason = $incompleteReason
+        })
+    }
+
+    if ($claState) {
+        $entry.status = $claState.status
+        $entry.reason = $claState.reason
+        if ($claState.status -eq 'needs-maintainer') {
+            $entry.maintainerAttentionAt = Get-LatestPrTimestamp @($entry.maintainerAttentionAt, $claState.signatureAt)
+            $triage.Add($entry)
+        }
+        else {
+            $waiting.Add($entry)
+        }
+        continue
+    }
+
+    if ($approvalActive) {
+        Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
         $blockers = [System.Collections.Generic.List[string]]::new()
         if ($pr.mergeStateStatus -eq 'DIRTY') {
             $blockers.Add('merge conflict')
@@ -1307,99 +1718,48 @@ foreach ($num in $sortedNumbers) {
 
         if ($null -ne $pr.autoMergeRequest) {
             if ($blockers.Count -gt 0) {
-                $reason = "auto-complete blocked: $($blockers -join '; ')"
-                $entry = [pscustomobject]@{
-                    number    = $num
-                    candidate = $true
-                    ports     = $ports
-                    status    = 'needs-maintainer'
-                    reason    = $reason
-                }
+                $entry.status = 'needs-maintainer'
+                $entry.reason = "auto-complete blocked: $($blockers -join '; ')"
                 $triage.Add($entry)
-                $snapshot.Add($entry)
             }
             else {
-                $entry = [pscustomobject]@{
-                    number    = $num
-                    candidate = $true
-                    ports     = $ports
-                    status    = 'auto-complete'
-                }
+                $entry.status = 'auto-complete'
                 $waiting.Add($entry)
-                $snapshot.Add($entry)
             }
             continue
         }
         else {
             if ($blockers.Count -gt 0) {
-                $reason = "approved by @$($latestApproval.login) without auto-complete; $($blockers -join '; ')"
-                $entry = [pscustomobject]@{
-                    number    = $num
-                    candidate = $true
-                    ports     = $ports
-                    status    = 'needs-maintainer'
-                    reason    = $reason
-                }
-                $triage.Add($entry)
-                $snapshot.Add($entry)
+                $entry.reason = "approved by @$($latestApproval.login) without auto-complete; $($blockers -join '; ')"
             }
             elseif ($latestContributorComment -and $latestContributorComment.at -gt $latestApproval.at) {
-                $reason = "contributor replied after @$($latestApproval.login)'s approval"
-                $entry = [pscustomobject]@{
-                    number    = $num
-                    candidate = $true
-                    ports     = $ports
-                    status    = 'needs-maintainer'
-                    reason    = $reason
-                }
-                $triage.Add($entry)
-                $snapshot.Add($entry)
+                $entry.reason = "contributor replied after @$($latestApproval.login)'s approval"
             }
             elseif ($approvalHasFixupOrMasterOnly) {
-                $reason = "merged fixup/master after @$($latestApproval.login)'s approval"
-                $entry = [pscustomobject]@{
-                    number    = $num
-                    candidate = $true
-                    ports     = $ports
-                    status    = 'needs-maintainer'
-                    reason    = $reason
-                }
-                $triage.Add($entry)
-                $snapshot.Add($entry)
+                $entry.reason = "merged fixup/master after @$($latestApproval.login)'s approval"
             }
             else {
+                $entry.status = 'approved-no-autocomplete'
                 $autoMergeUnverified = ($pr.PSObject.Properties['autoMergeKnown'] -and (-not [bool]$pr.autoMergeKnown))
-                $reason = if ($autoMergeUnverified) {
+                $entry.reason = if ($autoMergeUnverified) {
                     "approved by @$($latestApproval.login) (auto-complete status unverified via MCP)"
                 }
                 else {
                     "approved by @$($latestApproval.login), no auto-complete"
                 }
-                $entry = [pscustomobject]@{
-                    number    = $num
-                    candidate = $true
-                    ports     = $ports
-                    status    = 'approved-no-autocomplete'
-                    reason    = $reason
-                }
-                $triage.Add($entry)
-                $snapshot.Add($entry)
             }
+            if (-not $entry.status) { $entry.status = 'needs-maintainer' }
+            $triage.Add($entry)
             continue
         }
     }
 
     # Check requires:vcpkg-team-review label (valid SLA exit, awaits team discussion)
     if ($hasTeamReviewLabel) {
-        $entry = [pscustomobject]@{
-            number    = $num
-            candidate = $true
-            ports     = $ports
-            status    = 'team-review'
-            reason    = 'requires:vcpkg-team-review'
-        }
+        $entry.status = 'team-review'
+        $entry.reason = 'requires:vcpkg-team-review'
+        Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
         $waiting.Add($entry)
-        $snapshot.Add($entry)
         continue
     }
 
@@ -1411,34 +1771,23 @@ foreach ($num in $sortedNumbers) {
 
         if ($noNewCommits -and $noNewContributorReply) {
             $ageHours = ($discoveryUtc - $latestMaintainerEvent.at).TotalHours
-            $reason = if ($ageHours -gt 24) {
+            $entry.status = 'waiting-for-contributor'
+            $entry.reason = if ($ageHours -gt 24) {
                 "@$($latestMaintainerEvent.login) responded $maintainerDate (>1d, consider draft)"
             }
             else {
                 "@$($latestMaintainerEvent.login) responded $maintainerDate"
             }
-            $entry = [pscustomobject]@{
-                number    = $num
-                candidate = $true
-                ports     = $ports
-                status    = 'waiting-for-contributor'
-                reason    = $reason
-            }
+            Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
             $waiting.Add($entry)
-            $snapshot.Add($entry)
             continue
         }
 
         if ($noNewCommits -and (-not $noNewContributorReply)) {
-            $entry = [pscustomobject]@{
-                number    = $num
-                candidate = $true
-                ports     = $ports
-                status    = 'needs-maintainer'
-                reason    = "contributor replied after @$($latestMaintainerEvent.login) (no new commits)"
-            }
+            $entry.status = 'needs-maintainer'
+            $entry.reason = "contributor replied after @$($latestMaintainerEvent.login) (no new commits)"
+            Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
             $triage.Add($entry)
-            $snapshot.Add($entry)
             continue
         }
 
@@ -1453,31 +1802,24 @@ foreach ($num in $sortedNumbers) {
                 }
             }
             if ($allBenign) {
-                $entry = [pscustomobject]@{
-                    number    = $num
-                    candidate = $true
-                    ports     = $ports
-                    status    = 'needs-maintainer'
-                    reason    = "merged fixup/master after @$($latestMaintainerEvent.login)"
-                }
+                $entry.status = 'needs-maintainer'
+                $entry.reason = "merged fixup/master after @$($latestMaintainerEvent.login)"
+                Set-CurrentReviewMarker -Entry $entry -HasCurrentReview $hasCurrentReview
                 $triage.Add($entry)
-                $snapshot.Add($entry)
                 continue
             }
         }
     }
 
-    # Check if existing AI report can be reused directly (exact head SHA match)
-    if ($local.valid -and $local.hasReport -and $local.data.reviewedHeadSha -eq $pr.headRefOid) {
+    if ($hasCurrentReview) {
+        if ($incompleteReason) {
+            $entry | Add-Member -NotePropertyName reviewIncompleteReason -NotePropertyValue $incompleteReason
+            continue
+        }
         $reuse.Add([pscustomobject]@{
             number  = $num
             ports   = $ports
             verdict = $local.data.verdict
-        })
-        $snapshot.Add([pscustomobject]@{
-            number    = $num
-            candidate = $true
-            ports     = $ports
         })
         continue
     }
@@ -1499,13 +1841,9 @@ foreach ($num in $sortedNumbers) {
         baseRefName             = $pr.baseRefName
         previousReviewedHeadSha = if ($local.valid) { $local.data.reviewedHeadSha } else { $null }
         reason                  = $reviewReason
+        reviewIncompleteReason  = $incompleteReason
     })
-    $snapshot.Add([pscustomobject]@{
-        number    = $num
-        candidate = $true
-        ports     = $ports
-        status    = 'pending'
-    })
+    $entry.status = 'pending'
 }
 
 if ($SnapshotOutPath) {
@@ -1523,6 +1861,7 @@ $plan = [pscustomobject]@{
         candidates    = $candidateSet.Count
         cleanup       = $cleanup.Count
         review        = $review.Count
+        followUp      = $followUp.Count
         reuse         = $reuse.Count
         triage        = $triage.Count
         waiting       = $waiting.Count
@@ -1530,6 +1869,7 @@ $plan = [pscustomobject]@{
     }
     cleanup       = @($cleanup)
     review        = @($review)
+    followUp      = @($followUp)
     reuse         = @($reuse)
     triage        = @($triage)
     waiting       = @($waiting)

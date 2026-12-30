@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aws/s2n-tls
     REF "v${VERSION}"
-    SHA512 9709a9cba12944a1853b79974d921c1719ec6e980da0523b17d90cc3e2b3116edb68aa61e3dd285447edcf42794a7d488c5f6b39d63422cf43a26e6c09d87987
+    SHA512 fe4c9e30726ee44a6db0001c328c71bc6cb40afabba7adf0df7274c0e5177a69682ec6dd5e3a67d87d52afcd4ff0369522b916b89896aa219003d285106181b9
     PATCHES
         fix-cmake-target-path.patch
         openssl.patch
@@ -44,4 +44,7 @@ file(REMOVE_RECURSE
 )
 
 # Handle copyright
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE"
+    "${SOURCE_PATH}/NOTICE"
+)

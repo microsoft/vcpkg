@@ -1,0 +1,57 @@
+diff --git a/KF6GuiAddonsConfig.cmake.in b/KF6GuiAddonsConfig.cmake.in
+index c45c784..843b9bd 100644
+--- a/KF6GuiAddonsConfig.cmake.in
++++ b/KF6GuiAddonsConfig.cmake.in
+@@ -12,6 +12,9 @@ if (NOT @BUILD_SHARED_LIBS@)
+     endif()
+     if (@WITH_WAYLAND@)
+         find_dependency(Qt6WaylandClient @REQUIRED_QT_VERSION@)
++        if ("@USE_QT_WAYLAND_CLIENT_PROTOCOLS@")
++            find_dependency(Qt6WaylandClientPrivate @REQUIRED_QT_VERSION@)
++        endif()
+         find_dependency(Wayland 1.9 COMPONENTS Client)
+     endif()
+ 
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index bbd9c9d..24dfad2 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -87,14 +87,32 @@ if(WITH_DBUS)
+ endif()
+ 
+ if(WITH_WAYLAND)
+-    qt_generate_wayland_protocol_client_sources(KF6GuiAddons
+-        PRIVATE_CODE
+-        FILES
+-            "${CMAKE_CURRENT_SOURCE_DIR}/recorder/keyboard-shortcuts-inhibit-unstable-v1.xml"
++    set(wayland_protocols
++        "${CMAKE_CURRENT_SOURCE_DIR}/recorder/keyboard-shortcuts-inhibit-unstable-v1.xml"
++        "${PLASMA_WAYLAND_PROTOCOLS_DIR}/keystate.xml"
++        "${WaylandProtocols_DATADIR}/staging/ext-data-control/ext-data-control-v1.xml"
++    )
++    get_target_property(qt_wayland_client_type Qt6::WaylandClient TYPE)
++    if(qt_wayland_client_type STREQUAL "STATIC_LIBRARY")
++        find_package(Qt6WaylandClientPrivate ${REQUIRED_QT_VERSION} REQUIRED CONFIG)
++        find_path(QT_WAYLAND_CLIENT_PROTOCOLS_DIR
++            NAMES qwayland-wayland.h
++            PATHS "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_HEADERS}/QtWaylandClient/${Qt6WaylandClient_VERSION}/QtWaylandClient/private"
++            NO_DEFAULT_PATH
++            REQUIRED
++        )
++        target_include_directories(KF6GuiAddons PRIVATE "${QT_WAYLAND_CLIENT_PROTOCOLS_DIR}")
++        target_link_libraries(KF6GuiAddons PRIVATE Qt6::WaylandClientPrivate)
++        set(USE_QT_WAYLAND_CLIENT_PROTOCOLS ON PARENT_SCOPE)
++    else()
++        list(APPEND wayland_protocols
+             "${CMAKE_CURRENT_SOURCE_DIR}/systemclipboard/wlr-data-control-unstable-v1.xml"
+-            "${PLASMA_WAYLAND_PROTOCOLS_DIR}/keystate.xml"
+-            "${WaylandProtocols_DATADIR}/staging/ext-data-control/ext-data-control-v1.xml"
+             "${Wayland_DATADIR}/wayland.xml"
++        )
++    endif()
++    qt_generate_wayland_protocol_client_sources(KF6GuiAddons
++        PRIVATE_CODE
++        FILES ${wayland_protocols}
+     )
+     target_sources(KF6GuiAddons PRIVATE
+         recorder/waylandinhibition.cpp

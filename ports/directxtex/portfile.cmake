@@ -1,13 +1,11 @@
-set(DIRECTXTEX_TAG may2026)
+set(DIRECTXTEX_TAG dec2026)
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Microsoft/DirectXTex
     REF ${DIRECTXTEX_TAG}
-    SHA512 0ff5c18418662f89d9b6efa07df118731404ca538ef456542ccfc287fd1fe1866e7fddc912a74c7e04861c6ec71ef8a47db75f3f8377aff14d0f49894492dec1
+    SHA512 4b18e9308f0da763ec4c21ce3a7f17788ce451d262767be083d828e51d5f63ebc5588ae60d8a63a2e2c96c403bd6228940b4300ca2c0b5e61eb04102f30b1b5e
     HEAD_REF main
-    PATCHES
-      VS2026Fix.patch
 )
 
 vcpkg_check_features(
@@ -67,21 +65,21 @@ if("tools" IN_LIST FEATURES)
       TEXASSEMBLE_EXE
       URLS "https://github.com/Microsoft/DirectXTex/releases/download/${DIRECTXTEX_TAG}/texassemble.exe"
       FILENAME "texassemble-${DIRECTXTEX_TAG}.exe"
-      SHA512 88f875b535f4477ecc37f26874692bf3608a49bc7b0af73febc65f67937c97c0dfb26b7fb729f172ded2b2c9ebf9285c9d2b1a1dbf3b88210ebe7d198c005d58
+      SHA512 e63fb6f3996351c116a487f6465dde9b08accb78b1e92c24141983a9a52ce921ff0d3e6ed9e5ef4f0ced682512a13f2a2cfe77ab78f8ee44437ec03fe014bcc1
     )
 
     vcpkg_download_distfile(
       TEXCONV_EXE
       URLS "https://github.com/Microsoft/DirectXTex/releases/download/${DIRECTXTEX_TAG}/texconv.exe"
       FILENAME "texconv-${DIRECTXTEX_TAG}.exe"
-      SHA512 aeaf50e4e531182ff44c3879fa68b6fbf43eda69a9c3e632e9a6d5ae74a8239301c406391ac0a9d4b9a1579f8a0571360ac1e20f01559997f644e19fd33ac4d9
+      SHA512 0e68dc3da7982410eafe0cbd1b64a99db9ff5c2a3f95747597ce09ba970a89cd8eeed602fde9da0b123c4ac6317e9989c6900fd24ae63d1ebd1a4ad7b53f244e
     )
 
     vcpkg_download_distfile(
       TEXDIAG_EXE
       URLS "https://github.com/Microsoft/DirectXTex/releases/download/${DIRECTXTEX_TAG}/texdiag.exe"
       FILENAME "texdiag-${DIRECTXTEX_TAG}.exe"
-      SHA512 da95189860c2d362cc17a2fdb20adb96952b3db40b6122c39b2aaa08fcf36024006e215328ba3e2c3d9b64cd2cf0ffc599b487554730732cf592a2aa2ac2105a
+      SHA512 2c76a65930888b1c7258e3affea8cffba6cddba17df9a886006011eea9fc443e5c99ba00209e7b6b04d828a106668980b6a9e3fca1b24f7153cd9b1f238438fa
     )
 
     file(INSTALL
@@ -100,21 +98,21 @@ if("tools" IN_LIST FEATURES)
       TEXASSEMBLE_EXE
       URLS "https://github.com/Microsoft/DirectXTex/releases/download/${DIRECTXTEX_TAG}/texassemble_arm64.exe"
       FILENAME "texassemble-${DIRECTXTEX_TAG}-arm64.exe"
-      SHA512 594a2cada333d69d24c6336e566c341633deeac519345f576b88b5e507c92130da4bc31ca9951d2fa22cae70487187cd6b8358fcee4bd3aaa8d9a55096b4a296
+      SHA512 1834d7252568da80d2d469a6f133b4dd87ffc75660fb3495759d3fbdc35e1505642ae2c65c76907bb2ecbc2780cabe2e436bfbf4aa60eb500d292cca7cb0ee58
     )
 
     vcpkg_download_distfile(
       TEXCONV_EXE
       URLS "https://github.com/Microsoft/DirectXTex/releases/download/${DIRECTXTEX_TAG}/texconv_arm64.exe"
       FILENAME "texconv-${DIRECTXTEX_TAG}-arm64.exe"
-      SHA512 3a47380255581b013e9223fcd7ddcd45d1215f27b8170294f64fc0a205c9640086c4130c9af9162b6e8d2de67f5d8507fd557ab4081bc562122ef6cfdc67de5d
+      SHA512 d3fd21bd62f40d36598678c4cadf433cb0b48b19ed9a8e05049ae5fa40e7f09544adebe8a4999979f5a298d78d5a0712d7f85751fe125be7c8e0b0719c800a39
     )
 
     vcpkg_download_distfile(
       TEXDIAG_EXE
       URLS "https://github.com/Microsoft/DirectXTex/releases/download/${DIRECTXTEX_TAG}/texdiag_arm64.exe"
       FILENAME "texdiag-${DIRECTXTEX_TAG}-arm64.exe"
-      SHA512 8014c0b48465996ae9dff6879e0880fde1706e53df647fac7025f0a5a4023612ad9618ddd23c93d126fc5981fadfebe4c83967329c3cc3aaea4483f832dfe692
+      SHA512 dce0d7c3954f3c13e68d7f96719223e188d58053d3023ad5f391c6019e4f8a42a77e4a6124a4d8f6ee5f623c628ec32e811711b0a0af5c941b99a3f358b6b217
     )
 
     file(INSTALL

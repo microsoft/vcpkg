@@ -4,7 +4,7 @@ vcpkg_from_sourceforge(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO arma
     FILENAME "armadillo-${VERSION}.tar.xz"
-    SHA512 a1898ede17bdf361f8fa7469986cda4487edc2e4e24c660cfe125ec6e74406b4d5af502b6970754302e263b088a3d3e35b62c3bacc3d5d100fd30bdc8c609054
+    SHA512 2ab9392fc89ba21afe8b64cd10bfdd4303cbc083c38774894ae2de827bdd2d42ed6f4a73821906d5ddafa3321a7e85aa2fc461d7aef3bfef1d8fe0f453be4518
     PATCHES
         cmake-config.patch
         dependencies.patch

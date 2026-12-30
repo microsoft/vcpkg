@@ -1,14 +1,12 @@
+set(VCPKG_BUILD_TYPE release) # header-only
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mapbox/earcut.hpp
     REF "v${VERSION}"
-    SHA512 6628d1bdc20c8c19b4ee50ddf1e7eb7c055e4f1925006cf691043b4fb74f5574c4c648e51d68034f606ad2432cd3bb67f5a956bb34ed472b7408d9839dab3e94
+    SHA512 f38bedb520e2f467286acfe39f3b0201f66f82790961f4d3a055a6c48eda9a1b440583ebc1a548b36919eb2a0523c770d6187cefc00a7dd3d8b2d3a6114f37a3
     HEAD_REF master
-    PATCHES
-        disable-tools.patch
 )
-
-set(VCPKG_BUILD_TYPE release) # header-only
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"

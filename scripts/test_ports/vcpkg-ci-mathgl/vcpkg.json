@@ -1,6 +1,6 @@
 {
   "name": "vcpkg-ci-mathgl",
-  "version-date": "2022-12-28",
+  "version-string": "ci",
   "description": "Ensures that the vcpkg CI build of mathgl tests all features and examples",
   "license": "MIT",
   "dependencies": [
@@ -24,6 +24,10 @@
         "wx",
         "zlib"
       ]
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
     }
   ]
 }

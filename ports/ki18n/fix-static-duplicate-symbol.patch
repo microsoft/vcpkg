@@ -1,0 +1,62 @@
+diff --git a/src/i18n/common_helpers.cpp b/src/i18n/common_helpers.cpp
+index 317a110..555450d 100644
+--- a/src/i18n/common_helpers.cpp
++++ b/src/i18n/common_helpers.cpp
+@@ -37,7 +37,7 @@ static QString removeReducedCJKAccMark(const QString &label, int pos)
+     return label;
+ }
+ 
+-QString removeAcceleratorMarker(const QString &label_)
++QString KLocalization::Private::removeAcceleratorMarker(const QString &label_)
+ {
+     QString label = label_;
+ 
+diff --git a/src/i18n/common_helpers_p.h b/src/i18n/common_helpers_p.h
+index bb36b90..8aca1f3 100644
+--- a/src/i18n/common_helpers_p.h
++++ b/src/i18n/common_helpers_p.h
+@@ -12,6 +12,10 @@
+ // Standalone (pure Qt) functionality needed internally in more than
+ // one source file on localization.
+ 
++namespace KLocalization
++{
++namespace Private
++{
+ /*!
+  * \internal
+  *
+@@ -29,5 +33,7 @@
+  * Returns label without the accelerator marker
+  */
+ QString removeAcceleratorMarker(const QString &label);
++}
++}
+ 
+ #endif
+diff --git a/src/i18n/klocalizedstring.cpp b/src/i18n/klocalizedstring.cpp
+index b65e47c..72baeb9 100644
+--- a/src/i18n/klocalizedstring.cpp
++++ b/src/i18n/klocalizedstring.cpp
+@@ -1395,7 +1395,7 @@ QString KLocalizedString::localizedFilePath(const QString &filePath)
+ 
+ QString KLocalizedString::removeAcceleratorMarker(const QString &label)
+ {
+-    return ::removeAcceleratorMarker(label);
++    return KLocalization::Private::removeAcceleratorMarker(label);
+ }
+ 
+ void KLocalizedString::addDomainLocaleDir(const QByteArray &domain, const QString &path)
+diff --git a/src/i18n/ktranscript.cpp b/src/i18n/ktranscript.cpp
+index 8d53ebf..ee4ffa7 100644
+--- a/src/i18n/ktranscript.cpp
++++ b/src/i18n/ktranscript.cpp
+@@ -270,7 +270,7 @@ QByteArray normKeystr(const QString &raw, bool mayHaveAcc = true)
+ 
+     // Strip accelerator marker.
+     if (mayHaveAcc) {
+-        key = removeAcceleratorMarker(key);
++        key = KLocalization::Private::removeAcceleratorMarker(key);
+     }
+ 
+     // Convert to lower case.

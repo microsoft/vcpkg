@@ -42,6 +42,7 @@ vcpkg_from_github(
     PATCHES
         use-system-libdatachannel.patch
         fix-shared-extra-exports.patch
+        support-python-3.15.patch
 )
 
 vcpkg_from_github(

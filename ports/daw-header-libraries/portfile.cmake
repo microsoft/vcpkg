@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO beached/header_libraries
     REF "v${VERSION}"
-    SHA512 0472ef6f244eb764fb3743b0c17b5f77a6bebad5eb845f7310a0df5b98bc85ba4142c7c64fd92f81dc1d4d31cb951625854b81bc1372f7c9b2879235c1efe5a6
+    SHA512 ae2ff8d3755d204e78736b017f5d7e5baf8ceee1e8f14a6cf06886c2f2c10acbba2789a3a2441805559714ff20812c933d621f54efe5ce6f4323ef8e164282ec
     HEAD_REF master
 )
 

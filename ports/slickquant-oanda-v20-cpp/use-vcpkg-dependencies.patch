@@ -1,0 +1,27 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3e9b56e..0f8726b 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -8,8 +8,8 @@ find_package(nlohmann_json CONFIG REQUIRED)
+ # Minimum slick-net version. Used by find_package(), the FetchContent tag and, through
+ # cmake/oanda-v20-cpp-config.cmake.in, the installed package's find_dependency().
+ set(OANDA_V20_CPP_SLICK_NET_MIN_VERSION 4.3.1)
+-find_package(slick-net ${OANDA_V20_CPP_SLICK_NET_MIN_VERSION} CONFIG QUIET)
+-if(NOT slick-net_FOUND)
++find_package(slick-net CONFIG REQUIRED)
++if(FALSE)
+     message(STATUS "Fetching slick-net...")
+     include(FetchContent)
+     set(BUILD_SLICK_NET_TESTS OFF CACHE BOOL "" FORCE)
+diff --git a/cmake/oanda-v20-cpp-config.cmake.in b/cmake/oanda-v20-cpp-config.cmake.in
+index ae4edca..445e786 100644
+--- a/cmake/oanda-v20-cpp-config.cmake.in
++++ b/cmake/oanda-v20-cpp-config.cmake.in
+@@ -1,6 +1,6 @@
+ @PACKAGE_INIT@
+ include(CMakeFindDependencyMacro)
+-find_dependency(slick-net @OANDA_V20_CPP_SLICK_NET_MIN_VERSION@ CONFIG)
++find_dependency(slick-net CONFIG)
+ find_dependency(nlohmann_json CONFIG)
+ include("${CMAKE_CURRENT_LIST_DIR}/oanda-v20-cpp-targets.cmake")
+ check_required_components(oanda-v20-cpp)

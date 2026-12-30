@@ -28,9 +28,9 @@ vcpkg_cmake_configure(
         -Dbuild_static_lib=ON
         -Dis_uwp=${TARGET_IS_UWP}
     OPTIONS_DEBUG
-        -DELPP_PKGCONFIG_INSTALL_DIR="${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig"
+        "-DELPP_PKGCONFIG_INSTALL_DIR=${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig"
     OPTIONS_RELEASE
-        -DELPP_PKGCONFIG_INSTALL_DIR="${CURRENT_PACKAGES_DIR}/lib/pkgconfig"
+        "-DELPP_PKGCONFIG_INSTALL_DIR=${CURRENT_PACKAGES_DIR}/lib/pkgconfig"
 )
 vcpkg_cmake_install()
 

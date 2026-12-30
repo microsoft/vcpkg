@@ -1,6 +1,6 @@
 {
   "name": "ggml",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Tensor library for machine learning",
   "homepage": "https://github.com/ggml-org/ggml",
   "license": "MIT",
@@ -47,6 +47,7 @@
     },
     "vulkan": {
       "description": "Enable Vulkan support",
+      "supports": "!(x86 | arm32 | wasm32)",
       "dependencies": [
         {
           "name": "ggml",

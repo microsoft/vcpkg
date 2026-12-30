@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/ktextwidgets
     REF "v${VERSION}"
-    SHA512 fe3c55033d29c4dbf11e12e0ed108c16a28f32972dee8d20dce2a6d2e662b540683a05120dc642897fd749af4b92f6c641824b9396b58c2f644c94d21d9e2c4a
+    SHA512 b9e19ec09ed916ca9bd6ace35a96c6092c268c91dec9e424a29dbee77774e8154f9dbca3497ec88e71a10cc82da3282593b94f9e2de9a45762d7b2b6423297cb
     HEAD_REF master
     PATCHES
         fix-static-dependencies.patch

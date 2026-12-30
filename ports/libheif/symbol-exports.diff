@@ -1,8 +1,8 @@
 diff --git a/heifio/CMakeLists.txt b/heifio/CMakeLists.txt
-index 920eeca..753bda1 100644
+index c729154..1289541 100644
 --- a/heifio/CMakeLists.txt
 +++ b/heifio/CMakeLists.txt
-@@ -20,10 +20,7 @@ set_target_properties(heifio
+@@ -24,10 +24,7 @@ set_target_properties(heifio
          VERSION ${PROJECT_VERSION})
  
  
@@ -15,10 +15,10 @@ index 920eeca..753bda1 100644
  find_package(TIFF)
  if (TIFF_FOUND)
 diff --git a/libheif/CMakeLists.txt b/libheif/CMakeLists.txt
-index 55d6313..2229992 100644
+index bddfc6e..d71ba64 100644
 --- a/libheif/CMakeLists.txt
 +++ b/libheif/CMakeLists.txt
-@@ -232,10 +232,13 @@ if (BUILD_FRAMEWORK)
+@@ -250,10 +250,17 @@ if (BUILD_FRAMEWORK)
      MACOSX_RPATH TRUE)
  endif()
  
@@ -28,7 +28,11 @@ index 55d6313..2229992 100644
 -        HAVE_VISIBILITY)
 +target_compile_definitions(heif PRIVATE LIBHEIF_EXPORTS)
 +if(NOT BUILD_SHARED_LIBS)
-+    target_compile_definitions(heif PUBLIC LIBHEIF_STATIC_BUILD)
++    target_compile_definitions(heif
++        PRIVATE LIBHEIF_STATIC_BUILD
++        INTERFACE $<INSTALL_INTERFACE:LIBHEIF_STATIC_BUILD>
++                  $<BUILD_INTERFACE:$<$<NOT:$<STREQUAL:$<TARGET_PROPERTY:TYPE>,MODULE_LIBRARY>>:LIBHEIF_STATIC_BUILD>>
++    )
 +endif()
 +if(WITH_REDUCED_VISIBILITY AND NOT MSVC)
 +    target_compile_definitions(heif PRIVATE HAVE_VISIBILITY)
@@ -37,7 +41,7 @@ index 55d6313..2229992 100644
  if (PLUGIN_LOADING_SUPPORTED_AND_ENABLED)
      target_compile_definitions(heif PRIVATE ENABLE_PLUGIN_LOADING=1)
 diff --git a/libheif/plugins/CMakeLists.txt b/libheif/plugins/CMakeLists.txt
-index f7379c0..c8a3245 100644
+index 7418e94..a2954a2 100644
 --- a/libheif/plugins/CMakeLists.txt
 +++ b/libheif/plugins/CMakeLists.txt
 @@ -13,10 +13,10 @@ macro(plugin_compilation name varName foundName optionName defineName)

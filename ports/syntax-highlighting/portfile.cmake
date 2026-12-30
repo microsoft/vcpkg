@@ -2,10 +2,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/syntax-highlighting
     REF "v${VERSION}"
-    SHA512 318c1d047d16b3223752da3fd62a587322c5defadaa5e7a40985ddc35e91b00cd1447add314be225c0236116bc138cb2c2d2b911a13dceec6612618996206b71
+    SHA512 72d78411848f9a2a33dcef98e9ab5622c691439822f78ffae764ea93451ef853036ccdf11247c89949dbe0772d78841ffa91c95d3334ea67e457c13f1bdfdcc1
     HEAD_REF master
     PATCHES
         export-qml-modules.patch
+        bundle-definitions-by-license.patch
 )
 
 # Prevent KDEClangFormat from writing to source effectively blocking parallel configure
@@ -14,6 +15,7 @@ file(WRITE "${SOURCE_PATH}/.clang-format" "DisableFormat: true\nSortIncludes: fa
 vcpkg_check_features(
     OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
+        definitions  QRC_SYNTAX
         qml          CMAKE_REQUIRE_FIND_PACKAGE_Qt6Quick
     INVERTED_FEATURES
         qml          CMAKE_DISABLE_FIND_PACKAGE_Qt6Quick
@@ -36,6 +38,7 @@ vcpkg_cmake_configure(
         -DCMAKE_DISABLE_FIND_PACKAGE_Python=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_XercesC=ON
         -DKDE_INSTALL_QMLDIR=Qt6/qml
+        "-DQRC_SYNTAX_LICENSES=MIT;BSD-3-Clause"
         ${FEATURE_OPTIONS}
 )
 
@@ -57,8 +60,13 @@ vcpkg_copy_tools(
     AUTO_CLEAN
 )
 
+# Without QRC_SYNTAX, all the definitions are also installed as separate files
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/org.kde.syntax-highlighting")
+
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 
 file(GLOB LICENSE_FILES "${SOURCE_PATH}/LICENSES/*")
 vcpkg_install_copyright(FILE_LIST ${LICENSE_FILES})

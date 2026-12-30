@@ -3,7 +3,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Coin3D/simage
     REF "v${VERSION}"
-    SHA512 ef8ee5d4952e05861147fa59e7a29ed2020165917f45cc5de6760a52f7cd079135fc921f0e90b9ac9bfff7639204de4d44b0bf6a5f66e6cc35879f62638332b3
+    SHA512 90cbcecf518e2622ffeb5553169718a69531b168c71c3fdeaa4b6e85bb13c727a427c2b042de26c00e286bbcea141dca3ddaf4001cc5c94f5a56dad17adffbb6
     HEAD_REF master
     PATCHES requies-all-dependencies.patch
 )

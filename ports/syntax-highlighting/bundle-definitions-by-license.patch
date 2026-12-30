@@ -1,0 +1,88 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index c3bc4de..93096f9 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -79,8 +79,11 @@ add_feature_info(FEATURE_NO_STANDARD_PATHS ${NO_STANDARD_PATHS} "Skip lookup of
+ ecm_install_po_files_as_qm(poqm)
+ 
+ # tell the framework if it shall use the syntax files from the resource
++set(QRC_SYNTAX_LICENSES "" CACHE STRING "Licenses of the syntax definitions to bundle anyway when QRC_SYNTAX is OFF")
+ if (QRC_SYNTAX)
+     add_definitions(-DHAS_SYNTAX_RESOURCE)
++elseif (QRC_SYNTAX_LICENSES)
++    add_definitions(-DHAS_SYNTAX_ADDONS_RESOURCE)
+ endif()
+ 
+ # skip standard paths?
+diff --git a/data/CMakeLists.txt b/data/CMakeLists.txt
+index e53da56..405dc49 100644
+--- a/data/CMakeLists.txt
++++ b/data/CMakeLists.txt
+@@ -20,6 +20,7 @@ macro(generate_syntax_definition generator targetFile srcFile)
+         VERBATIM
+     )
+     set(gen_defs ${gen_defs} ${CMAKE_CURRENT_BINARY_DIR}/generated/syntax/${targetFile})
++    set(gen_def_inputs_${targetFile} ${CMAKE_CURRENT_SOURCE_DIR}/syntax/${srcFile} ${ARGN})
+ endmacro()
+ 
+ macro(generate_syntax_definition_with_html syntax mergedSyntax)
+@@ -160,6 +161,45 @@ else()
+     install (FILES "${CMAKE_CURRENT_BINARY_DIR}/index.katesyntax" ${compressedDefs} DESTINATION ${KDE_INSTALL_DATADIR}/org.kde.syntax-highlighting/syntax-bundled)
+ endif()
+ 
++# bundle the syntax files with the given licenses anyway, generated ones only if all their inputs have them
++if (NOT QRC_SYNTAX AND QRC_SYNTAX_LICENSES)
++    set(addon_defs)
++    set(qrc_addons_body "")
++    foreach(def ${defs})
++        get_filename_component(def_name ${def} NAME)
++        if (def IN_LIST gen_defs)
++            set(def_inputs ${gen_def_inputs_${def_name}})
++        else()
++            set(def_inputs ${def})
++        endif()
++        set(def_allowed FALSE)
++        foreach(def_input ${def_inputs})
++            set(def_allowed FALSE)
++            file(READ ${def_input} def_header LIMIT 32768)
++            if (def_header MATCHES "<language[^>]*[ \t\r\n]license=\"([^\"]*)\"")
++                if (CMAKE_MATCH_1 IN_LIST QRC_SYNTAX_LICENSES)
++                    set(def_allowed TRUE)
++                endif()
++            endif()
++            if (NOT def_allowed)
++                break()
++            endif()
++        endforeach()
++        if (def_allowed)
++            list(APPEND addon_defs ${def})
++            string(APPEND qrc_addons_body "<file alias=\"${def_name}\">${def}</file>\n")
++        endif()
++    endforeach()
++    set(qrc_addons_file ${CMAKE_CURRENT_BINARY_DIR}/syntax-addons.qrc)
++    file(WRITE ${qrc_addons_file} "<!DOCTYPE RCC>\n<RCC><qresource prefix=\"/org.kde.syntax-highlighting/syntax-addons\">\n${qrc_addons_body}</qresource></RCC>\n")
++    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/qrc_syntax-addons.cpp"
++        COMMAND Qt6::rcc --name syntax_addons -o "${CMAKE_CURRENT_BINARY_DIR}/qrc_syntax-addons.cpp" "${qrc_addons_file}"
++        DEPENDS ${qrc_addons_file} ${addon_defs}
++    )
++    set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/qrc_syntax-addons.cpp" PROPERTIES SKIP_AUTOMOC ON)
++    target_sources(SyntaxHighlightingData PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/qrc_syntax-addons.cpp)
++endif()
++
+ # set PIC to allow use in static and shared libs
+ # this needs some more recent CMake than generally required
+ set_property(TARGET SyntaxHighlightingData PROPERTY POSITION_INDEPENDENT_CODE 1)
+diff --git a/src/lib/repository.cpp b/src/lib/repository.cpp
+index 4dfed03..e9f2338 100644
+--- a/src/lib/repository.cpp
++++ b/src/lib/repository.cpp
+@@ -92,6 +92,9 @@ static void initResource()
+ {
+ #ifdef HAS_SYNTAX_RESOURCE
+     Q_INIT_RESOURCE(syntax_data);
++#endif
++#ifdef HAS_SYNTAX_ADDONS_RESOURCE
++    Q_INIT_RESOURCE(syntax_addons);
+ #endif
+     Q_INIT_RESOURCE(theme_data);
+ }

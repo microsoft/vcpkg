@@ -33,6 +33,8 @@ string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "dynamic" BUILD_LGPL_SHARED_LIBS
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
+        opengl      G2O_USE_OPENGL
+        opengl      VCPKG_LOCK_FIND_PACKAGE_OpenGL
         spdlog      G2O_USE_LOGGING
         spdlog      VCPKG_LOCK_FIND_PACKAGE_spdlog
 )
@@ -51,6 +53,17 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 vcpkg_copy_pdbs()
 vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/g2o")
+
+set(freeglut_licenses)
+if(G2O_USE_OPENGL)
+    # The exported include directory must match the installed header location.
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/g2o/g2oTargets.cmake"
+        "include/g2o/freeglut_minimal" "include/g2o/EXTERNAL/freeglut")
+    list(APPEND freeglut_licenses
+        "${SOURCE_PATH}/g2o/EXTERNAL/freeglut/COPYING"
+        "${SOURCE_PATH}/g2o/EXTERNAL/freeglut/freeglut_minimal.h"
+    )
+endif()
 
 if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
     file(GLOB_RECURSE HEADERS "${CURRENT_PACKAGES_DIR}/include/*")
@@ -73,5 +86,7 @@ vcpkg_install_copyright(
         "${SOURCE_PATH}/doc/license-bsd.txt"
         "${ceres_license}"
         "${SOURCE_PATH}/doc/license-lgpl.txt"
+        "${SOURCE_PATH}/doc/license-gpl.txt"
+        ${freeglut_licenses}
 )
 file(REMOVE "${ceres_license}")

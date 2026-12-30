@@ -13,8 +13,8 @@ file(WRITE "${SOURCE_PATH}/.clang-format" "DisableFormat: true\nSortIncludes: fa
 # Relocate .desktop files for next ports
 if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
     list(APPEND KDE_OPTIONS
-        -DKDE_INSTALL_KSERVICES5DIR="share/kservices5"
-        -DKDE_INSTALL_KSERVICETYPES5DIR="share/kservicetypes5"
+        -DKDE_INSTALL_KSERVICES5DIR=share/kservices5
+        -DKDE_INSTALL_KSERVICETYPES5DIR=share/kservicetypes5
     )
 endif()
 

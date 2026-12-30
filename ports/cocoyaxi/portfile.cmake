@@ -25,7 +25,7 @@ vcpkg_cmake_configure(
 )
 
 vcpkg_cmake_install()
-vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/coost)
+vcpkg_cmake_config_fixup(PACKAGE_NAME coost CONFIG_PATH lib/cmake/coost)
 
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"

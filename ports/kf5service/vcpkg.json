@@ -1,6 +1,7 @@
 {
   "name": "kf5service",
   "version": "5.116.0",
+  "port-version": 1,
   "description": "Plugin framework for desktop services",
   "homepage": "https://api.kde.org/kservice-index.html",
   "dependencies": [

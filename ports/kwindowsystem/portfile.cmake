@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KDE/kwindowsystem
     REF "v${VERSION}"
-    SHA512 6ecd17e9e74c6f31a5736d62bdfc2e1bb3b5a2254d2e8e12d3ed6dbe76afeb993d86b44e44c6dfacedf34a99774925e60eb9308de5bdf757ce12d3d54c9e0af5
+    SHA512 9bf687bbf48dd8bee8b0bb3ba65a871a959719f96349a56d8143f9b4279694856d283c0d50efd69813632662503048c2ebc4401ebf78f63ea3fd11937a6b71b6
     HEAD_REF master
     PATCHES
         001_guard_ecm_qml_module_include.patch

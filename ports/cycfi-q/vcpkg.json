@@ -1,0 +1,10 @@
+{
+  "name": "cycfi-q",
+  "version": "1.5.5",
+  "description": "Header-only C++20 audio DSP library by Cycfi",
+  "homepage": "https://cycfi.github.io/q/",
+  "license": null,
+  "dependencies": [
+    "cycfi-infra"
+  ]
+}

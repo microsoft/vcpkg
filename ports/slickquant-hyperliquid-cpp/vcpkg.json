@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "slickquant-hyperliquid-cpp",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "SDK for Hyperliquid API trading with C++",
   "homepage": "https://github.com/SlickQuant/hyperliquid-cpp",
   "license": "MIT",
@@ -17,7 +17,7 @@
     },
     {
       "name": "slick-net",
-      "version>=": "4.1.1"
+      "version>=": "4.3.1"
     },
     {
       "name": "vcpkg-cmake",

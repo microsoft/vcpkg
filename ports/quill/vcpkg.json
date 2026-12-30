@@ -1,7 +1,7 @@
 {
   "name": "quill",
-  "version": "14.0.0",
-  "description": "Asynchronous Low Latency C++ Logging Library",
+  "version": "14.1.0",
+  "description": "Easy-to-use, low-latency asynchronous C++17 logging and metrics library",
   "homepage": "https://github.com/odygrd/quill/",
   "documentation": "https://quillcpp.readthedocs.io/en/latest/",
   "license": "MIT",

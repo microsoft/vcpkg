@@ -3,7 +3,7 @@ vcpkg_check_linkage(ONLY_DYNAMIC_LIBRARY)
 vcpkg_download_distfile(ARCHIVE
     URLS "https://www.rarlab.com/rar/unrarsrc-${VERSION}.tar.gz"
     FILENAME "unrarsrc-${VERSION}.tar.gz"
-    SHA512 3ad68c69f7ab1e566e2146196055c85546bbf1d3ac56c51b24bb990a656f28540d52bd62b1a00d6bad2631d06d62208a447450107f9c404afbff68c244fd4427
+    SHA512 989f3d1b3d199bc8055fd9a9aab9ce073d5de49fb08e067077b48fa543f25fbac1382264d68a6a74490d54bbcf41ef69ea740f7610d4a4dc4facadfeffdcb2e7
 )
 vcpkg_extract_source_archive(
     SOURCE_PATH
