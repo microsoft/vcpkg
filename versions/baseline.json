@@ -11185,8 +11185,8 @@
       "port-version": 0
     },
     "vsgqt": {
-      "baseline": "0.4.0",
-      "port-version": 1
+      "baseline": "0.5.0",
+      "port-version": 0
     },
     "vsgxchange": {
       "baseline": "1.1.15",
