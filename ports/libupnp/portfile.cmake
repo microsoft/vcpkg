@@ -2,9 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO pupnp/pupnp
     REF "release-${VERSION}"
-    SHA512 8efd0f70386b5de59cf08492e6fa163f80a4378467c5732323c3b90027f9fdd7b9064ba7554ae021b1704ab07a5c6d8ab6b091b7f13e8a20556984329bb27227
+    SHA512 834c4b8b585cd7c5b2291861831980e417df245fcd4c3c552d01a9ace727347f28db2817d1663a510877e44150755db4be2423f70bddf8fc4dc33c6a4f1d1746
     PATCHES
         fix-pthreads4w-targets.patch
+        fix-missing-stdint-include.patch # https://github.com/pupnp/pupnp/pull/753
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" LIBUPNP_BUILD_STATIC)
