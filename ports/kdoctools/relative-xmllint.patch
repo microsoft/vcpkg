@@ -1,0 +1,14 @@
+diff --git a/src/meinproc.cpp b/src/meinproc.cpp
+index d961d43..816faaf 100644
+--- a/src/meinproc.cpp
++++ b/src/meinproc.cpp
+@@ -114,6 +114,9 @@ int main(int argc, char **argv)
+         QString exe;
+ #if defined(XMLLINT)
+         exe = QStringLiteral(XMLLINT);
++        if (QDir::isRelativePath(exe)) {
++            exe = QCoreApplication::applicationDirPath() + QLatin1Char('/') + exe;
++        }
+ #endif
+         if (!QFileInfo(exe).isExecutable()) {
+             exe = QStandardPaths::findExecutable(QStringLiteral("xmllint"));

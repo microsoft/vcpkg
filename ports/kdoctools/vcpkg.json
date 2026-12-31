@@ -1,0 +1,60 @@
+{
+  "name": "kdoctools",
+  "version": "6.33.0",
+  "description": "Create documentation from DocBook",
+  "homepage": "https://invent.kde.org/frameworks/kdoctools",
+  "documentation": "https://api.kde.org/kdoctools-index.html",
+  "license": "GPL-2.0-or-later AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only) AND BSD-3-Clause",
+  "supports": "!uwp",
+  "dependencies": [
+    "docbook-xml",
+    "docbook-xsl",
+    "ecm",
+    "karchive",
+    {
+      "name": "kdoctools",
+      "host": true,
+      "default-features": false
+    },
+    {
+      "name": "libxml2",
+      "default-features": false
+    },
+    {
+      "name": "libxml2",
+      "host": true,
+      "default-features": false,
+      "features": [
+        "tools"
+      ]
+    },
+    "libxslt",
+    {
+      "name": "qtbase",
+      "default-features": false
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "translations": {
+      "description": "Build and install translation files",
+      "dependencies": [
+        {
+          "name": "gettext",
+          "host": true,
+          "features": [
+            "tools"
+          ]
+        },
+        "ki18n"
+      ]
+    }
+  }
+}
