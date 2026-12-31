@@ -4,6 +4,8 @@ vcpkg_from_github(
     REF "v${VERSION}"
     SHA512 69a1f3f83bc4be2d1ae7e39e6d76775d6cdd667b6f231142e0ad67377f64b0e47b3c25dcb14b82612dc0e41f4ce6e4e4c49b93e568ceca6dabdad646a79b1374
     HEAD_REF main
+    PATCHES
+        yas-no-cmake-config.patch # The yas port is header-only and has no CMake config
 )
 
 file(REMOVE_RECURSE "${SOURCE_PATH}/include/rfl/thirdparty")
@@ -15,6 +17,7 @@ string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "dynamic" REFLECTCPP_BUILD_SHARE
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
+        boost-serialization REFLECTCPP_BOOST_SERIALIZATION
         bson                REFLECTCPP_BSON
         capnproto           REFLECTCPP_CAPNPROTO
         cbor                REFLECTCPP_CBOR
@@ -27,6 +30,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
         ubjson              REFLECTCPP_UBJSON
         xml                 REFLECTCPP_XML
         yaml                REFLECTCPP_YAML
+        yas                 REFLECTCPP_YAS
 )
 
 vcpkg_cmake_configure(
