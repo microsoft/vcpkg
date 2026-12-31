@@ -12,7 +12,7 @@ vcpkg_from_github(
         patches/add-libuuid-vcpkg-support.patch
         patches/fix-static-crt-linkage.patch
         patches/fix-library-linkage.patch
-        patches/fix-atomic-operations.patch
+        patches/fix-x86-shared-memory-access.patch
         patches/fix-platform-detection.patch
         patches/enable-x86-large-address-aware.patch
 )
