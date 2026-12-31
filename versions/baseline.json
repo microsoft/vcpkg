@@ -1501,7 +1501,7 @@
       "port-version": 0
     },
     "bqlog": {
-      "baseline": "2.8.5",
+      "baseline": "2.8.6",
       "port-version": 0
     },
     "braft": {
