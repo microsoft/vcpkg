@@ -11,6 +11,10 @@ vcpkg_from_github(
         patches/fix-dll-install-paths.patch
 )
 
+if (VCPKG_TARGET_IS_MINGW)
+    vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+endif()
+
 # Set archive option based on feature
 if("archive" IN_LIST FEATURES)
     set(BUILD_ARCHIVE ON)
