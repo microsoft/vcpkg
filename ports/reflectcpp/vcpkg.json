@@ -154,6 +154,7 @@
     },
     "yas": {
       "description": "Enable yas support",
+      "supports": "!(windows & arm) | (mingw & arm32)",
       "dependencies": [
         {
           "name": "yas",
