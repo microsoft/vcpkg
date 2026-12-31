@@ -17,7 +17,9 @@ vcpkg_check_features(
     OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         designerplugin BUILD_DESIGNERPLUGIN
+        opds           CMAKE_REQUIRE_FIND_PACKAGE_KF6Syndication
     INVERTED_FEATURES
+        opds           CMAKE_DISABLE_FIND_PACKAGE_KF6Syndication
         translations   KF_SKIP_PO_PROCESSING
 )
 
@@ -27,7 +29,6 @@ vcpkg_cmake_configure(
         -DBUILD_TESTING=OFF
         -DCMAKE_DISABLE_FIND_PACKAGE_Qt6Tools=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_Qt6ToolsTools=ON
-        -DCMAKE_DISABLE_FIND_PACKAGE_KF6Syndication=ON
         -DKDE_INSTALL_QTPLUGINDIR=Qt6/plugins
         -DKDE_INSTALL_QMLDIR=Qt6/qml
         -DKDE_INSTALL_BUNDLEDIR=bin

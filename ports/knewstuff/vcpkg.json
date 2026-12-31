@@ -1,6 +1,7 @@
 {
   "name": "knewstuff",
   "version": "6.33.0",
+  "port-version": 1,
   "description": "Framework for downloading and sharing additional application data",
   "homepage": "https://invent.kde.org/frameworks/knewstuff",
   "documentation": "https://api.kde.org/knewstuff-index.html",
@@ -66,6 +67,12 @@
             "designer"
           ]
         }
+      ]
+    },
+    "opds": {
+      "description": "Support OPDS (Open Publication Distribution System) catalogs",
+      "dependencies": [
+        "syndication"
       ]
     },
     "translations": {
