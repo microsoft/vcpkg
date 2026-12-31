@@ -1,0 +1,39 @@
+diff --git a/aeron-archive/src/main/c/CMakeLists.txt b/aeron-archive/src/main/c/CMakeLists.txt
+index e2df404..c089fad 100644
+--- a/aeron-archive/src/main/c/CMakeLists.txt
++++ b/aeron-archive/src/main/c/CMakeLists.txt
+@@ -2,7 +2,7 @@ if (AERON_INSTALL_TARGETS)
+     install(
+         TARGETS aeron_archive_c_client aeron_archive_c_client_static
+         EXPORT aeron-targets
+-        RUNTIME DESTINATION lib
++        RUNTIME DESTINATION bin
+         LIBRARY DESTINATION lib
+         ARCHIVE DESTINATION lib)
+ endif ()
+diff --git a/aeron-client/src/main/c/CMakeLists.txt b/aeron-client/src/main/c/CMakeLists.txt
+index 43d4015..48d8b81 100644
+--- a/aeron-client/src/main/c/CMakeLists.txt
++++ b/aeron-client/src/main/c/CMakeLists.txt
+@@ -2,7 +2,7 @@ if (AERON_INSTALL_TARGETS)
+     install(
+         TARGETS aeron aeron_static
+         EXPORT aeron-targets
+-        RUNTIME DESTINATION lib
++        RUNTIME DESTINATION bin
+         LIBRARY DESTINATION lib
+         ARCHIVE DESTINATION lib)
+ endif ()
+diff --git a/aeron-driver/src/main/c/CMakeLists.txt b/aeron-driver/src/main/c/CMakeLists.txt
+index 86d6057..fb8425f 100644
+--- a/aeron-driver/src/main/c/CMakeLists.txt
++++ b/aeron-driver/src/main/c/CMakeLists.txt
+@@ -2,7 +2,7 @@ if (AERON_INSTALL_TARGETS)
+     install(
+         TARGETS aeron_driver aeron_driver_static
+         EXPORT aeron-targets
+-        RUNTIME DESTINATION lib
++        RUNTIME DESTINATION bin
+         LIBRARY DESTINATION lib
+         ARCHIVE DESTINATION lib)
+ endif ()

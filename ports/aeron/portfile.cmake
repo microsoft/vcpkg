@@ -8,6 +8,7 @@ vcpkg_from_github(
         patches/add-libuuid-vcpkg-support.patch
         patches/fix-static-crt-linkage.patch
         patches/fix-library-linkage.patch
+        patches/fix-dll-install-paths.patch
 )
 
 # Set archive option based on feature
@@ -30,21 +31,6 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/aeron)
-
-# Aeron installs DLLs into lib; move them to bin
-if(NOT VCPKG_LIBRARY_LINKAGE STREQUAL "static")
-    file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/bin" "${CURRENT_PACKAGES_DIR}/debug/bin")
-    file(GLOB RELEASE_DLLS "${CURRENT_PACKAGES_DIR}/lib/*.dll")
-    file(GLOB DEBUG_DLLS "${CURRENT_PACKAGES_DIR}/debug/lib/*.dll")
-    if(RELEASE_DLLS)
-        file(COPY ${RELEASE_DLLS} DESTINATION "${CURRENT_PACKAGES_DIR}/bin")
-        file(REMOVE ${RELEASE_DLLS})
-    endif()
-    if(DEBUG_DLLS)
-        file(COPY ${DEBUG_DLLS} DESTINATION "${CURRENT_PACKAGES_DIR}/debug/bin")
-        file(REMOVE ${DEBUG_DLLS})
-    endif()
-endif()
 
 # Copy aeronmd tools
 vcpkg_copy_tools(TOOL_NAMES aeronmd aeronmd_s AUTO_CLEAN)
