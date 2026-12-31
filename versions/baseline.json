@@ -402,7 +402,7 @@
     },
     "attica": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "attr": {
       "baseline": "2.6.0",
