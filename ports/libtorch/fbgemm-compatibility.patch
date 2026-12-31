@@ -1,0 +1,121 @@
+diff --git a/aten/src/ATen/native/EmbeddingBag.cpp b/aten/src/ATen/native/EmbeddingBag.cpp
+index 48c013f05be..bad6ce99bd7 100644
+--- a/aten/src/ATen/native/EmbeddingBag.cpp
++++ b/aten/src/ATen/native/EmbeddingBag.cpp
+@@ -226,31 +226,32 @@ index_select_add(
+       offsets_data = offsets_include_last.data();
+     }
+ #if defined(USE_FBGEMM)
+-    constexpr bool isbf16 = std::is_same_v<data_t, at::Half> ? false : true;
++    using fbgemm_data_t = std::conditional_t<
++        std::is_same_v<data_t, at::Half>,
++        fbgemm::float16,
++        fbgemm::bfloat16>;
+     auto kernel_16bit_index_t = fbgemm_kernel_cache
+         ? fbgemm_kernel_cache
+-              ->getCallback</* has_weight */ false, index_t, uint16_t>(ddim)
+-        : fbgemm::GenerateEmbeddingSpMDM<uint16_t, index_t, index_t, uint16_t>(
++              ->getCallback</* has_weight */ false, index_t, fbgemm_data_t>(ddim)
++        : fbgemm::GenerateEmbeddingSpMDM<fbgemm_data_t, index_t, index_t, fbgemm_data_t>(
+               /* block_size */ ddim,
+               /* has_weight */ false,
+               /* normalize_by_lengths */ false,
+               /* prefetch */ 16,
+               /* is_weight_positional */ false,
+-              /* use_offsets */ true,
+-              /* is_bf16_out */ isbf16,
+-              /* is_bf16_in */ isbf16);
++              /* use_offsets */ true);
+     at::parallel_for(
+         0, output_size, 1, [&](index_t start_idx, index_t end_idx) {
+           bool success = kernel_16bit_index_t(
+               /* output_size */ end_idx - start_idx,
+               /* index_size */ offsets_data[end_idx] - offsets_data[start_idx],
+               /* data_size */ src.size(0),
+-              /* input */ reinterpret_cast<const uint16_t*>(src_data),
++              /* input */ reinterpret_cast<const fbgemm_data_t*>(src_data),
+               /* indices */ select_indices_data + offsets_data[start_idx],
+               /* offsets_or_lengths */ offsets_data + start_idx,
+               /* weights */ nullptr,
+               /* output */
+-              reinterpret_cast<uint16_t*>(output_data + start_idx * ddim));
++              reinterpret_cast<fbgemm_data_t*>(output_data + start_idx * ddim));
+           if (!success) {
+             fbgemm_spmdm_report_error_(
+                 end_idx - start_idx,
+@@ -594,6 +595,10 @@ index_select_scale_add(
+ 
+ #if defined(USE_FBGEMM)
+     constexpr bool isbf16 = std::is_same_v<data_t, at::Half> ? false : true;
++    using fbgemm_data_t = std::conditional_t<
++        isbf16,
++        fbgemm::bfloat16,
++        fbgemm::float16>;
+     if constexpr (isbf16) {
+       fbgemm::Bfloat16ToFloat_simd(
+           reinterpret_cast<const fbgemm::bfloat16*>(scale_data),
+@@ -607,28 +612,26 @@ index_select_scale_add(
+     }
+     auto kernel_16bit_index_t = fbgemm_kernel_cache
+         ? fbgemm_kernel_cache
+-              ->getCallback</* has_weight */ true, index_t, uint16_t>(ddim)
+-        : fbgemm::GenerateEmbeddingSpMDM<uint16_t, index_t, index_t, uint16_t>(
++              ->getCallback</* has_weight */ true, index_t, fbgemm_data_t>(ddim)
++        : fbgemm::GenerateEmbeddingSpMDM<fbgemm_data_t, index_t, index_t, fbgemm_data_t>(
+               /* block_size */ ddim,
+               /* has_weight */ true,
+               /* normalize_by_lengths */ false,
+               /* prefetch */ 16,
+               /* is_weight_positional */ false,
+-              /* use_offsets */ true,
+-              /* is_bf16_out */ isbf16,
+-              /* is_bf16_in */ isbf16);
++              /* use_offsets */ true);
+     at::parallel_for(
+         0, output_size, 1, [&](index_t start_idx, index_t end_idx) {
+           bool success = kernel_16bit_index_t(
+               /* output_size */ end_idx - start_idx,
+               /* index_size */ offsets_data[end_idx] - offsets_data[start_idx],
+               /* data_size */ src.size(0),
+-              /* input */ reinterpret_cast<const uint16_t*>(src_data),
++              /* input */ reinterpret_cast<const fbgemm_data_t*>(src_data),
+               /* indices */ select_indices_data + offsets_data[start_idx],
+               /* offsets_or_lengths */ offsets_data + start_idx,
+               /* weights */ scale_data_fp32 + offsets_data[start_idx],
+               /* output */
+-              reinterpret_cast<uint16_t*>(output_data + start_idx * ddim));
++              reinterpret_cast<fbgemm_data_t*>(output_data + start_idx * ddim));
+           if (!success) {
+             fbgemm_spmdm_report_error_(
+                 end_idx - start_idx,
+diff --git a/aten/src/ATen/native/EmbeddingBag.h b/aten/src/ATen/native/EmbeddingBag.h
+index a3444222048..69cea2d0c1d 100644
+--- a/aten/src/ATen/native/EmbeddingBag.h
++++ b/aten/src/ATen/native/EmbeddingBag.h
+@@ -109,17 +109,20 @@ struct _EmbeddingBagKernelCacheImpl : private StorageMixins... {
+     }
+ };
+ 
+-// instantiate the cache with the list of storage mixins
+-// for each of the 8 _EmbeddingBagKernelCache* usages in the EmbeddingBag.cpp impl file
++// Instantiate the cache with the storage mixins used in EmbeddingBag.cpp.
+ using _EmbeddingBagKernelCache = _EmbeddingBagKernelCacheImpl<
+     _CallbackAndBlockSize<true, int32_t, float>,
+     _CallbackAndBlockSize<false, int32_t, float>,
+     _CallbackAndBlockSize<true, int64_t, float>,
+     _CallbackAndBlockSize<false, int64_t, float>,
+-    _CallbackAndBlockSize<true, int32_t, unsigned short>,
+-    _CallbackAndBlockSize<false, int32_t, unsigned short>,
+-    _CallbackAndBlockSize<true, int64_t, unsigned short>,
+-    _CallbackAndBlockSize<false, int64_t, unsigned short>>;
++    _CallbackAndBlockSize<true, int32_t, fbgemm::float16>,
++    _CallbackAndBlockSize<false, int32_t, fbgemm::float16>,
++    _CallbackAndBlockSize<true, int64_t, fbgemm::float16>,
++    _CallbackAndBlockSize<false, int64_t, fbgemm::float16>,
++    _CallbackAndBlockSize<true, int32_t, fbgemm::bfloat16>,
++    _CallbackAndBlockSize<false, int32_t, fbgemm::bfloat16>,
++    _CallbackAndBlockSize<true, int64_t, fbgemm::bfloat16>,
++    _CallbackAndBlockSize<false, int64_t, fbgemm::bfloat16>>;
+ #else
+ struct _EmbeddingBagKernelCache {
+     explicit _EmbeddingBagKernelCache(std::optional<int64_t> /* maybe_block_size */) {}
