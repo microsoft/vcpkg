@@ -2664,6 +2664,10 @@
       "baseline": "2022-06-22",
       "port-version": 0
     },
+    "docbook-xml": {
+      "baseline": "4.5",
+      "port-version": 0
+    },
     "docopt": {
       "baseline": "2025-10-03",
       "port-version": 0
