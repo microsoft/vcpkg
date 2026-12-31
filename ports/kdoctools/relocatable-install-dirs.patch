@@ -1,0 +1,39 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f438aa1..7428b07 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -14,7 +14,12 @@ else()
+     # To work around this we make sure the variable passed has all /../ elements
+     # removed using get_filename_component(... ABSOLUTE)
+     get_filename_component(NORMALIZED_DTD_INSTALL_PATH "${CMAKE_SYSROOT}/${CMAKE_INSTALL_PREFIX}/${KDE_INSTALL_DATADIR_KF}/kdoctools/customization/dtd" ABSOLUTE)
+-    file(RELATIVE_PATH DocBookXML4_DTD_DIR_relative "${NORMALIZED_DTD_INSTALL_PATH}" ${DocBookXML4_DTD_DIR})
++    if(DocBookXML4_DTD_INSTALL_DIR)
++        get_filename_component(_dtd_dir "${CMAKE_SYSROOT}/${CMAKE_INSTALL_PREFIX}/${DocBookXML4_DTD_INSTALL_DIR}" ABSOLUTE)
++    else()
++        set(_dtd_dir "${DocBookXML4_DTD_DIR}")
++    endif()
++    file(RELATIVE_PATH DocBookXML4_DTD_DIR_relative "${NORMALIZED_DTD_INSTALL_PATH}" "${_dtd_dir}")
+     kdoctools_encode_uri(DocBookXML4_DTD_DIR_relative)
+     install(CODE
+         "set(DocBookXML4_DTD_DIR \"${DocBookXML4_DTD_DIR_relative}\")
+@@ -123,6 +128,11 @@ endif()
+ # building kdoctools. Instead, we will reconfigure those files at install time
+ # with relative paths.
+ file( GLOB _kdeincludexslt_ALL "customization/kde-include*.xsl.cmake" )
++if(DocBookXSL_INSTALL_DIR)
++    set(_docbookxsl_install_dir "${CMAKE_SYSROOT}/\${CMAKE_INSTALL_PREFIX}/${DocBookXSL_INSTALL_DIR}")
++else()
++    set(_docbookxsl_install_dir "${DOCBOOKXSL_DIR}")
++endif()
+ foreach( _kdeincludexslt ${_kdeincludexslt_ALL} )
+     get_filename_component( _kdeincludexslt_name ${_kdeincludexslt} NAME )
+     string( REGEX REPLACE ".cmake$" "" _kdeincludexslt_out "${_kdeincludexslt_name}" )
+@@ -133,7 +143,7 @@ foreach( _kdeincludexslt ${_kdeincludexslt_ALL} )
+             DESTINATION ${KDE_INSTALL_DATADIR_KF}/kdoctools/customization )
+     else()
+         install(CODE
+-            "file(RELATIVE_PATH DOCBOOKXSL_DIR ${CMAKE_SYSROOT}/\${CMAKE_INSTALL_PREFIX}/${KDE_INSTALL_DATADIR_KF}/kdoctools/customization ${DOCBOOKXSL_DIR})
++            "file(RELATIVE_PATH DOCBOOKXSL_DIR ${CMAKE_SYSROOT}/\${CMAKE_INSTALL_PREFIX}/${KDE_INSTALL_DATADIR_KF}/kdoctools/customization ${_docbookxsl_install_dir})
+             configure_file( \"${_kdeincludexslt}\" \"${_kdeincludexslt_binarypath}.install\" )")
+             install(FILES "${_kdeincludexslt_binarypath}.install" DESTINATION ${KDE_INSTALL_DATADIR_KF}/kdoctools/customization RENAME ${_kdeincludexslt_out})
+     endif()

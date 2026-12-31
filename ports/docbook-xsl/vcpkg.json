@@ -1,0 +1,7 @@
+{
+  "name": "docbook-xsl",
+  "version": "1.79.2",
+  "description": "DocBook XSL stylesheets, to transform DocBook documents to HTML, man pages and other formats",
+  "homepage": "https://github.com/docbook/xslt10-stylesheets",
+  "license": "DocBook-XML"
+}

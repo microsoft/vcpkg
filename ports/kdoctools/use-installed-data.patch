@@ -1,0 +1,22 @@
+diff --git a/KF6DocToolsMacros.cmake b/KF6DocToolsMacros.cmake
+index 0191bff..7da9ba1 100644
+--- a/KF6DocToolsMacros.cmake
++++ b/KF6DocToolsMacros.cmake
+@@ -120,7 +120,7 @@ function (kdoctools_create_handbook docbook)
+     #Bootstrap
+     if (_kdoctoolsBootStrapping OR _kdoctoolsTestsRunning)
+         set(_bootstrapOption "--srcdir=${KDocTools_BINARY_DIR}/src")
+-    elseif (CMAKE_CROSSCOMPILING AND CMAKE_SYSTEM_NAME STREQUAL "Windows")
++    elseif (KDOCTOOLS_DATA_INSTALL_DIR)
+         set(_bootstrapOption "--srcdir=${KDOCTOOLS_DATA_INSTALL_DIR}/kdoctools")
+     else ()
+         set(_bootstrapOption)
+@@ -202,7 +202,7 @@ function (kdoctools_create_manpage docbook section)
+     elseif (_kdoctoolsTestsRunning)
+         set(_bootstrapOption "--srcdir=${KDocTools_BINARY_DIR}/src")
+         set(_extraDependency)
+-    elseif (CMAKE_CROSSCOMPILING AND CMAKE_SYSTEM_NAME STREQUAL "Windows")
++    elseif (KDOCTOOLS_DATA_INSTALL_DIR)
+         set(_bootstrapOption "--srcdir=${KDOCTOOLS_DATA_INSTALL_DIR}/kdoctools")
+         set(_extraDependency)
+     else ()
