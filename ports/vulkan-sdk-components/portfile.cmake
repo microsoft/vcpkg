@@ -1,3 +1,8 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 set(VCPKG_POLICY_EMPTY_PACKAGE enabled)
 
 set(components COMPONENTS "")
