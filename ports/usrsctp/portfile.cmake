@@ -24,7 +24,19 @@ vcpkg_cmake_install()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-configure_file("${SOURCE_PATH}/LICENSE.md" "${CURRENT_PACKAGES_DIR}/share/usrsctp/copyright" COPYONLY)
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE.md"
+    "${SOURCE_PATH}/usrsctplib/netinet/sctp_auth.c"
+    "${SOURCE_PATH}/usrsctplib/netinet/sctp_lock_userspace.h"
+    "${SOURCE_PATH}/usrsctplib/netinet/sctp_sha1.c"
+    "${SOURCE_PATH}/usrsctplib/netinet/sctp_ss_functions.c"
+    "${SOURCE_PATH}/usrsctplib/user_environment.c"
+    "${SOURCE_PATH}/usrsctplib/user_ip6_var.h"
+    "${SOURCE_PATH}/usrsctplib/user_malloc.h"
+    "${SOURCE_PATH}/usrsctplib/user_queue.h"
+    "${SOURCE_PATH}/usrsctplib/user_route.h"
+    "${SOURCE_PATH}/usrsctplib/user_socket.c"
+)
 
 vcpkg_copy_pdbs()
 
