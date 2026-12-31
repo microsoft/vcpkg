@@ -2668,6 +2668,10 @@
       "baseline": "4.5",
       "port-version": 0
     },
+    "docbook-xsl": {
+      "baseline": "1.79.2",
+      "port-version": 0
+    },
     "docopt": {
       "baseline": "2025-10-03",
       "port-version": 0
