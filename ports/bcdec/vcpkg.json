@@ -1,0 +1,7 @@
+{
+  "name": "bcdec",
+  "version": "0.985",
+  "description": "Small header-only C library to decompress BC1-BC7 (DXT) compressed textures",
+  "homepage": "https://github.com/iOrange/bcdec",
+  "license": "MIT OR Unlicense"
+}

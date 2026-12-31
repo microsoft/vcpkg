@@ -1,0 +1,6 @@
+bcdec is header-only and can be used from CMake via:
+
+    find_path(BCDEC_INCLUDE_DIRS "bcdec.h")
+    target_include_directories(main PRIVATE ${BCDEC_INCLUDE_DIRS})
+
+Define BCDEC_IMPLEMENTATION in exactly one source file before including it.

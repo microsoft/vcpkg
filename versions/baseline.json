@@ -676,6 +676,10 @@
       "baseline": "2.3.0",
       "port-version": 0
     },
+    "bcdec": {
+      "baseline": "0.985",
+      "port-version": 0
+    },
     "bcg729": {
       "baseline": "1.1.2",
       "port-version": 0
