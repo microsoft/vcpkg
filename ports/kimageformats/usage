@@ -1,0 +1,3 @@
+kimageformats provides Qt image format plugins (QImageReader, QImageWriter),
+installed in Qt6/plugins/imageformats. Qt loads them at runtime: deploy them
+with the application, in its imageformats plugin directory.

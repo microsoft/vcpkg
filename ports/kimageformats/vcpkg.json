@@ -1,0 +1,85 @@
+{
+  "name": "kimageformats",
+  "version": "6.33.0",
+  "description": "Image format plugins for Qt",
+  "homepage": "https://invent.kde.org/frameworks/kimageformats",
+  "documentation": "https://api.kde.org/kimageformats-index.html",
+  "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later AND (LGPL-2.1-only OR LGPL-3.0-only) AND BSD-2-Clause AND BSD-3-Clause AND MIT",
+  "supports": "!static",
+  "dependencies": [
+    "bcdec",
+    "ecm",
+    {
+      "name": "qtbase",
+      "default-features": false,
+      "features": [
+        "gui"
+      ]
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "avif": {
+      "description": "AV1 Image File Format (AVIF) plugin",
+      "dependencies": [
+        {
+          "name": "libavif",
+          "features": [
+            "aom",
+            "dav1d"
+          ]
+        }
+      ]
+    },
+    "eps": {
+      "description": "Encapsulated PostScript (EPS) plugin (needs Ghostscript at runtime)",
+      "supports": "!windows",
+      "dependencies": [
+        {
+          "name": "qtbase",
+          "default-features": false,
+          "features": [
+            "widgets"
+          ]
+        }
+      ]
+    },
+    "exr": {
+      "description": "OpenEXR plugin",
+      "dependencies": [
+        "openexr"
+      ]
+    },
+    "jp2": {
+      "description": "JPEG 2000 plugin",
+      "dependencies": [
+        "openjpeg"
+      ]
+    },
+    "jxl": {
+      "description": "JPEG XL plugin",
+      "dependencies": [
+        "libjxl"
+      ]
+    },
+    "kra": {
+      "description": "Krita (KRA) plugin",
+      "dependencies": [
+        "karchive"
+      ]
+    },
+    "raw": {
+      "description": "Camera RAW plugin",
+      "dependencies": [
+        "libraw"
+      ]
+    }
+  }
+}
