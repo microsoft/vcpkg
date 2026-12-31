@@ -813,7 +813,7 @@
       "port-version": 0
     },
     "blosc2": {
-      "baseline": "3.10.0",
+      "baseline": "3.10.1",
       "port-version": 0
     },
     "blpapi": {
@@ -6093,7 +6093,7 @@
       "port-version": 0
     },
     "libupnp": {
-      "baseline": "22.4.1",
+      "baseline": "22.5.0",
       "port-version": 0
     },
     "liburcu": {
@@ -6101,8 +6101,8 @@
       "port-version": 0
     },
     "liburing": {
-      "baseline": "2.15",
-      "port-version": 1
+      "baseline": "2.16",
+      "port-version": 0
     },
     "libusb": {
       "baseline": "1.0.30",
@@ -8157,7 +8157,7 @@
       "port-version": 1
     },
     "pkgconf": {
-      "baseline": "3.0.11",
+      "baseline": "3.0.12",
       "port-version": 0
     },
     "plasma-wayland-protocols": {
@@ -10689,7 +10689,7 @@
       "port-version": 0
     },
     "tomlplusplus": {
-      "baseline": "3.5.2",
+      "baseline": "3.5.3",
       "port-version": 0
     },
     "tomsolver": {
@@ -11185,8 +11185,8 @@
       "port-version": 0
     },
     "vsgqt": {
-      "baseline": "0.4.0",
-      "port-version": 1
+      "baseline": "0.5.0",
+      "port-version": 0
     },
     "vsgxchange": {
       "baseline": "1.1.15",
@@ -11413,7 +11413,7 @@
       "port-version": 0
     },
     "wolfssl": {
-      "baseline": "5.9.4",
+      "baseline": "5.9.6",
       "port-version": 0
     },
     "wolftpm": {
