@@ -10,6 +10,8 @@ vcpkg_from_github(
         use-external-tl-expected.patch
         fix-static-dependencies.patch
         fix-msvc-optimization.patch
+        disable-tests.patch
+        arm64-msvc-workaround.patch
 )
 
 if(VCPKG_HOST_IS_WINDOWS)

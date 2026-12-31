@@ -41,15 +41,3 @@ index f7a55ae45..f73b34e92 100644
          $<$<BOOL:${libaec_FOUND}>:libaec::aec>
          $<$<BOOL:${HAVE_ECCODES_OMP_THREADS}>:OpenMP::OpenMP_CXX>
      PUBLIC_LIBS
-diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
-index e38dd9027..dc8f3c755 100644
---- a/tests/CMakeLists.txt
-+++ b/tests/CMakeLists.txt
-@@ -123,6 +123,7 @@ if( HAVE_ECCODES_THREADS OR HAVE_ECCODES_OMP_THREADS )
-     # codes_oss_scanner_api dump_threads needs a thread-safe library
-     target_compile_definitions( codes_oss_scanner_api PRIVATE ECCODES_OSS_SCANNER_THREADS )
- endif()
-+target_link_libraries(unit_tests tl::expected)
- 
- # Benchmark of CCSDS and simple packing through the API (not a test: benchmarks/packing_api.py runs it)
- ecbuild_add_executable( TARGET    packing_api
