@@ -283,37 +283,37 @@ index ed1368d..6560e93 100644
  {
      const size_t capacity = length - AERON_BROADCAST_BUFFER_TRAILER_LENGTH;
 diff --git a/aeron-client/src/main/c/concurrent/aeron_counters_manager.c b/aeron-client/src/main/c/concurrent/aeron_counters_manager.c
-index ba5331b..8a3bd2b 100644
+index ba5331b..658fbf3 100644
 --- a/aeron-client/src/main/c/concurrent/aeron_counters_manager.c
 +++ b/aeron-client/src/main/c/concurrent/aeron_counters_manager.c
 @@ -42,6 +42,31 @@ _Static_assert(
      offsetof(aeron_counters_manager_t, max_counter_id) == offsetof(aeron_counters_reader_t, max_counter_id),
      "offsetof(aeron_counters_manager_t, max_counter_id) must match offsetof(aeron_counters_reader_t, max_counter_id)");
  
-+    _Static_assert(
-+        offsetof(aeron_counter_value_descriptor_t, registration_id) == 8,
-+        "offsetof(aeron_counter_value_descriptor_t, registration_id) is wrong");
-+    _Static_assert(
-+        offsetof(aeron_counter_value_descriptor_t, owner_id) == 16,
-+        "offsetof(aeron_counter_value_descriptor_t, owner_id) is wrong");
-+    _Static_assert(
-+        offsetof(aeron_counter_value_descriptor_t, reference_id) == 24,
-+        "offsetof(aeron_counter_value_descriptor_t, reference_id) is wrong");
-+    _Static_assert(
-+        sizeof(aeron_counter_value_descriptor_t) == 128,
-+        "sizeof(aeron_counter_value_descriptor_t) is wrong");
-+    _Static_assert(
-+        offsetof(aeron_counter_metadata_descriptor_t, free_for_reuse_deadline_ms) == 8,
-+        "offsetof(aeron_counter_metadata_descriptor_t, free_for_reuse_deadline_ms) is wrong");
-+    _Static_assert(
-+        offsetof(aeron_counter_metadata_descriptor_t, key) == 16,
-+        "offsetof(aeron_counter_metadata_descriptor_t, key) is wrong");
-+    _Static_assert(
-+        offsetof(aeron_counter_metadata_descriptor_t, label_length) == 128,
-+        "offsetof(aeron_counter_metadata_descriptor_t, label_length) is wrong");
-+    _Static_assert(
-+        sizeof(aeron_counter_metadata_descriptor_t) == 512,
-+        "sizeof(aeron_counter_metadata_descriptor_t) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_value_descriptor_t, registration_id) == 8,
++    "offsetof(aeron_counter_value_descriptor_t, registration_id) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_value_descriptor_t, owner_id) == 16,
++    "offsetof(aeron_counter_value_descriptor_t, owner_id) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_value_descriptor_t, reference_id) == 24,
++    "offsetof(aeron_counter_value_descriptor_t, reference_id) is wrong");
++_Static_assert(
++    sizeof(aeron_counter_value_descriptor_t) == 128,
++    "sizeof(aeron_counter_value_descriptor_t) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_metadata_descriptor_t, free_for_reuse_deadline_ms) == 8,
++    "offsetof(aeron_counter_metadata_descriptor_t, free_for_reuse_deadline_ms) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_metadata_descriptor_t, key) == 16,
++    "offsetof(aeron_counter_metadata_descriptor_t, key) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_metadata_descriptor_t, label_length) == 128,
++    "offsetof(aeron_counter_metadata_descriptor_t, label_length) is wrong");
++_Static_assert(
++    sizeof(aeron_counter_metadata_descriptor_t) == 512,
++    "sizeof(aeron_counter_metadata_descriptor_t) is wrong");
 +
  int aeron_counters_manager_init(
      aeron_counters_manager_t *manager,
@@ -327,6 +327,24 @@ index ba5331b..8a3bd2b 100644
  
      if (NULL != key && key_length > 0)
      {
+@@ -153,7 +178,7 @@ void aeron_counters_manager_counter_owner_id(
+     aeron_counter_value_descriptor_t *value_descriptor = (aeron_counter_value_descriptor_t *)(
+         manager->values + AERON_COUNTER_OFFSET(counter_id));
+ 
+-    value_descriptor->owner_id = owner_id;
++    AERON_SET_PLAIN(value_descriptor->owner_id, owner_id);
+ }
+ 
+ void aeron_counters_manager_counter_reference_id(
+@@ -162,7 +187,7 @@ void aeron_counters_manager_counter_reference_id(
+     aeron_counter_value_descriptor_t *value_descriptor = (aeron_counter_value_descriptor_t *)(
+         manager->values + AERON_COUNTER_OFFSET(counter_id));
+ 
+-    value_descriptor->reference_id = reference_id;
++    AERON_SET_PLAIN(value_descriptor->reference_id, reference_id);
+ }
+ 
+ void aeron_counters_manager_update_label(
 @@ -225,8 +250,8 @@ int32_t aeron_counters_manager_next_counter_id(aeron_counters_manager_t *manager
                  aeron_counter_value_descriptor_t *value = (aeron_counter_value_descriptor_t *)
                      (manager->values + (counter_id * AERON_COUNTERS_MANAGER_VALUE_LENGTH));
@@ -997,10 +1015,30 @@ index d24eb34..5bce848 100644
          return false;
      }
 diff --git a/aeron-driver/src/main/c/media/aeron_udp_channel_transport.c b/aeron-driver/src/main/c/media/aeron_udp_channel_transport.c
-index 6a380a7..4fddcd3 100644
+index 6a380a7..7e6a2ba 100644
 --- a/aeron-driver/src/main/c/media/aeron_udp_channel_transport.c
 +++ b/aeron-driver/src/main/c/media/aeron_udp_channel_transport.c
-@@ -949,7 +949,7 @@ int aeron_udp_channel_transport_bind_addr_and_port(
+@@ -149,6 +149,11 @@ int aeron_udp_channel_transport_init(
+     {
+         const int level = is_ipv6 ? IPPROTO_IPV6 : IPPROTO_IP;
+         const int option = is_ipv6 ? IPV6_TCLASS : IP_TOS;
++#if defined(_WIN32)
++        // Windows may reject TOS/TCLASS values as it is governed by QoS policy, so the setting is best effort.
++        setsockopt(
++            transport->fd, level, option, (const char *)&params->socket_tos, (int)sizeof(params->socket_tos));
++#else
+         if (aeron_setsockopt(transport->fd, level, option, &params->socket_tos, sizeof(params->socket_tos)) < 0)
+         {
+             AERON_APPEND_ERR(
+@@ -157,6 +162,7 @@ int aeron_udp_channel_transport_init(
+                 params->socket_tos);
+             goto error;
+         }
++#endif
+     }
+ 
+     if (!is_multicast)
+@@ -949,7 +955,7 @@ int aeron_udp_channel_transport_bind_addr_and_port(
  
      if (getsockname(transport->recv_fd, (struct sockaddr *)&addr, &addr_len) < 0)
      {
