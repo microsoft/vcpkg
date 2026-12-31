@@ -1,0 +1,45 @@
+diff --git a/src/part/CMakeLists.txt b/src/part/CMakeLists.txt
+index a628cc8..e877ae5 100644
+--- a/src/part/CMakeLists.txt
++++ b/src/part/CMakeLists.txt
+@@ -100,7 +100,7 @@ target_sources(kgraphviewerpart PRIVATE
+     kgraphviewer_part.qrc
+ )
+ 
+-generate_export_header(kgraphviewerpart BASE_NAME kgraphviewer)
++generate_export_header(kgraphviewerlib BASE_NAME kgraphviewer)
+ 
+ target_include_directories(kgraphviewerpart PRIVATE
+     ${CMAKE_CURRENT_BINARY_DIR}/..
+diff --git a/src/part/dotgraphview.h b/src/part/dotgraphview.h
+index eb91f09..579becc 100644
+--- a/src/part/dotgraphview.h
++++ b/src/part/dotgraphview.h
+@@ -68,12 +68,12 @@ public:
+     enum EditingMode { None, AddNewElement, AddNewEdge, DrawNewEdge, SelectingElements };
+     enum ScrollDirection { Here, Left, Right, Top, Bottom };
+ 
+-    explicit KGRAPHVIEWER_EXPORT DotGraphView(KActionCollection *actions, QWidget *parent = nullptr);
++    explicit DotGraphView(KActionCollection *actions, QWidget *parent = nullptr);
+     ~DotGraphView() override;
+ 
+-    bool KGRAPHVIEWER_EXPORT loadDot(const QString &dotFileName);
+-    bool KGRAPHVIEWER_EXPORT loadLibrary(const QString &dotFileName);
+-    bool KGRAPHVIEWER_EXPORT loadLibrarySync(const QString &dotFileName);
++    bool loadDot(const QString &dotFileName);
++    bool loadLibrary(const QString &dotFileName);
++    bool loadLibrarySync(const QString &dotFileName);
+     bool loadLibrary(graph_t *graph, const QString &layoutCommand = QStringLiteral("dot"));
+ 
+     void readViewConfig();
+@@ -122,8 +122,8 @@ public:
+ 
+     EditingMode editingMode() const;
+ 
+-    void KGRAPHVIEWER_EXPORT setReadOnly();
+-    void KGRAPHVIEWER_EXPORT setReadWrite();
++    void setReadOnly();
++    void setReadWrite();
+     bool isReadWrite() const;
+     bool isReadOnly() const;
+ 
