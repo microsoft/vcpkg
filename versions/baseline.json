@@ -9745,7 +9745,7 @@
       "port-version": 0
     },
     "sobjectizer": {
-      "baseline": "5.8.7.1",
+      "baseline": "5.8.7.3",
       "port-version": 0
     },
     "soci": {
