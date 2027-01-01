@@ -4149,7 +4149,7 @@
       "port-version": 0
     },
     "intrusive-shared-ptr": {
-      "baseline": "1.14",
+      "baseline": "1.15",
       "port-version": 0
     },
     "intx": {
