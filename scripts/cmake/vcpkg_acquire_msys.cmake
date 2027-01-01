@@ -260,9 +260,6 @@ This can be resolved by explicitly passing URL/SHA pairs to DIRECT_PACKAGES.")
     set("${out_msys_root}" "${path_to_root}" PARENT_SCOPE)
 endfunction()
 
-# Expand this while CMAKE_CURRENT_LIST_DIR is for this file.
-set(Z_VCPKG_AUTOMAKE_CLANG_CL_PATCH "${CMAKE_CURRENT_LIST_DIR}/compile_wrapper_consider_clang-cl.patch")
-
 macro(z_vcpkg_acquire_msys_declare_all_packages)
     set(Z_VCPKG_MSYS_PACKAGES_AVAILABLE "" CACHE INTERNAL "")
 
@@ -272,8 +269,8 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
 
     # msys subsystem
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/autoconf-wrapper-20260320-1-any.pkg.tar.zst"
-        SHA512 87f793f5c7d01cf2719b75cf898db9a46ceccb7d3c4c19944abf6f6ce30e91898c274434e97d0f3d06a5edf989a792c87fadb04e40175217de9f0c9e3d21ed13
+        URL "https://mirror.msys2.org/msys/x86_64/autoconf-wrapper-20261107-1-any.pkg.tar.zst"
+        SHA512 444332180a495ca9b58ab3f591dc70c8d6d26e276ebf4345ca4e36efa863a3cda7782e60327b5f5d26064ac19cf0c01128d9cb032e57cfb130e8818a6061c8ce
         PROVIDES autoconf
         DEPS bash sed autoconf2.73 autoconf2.72
     )
@@ -283,49 +280,58 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS awk bash diffutils m4 perl sed
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/autoconf-archive-2024.10.16-1-any.pkg.tar.zst"
-        SHA512 bb7a1a14d5e291da646c00e0bcc6663500c9c0ac00079a88d06956fa2e37749c3c2431cba647e41ce3840f323b73198ea0cf54e07014ac2345de47e7069d0581
+        URL "https://mirror.msys2.org/msys/x86_64/autoconf2.73-2.73-1-any.pkg.tar.zst"
+        SHA512 e8253f3a03f4c06a74cc04cc965a985ffa5c26d804c499dbeb5ba7182855b0f75206173f3dc886dbdba3e8b3704aee72aa9b0c501da11000f824e4f786134151
+        DEPS awk m4 diffutils bash perl sed
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/automake-wrapper-20260320-1-any.pkg.tar.zst"
-        SHA512 ff5c418249d02badf3da4ffdf83976c923e88755d8145df58477c559e2f020180134c88ac2808d5173698e263135fe03ff6ebaaaf823a641d483c7e8eb199cca
+        URL "https://mirror.msys2.org/msys/x86_64/autoconf-archive-2026.12.26-1-any.pkg.tar.zst"
+        SHA512 3ae247bf6033456d7c38772503e6e7443ad70b04e0ce23a9eb38f5c78a1086b834909c49eb98fd5e5aaeca6c71a474989e0f24a2a82ec539091ebe12b575461b
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/msys/x86_64/automake-wrapper-20261107-1-any.pkg.tar.zst"
+        SHA512 f325fac33ba65bdbb9f25ea3b895693a769c27e4a9d573460e8ee7a3546eda9ef76186c9d43597148dc7e0bef34448ba454071d2551cfc94bb2bf77b8246d283
         PROVIDES automake
-        DEPS automake1.16 automake1.17 automake1.18 bash gawk
+        DEPS automake1.17 automake1.18 automake1.19 automake1.20 bash gawk
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/automake1.16-1.16.5-1-any.pkg.tar.zst"
-        SHA512 62c9dfe28d6f1d60310f49319723862d29fc1a49f7be82513a4bf1e2187ecd4023086faf9914ddb6701c7c1e066ac852c0209db2c058f3865910035372a4840a
-        DEPS bash perl
-        PATCHES "${Z_VCPKG_AUTOMAKE_CLANG_CL_PATCH}"
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/automake1.17-1.17-1-any.pkg.tar.zst"
-        SHA512 cb935efc2e303e6f88eee3ab12ca1311c32d3c92e73e04b00b6b9269ce512649efa09af03d22a733f9cc4ebbb99fc64d8dcc123bf68fb914a20bf3cc651375f5
+        URL "https://mirror.msys2.org/msys/x86_64/automake1.17-1.17-2-any.pkg.tar.zst"
+        SHA512 7229bc8f0ffb1aa9a4323c91d86ade5affab46571c2ec42b89f9d251467be027f2daccf4a327a7a15346dc793f135894e1482c8cea4b4e4f0315bfcb5086b08e
         DEPS bash perl
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/automake1.18-1.18.1-1-any.pkg.tar.zst"
-        SHA512 d994eb278c5f341d6fe4b89a9034d486b2eaa880c0bd84160862352f964786d7d2220d91549515f02c2d01b5a978be7e8e1551ed2e89ddd449cfbcf05f6354e5
+        URL "https://mirror.msys2.org/msys/x86_64/automake1.18-1.18.1-2-any.pkg.tar.zst"
+        SHA512 818b7676b011921736e1faffeaadc2b5e01384f44acd8701cfa591705c2fe12ff91df546547fb5eae02fba50a2984e27f047d41dc0d8b99c1e132966bbe42b73
         DEPS bash perl
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/bash-5.3.020-1-x86_64.pkg.tar.zst"
-        SHA512 a0b1244c542d3afe0c15fba79eb41c9a606d5d60f8796320be8e2e31006ea860d13ffa46620de6d0b496fd7cdeef6d566f55341fdf84283148a8a85aa1e99552
+        URL "https://mirror.msys2.org/msys/x86_64/automake1.19-1.19-1-any.pkg.tar.zst"
+        SHA512 a96c9ae90e3dad94964a3254ef8538f8a690d046a48ea44a8c08f8c267334e2f6d98903ac95a0505e35420cdf7128a285d2a4cda8c0e43c971464d02096ef566
+        DEPS bash perl
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/msys/x86_64/automake1.20-1.20-1-any.pkg.tar.zst"
+        SHA512 c1a9a1fa19f3116d0eb1906c9e4165dc15927e38b1f7845dba363888dccae64b5e23a7770af5d35386d83b130b3dbb5f1d940faf80ebd720865b5358cf62b09e
+        DEPS bash perl
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/msys/x86_64/bash-5.3.20-3-x86_64.pkg.tar.zst"
+        SHA512 ce0f3452bd199644839df8ba94d492f2a0f28242024a078a607f52639bf80052f64ef6ad4e331ed7df3ebbc98e864109a3eaffa4e4c886b1c5d9ad8ba17bacd6
         PROVIDES sh
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/binutils-2.47-1-x86_64.pkg.tar.zst"
-        SHA512 a7b09b8835199b521dd8a09641d94eb0171fe393062ff8c97c63fd14b7ef492089586264a4b6c3d364039b5645e3a7799828e7c72e4a493f791511d8e67a91b0
-        DEPS libiconv libintl zlib zstd
+        URL "https://mirror.msys2.org/msys/x86_64/binutils-2.47-2-x86_64.pkg.tar.zst"
+        SHA512 f52752db6765b5a51b92215ea96b4db6cec4ecb44b1a700141fd41418392d6ba1b413453457b4dea9dc2313519122976c8d4e379dfa1a0d0c2cbd033dc2f0d41
+        DEPS gcc-libs libintl libzstd zlib
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/bzip2-1.0.8-4-x86_64.pkg.tar.zst"
-        SHA512 1d2ce42c6775c0cb0fe9c2863c975fd076579131d0a5bce907355315f357df4ee66869c9c58325f5b698f3aba2413b2823deda86dd27fdb6e2e5e5d4de045259
+        URL "https://mirror.msys2.org/msys/x86_64/bzip2-1.0.8-5-x86_64.pkg.tar.zst"
+        SHA512 a9a508633fb454c94b36500216bf3753825bd8bec4ce8e093879ab525d5743eb9a5a2345e0bc23cdd24ea4b32a0ac211bf6b3a7b2a8a627546704156f9156e2f
         DEPS libbz2
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/coreutils-8.32-5-x86_64.pkg.tar.zst"
-        SHA512 63f99348e654440458f26e9f52ae3289759a5a03428cf2fcf5ac7b47fdf7bf7f51d08e3346f074a21102bee6fa0aeaf88b8ebeba1e1f02a45c8f98f69c8db59c
+        URL "https://mirror.msys2.org/msys/x86_64/coreutils-9.0-1-x86_64.pkg.tar.zst"
+        SHA512 ae6b40ffa166d145775932ccecd1ccf0c05979b6369c52e50ae9e2da430a03c1a2ea380bceb1dbca1e6a7fe8082502673a08c9724ac809f3c11c247fd3d370f5
         DEPS libiconv libintl gmp
     )
     z_vcpkg_acquire_msys_declare_package(
@@ -334,44 +340,45 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS libiconv libintl sh
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/file-5.48-1-x86_64.pkg.tar.zst"
-        SHA512 a44e90c23b768c10cf7efa4f4610a630508b1eba2f21e1f1e35082e751e5a710974cee278c3930a739411c8f3c50e8b8416be1f19531c0e4166ade63426fbb7d
+        URL "https://mirror.msys2.org/msys/x86_64/file-5.48-3-x86_64.pkg.tar.zst"
+        SHA512 aa00802ae805699ea2685bcd497a4c5df9b18025157a7092158b1a39e3c0873a6423b7f68636f771776976cecb3508789de4fc2394116c6054389b1134524fe9
         DEPS gcc-libs libbz2 liblzma libzstd zlib
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/findutils-4.11.0-2-x86_64.pkg.tar.zst"
-        SHA512 612f5c5780d819f7e1ba414d660063e96ee5aa31bd9ccbcbfb3896a5e062df0ff4b9a741cc14e381e5b1047a3d993c776aa645e2abad898a9b02d95a2424baf4
+        URL "https://mirror.msys2.org/msys/x86_64/findutils-4.11.0-3-x86_64.pkg.tar.zst"
+        SHA512 71b5ff5fd2bc510fbc51d20ba3979b4ed143a004f7702657a2028c4845ce68a5733d1e273ccb3d51a882b331c88082f2c4d1f7e0454a5d8ba28b326f6b4a9981
         DEPS libintl libiconv
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/gawk-5.4.1-1-x86_64.pkg.tar.zst"
-        SHA512 35ed345ec890fac920929bca26eade4edf1f409ae302371a24bbbf746712b62f16e05cfcf816ec13a42bfe2c2b75c46b922c0353b9665f5293dec65f13ed30bf
+        URL "https://mirror.msys2.org/msys/x86_64/gawk-5.4.2-1-x86_64.pkg.tar.zst"
+        SHA512 31fdd404aba9c8424cb1d7654ae2cc7f227266029d60d6efadbe3710b1851dec42a62717b236f5330b13898da8561af46f980965dd516f4f72efa3372a652c47
         PROVIDES awk
         DEPS libintl libreadline mpfr sh
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/gcc-libs-15.3.0-1-x86_64.pkg.tar.zst"
-        SHA512 49bfaaf4fb7417d29ca9e32bad19dfa85a303c82a948243c07fa6553c53b75a9504bb046468cafa156c701bfd76e9252b0861dead94afd1163bd55cbe52286bf
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/gettext-0.22.5-1-x86_64.pkg.tar.zst"
-        SHA512 50e1969179c6b33376396f200f6c25f709a6104d253121a8148bc5591b140c6f1729dc703374315a96137fa7cfec2abe427ea63bce243d5c0729cee8964ffbd3
-        DEPS libasprintf libgettextpo libintl
+        URL "https://mirror.msys2.org/msys/x86_64/gcc-libs-16.2.0-1-x86_64.pkg.tar.zst"
+        SHA512 77d2d3a7567028dbf2755583aa8aceb999a4f9e8f9d75552076a4219ef0e7290993d4947fb6e27eec0767d2e5ae43b0c7eba054143fcf4bc0a65cffba21c1854
     )
     # This package shouldn't be a here
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/gettext-devel-0.22.5-1-x86_64.pkg.tar.zst"
-        SHA512 6de3e04ba238353df65111120ec4850b49f5797f27626ebc27c561390f75b4b1b25c84ac377f6ab15d586ca3ee3940eaf3aba074db1a50d8b8930c1135eae7cf
-        DEPS gettext # libiconv-devel
+        URL "https://mirror.msys2.org/msys/x86_64/gettext-runtime-0.22.5-2-x86_64.pkg.tar.zst"
+        SHA512 8d6d35a12d714b51a7e91e419d844ba989447a6079c55ae6604c6152c78b768f058ee139e8332e52128eb61602f9bf2a22f83ad1b0de06c640d04b5f0bfaf5de
+        DEPS libiconv libintl
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/msys/x86_64/gettext-tools-0.22.5-2-x86_64.pkg.tar.zst"
+        SHA512 5a06824025407373d75a816e51efff26160e87870c22eeb0948abe768d5b48f02b64031595d98d6a21c72e0631de4be093197d2a0efd1effda1dc804f40ab153
+        PROVIDES gettext libasprintf libgettextpo
+        DEPS gcc-libs gettext-runtime libiconv libintl
     )
     z_vcpkg_acquire_msys_declare_package(
         URL "https://mirror.msys2.org/msys/x86_64/gmp-6.3.0-2-x86_64.pkg.tar.zst"
         SHA512 739ef6b80f98cac58020d559f407fdabf0f70a1fd8ced4d2473d67427a263ea87ded3efd6c38c221e0a80c7791991c940d7823364eee594ad40cd03694a6d36e
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/grep-1~3.0-7-x86_64.pkg.tar.zst"
-        SHA512 8a5248d0aa7c8d9e57a810f0b03b76db31ebc3c64158886804fdc82095709d496fee433d3aa744484c6cdcb5877ebe95d03b15486cc7bdb13ba33cfbf71e4e14
-        DEPS libiconv libintl libpcre sh
+        URL "https://mirror.msys2.org/msys/x86_64/grep-1~3.12-1-x86_64.pkg.tar.zst"
+        SHA512 035619dfbd35c8b9163a6d51cb0b868ceed2fdc85d1e966532cbf4d6398a34b987f2266a4569bb44fd8a0ed09a894c6c8e07d1ddc8e2f35626bdbf30f774f47d
+        DEPS libiconv libintl libpcre2_8 sh
     )
     z_vcpkg_acquire_msys_declare_package(
         URL "https://mirror.msys2.org/msys/x86_64/gzip-1.15-1-x86_64.pkg.tar.zst"
@@ -379,49 +386,38 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS bash
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/libasprintf-0.22.5-1-x86_64.pkg.tar.zst"
-        SHA512 26ad060897f86cfa8257657d9ca3f64302c3bf949369ef29edd1d2f1525cbd462351d3177ba036ae91e8dec0c8501afdd5a666c1e51d7693d7f16f05406d35dd
+        URL "https://mirror.msys2.org/msys/x86_64/libbz2-1.0.8-5-x86_64.pkg.tar.zst"
+        SHA512 96a0a12d1a888d5e46e7fc28a39e2b20ed74992d9866b99d7f9bbc0c5c92ad1e88e55fd4b17006d59de62af81a71831a5499cdd3243b92a8134d1e5354c3bb7e
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/msys/x86_64/libiconv-1.19.1-1-x86_64.pkg.tar.zst"
+        SHA512 24f0e184cbecfe3d084e5b6522ebe95e15f2aea7b335dccb3a94b18936d5048043d1a4c3c16f358e96e88b95d39f6bf4635c85d92212b0e5f36b93a5db140898
         DEPS gcc-libs
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/libbz2-1.0.8-4-x86_64.pkg.tar.zst"
-        SHA512 5a7be6d04e55e6fb1dc0770a8c020ca24a317807c8c8a4813146cd5d559c12a6c61040797b062e441645bc2257b390e12dd6df42519e56278a1fe849fe76a1c4
-        DEPS gcc-libs
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/libgettextpo-0.22.5-1-x86_64.pkg.tar.zst"
-        SHA512 a4ea2c576de4dca804d013e257e99a185eacafa558bd3793ece3216a21884c0ff23b5369cd8954bf7258e8cea9ffe9197d8a752baa67b5e895daac83de93d2f0
-        DEPS gcc-libs
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/libiconv-1.19-1-x86_64.pkg.tar.zst"
-        SHA512 326c3edaff3c1b8982cd5bec7c07fffd0da776271ed16b0ff0ea66c004d937194376f6804ecf35901df4e766879c774a624294d2b383dcea5f53f20257452170
-        DEPS gcc-libs
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/libintl-0.22.5-1-x86_64.pkg.tar.zst"
-        SHA512 1f1826763bcc252f15a0a5a27fbf596a2b5fad5e092bdff17af8231c373c0de17be7411938068aac0f0a617edbb32533de6619f6c58ebcdec7480c210673af45
+        URL "https://mirror.msys2.org/msys/x86_64/libintl-0.22.5-2-x86_64.pkg.tar.zst"
+        SHA512 4c34cc78d9418e26cd8b65d00e35cc015972ceafcc365d819ea71eaeee619f8c392ab965d7071e9b6045a0d68b5c22b2647d95581502314a041932b6234ca7ef
         DEPS gcc-libs libiconv
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/liblzma-5.8.4-1-x86_64.pkg.tar.zst"
-        SHA512 e4d72b3313e41aa386d7a7bfe92878a7f676ff2a2fea2d034493dd997de8c0aeeb44e952cd0544e5118d1cca4752a65aed6f0833470062fa88341c4b0bb83751
+        URL "https://mirror.msys2.org/msys/x86_64/liblzma-5.8.5-1-x86_64.pkg.tar.zst"
+        SHA512 b63f461bc78ceca3fb433831cd3cf7a206f1d25c8c38481251aac317652a4c142e58e063998a7b098b03defa98619a131b1cbfb985921f9d3e10c390919ce974
         # This package installs only a DLL. No extra deps.
         DEPS # gettext libiconv sh
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/libpcre-8.45-5-x86_64.pkg.tar.zst"
-        SHA512 3a0fffaf4d24bac07847220bac70b0e3f15645ea04171c5f4079966cbec01cee9138e36e5100b989af2dcce67660756c060fb3298c86fa120779c15d083231eb
+        URL "https://mirror.msys2.org/msys/x86_64/libpcre2_8-10.50-1-x86_64.pkg.tar.zst"
+        SHA512 5a67bf4d09143eade5500873d63be4c9fc6f6f40ab79171426616289ed0f654b3a39b0a1656b7b57cbeae709cc482b1a79f87ce2478123cbc2f21eb3d8a52c2c
         DEPS gcc-libs
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/libreadline-8.3.006-1-x86_64.pkg.tar.zst"
-        SHA512 87b322531d4e6ba14ffbf956bde79db5a8153fa103ef212ea3008d1813c7ad583c22547ed8984c184e8698215ccb1557d4cf1c24ea26ae45363556570b91bf36
+        URL "https://mirror.msys2.org/msys/x86_64/libreadline-8.3.006-2-x86_64.pkg.tar.zst"
+        SHA512 1ce12ff3917f9fb8b5142acc8da7b611be8d8b1c00097ac02fc4691da30f5c76fb12db1c3f931b5cf81f2dad40674989e38dbdba93d3c9767db3659c0ea6eef1
         DEPS ncurses
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/libtool-2.6.2-1-x86_64.pkg.tar.zst"
-        SHA512 1d8f0fe447f5ac9cbef8c46097258cdc2d5b9052bbac23aa608f3d5378a55ac91575d3ea2efdc7f2b0cb3ce44b3500d44ffa59dd0d22476a5338aae919634007
+        URL "https://mirror.msys2.org/msys/x86_64/libtool-2.6.2-2-x86_64.pkg.tar.zst"
+        SHA512 87da258d5f5d75fbb144a4e3e054cde937ccbbed371ab0c796ae1c12703be74524a2e6ab64367565b43d24300a738ca0f1772b7058eb2f9bbd14f9e0207f1b28
         DEPS bash
              # extra deps which are really needed
              awk findutils grep sed tar
@@ -431,8 +427,8 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         SHA512 98b775bc22fe120846b60353483f3ce8f9aacb33941392a49c96720e0217a76ee44cf867dcd61055d65933e0eae157af6d99bcd2221ab512de876030d76ccb9a
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/libzstd-1.5.7-1-x86_64.pkg.tar.zst"
-        SHA512 02cf577567773f7f93f4df404d3b0a62d0cab4b2b63c76d572ef3af591e9fe6571b3d7e79e868ae5d7967b8f540941489a4004367c64113e1688f392827fc6cd
+        URL "https://mirror.msys2.org/msys/x86_64/libzstd-1.6.0-1-x86_64.pkg.tar.zst"
+        SHA512 bbc1bcff41d6b94560c6a4116f1c7c64f91135eeb29f061a6c33ff67d82dfd6326eadb4f8d751fa27eca45c6d23ae5cc4620085a3da95b7b24f064af0d8db43b
         DEPS gcc-libs
     )
     z_vcpkg_acquire_msys_declare_package(
@@ -446,9 +442,9 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS libintl sh
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/mpfr-4.2.2-1-x86_64.pkg.tar.zst"
-        SHA512 80fa09c637c4ff3943b20a5b74e945c7084e1f7d571d7124a5b45926533a24125a0027167f99eb9c1e9f96fc3d61344e23c0b4471815846d90367bcfb8f89eba
-        DEPS gmp
+        URL "https://mirror.msys2.org/msys/x86_64/mpfr-4.2.2-2-x86_64.pkg.tar.zst"
+        SHA512 3909e18459e08444bbb3d5b01e182ef7943ee465c1a349347ef983a8551271f180e509f6d344178a0c1ae2e2b6c93a564c85e5f3d290a87b0b1513706afc1c8f
+        DEPS gcc-libs gmp
     )
     if(X_VCPKG_USE_MSYS2_RUNTIME_3.4) # temporary option, for Windows 7.0 and 8.0, or in case of regressions
         z_vcpkg_acquire_msys_declare_package(
@@ -458,32 +454,32 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         )
     else()
         z_vcpkg_acquire_msys_declare_package(
-            URL "https://mirror.msys2.org/msys/x86_64/msys2-runtime-3.6.10-4-x86_64.pkg.tar.zst"
-            SHA512 b0380c668456dbbcbee5695181be446357b9e1765a51cdf7140f247ccb06c37e064c79b17a0d50f3faa21eb13d08f228608ceb729a87c0862742e8b6161bc281
+            URL "https://mirror.msys2.org/msys/x86_64/msys2-runtime-3.6.12-2-x86_64.pkg.tar.zst"
+            SHA512 76fff20a87f7920418c1ff70c2a6e1629b40ecd9553fac9df77c01a255ea589c276eddcae632ce1861267982c7a1a5ba422156f1d95365b504dad44a4f0b8878
         )
     endif()
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/ncurses-6.6-2-x86_64.pkg.tar.zst"
-        SHA512 a595a665ee7eedcced553902e48b5ed3240da60a7ca0a856dbe84cfba8bb1739629a55f1645ff9a44b77569646883ef125e2ed3c730b815e4b89e2df53dd6017
+        URL "https://mirror.msys2.org/msys/x86_64/ncurses-6.6-3-x86_64.pkg.tar.zst"
+        SHA512 f3ff8f5c266cf61c27d1280a89a0ccc16a1bf736dcc92651c6debbf44982b718449b28d1618935c9d5ce1abedc8d798e19f1b49cae263f360ebfd25ead089e68
         DEPS gcc-libs
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/patch-2.8-2-x86_64.pkg.tar.zst"
-        SHA512 876510f8f28b883deea6c81d0ab8e83b13972ee4d8e0f2799f9b64c2f7c3c753ba74db198a60c792601d720887b40273eca602025437fe43e76e4442abd9a1c9
+        URL "https://mirror.msys2.org/msys/x86_64/patch-2.8.1-1-x86_64.pkg.tar.zst"
+        SHA512 76b7015b5b7544e57d792777ae8e2f46e62e8b1dc205874949825e41c18096301cf4ab9c3b5b178ba5279e4d34120e7b77a0e2b1a66ea1ca0dc4f0cff53e658e
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/perl-5.42.3-2-x86_64.pkg.tar.zst"
-        SHA512 bcd6f682bf38f06ff291de6f8e03ea0e9fdb37bcee7ddf7ffbe273ad58d2e9eadb47a8b3a9c1be761f5f8a9b5d59369b5a2fd07037c5e408e646809bd9950886
-        DEPS coreutils libxcrypt sh
+        URL "https://mirror.msys2.org/msys/x86_64/perl-5.44.0-1-x86_64.pkg.tar.zst"
+        SHA512 d071965cd3e8360d4e0ab635f3a6617d3bac4c0d05d1fd95b711961402a41312b03f27f0e0f1fcecbf52272762fbfb009d57b20d310ccffdb025d4a0d07cd39b
+        DEPS gcc-libs libxcrypt zlib coreutils sh
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/pkgconf-3.0.7-1-x86_64.pkg.tar.zst"
-        SHA512 8911e56f1a6acd34dd8e775f4a5d64cf09e05aa659d267acb79de3760157e5e64d2aecd61762da37e661142c348dce3d8cbad14a50ac958186abfcf74692b94c
+        URL "https://mirror.msys2.org/msys/x86_64/pkgconf-3.0.12-1-x86_64.pkg.tar.zst"
+        SHA512 7cb5fbf3fce109fd437b793e16d04f6ce91cb7f64d5845182496ee05c2cb987623e9264edd19449b0028433f6043edbb39d0e5354bee537ee83987ebd1381022
         PROVIDES pkg-config
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/sed-4.9-1-x86_64.pkg.tar.zst"
-        SHA512 8006a83f0cc6417e3f23ffd15d0cbca2cd332f2d2690232a872ae59795ac63e8919eb361111b78f6f2675c843758cc4782d816ca472fe841f7be8a42c36e8237
+        URL "https://mirror.msys2.org/msys/x86_64/sed-4.10-1-x86_64.pkg.tar.zst"
+        SHA512 16e2c376d08ddf28439f3bd969291af9dd2b0fcc2ba6a0c03eeb70feec1b6c3beb5238f06e644971ec950bf83987359d6c1fdd4b858ef26b221412dede5bc219
         DEPS libintl sh
     )
     z_vcpkg_acquire_msys_declare_package(
@@ -492,39 +488,33 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS libiconv libintl sh
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/texinfo-7.2-3-x86_64.pkg.tar.zst"
-        SHA512 8dc457aa5d5438093d2e5f8cb91e6da65ff7bc9234799eefbe46c68b9833e2089dfddbf222eba1aa87ac600df5fa12bb5d3ed4b7608e08788d46a57ed4effb1d
+        URL "https://mirror.msys2.org/msys/x86_64/texinfo-7.2-5-x86_64.pkg.tar.zst"
+        SHA512 7198b3818da0d236464542170bf0a66231df747256cdab7578d8b5c006fe5b3353c38603215f614ffbe8fcf1ef7347702c6c60ce224b710d9cdd542eb2ff9f23
         DEPS perl sh
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/unzip-6.0-3-x86_64.pkg.tar.zst"
-        SHA512 1d6df49e826617ef3d3976be33361e189d8a5aee3a33ae79474fd08ca44ebd113981e6ba25c968b3cf5fb9826edd42dee21a97261cbc86fd8b143c950ba1f357
+        URL "https://mirror.msys2.org/msys/x86_64/unzip-6.0-7-x86_64.pkg.tar.zst"
+        SHA512 8b073d1c45479f56564be2e60b25ad4a9f0d2b73538ccdeb96e14abf040b66258c0de8a4c22fc07c330eb3cbccd380bc1fb88e51ecff01341334a6f6497892e0
         DEPS bash libbz2
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/which-2.25-1-x86_64.pkg.tar.zst"
-        SHA512 f1a125152af4c377d638cc941434e8a7a519d24745aad28e7039f2ea93772e03540caea91d4ce832923d4927db5568ac8fd71911e7d71932b3edc3b315d8f53f
+        URL "https://mirror.msys2.org/msys/x86_64/which-2.26-1-x86_64.pkg.tar.zst"
+        SHA512 203b55902e6a66f9d9960a2c19ef49dbbd64acb0fc8984546c9f02e7bd1392469600ef72baa010f59369bb0e382b831b66ba2d43d13aa46519a87016813b86e0
         DEPS sh
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/xz-5.8.4-1-x86_64.pkg.tar.zst"
-        SHA512 e67dbe8273c4e36ac3087b9d534ca7e1a35157ac7c213f63baed99990df04b129200d71f054e346a0bab22da72c3d9004da7d27c7e29f96c4328ed988c63dbe7
+        URL "https://mirror.msys2.org/msys/x86_64/xz-5.8.5-1-x86_64.pkg.tar.zst"
+        SHA512 79e2793dd67d3bc4a02dea4ec7408654c2d26c4b99eb0add72fd679d6f3324c2d5d61e4e8f5ba7193ad2eb211c22ec7466a11a6caec31f5572adc67e941a4138
         DEPS libiconv libintl liblzma
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/zlib-1.3.2-1-x86_64.pkg.tar.zst"
-        SHA512 248de8c6181252afcdec15ca2ddc0079c5a71f9e153a10eae0e613e8c252ad6c7bd4f326c50dc94ba1d0725e2f93a00548ade86e0daf7156758332c555ad34a2
+        URL "https://mirror.msys2.org/msys/x86_64/zlib-1.4-1-x86_64.pkg.tar.zst"
+        SHA512 875baaee36930ea5589e6eac9bb5b7f2211a39833434245cfb667382e35b2dcbec0591942479abd9b0d5991d9a5fffff40b3d7563bc8129725a043d665024703
         DEPS gcc-libs
     )
-
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/autoconf2.73-2.73-1-any.pkg.tar.zst"
-        SHA512 e8253f3a03f4c06a74cc04cc965a985ffa5c26d804c499dbeb5ba7182855b0f75206173f3dc886dbdba3e8b3704aee72aa9b0c501da11000f824e4f786134151
-        DEPS awk m4 diffutils bash perl sed
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/msys/x86_64/zstd-1.5.7-1-x86_64.pkg.tar.zst"
-        SHA512 2f8e0bec670853c149c7123522420c32560731f882e7b15df36d9dca7a43ca2003d9ab1bea588429770a895a832ea61165dbdf410ceb4fac4165a9c427179a9b
+        URL "https://mirror.msys2.org/msys/x86_64/zstd-1.6.0-1-x86_64.pkg.tar.zst"
+        SHA512 15f91bb91b432f1299ea76e5542043b4f0d011257287ba32a5598af601e1438698e5444ae2ad893be80ad3cdb1d2e01fddaa803919158b91aca71af0012dc664
         DEPS gcc-libs libzstd
     )
 
@@ -534,41 +524,73 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         SHA512 5fee7c1e9b76accb3830b13daee90b783f2d8f105d7904ca901b225e16bbfe71f97508b311fc72bdf234dbc752f857bbfe129531cca9e4b78a74c93121b17e73
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-ca-certificates-20260816-1-any.pkg.tar.zst"
-        SHA512 92e2c22c55ce22cb4107e163e622eab66d6e507bc202df81ea97d7c064fdba7e6f8396332080bace153e2b17edc4c2e593a691d2d76fd83cf7bfae3747031370
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-ca-certificates-20261123-2-any.pkg.tar.zst"
+        SHA512 4c36f566034b737e2a50153ca68b89a5bcb04b0491c88fad2892f91c4c42409b02fa28c3b46ee4b78b8398ba31a027f03aa58c50f79587d5c8b260e064fbc1c7
         DEPS mingw-w64-x86_64-p11-kit
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-expat-2.8.5-1-any.pkg.tar.zst"
-        SHA512 0b42d34ac1720e0d8cea571d94c872d2e6b236cb52800d57725fa7f37fbb90ffaf0674612341955916fb199843b2a1c2257946f2d001a34ef9c381aa1e81ef85
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-cc-libs-16.2.0-9-any.pkg.tar.zst"
+        SHA512 a2b1d990e6856f62dde85b8b6c36449b70b4c74ecb82f9ccae545d6839db85af5e6b1d50c0d9c2c46dd6b5aaa26eb2ab33493f80d7ee7b7ddc99347d18ea2da4
+        DEPS mingw-w64-x86_64-libgcc mingw-w64-x86_64-libstdc++
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libgfortran-16.2.0-4-any.pkg.tar.zst"
-        SHA512 378136bc1422b268c84d08f30b0b40f06c84a929c2c29dc1b7c89deb3a014f0030f404d4927f957e9b5042eb79f4f5e8c886510cfa67c8b2a4f967ffa6e4ee31
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-expat-2.11.0-1-any.pkg.tar.zst"
+        SHA512 0cc286152c21fae20e8bb97a32ce124432280830ee028aba727e767b4c293867aa745ffb8f4c421c49c291527f90fa4d68f52dae20ff49c5b0fc6cf262da718f
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libgfortran-16.2.0-7-any.pkg.tar.zst"
+        SHA512 869dbe4865c99cc26e5fbfbf4cfc04b350b8e06472bb04a97c7957fccde657aaaf76e60a64aab0bc3f36f3c6dc379cfca8631310d4b1fdf205523cbdc261c2fe
         PROVIDES mingw-w64-x86_64-fc-libs mingw-w64-x86_64-gcc-libgfortran
-        DEPS mingw-w64-x86_64-libgcc mingw-w64-x86_64-libquadmath mingw-w64-x86_64-libwinpthread
+        DEPS mingw-w64-x86_64-libgcc mingw-w64-x86_64-libquadmath mingw-w64-x86_64-libwinpthread mingw-w64-x86_64-libquadmath
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-gcc-libs-16.2.0-4-any.pkg.tar.zst"
-        SHA512 e2ededf22ff6b631aef5c220f2a7fc7e53479921fb1ceda202de466277509a4c6ec029fbe5b5f5c335b4ffaf4a5b0fc9f0e194d6808d044926dd1cd47241c1e8
-        DEPS mingw-w64-x86_64-cc-libs mingw-w64-x86_64-libgomp
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-gcc-libs-16.2.0-9-any.pkg.tar.zst"
+        SHA512 d4bbcbf522a0e15d1744d96abe3aa3ae7a8e10194656fd72af639e868eb026ca8d83255219438055a00aca932772a9dd9fa7c4f2683af36e56d6f9ef69f16dd5
+        DEPS mingw-w64-x86_64-cc-libs mingw-w64-x86_64-libatomic mingw-w64-x86_64-libgomp mingw-w64-x86_64-libquadmath
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-gettext-runtime-1.0-1-any.pkg.tar.zst"
-        SHA512 83033ea38dec5b6e005a135468f583f7ab70e7081099901450fe605f7a63c2ec7ec71da7fdb50a052faa21df366e99b070a815a363edd647bea73bb270fa0190
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-gettext-runtime-1.0-2-any.pkg.tar.zst"
+        SHA512 2a35647f017f735382a4dee55386c54fe2ce2ba90ff26c5c174c57cd0ec23ed04704341de11199efc5d919968ae0897f409b5e19cec3171c1ff9c246a43c6273
         DEPS mingw-w64-x86_64-cc-libs mingw-w64-x86_64-libiconv
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-gmp-6.3.0-2-any.pkg.tar.zst"
-        SHA512 38ab150051d787e44f1c75b3703d6c8deb429d244acb2a973ee232043b708e6c9e29a1f9e28f12e242c136d433e8eb5a5133a4d9ac7b87157a9749a8d215d2f0
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-gmp-6.3.0-3-any.pkg.tar.zst"
+        SHA512 d1da2d18e80bcce8fe3e53501b23fab98bf3fe3e0d265a0992ff533ce428f4678cf4c70e1daa0145ab5d1dd38b59ee992f81bb19a0d474b5fa6b8dbda2b42146
+        DEPS mingw-w64-x86_64-cc-libs
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libffi-3.8.0-1-any.pkg.tar.zst"
-        SHA512 b836e74f107de7ceacab4b026f6ff21f7887782d18c90125427787fe98c7377d97b88a4cfe2818aa371798f5a2d96ad95724317ac81d60a117aa3e543cb598b8
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libatomic-16.2.0-9-any.pkg.tar.zst"
+        SHA512 872bca0c0f2e0c6ac474502c245196d92150476b13fbd54e48c5474d9c86fc209f19e83a13e2dd29104c49ca319ff5645c663428fe72d06a523ee62a9675bebe
+        DEPS mingw-w64-x86_64-libwinpthread
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libiconv-1.19-1-any.pkg.tar.zst"
-        SHA512 ad5dc7df8314996ae1f0ca4254e53def331336912170df80b3d3c10e144b148f72697842469bb4cd0842a353fe9c766e016f670236c6ce85ecbd3348aced0dc1
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libffi-3.8.3-1-any.pkg.tar.zst"
+        SHA512 e7ce25f63f8115a6ff82101bd511a0ffc747a1d9181348e9646b24fd25ff74cdd4b07370eddca2ad9443d8ded8092780e84d617eb3a3253c14c3594cc9b96567
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libgcc-16.2.0-9-any.pkg.tar.zst"
+        SHA512 b534dd07cd4ae801b9ebdf85a31caaa1499d980543e8f1707042516b8acac0ea0dcf582882acce1abdfbf6449844bce8e375467543617257c6115597798b5fcf
+        DEPS mingw-w64-x86_64-libwinpthread
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libgomp-16.2.0-9-any.pkg.tar.zst"
+        SHA512 cc20c4f1227af2f8bbf5a4c6d212af97080d71bed6343632a55ccf8f82b146e2a07d5a6f639d3ff20f8cb6382564c61de2ede8720c5dd2a3c9a3ee924b540ecd
+        PROVIDES mingw-w64-x86_64-omp
+        DEPS mingw-w64-x86_64-libwinpthread
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst"
+        SHA512 e20ff479ebc9f0edc01d9264a6df43d7d7d1cac686b86ea501a07f18c93db35db37972622f07ca7d68756986e7d5141afe20562141c6255d22709627c4dbb969
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libquadmath-16.2.0-9-any.pkg.tar.zst"
+        SHA512 a286ca7da244f691cb55f9508db0e91a731a913e7bc52510949a9cac53036481870bc622d29551215b20134c84097ad8014dda25600f038f22f15ef582597bc5
+        DEPS mingw-w64-x86_64-libgcc
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libstdc++-16.2.0-9-any.pkg.tar.zst"
+        SHA512 746cd8d8b6d9785fcbb97515758891e59b7da50a99ffce0f63e9255a165be34b730e1cb268d0dc8d2d78b63d4f3482824fb787f5adeb027d45f1e8fed185d94c
+        DEPS mingw-w64-x86_64-libgcc mingw-w64-x86_64-libwinpthread
     )
     z_vcpkg_acquire_msys_declare_package(
         URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libsystre-1.0.2-3-any.pkg.tar.zst"
@@ -576,8 +598,8 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS mingw-w64-x86_64-libtre
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libtasn1-4.21.0-1-any.pkg.tar.zst"
-        SHA512 d09fc514e03eb04aff24f64d0efe75b11aa1104a51824148d026fed1fcf6eec2d40939585f3d4345a8d9ce340120563802cf828becfc7c8dcc95a5fa77c0ffdc
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libtasn1-4.21.0-3-any.pkg.tar.zst"
+        SHA512 d6430be3c49ab076067bf6099fb80b1d6d0c1f9170d894c326e8fcae9080a164b1955e427e1bba45b23317f37c159c8b3f657aa053e0cb2ca9ff8109fbdb0b28
         DEPS mingw-w64-x86_64-cc-libs
     )
     z_vcpkg_acquire_msys_declare_package(
@@ -586,8 +608,8 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS mingw-w64-x86_64-gettext-runtime
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libwinpthread-14.0.0.r426.g4564ee4b5-1-any.pkg.tar.zst"
-        SHA512 dece3323f8c4a7de03fbc0d66be42bf64177af26a176a91463d2bf28377e460b831df3c39c9ecbe180bd36a79f41bbdeb35a9dc60a78b674e850f5309325a93c
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libwinpthread-14.0.0.r861.g1ab7bf398-1-any.pkg.tar.zst"
+        SHA512 9f9f5a60509df0ab9fbb18270e059a043e85288aa8713a222dc666e5716ae13ad35a8f18636ec4c5a7f4e44cfed6c050eddc5c34d91b8a5babe5d50736c3c97c
         PROVIDES mingw-w64-x86_64-libwinpthread-git
     )
     z_vcpkg_acquire_msys_declare_package(
@@ -601,13 +623,13 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS mingw-w64-x86_64-cc-libs
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-mpfr-4.2.2-3-any.pkg.tar.zst"
-        SHA512 d8f45cc639b0fd9ece1836f824bf9769ab97b4cf1c54ebd88fff6c9e4b2c0209e27300b6e8707c7f40a6f40ca1a67c3190a37f9f6b9f97dd0b2e9187d24fb61c
-        DEPS mingw-w64-x86_64-cc-libs mingw-w64-x86_64-gmp
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-mpfr-4.2.2-5-any.pkg.tar.zst"
+        SHA512 caf558db818fbdb8aa877768e0ae51ca97294b0998588c8fdc274a300074b0a85153189ebe5b558a4c835eae1452c3d28c5ef5c5cb34055541042941eb7a5749
+        DEPS mingw-w64-x86_64-gmp mingw-w64-x86_64-libgcc
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-ncurses-6.6-4-any.pkg.tar.zst"
-        SHA512 04e3ab61264a999059bebbf39bd5933dd755d1e19d2312a5bc28c4889205d1df8cb4f9b5be34008e6fba333895369113016e9eb7d3d0d5a030c90dd6e18a5141
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-ncurses-6.6-5-any.pkg.tar.zst"
+        SHA512 aa65809ecd555072fa71aa84181a6ae6f9e7d83e3b65376f593641049a008313dc26e1dc3ac440e5e62d450159419be678d9788fd20d2fc3cc0edb0bce7c6c9a
         DEPS mingw-w64-x86_64-cc-libs mingw-w64-x86_64-pcre2 mingw-w64-x86_64-libsystre
     )
     z_vcpkg_acquire_msys_declare_package(
@@ -616,41 +638,44 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS mingw-w64-x86_64-cc-libs mingw-w64-x86_64-fc-libs mingw-w64-x86_64-omp
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-openssl-3.6.4-1-any.pkg.tar.zst"
-        SHA512 99d23b6661a16192470dd74999d4b042b3c7747396bfc5632340201087f4a91fbc1c0d1246f7fe51df1fdd885b5665836c4a11a5f045b2e3562b64bf42908159
-        #DEPS mingw-w64-x86_64-ca-certificates mingw-w64-x86_64-cc-libs mingw-w64-x86_64-zlib
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-openssl-4.1.1-3-any.pkg.tar.zst"
+        SHA512 93fbf6c8d65c40fca09cc9efbdbc0fae257d1c00ce9cee789163c30925973823807dc3a18125314ae4b3574816b597222d10329023b9a397c7b0576227756864
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-p11-kit-0.26.5-1-any.pkg.tar.zst"
-        SHA512 8e805fe74de641a11886f7f6fa959f1c9bf981282518a96e9bc839fd51b8728b7f2861966b3c842376a71065ee94673c0c8e36fcaed3f48671c8e79199dc37a6
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-p11-kit-0.26.6-2-any.pkg.tar.zst"
+        SHA512 db4bbb12ba6f37da98b4a74f565752c802defa103fe2130c158dc83eb3b84cb6472b3d3fae87e68344c9f0b220f0799bd51544faa753f8ceaf3339dd8fc6c8fb
         DEPS mingw-w64-x86_64-gettext-runtime mingw-w64-x86_64-libffi mingw-w64-x86_64-libtasn1
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-python-3.14.7-1-any.pkg.tar.zst"
-        SHA512 4ab9fe31419c9a2cafcf95bc9e6b034a7797bd7193180af133c64a510c2835934e9256579e3445d3e26c71f8155752e95b9161b3f5e6e9a0f484e773b2fc0f52
-        PROVIDES mingw-w64-x86_64-python3 mingw-w64-x86_64-python3.14
-        DEPS mingw-w64-x86_64-cc-libs mingw-w64-x86_64-expat mingw-w64-x86_64-bzip2 mingw-w64-x86_64-libffi mingw-w64-x86_64-mpdecimal mingw-w64-x86_64-ncurses mingw-w64-x86_64-openssl mingw-w64-x86_64-sqlite3 mingw-w64-x86_64-tcl mingw-w64-x86_64-tk mingw-w64-x86_64-zlib mingw-w64-x86_64-libb2 mingw-w64-x86_64-xz
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-pcre2-10.50-2-any.pkg.tar.zst"
+        SHA512 f6e99b1902545688e0613fe2698e80145785c0efd56be66213bcaa1af086202826b06210838c0d71277834d4c4cde3c526ad394a7c5b88d7ecb930c288affa9e
+        DEPS mingw-w64-x86_64-bzip2 mingw-w64-x86_64-wineditline mingw-w64-x86_64-zlib
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-python-numpy-2.5.3-1-any.pkg.tar.zst"
-        SHA512 1319095a01ac9abc4295e0e3d8d63d3eee9d614999f109b129c66ffece099ebd69584ff32522622ef0394d3b4f4e5d96e8df3dbd6612964ef62ebccd47c4b612
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-python-3.14.11-1-any.pkg.tar.zst"
+        SHA512 c0bb661cc82ceaeaa718f87ca9d2d7254d23290495d1495d4cc08f9188bf2c586c0ed2a22895660c62967091533f28df0fc831ba2b4248885eb638fc52264a02
+        PROVIDES mingw-w64-x86_64-python3 mingw-w64-x86_64-python3.14
+        DEPS mingw-w64-x86_64-cc-libs mingw-w64-x86_64-expat mingw-w64-x86_64-bzip2 mingw-w64-x86_64-libffi mingw-w64-x86_64-mpdecimal mingw-w64-x86_64-ncurses mingw-w64-x86_64-openssl mingw-w64-x86_64-sqlite mingw-w64-x86_64-tcl mingw-w64-x86_64-tk mingw-w64-x86_64-zlib mingw-w64-x86_64-xz mingw-w64-x86_64-zstd
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-python-numpy-2.5.5-1-any.pkg.tar.zst"
+        SHA512 afd07624ce79a4b4f9f6b763b53587ac13a876f7d2a7e497999b3f4bce458bd4cc0560c2b359f7a60656041261ab0133e8cef166a612a2c98e513eecab9d6b08
         DEPS mingw-w64-x86_64-omp mingw-w64-x86_64-openblas mingw-w64-x86_64-python
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-readline-8.3.003-1-any.pkg.tar.zst"
-        SHA512 4e504e5cd84d1be3c20b6472bf7fca6e224d78e054375ab0fbe645f2d0080a2955c9ee86a49bb7dfc3a20d9feaac396aa7a443fd211b41089088383faaae4f0b
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-readline-8.3.006-1-any.pkg.tar.zst"
+        SHA512 cbb3d23e7eb8442ad285c5bec12bc7f22a40b49e19e47598123f3cf9803cba17b662ad11d0967d83af18df660db1004a5b45613a1e1ad2f54a15d9a4fb968472
         DEPS mingw-w64-x86_64-cc-libs mingw-w64-x86_64-termcap
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-sqlite-3.54.1-2-any.pkg.tar.zst"
-        SHA512 e3643265b2caa86639be5a7d63660ef6bdcc52b7bf36415d3679e93ac8ec6659593e406784e4a98cc9d1f56714928d08fa3c364231ecb7dc687123088e556060
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-sqlite-3.55.0-1-any.pkg.tar.zst"
+        SHA512 ce156ad68ff576673a6dee9742e76446bc29c39723b2a9b795cfa18ce9dc852f4053f0ef64ca734beffb1144db0cd71944718d1f63a6edcc4a375bd434c0b949
         PROVIDES mingw-w64-x86_64-sqlite3
         DEPS mingw-w64-x86_64-tcl mingw-w64-x86_64-zlib
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-termcap-1.3.1-7-any.pkg.tar.zst"
-        SHA512 2610355be441fd933f660f8181a5ad074057361a9aadeaad85961230dcf6df5d5165b94ccf9887144c91812485be57c2d79f39e8191ff525889bdff042d34ce6
-        DEPS mingw-w64-x86_64-gcc-libs
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-termcap-1.3.1-8-any.pkg.tar.zst"
+        SHA512 0d9ac6101a5001a84d42678e7fe24addda803fca27c9ec7ad6b6032b4656fa92aec1952bfb8867d0e1e85ed5965d419b3b244e4f8286d62a0c55a1c475abb388
     )
     z_vcpkg_acquire_msys_declare_package(
         URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-tcl-8.6.18-1-any.pkg.tar.zst"
@@ -663,57 +688,21 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         DEPS mingw-w64-x86_64-tcl
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-xz-5.8.4-1-any.pkg.tar.zst"
-        SHA512 6449206d11c79b5142728379ea497a2c59ebcbaaa8ee9151562a1ce4dad9ddccaddbb1e66dccfff087b977576968012c1a0a04015fd470c3ae29d514f9d72cc6
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-wineditline-2.208-1-any.pkg.tar.zst"
+        SHA512 9fb577234cf327d949c69c6e38f980b16dacb15e12b3d3d37fd84e69d2ecae8d24ba29ac1e0a351f69e4c7eff5f6ff4518a298a6f0c99e8f685c37e173d7097c
+    )
+    z_vcpkg_acquire_msys_declare_package(
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-xz-5.8.5-1-any.pkg.tar.zst"
+        SHA512 86997a3382a6f421a01a7c195a06dd9293cbe0f85c29ce144437d4e768558be6b2e9b52d123903d9e2b3691c1bcbabcd39e0df88e7e0aae43be43b40a201f685
         DEPS mingw-w64-x86_64-gettext-runtime
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-zlib-1.3.2-2-any.pkg.tar.zst"
-        SHA512 8a32aec8c52f0ac607eb72d1fe432df22d09c72d88a5edb71d4f547eca1650549a1282ab9323a97ab0e8a99ffbd7590b34f852e0a7dec443174a512b9830de07
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-zlib-1.4-4-any.pkg.tar.zst"
+        SHA512 6088314b73f32bfd13c77be4f2e8e5fd689456456bb3707bf97cc592479ddd83c5d8fdc234eb1be3b137c27dc97e50e8cbfb9c0539c6484a07ac27e28bcc3bbb
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-cc-libs-16.2.0-4-any.pkg.tar.zst"
-        SHA512 6c7f4186e3434021937c99b3a7b24ecbd4d6a2f2b7ce04c0331eb16557169b97bee061f9c6b685787623779600de9ba0b19ec4454dbfd4354dc3b4a9060a2c8e
-        DEPS mingw-w64-x86_64-libatomic mingw-w64-x86_64-libgcc mingw-w64-x86_64-libstdc++ mingw-w64-x86_64-libquadmath
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libb2-0.98.1-3-any.pkg.tar.zst"
-        SHA512 ec3c244889c76e6f6bf34d97e229a66dd429474235184154047a4586c58d54f85032e7022176a72389877a3e07db0dd2d8ca356254ac6274f87e4940fe759d7c
+        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-zstd-1.6.0-1-any.pkg.tar.zst"
+        SHA512 f0aab6d3088c99e4617d50ebfdd2b3e8107e7850479069ee0c51e765380dc87dae9c138594c7e2d8ac5671d90d319e1a6a8faf374f937c3b6743312c74a674f2
         DEPS mingw-w64-x86_64-cc-libs
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libgcc-16.2.0-4-any.pkg.tar.zst"
-        SHA512 0cfaa54646d8e206db6484bf5dd9d411fd052102b41385b24a60d6ec53a17325f2d075bba03395bd3d0a737de92c2fe9b014824ee9352feb59ca116386eb28ab
-        DEPS mingw-w64-x86_64-libwinpthread
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libgomp-16.2.0-4-any.pkg.tar.zst"
-        SHA512 c9cce8abfb3635b27e285f2218dcf8123bf38113bfc79a60eb3ad0c70bdd4d65b3c91006a25aed6b5ea2a5e55609d4e71f13a59d58a97a9b3887da6662b12c51
-        PROVIDES mingw-w64-x86_64-omp
-        DEPS mingw-w64-x86_64-libwinpthread
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libquadmath-16.2.0-4-any.pkg.tar.zst"
-        SHA512 2a3eb11259051819762b84db9d2f437af8ad2d36e71327955c23c09ace2e509e95f0d9f7f8faa3ca3878fd000dd765a610e15bacad76bb10744b5f9cf2d22dfb
-        DEPS mingw-w64-x86_64-libgcc
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libstdc++-16.2.0-4-any.pkg.tar.zst"
-        SHA512 68276cd5032044e3d615ee13b72fba263b2253bc7cd45f2d33fe7cee592efa88a1e1ffef17e14ecc7ed5810f2452150d7ab8c32ef8589ae34aec6654c077ac9e
-        DEPS mingw-w64-x86_64-libgcc mingw-w64-x86_64-libwinpthread
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-pcre2-10.48-3-any.pkg.tar.zst"
-        SHA512 ff4c833ff9ae29f6bcee0d45035bcc4df82b12d006b616d5ee1264584239bf3d31442bf38b41bf3c47964bb4dc1a3e0bb31982b7c5a4c68628076d59ad5b9746
-        DEPS mingw-w64-x86_64-bzip2 mingw-w64-x86_64-wineditline mingw-w64-x86_64-zlib
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libatomic-16.2.0-4-any.pkg.tar.zst"
-        SHA512 1e4aaef6f4398fb313b462068227cce7b51696f1b5b712eff4c35e5c93d24265be0653543783a071ab5c971d2d3d6cd97ab5136c9d7b408906e15468d3a4fef2
-        DEPS mingw-w64-x86_64-libwinpthread
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-wineditline-2.208-1-any.pkg.tar.zst"
-        SHA512 9fb577234cf327d949c69c6e38f980b16dacb15e12b3d3d37fd84e69d2ecae8d24ba29ac1e0a351f69e4c7eff5f6ff4518a298a6f0c99e8f685c37e173d7097c
     )
 endmacro()
