@@ -25,6 +25,12 @@ vcpkg_copy_pdbs()
 
 vcpkg_cmake_config_fixup()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/DOC/License.txt")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/DOC/License.txt"
+        "${SOURCE_PATH}/DOC/copying.txt"
+        "${SOURCE_PATH}/DOC/unRarLicense.txt"
+    COMMENT "LicenseRef-unRAR is the upstream unRAR restriction bundled with 7-Zip; its distribution terms differ from SPDX's UnRAR. The public-domain notices are in upstream source headers such as C/Md5.c and C/Sha3.c."
+)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
