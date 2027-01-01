@@ -33,7 +33,7 @@ if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW AND VCPKG_LIBRARY_LINKA
 endif()
 set(LIBYUV_PC_REQUIRES_PRIVATE "")
 if("jpeg" IN_LIST FEATURES)
-    set(LIBYUV_PC_REQUIRES_PRIVATE "Requires.private: libjpeg\n")
+    set(LIBYUV_PC_REQUIRES_PRIVATE "libjpeg")
 endif()
 configure_file("${CMAKE_CURRENT_LIST_DIR}/libyuv.pc.in" "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/libyuv.pc" @ONLY)
 if(NOT VCPKG_BUILD_TYPE)
