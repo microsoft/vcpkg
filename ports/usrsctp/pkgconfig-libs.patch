@@ -1,0 +1,29 @@
+diff --git a/usrsctp.pc.in b/usrsctp.pc.in
+index 20c4631..7b91522 100644
+--- a/usrsctp.pc.in
++++ b/usrsctp.pc.in
+@@ -9,5 +9,5 @@ URL: https://github.com/sctplab/usrsctp
+ Version: @VERSION@
+ Requires: 
+ Libs: -L${libdir} -lusrsctp
+-Libs.private: -lpthread
++Libs.private: @PC_LIBS_PRIVATE@
+ Cflags: -I${includedir} @APPCFLAGS@
+diff --git a/usrsctplib/CMakeLists.txt b/usrsctplib/CMakeLists.txt
+index 8c1c16c..d9dc6b6 100644
+--- a/usrsctplib/CMakeLists.txt
++++ b/usrsctplib/CMakeLists.txt
+@@ -191,6 +191,13 @@ if(SCTP_USE_MBEDTLS_SHA1)
+ 	target_include_directories(usrsctp PRIVATE ${MBEDTLS_INCLUDE_DIRS})
+ endif()
+ 
++if (WIN32)
++	set(PC_LIBS_PRIVATE "-lws2_32 -liphlpapi")
++else ()
++	find_package(Threads REQUIRED)
++	set(PC_LIBS_PRIVATE "${CMAKE_THREAD_LIBS_INIT}")
++endif ()
++
+ target_link_libraries(usrsctp ${CMAKE_THREAD_LIBS_INIT})
+ 
+ if (WIN32)

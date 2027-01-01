@@ -1,10 +1,15 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 set(VCPKG_LIBRARY_LINKAGE dynamic)
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/Vulkan-Loader
     REF "vulkan-sdk-${VERSION}"
-    SHA512 dc1884b0af24b94c974aa4526e3534625a187effe21088adfebeda94179ebe5ee789e7839765f20a1b1a460aa05a64bf1247310dc5649e61ba90dcb8647915b9
+    SHA512 9269ff01cb3cdb0a8db1794da55ca27906275bacb955b1164f5fe1ffe07ddc3e4286d820626fcda517673ec1cd8cff59b9c837ed85b16d5c4cc974d320113949
     HEAD_REF main
     PATCHES
         link-directfb.patch
@@ -26,11 +31,11 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
 )
 
 vcpkg_cmake_configure(
-  SOURCE_PATH "${SOURCE_PATH}"
-  OPTIONS
-    -DBUILD_TESTS:BOOL=OFF
-    -DPython3_EXECUTABLE=${PYTHON3}
-    ${FEATURE_OPTIONS}
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DBUILD_TESTS:BOOL=OFF
+        "-DPython3_EXECUTABLE=${PYTHON3}"
+        ${FEATURE_OPTIONS}
 )
 vcpkg_cmake_install()
 vcpkg_fixup_pkgconfig()

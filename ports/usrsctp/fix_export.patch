@@ -1,8 +1,8 @@
 diff --git a/usrsctplib/CMakeLists.txt b/usrsctplib/CMakeLists.txt
-index aa99cf2..c60b393 100644
+index 93f6f4d..8c1c16c 100644
 --- a/usrsctplib/CMakeLists.txt
 +++ b/usrsctplib/CMakeLists.txt
-@@ -174,7 +174,8 @@ list(APPEND usrsctp_sources
+@@ -184,7 +184,8 @@ list(APPEND usrsctp_sources
  
  add_library(usrsctp ${usrsctp_sources} ${usrsctp_headers})
  
@@ -10,14 +10,14 @@ index aa99cf2..c60b393 100644
 +target_include_directories(usrsctp PUBLIC $<INSTALL_INTERFACE:include>
 +        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>)
  
- if (WIN32)
- 	message(STATUS "link library: ws2_32")
-@@ -188,8 +189,12 @@ set_target_properties(usrsctp PROPERTIES SOVERSION ${SOVERSION_SHORT} VERSION ${
+ if(SCTP_USE_MBEDTLS_SHA1)
+ 	target_include_directories(usrsctp PRIVATE ${MBEDTLS_INCLUDE_DIRS})
+@@ -209,8 +210,12 @@ set_target_properties(usrsctp PROPERTIES SOVERSION ${SOVERSION_SHORT} VERSION ${
  # INSTALL LIBRARY AND HEADER
  #################################################
  
 -install(TARGETS usrsctp DESTINATION ${CMAKE_INSTALL_LIBDIR})
-+install(TARGETS usrsctp EXPORT unofficial-usrsctp-config 
++install(TARGETS usrsctp EXPORT unofficial-usrsctp-config
 +        ARCHIVE DESTINATION lib
 +        LIBRARY DESTINATION lib
 +        RUNTIME DESTINATION bin)

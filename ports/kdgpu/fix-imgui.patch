@@ -1,0 +1,13 @@
+diff --git a/src/KDGpuExample/imgui_input_handler.cpp b/src/KDGpuExample/imgui_input_handler.cpp
+index 1bc04ee..11f73cd 100644
+--- a/src/KDGpuExample/imgui_input_handler.cpp
++++ b/src/KDGpuExample/imgui_input_handler.cpp
+@@ -34,7 +34,7 @@ ImGuiInputHandler::ImGuiInputHandler()
+     if (!imguiContext)
+         ImGui::CreateContext();
+ 
+-    ImGui::GetIO().GetClipboardTextFn = [](void *) -> const char * {
++    ImGui::GetPlatformIO().Platform_GetClipboardTextFn = [](ImGuiContext *) -> const char * {
+         // We need to keep the clipboard buffer in memory, ImGui uses a reference to it
+         static std::string currentClipboardString;
+         if (AbstractClipboard *clipboard = KDGui::GuiApplication::instance()->guiPlatformIntegration()->clipboard()) {

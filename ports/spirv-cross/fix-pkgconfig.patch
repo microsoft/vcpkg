@@ -1,0 +1,29 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index cbdad7c5..83cf4dec 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -261,6 +261,12 @@ set(SPIRV_CROSS_VERSION ${spirv-cross-abi-major}.${spirv-cross-abi-minor}.${spir
+ 
+ if (SPIRV_CROSS_STATIC)
+ 	if (NOT SPIRV_CROSS_SKIP_INSTALL)
++		set(SPIRV_CROSS_BUILD_POSTFIX "")
++		if(CMAKE_BUILD_TYPE)
++			string(TOUPPER "${CMAKE_BUILD_TYPE}" SPIRV_CROSS_BUILD_TYPE)
++			set(SPIRV_CROSS_BUILD_POSTFIX
++				"${CMAKE_${SPIRV_CROSS_BUILD_TYPE}_POSTFIX}")
++		endif()
+ 		configure_file(
+ 			${CMAKE_CURRENT_SOURCE_DIR}/pkg-config/spirv-cross-c.pc.in
+ 			${CMAKE_CURRENT_BINARY_DIR}/spirv-cross-c.pc @ONLY)
+diff --git a/pkg-config/spirv-cross-c.pc.in b/pkg-config/spirv-cross-c.pc.in
+index 2b586b6f..7308897b 100644
+--- a/pkg-config/spirv-cross-c.pc.in
++++ b/pkg-config/spirv-cross-c.pc.in
+@@ -11,5 +11,6 @@ Description: C API for SPIRV-Cross (static)
+ Version: @SPIRV_CROSS_VERSION@
+ 
+ Requires:
+-Libs: -L${libdir} -lspirv-cross-c
++Libs: -L${libdir} -lspirv-cross-c@SPIRV_CROSS_BUILD_POSTFIX@
++Libs.private: -lspirv-cross-cpp@SPIRV_CROSS_BUILD_POSTFIX@ -lspirv-cross-hlsl@SPIRV_CROSS_BUILD_POSTFIX@ -lspirv-cross-msl@SPIRV_CROSS_BUILD_POSTFIX@ -lspirv-cross-reflect@SPIRV_CROSS_BUILD_POSTFIX@ -lspirv-cross-glsl@SPIRV_CROSS_BUILD_POSTFIX@ -lspirv-cross-core@SPIRV_CROSS_BUILD_POSTFIX@
+ Cflags: -I${includedir}

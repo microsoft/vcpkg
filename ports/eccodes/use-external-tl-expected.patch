@@ -1,17 +1,16 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
+index fb4c9c5c1..dc3426f00 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -32,6 +32,9 @@
- project( eccodes LANGUAGES CXX )
+@@ -33,6 +33,7 @@ project( eccodes LANGUAGES CXX )
  set(CMAKE_CXX_STANDARD 17)
  set(CMAKE_CXX_STANDARD_REQUIRED ON)
-+
-+find_package(tl-expected CONFIG REQUIRED)
-+
  
++find_package(tl-expected CONFIG REQUIRED)
  
  ###############################################################################
-@@ -433,7 +436,6 @@
+ # system checks needed for eccodes_config.h and some options like MEMFS
+@@ -444,7 +445,6 @@ set( ECCODES_INCLUDE_DIRS
    ${CMAKE_CURRENT_BINARY_DIR}
    ${CMAKE_CURRENT_SOURCE_DIR}/src/eccodes
    ${CMAKE_CURRENT_BINARY_DIR}/src/eccodes
@@ -20,6 +19,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
  set( ECCODES_LIBRARIES       eccodes )
  
 diff --git a/eccodes-import.cmake.in b/eccodes-import.cmake.in
+index 8bf42f779..d51cba18f 100644
 --- a/eccodes-import.cmake.in
 +++ b/eccodes-import.cmake.in
 @@ -1,3 +1,6 @@
@@ -30,26 +30,14 @@ diff --git a/eccodes-import.cmake.in b/eccodes-import.cmake.in
  set( ECCODES_SAMPLES_PATH     ${eccodes_BASE_DIR}/@ECCODES_SAMPLES_SUFF@ )
  set( ECCODES_IFS_SAMPLES_PATH ${eccodes_BASE_DIR}/@ECCODES_IFS_SAMPLES_SUFF@ )
 diff --git a/src/eccodes/CMakeLists.txt b/src/eccodes/CMakeLists.txt
+index f7a55ae45..f73b34e92 100644
 --- a/src/eccodes/CMakeLists.txt
 +++ b/src/eccodes/CMakeLists.txt
-@@ -469,6 +469,7 @@
+@@ -470,6 +470,7 @@ ecbuild_add_library(
          ${ECCODES_EXTRA_LIBRARIES}
          ${CMAKE_THREAD_LIBS_INIT}
-         ${ECCODES_PNG_LIBRARIES}
+         ${PNG_LIBRARIES}
 +        tl::expected
          $<$<BOOL:${libaec_FOUND}>:libaec::aec>
          $<$<BOOL:${HAVE_ECCODES_OMP_THREADS}>:OpenMP::OpenMP_CXX>
      PUBLIC_LIBS
-diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
---- a/tests/CMakeLists.txt
-+++ b/tests/CMakeLists.txt
-@@ -96,6 +96,9 @@
-                             SOURCES   ${tool}.cc
-                             LIBS      eccodes )
- endforeach()
-+
-+target_link_libraries(unit_tests tl::expected)
-+
- 
- 
- # Now add each test (shell scripts)
