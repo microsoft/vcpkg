@@ -3,7 +3,7 @@ vcpkg_from_github(
     REPO simdjson/simdjson
     REF "v${VERSION}"
     HEAD_REF master
-    SHA512 076e5c795056658e01c918c98b8cdf26af639aec8cb561015b142af3d9f0e7f076e0f33d886961015bf5693ca0f8fdd1c756bda7601eef3188672933ca4e9836
+    SHA512 5bb9c1e577afc514af6419578107aa99e637d5fca52b67cb04603a7e45fc47d26e5b346d407bcbfe2636a453f569252c1328ed9b18678b117268482945eac716
 )
 
 vcpkg_check_features(
