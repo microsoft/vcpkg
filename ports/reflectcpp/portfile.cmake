@@ -5,7 +5,7 @@ vcpkg_from_github(
     SHA512 69a1f3f83bc4be2d1ae7e39e6d76775d6cdd667b6f231142e0ad67377f64b0e47b3c25dcb14b82612dc0e41f4ce6e4e4c49b93e568ceca6dabdad646a79b1374
     HEAD_REF main
     PATCHES
-        msvc-14.52.patch # https://github.com/munich-data-engineering/reflect-cpp/pull/794
+        msvc-14.52.patch # The parts of https://github.com/munich-data-engineering/reflect-cpp/pull/794 that MSVC 14.52 needs, not released yet
         yas-no-cmake-config.patch # The yas port is header-only and has no CMake config
 )
 
