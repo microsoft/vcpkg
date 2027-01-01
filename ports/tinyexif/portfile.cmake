@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO cdcseacave/TinyEXIF
     REF ${VERSION}
-    SHA512 695d37e9a033e4450fe92599b09bc3acac7ecff4602533ae6b711d0e2afe454f2cb6d164a0151a37d2e6b61f45da0822ad4e48411d8460ef6d372a4f99e3c0bb
+    SHA512 5b9d852e64f82c2c969ac6d9ccb6debfdfeeb182757e2451be723e6d1ad19e66d5cb3f285bedff1f8054fa0b775f4b31ca49b5a9964e6f4a2b38dd8c540ef13e
     HEAD_REF master
 )
 
