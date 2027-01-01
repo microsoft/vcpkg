@@ -341,7 +341,7 @@
       "port-version": 1
     },
     "asock": {
-      "baseline": "2.2.0",
+      "baseline": "2.4.0",
       "port-version": 0
     },
     "assimp": {
@@ -402,7 +402,7 @@
     },
     "attica": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "attr": {
       "baseline": "2.6.0",
@@ -676,6 +676,10 @@
       "baseline": "2.3.0",
       "port-version": 0
     },
+    "bcdec": {
+      "baseline": "0.985",
+      "port-version": 0
+    },
     "bcg729": {
       "baseline": "1.1.2",
       "port-version": 0
@@ -813,7 +817,7 @@
       "port-version": 0
     },
     "blosc2": {
-      "baseline": "3.10.0",
+      "baseline": "3.10.1",
       "port-version": 0
     },
     "blpapi": {
@@ -1645,7 +1649,7 @@
       "port-version": 0
     },
     "calceph": {
-      "baseline": "5.0.1",
+      "baseline": "5.0.2",
       "port-version": 0
     },
     "camport3": {
@@ -2494,7 +2498,7 @@
     },
     "dav1d": {
       "baseline": "1.6.0",
-      "port-version": 0
+      "port-version": 1
     },
     "daw-header-libraries": {
       "baseline": "2.140.0",
@@ -3118,7 +3122,7 @@
     },
     "ffmpeg": {
       "baseline": "9.1",
-      "port-version": 3
+      "port-version": 5
     },
     "ffmpeg-bin2c": {
       "baseline": "9.1",
@@ -3221,7 +3225,7 @@
       "port-version": 1
     },
     "fluent-qt": {
-      "baseline": "1.14.2",
+      "baseline": "1.14.3",
       "port-version": 0
     },
     "fluidlite": {
@@ -3701,11 +3705,11 @@
       "port-version": 0
     },
     "gst-rtsp-server": {
-      "baseline": "1.28.9",
+      "baseline": "1.28.10",
       "port-version": 0
     },
     "gstreamer": {
-      "baseline": "1.28.9",
+      "baseline": "1.28.10",
       "port-version": 0
     },
     "gtest": {
@@ -4149,7 +4153,7 @@
       "port-version": 0
     },
     "intrusive-shared-ptr": {
-      "baseline": "1.14",
+      "baseline": "1.15",
       "port-version": 0
     },
     "intx": {
@@ -4221,7 +4225,7 @@
       "port-version": 0
     },
     "jasper": {
-      "baseline": "4.3.0",
+      "baseline": "4.3.1",
       "port-version": 0
     },
     "jbcoe-value-types": {
@@ -4446,7 +4450,7 @@
     },
     "kdgpu": {
       "baseline": "0.10.0",
-      "port-version": 1
+      "port-version": 2
     },
     "kdiagram": {
       "baseline": "3.0.1",
@@ -4465,7 +4469,7 @@
       "port-version": 1
     },
     "kdstatemachineeditor": {
-      "baseline": "2.3.1",
+      "baseline": "2.4.0",
       "port-version": 0
     },
     "kdutils": {
@@ -4656,6 +4660,10 @@
       "baseline": "6.33.0",
       "port-version": 0
     },
+    "kgraphviewer": {
+      "baseline": "26.12.0",
+      "port-version": 0
+    },
     "kguiaddons": {
       "baseline": "6.33.0",
       "port-version": 1
@@ -4730,7 +4738,7 @@
     },
     "knewstuff": {
       "baseline": "6.33.0",
-      "port-version": 0
+      "port-version": 1
     },
     "knncolle": {
       "baseline": "3.1.1",
@@ -4977,8 +4985,8 @@
       "port-version": 2
     },
     "libalkimia": {
-      "baseline": "8.1.72",
-      "port-version": 1
+      "baseline": "8.2.1",
+      "port-version": 0
     },
     "libao": {
       "baseline": "1.2.2",
@@ -5005,12 +5013,12 @@
       "port-version": 0
     },
     "libatomic-ops": {
-      "baseline": "7.10.0",
-      "port-version": 1
+      "baseline": "7.10.2",
+      "port-version": 0
     },
     "libavif": {
       "baseline": "1.4.2",
-      "port-version": 1
+      "port-version": 2
     },
     "libb2": {
       "baseline": "0.98.1",
@@ -6089,11 +6097,11 @@
       "port-version": 4
     },
     "libunwind": {
-      "baseline": "1.8.3",
-      "port-version": 3
+      "baseline": "1.10.0",
+      "port-version": 0
     },
     "libupnp": {
-      "baseline": "22.4.1",
+      "baseline": "22.5.0",
       "port-version": 0
     },
     "liburcu": {
@@ -6101,8 +6109,8 @@
       "port-version": 0
     },
     "liburing": {
-      "baseline": "2.15",
-      "port-version": 1
+      "baseline": "2.16",
+      "port-version": 0
     },
     "libusb": {
       "baseline": "1.0.30",
@@ -6484,6 +6492,10 @@
       "baseline": "2.7.1",
       "port-version": 0
     },
+    "lsqyling-coronet": {
+      "baseline": "1.0.0",
+      "port-version": 0
+    },
     "ltla-aarand": {
       "baseline": "1.1.0",
       "port-version": 0
@@ -6549,7 +6561,7 @@
       "port-version": 0
     },
     "lunarg-vulkantools": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "lunasvg": {
@@ -7197,7 +7209,7 @@
       "port-version": 0
     },
     "mygui": {
-      "baseline": "3.5.4",
+      "baseline": "3.5.5",
       "port-version": 0
     },
     "mypaint-brushes": {
@@ -7521,7 +7533,7 @@
       "port-version": 0
     },
     "nvidia-cutlass": {
-      "baseline": "4.8.1",
+      "baseline": "4.9.1",
       "port-version": 0
     },
     "nvrhi": {
@@ -7753,7 +7765,7 @@
       "port-version": 0
     },
     "openhtj2k": {
-      "baseline": "0.32.0",
+      "baseline": "0.33.0",
       "port-version": 0
     },
     "openigtlink": {
@@ -8153,7 +8165,7 @@
       "port-version": 1
     },
     "pkgconf": {
-      "baseline": "3.0.11",
+      "baseline": "3.0.12",
       "port-version": 0
     },
     "plasma-wayland-protocols": {
@@ -8529,7 +8541,7 @@
       "port-version": 0
     },
     "qpdf": {
-      "baseline": "12.4.3",
+      "baseline": "12.4.4",
       "port-version": 0
     },
     "qpid-proton": {
@@ -9997,11 +10009,11 @@
       "port-version": 4
     },
     "spirv-cross": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "spirv-headers": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "spirv-llvm-translator": {
@@ -10009,11 +10021,11 @@
       "port-version": 0
     },
     "spirv-reflect": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "spirv-tools": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "spix": {
@@ -10061,7 +10073,7 @@
       "port-version": 0
     },
     "sqlite-orm": {
-      "baseline": "1.9.1",
+      "baseline": "1.10",
       "port-version": 0
     },
     "sqlite-vec": {
@@ -10497,7 +10509,7 @@
       "port-version": 2
     },
     "thorvg": {
-      "baseline": "1.1.4",
+      "baseline": "1.2.0",
       "port-version": 0
     },
     "threadweaver": {
@@ -10673,7 +10685,7 @@
       "port-version": 0
     },
     "tmxlite": {
-      "baseline": "1.4.5",
+      "baseline": "1.5.0",
       "port-version": 0
     },
     "tobias-loew-flags": {
@@ -10685,7 +10697,7 @@
       "port-version": 0
     },
     "tomlplusplus": {
-      "baseline": "3.5.2",
+      "baseline": "3.5.3",
       "port-version": 0
     },
     "tomsolver": {
@@ -10977,7 +10989,7 @@
       "port-version": 5
     },
     "vanillapdf": {
-      "baseline": "2.3.0",
+      "baseline": "2.3.1",
       "port-version": 0
     },
     "variant-lite": {
@@ -11125,7 +11137,7 @@
       "port-version": 0
     },
     "vk-bootstrap": {
-      "baseline": "1.4.363",
+      "baseline": "1.4.370",
       "port-version": 0
     },
     "vkfft": {
@@ -11153,7 +11165,7 @@
       "port-version": 0
     },
     "volk": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "voro": {
@@ -11181,8 +11193,8 @@
       "port-version": 0
     },
     "vsgqt": {
-      "baseline": "0.4.0",
-      "port-version": 1
+      "baseline": "0.5.0",
+      "port-version": 0
     },
     "vsgxchange": {
       "baseline": "1.1.15",
@@ -11213,16 +11225,16 @@
       "port-version": 0
     },
     "vulkan-extensionlayer": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vulkan-headers": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vulkan-loader": {
-      "baseline": "1.4.363.0",
-      "port-version": 1
+      "baseline": "1.4.370.0",
+      "port-version": 0
     },
     "vulkan-memory-allocator": {
       "baseline": "3.5.0",
@@ -11233,19 +11245,19 @@
       "port-version": 0
     },
     "vulkan-sdk-components": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vulkan-tools": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vulkan-utility-libraries": {
-      "baseline": "1.4.363.0",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vulkan-validationlayers": {
-      "baseline": "1.4.363.1",
+      "baseline": "1.4.370.0",
       "port-version": 0
     },
     "vvdec": {
@@ -11409,7 +11421,7 @@
       "port-version": 0
     },
     "wolfssl": {
-      "baseline": "5.9.4",
+      "baseline": "5.9.6",
       "port-version": 0
     },
     "wolftpm": {
@@ -11474,7 +11486,7 @@
     },
     "x264": {
       "baseline": "0.165.3222",
-      "port-version": 0
+      "port-version": 1
     },
     "x265": {
       "baseline": "4.4",
@@ -11782,6 +11794,10 @@
     },
     "zstr": {
       "baseline": "1.2.0",
+      "port-version": 0
+    },
+    "zsv": {
+      "baseline": "1.4.4",
       "port-version": 0
     },
     "ztd-cuneicode": {

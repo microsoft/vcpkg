@@ -13,9 +13,18 @@ vcpkg_list(SET ignored_updates
 # Known removals that shall not be reported as errors
 # (Packages to be removed from vcpkg scripts ASAP.)
 vcpkg_list(SET known_delisted
+    automake1.16
+    gettext
+    libasprintf
     libcrypt
+    libgettextpo
+    libpcre
     mingw-w64-i686-gcc-fortran
     mingw-w64-i686-gcc-libgfortran
+    mingw-w64-x86_64-gcc-fortran
+    mingw-w64-x86_64-libgfortran
+    mingw-w64-x86_64-openblas
+    mingw-w64-x86_64-python-numpy
 )
 
 # Ignore these dependencies (e.g. interactive or effectively optional)

@@ -1,0 +1,17 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 428a03bd..82b2ca4c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -928,11 +928,7 @@ if(BLOSC_INSTALL)
+     set(BLOSC2_PC_LIBS_PRIVATE_LIST "")
+     if(BUILD_STATIC AND (UNIX OR NOT BUILD_SHARED))
+         if(NOT LZ4_FETCHED)
+-            if(UNIX)
+-                list(APPEND BLOSC2_PC_LIBS_PRIVATE_LIST "-llz4")
+-            else()
+-                list(APPEND BLOSC2_PC_REQUIRES_PRIVATE_LIST "liblz4")
+-            endif()
++            list(APPEND BLOSC2_PC_REQUIRES_PRIVATE_LIST "liblz4")
+         endif()
+         if(NOT DEACTIVATE_ZLIB AND NOT ZLIB_NG_FETCHED)
+             if(HAVE_ZLIB_NG)

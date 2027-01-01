@@ -1,8 +1,13 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/SPIRV-Tools
     REF "vulkan-sdk-${VERSION}"
-    SHA512 8237e02f950736ef8cff7a2cfaa4800f8beaf10e171624da02f0e73193da302afbba107e6d1840dbacebe81d1aeb0f22a69a20d504cd01371cc7302f83395ec0
+    SHA512 b8543d2255eabd5496016150eb661ac01142012a09b2599b4fa26ac9ff692a19f669bd73ecc687bc3accc28a0753204642adb64ba17e6276aab6cd4496b5533f
     PATCHES
         cmake-config-dir.diff
         spirv-tools-shared.diff

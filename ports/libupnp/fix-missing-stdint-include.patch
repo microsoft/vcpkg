@@ -1,0 +1,12 @@
+diff --git a/upnp/src/genlib/util/util.c b/upnp/src/genlib/util/util.c
+index 1f62095a..bdaaa103 100644
+--- a/upnp/src/genlib/util/util.c
++++ b/upnp/src/genlib/util/util.c
+@@ -40,6 +40,7 @@
+ #include "upnp.h"
+ #include "upnputil.h"
+ 
++#include <stdint.h>
+ #include <string.h>
+ 
+ #include "posix_overwrites.h" // IWYU pragma: keep

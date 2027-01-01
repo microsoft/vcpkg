@@ -1,6 +1,6 @@
 {
   "name": "sqlite-orm",
-  "version": "1.9.1",
+  "version": "1.10",
   "description": "SQLite ORM light header only library for modern C++",
   "homepage": "https://github.com/fnc12/sqlite_orm",
   "license": "AGPL-3.0-or-later OR MIT",
@@ -14,16 +14,5 @@
       "name": "vcpkg-cmake-config",
       "host": true
     }
-  ],
-  "features": {
-    "example": {
-      "description": "Build examples"
-    },
-    "test": {
-      "description": "Build sqlite_orm unit tests",
-      "dependencies": [
-        "catch2"
-      ]
-    }
-  }
+  ]
 }
