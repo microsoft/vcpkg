@@ -3625,7 +3625,7 @@
       "port-version": 3
     },
     "godot-cpp": {
-      "baseline": "10.0.0",
+      "baseline": "10.0.1",
       "port-version": 0
     },
     "goldy": {

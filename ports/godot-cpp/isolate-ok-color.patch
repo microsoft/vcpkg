@@ -1,0 +1,21 @@
+diff --git a/include/godot_cpp/thirdparty/misc/ok_color.h b/include/godot_cpp/thirdparty/misc/ok_color.h
+index 2cc7f1c..2ea9d7d 100644
+--- a/include/godot_cpp/thirdparty/misc/ok_color.h
++++ b/include/godot_cpp/thirdparty/misc/ok_color.h
+@@ -22,6 +22,8 @@
+ #include <cmath>
+ #include <cfloat>
+ 
++namespace {
++
+ class ok_color
+ {
+ public:
+@@ -690,4 +692,7 @@ static HSV srgb_to_okhsv(RGB rgb)
+ }
+ 
+ };
++
++}
++
+ #endif // OK_COLOR_H
