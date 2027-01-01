@@ -756,10 +756,6 @@
       "baseline": "2010.04.30",
       "port-version": 8
     },
-    "binlog": {
-      "baseline": "2021-04-16",
-      "port-version": 1
-    },
     "binn": {
       "baseline": "3.0",
       "port-version": 3
