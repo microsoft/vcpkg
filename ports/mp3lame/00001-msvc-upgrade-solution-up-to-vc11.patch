@@ -1,6 +1,6 @@
 diff --git a/vc_solution/arch_nasm.props b/vc_solution/arch_nasm.props
 new file mode 100644
-index 0000000..13174c9
+index 00000000..0ad02257
 --- /dev/null
 +++ b/vc_solution/arch_nasm.props
 @@ -0,0 +1,15 @@
@@ -22,7 +22,7 @@ index 0000000..13174c9
 \ No newline at end of file
 diff --git a/vc_solution/arch_sse2.props b/vc_solution/arch_sse2.props
 new file mode 100644
-index 0000000..1f97d57
+index 00000000..cb4013ce
 --- /dev/null
 +++ b/vc_solution/arch_sse2.props
 @@ -0,0 +1,17 @@
@@ -46,7 +46,7 @@ index 0000000..1f97d57
 \ No newline at end of file
 diff --git a/vc_solution/arch_x87.props b/vc_solution/arch_x87.props
 new file mode 100644
-index 0000000..3268c6b
+index 00000000..a25de5e0
 --- /dev/null
 +++ b/vc_solution/arch_x87.props
 @@ -0,0 +1,15 @@
@@ -68,10 +68,10 @@ index 0000000..3268c6b
 \ No newline at end of file
 diff --git a/vc_solution/vc11_lame.sln b/vc_solution/vc11_lame.sln
 new file mode 100644
-index 0000000..9453bb0
+index 00000000..1f1d46b1
 --- /dev/null
 +++ b/vc_solution/vc11_lame.sln
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,35 @@
 +﻿
 +Microsoft Visual Studio Solution File, Format Version 12.00
 +# Visual Studio 2012
@@ -83,8 +83,6 @@ index 0000000..9453bb0
 +Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libmp3lame-static", "vc11_libmp3lame.vcxproj", "{20536101-3B0E-43EF-94F9-080D595DAC57}"
 +EndProject
 +Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libmp3lame", "vc11_libmp3lame_dll.vcxproj", "{92BD50AA-04D6-4FBF-ACE1-468FAF6778F2}"
-+EndProject
-+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libmpghip-static", "vc11_mpglib.vcxproj", "{E2DAB91A-8248-4625-8A85-2C2C2A390DD8}"
 +EndProject
 +Global
 +	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -104,10 +102,6 @@ index 0000000..9453bb0
 +		{92BD50AA-04D6-4FBF-ACE1-468FAF6778F2}.Debug|Win32.Build.0 = Debug|Win32
 +		{92BD50AA-04D6-4FBF-ACE1-468FAF6778F2}.Release|Win32.ActiveCfg = Release|Win32
 +		{92BD50AA-04D6-4FBF-ACE1-468FAF6778F2}.Release|Win32.Build.0 = Release|Win32
-+		{E2DAB91A-8248-4625-8A85-2C2C2A390DD8}.Debug|Win32.ActiveCfg = Debug|Win32
-+		{E2DAB91A-8248-4625-8A85-2C2C2A390DD8}.Debug|Win32.Build.0 = Debug|Win32
-+		{E2DAB91A-8248-4625-8A85-2C2C2A390DD8}.Release|Win32.ActiveCfg = Release|Win32
-+		{E2DAB91A-8248-4625-8A85-2C2C2A390DD8}.Release|Win32.Build.0 = Release|Win32
 +	EndGlobalSection
 +	GlobalSection(SolutionProperties) = preSolution
 +		HideSolutionNode = FALSE
@@ -115,7 +109,7 @@ index 0000000..9453bb0
 +EndGlobal
 diff --git a/vc_solution/vc11_lame_config.props b/vc_solution/vc11_lame_config.props
 new file mode 100644
-index 0000000..fd60017
+index 00000000..e064bf70
 --- /dev/null
 +++ b/vc_solution/vc11_lame_config.props
 @@ -0,0 +1,32 @@
@@ -154,7 +148,7 @@ index 0000000..fd60017
 \ No newline at end of file
 diff --git a/vc_solution/vc11_lame_lame.vcxproj b/vc_solution/vc11_lame_lame.vcxproj
 new file mode 100644
-index 0000000..faf101a
+index 00000000..6b6e6c0f
 --- /dev/null
 +++ b/vc_solution/vc11_lame_lame.vcxproj
 @@ -0,0 +1,128 @@
@@ -211,7 +205,7 @@ index 0000000..faf101a
 +    <ClCompile>
 +      <Optimization>Disabled</Optimization>
 +      <AdditionalIncludeDirectories>../;../mpglib;../libmp3lame;../include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-+      <PreprocessorDefinitions>_DEBUG;WIN32;_WIN32;_CONSOLE;_WINDOWS;HAVE_MPGLIB;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
++      <PreprocessorDefinitions>_DEBUG;WIN32;_WIN32;_CONSOLE;_WINDOWS;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
 +      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
 +      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
 +    </ClCompile>
@@ -239,7 +233,7 @@ index 0000000..faf101a
 +      <IntrinsicFunctions>true</IntrinsicFunctions>
 +      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
 +      <AdditionalIncludeDirectories>..;../mpglib;../libmp3lame;../include;../;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-+      <PreprocessorDefinitions>NDEBUG;WIN32;_WIN32;_CONSOLE;_WINDOWS;HAVE_MPGLIB;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
++      <PreprocessorDefinitions>NDEBUG;WIN32;_WIN32;_CONSOLE;_WINDOWS;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
 +      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
 +    </ClCompile>
 +    <ResourceCompile>
@@ -289,10 +283,10 @@ index 0000000..faf101a
 \ No newline at end of file
 diff --git a/vc_solution/vc11_libmp3lame.vcxproj b/vc_solution/vc11_libmp3lame.vcxproj
 new file mode 100644
-index 0000000..d4636b0
+index 00000000..e88477f4
 --- /dev/null
 +++ b/vc_solution/vc11_libmp3lame.vcxproj
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,182 @@
 +﻿<?xml version="1.0" encoding="utf-8"?>
 +<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 +  <ItemGroup Label="ProjectConfigurations">
@@ -346,7 +340,7 @@ index 0000000..d4636b0
 +      <IntrinsicFunctions>true</IntrinsicFunctions>
 +      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
 +      <AdditionalIncludeDirectories>../mpglib;../include;..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;HAVE_MPGLIB;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
++      <PreprocessorDefinitions>NDEBUG;_WINDOWS;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
 +      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
 +    </ClCompile>
 +    <ResourceCompile>
@@ -360,7 +354,7 @@ index 0000000..d4636b0
 +    <ClCompile>
 +      <Optimization>Disabled</Optimization>
 +      <AdditionalIncludeDirectories>../mpglib;../include;..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;HAVE_MPGLIB;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
++      <PreprocessorDefinitions>_DEBUG;_WINDOWS;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
 +      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
 +      <ProgramDataBaseFileName>$(OutDir)$(TargetName).pdb</ProgramDataBaseFileName>
 +      <DebugInformationFormat>OldStyle</DebugInformationFormat>
@@ -470,12 +464,6 @@ index 0000000..d4636b0
 +      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
 +    </NASM>
 +  </ItemGroup>
-+  <ItemGroup>
-+    <ProjectReference Include="vc11_mpglib.vcxproj">
-+      <Project>{e2dab91a-8248-4625-8a85-2c2c2a390dd8}</Project>
-+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-+    </ProjectReference>
-+  </ItemGroup>
 +  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 +  <ImportGroup Label="ExtensionTargets">
 +    <Import Project="vc11_nasm.targets" />
@@ -484,7 +472,7 @@ index 0000000..d4636b0
 \ No newline at end of file
 diff --git a/vc_solution/vc11_libmp3lame_dll.vcxproj b/vc_solution/vc11_libmp3lame_dll.vcxproj
 new file mode 100644
-index 0000000..9dad9d5
+index 00000000..2703f14a
 --- /dev/null
 +++ b/vc_solution/vc11_libmp3lame_dll.vcxproj
 @@ -0,0 +1,125 @@
@@ -545,7 +533,7 @@ index 0000000..9dad9d5
 +      <IntrinsicFunctions>true</IntrinsicFunctions>
 +      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
 +      <AdditionalIncludeDirectories>../libmp3lame;../;../mpglib;../include;..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;HAVE_MPGLIB;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
++      <PreprocessorDefinitions>NDEBUG;_WINDOWS;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
 +      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
 +    </ClCompile>
 +    <ResourceCompile>
@@ -572,7 +560,7 @@ index 0000000..9dad9d5
 +    <ClCompile>
 +      <Optimization>Disabled</Optimization>
 +      <AdditionalIncludeDirectories>../libmp3lame;../;../mpglib;../include;..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;HAVE_MPGLIB;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
++      <PreprocessorDefinitions>_DEBUG;_WINDOWS;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
 +      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
 +      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
 +    </ClCompile>
@@ -614,132 +602,9 @@ index 0000000..9dad9d5
 +  </ImportGroup>
 +</Project>
 \ No newline at end of file
-diff --git a/vc_solution/vc11_mpglib.vcxproj b/vc_solution/vc11_mpglib.vcxproj
-new file mode 100644
-index 0000000..a455bca
---- /dev/null
-+++ b/vc_solution/vc11_mpglib.vcxproj
-@@ -0,0 +1,116 @@
-+﻿<?xml version="1.0" encoding="utf-8"?>
-+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-+  <ItemGroup Label="ProjectConfigurations">
-+    <ProjectConfiguration Include="Debug|Win32">
-+      <Configuration>Debug</Configuration>
-+      <Platform>Win32</Platform>
-+    </ProjectConfiguration>
-+    <ProjectConfiguration Include="Release|Win32">
-+      <Configuration>Release</Configuration>
-+      <Platform>Win32</Platform>
-+    </ProjectConfiguration>
-+  </ItemGroup>
-+  <PropertyGroup Label="Globals">
-+    <ProjectName>libmpghip-static</ProjectName>
-+    <ProjectGuid>{E2DAB91A-8248-4625-8A85-2C2C2A390DD8}</ProjectGuid>
-+    <RootNamespace>libmpghip</RootNamespace>
-+  </PropertyGroup>
-+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
-+    <ConfigurationType>StaticLibrary</ConfigurationType>
-+    <PlatformToolset>v110</PlatformToolset>
-+    <UseOfMfc>false</UseOfMfc>
-+  </PropertyGroup>
-+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
-+    <ConfigurationType>StaticLibrary</ConfigurationType>
-+    <PlatformToolset>v110</PlatformToolset>
-+    <UseOfMfc>false</UseOfMfc>
-+  </PropertyGroup>
-+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-+  <ImportGroup Label="ExtensionSettings">
-+  </ImportGroup>
-+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
-+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-+    <Import Project="vc11_lame_config.props" />
-+    <Import Project="arch_x87.props" />
-+  </ImportGroup>
-+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
-+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-+    <Import Project="vc11_lame_config.props" />
-+    <Import Project="arch_x87.props" />
-+  </ImportGroup>
-+  <PropertyGroup Label="UserMacros" />
-+  <PropertyGroup>
-+    <_ProjectFileVersion>11.0.61030.0</_ProjectFileVersion>
-+  </PropertyGroup>
-+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-+    <ClCompile>
-+      <Optimization>Full</Optimization>
-+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
-+      <IntrinsicFunctions>true</IntrinsicFunctions>
-+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
-+      <AdditionalIncludeDirectories>../libmp3lame;../include;..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-+      <PreprocessorDefinitions>NDEBUG;HAVE_MPGLIB;_WINDOWS;USE_LAYER_2;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
-+    </ClCompile>
-+    <ResourceCompile>
-+      <Culture>0x0409</Culture>
-+    </ResourceCompile>
-+    <Lib>
-+      <OutputFile>$(OutDir)libmpghip-static.lib</OutputFile>
-+    </Lib>
-+  </ItemDefinitionGroup>
-+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-+    <ClCompile>
-+      <Optimization>Disabled</Optimization>
-+      <AdditionalIncludeDirectories>../libmp3lame;../include;..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;USE_LAYER_2;HAVE_MPGLIB;WIN32;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
-+      <ProgramDataBaseFileName>$(OutDir)$(TargetName).pdb</ProgramDataBaseFileName>
-+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
-+    </ClCompile>
-+    <ResourceCompile>
-+      <Culture>0x0409</Culture>
-+    </ResourceCompile>
-+    <Lib>
-+      <OutputFile>$(OutDir)libmpghip-static.lib</OutputFile>
-+    </Lib>
-+  </ItemDefinitionGroup>
-+  <ItemGroup>
-+    <ClCompile Include="..\mpglib\common.c" />
-+    <ClCompile Include="..\mpglib\dct64_i386.c" />
-+    <ClCompile Include="..\mpglib\decode_i386.c" />
-+    <ClCompile Include="..\mpglib\interface.c" />
-+    <ClCompile Include="..\mpglib\layer1.c" />
-+    <ClCompile Include="..\mpglib\layer2.c" />
-+    <ClCompile Include="..\mpglib\layer3.c" />
-+    <ClCompile Include="..\mpglib\tabinit.c" />
-+  </ItemGroup>
-+  <ItemGroup>
-+    <ClInclude Include="..\mpglib\common.h" />
-+    <CustomBuild Include="..\configMS.h">
-+      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Performing Custom Build Step on %(Filename)</Message>
-+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">copy ..\configMS.h ..\config.h
-+</Command>
-+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\config.h;%(Outputs)</Outputs>
-+      <Message Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Performing Custom Build Step on %(Filename)</Message>
-+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">copy ..\configMS.h ..\config.h
-+</Command>
-+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\config.h;%(Outputs)</Outputs>
-+    </CustomBuild>
-+    <ClInclude Include="..\mpglib\dct64_i386.h" />
-+    <ClInclude Include="..\mpglib\decode_i386.h" />
-+    <ClInclude Include="..\mpglib\huffman.h" />
-+    <ClInclude Include="..\mpglib\interface.h" />
-+    <ClInclude Include="..\mpglib\l2tables.h" />
-+    <ClInclude Include="..\mpglib\layer1.h" />
-+    <ClInclude Include="..\mpglib\layer2.h" />
-+    <ClInclude Include="..\mpglib\layer3.h" />
-+    <ClInclude Include="..\mpglib\mpg123.h" />
-+    <ClInclude Include="..\mpglib\mpglib.h" />
-+    <ClInclude Include="..\mpglib\tabinit.h" />
-+  </ItemGroup>
-+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-+  <ImportGroup Label="ExtensionTargets">
-+  </ImportGroup>
-+</Project>
-\ No newline at end of file
 diff --git a/vc_solution/vc11_nasm.props b/vc_solution/vc11_nasm.props
 new file mode 100644
-index 0000000..0f8542f
+index 00000000..260975d6
 --- /dev/null
 +++ b/vc_solution/vc11_nasm.props
 @@ -0,0 +1,24 @@
@@ -770,7 +635,7 @@ index 0000000..0f8542f
 \ No newline at end of file
 diff --git a/vc_solution/vc11_nasm.targets b/vc_solution/vc11_nasm.targets
 new file mode 100644
-index 0000000..3158d8d
+index 00000000..5eb061bb
 --- /dev/null
 +++ b/vc_solution/vc11_nasm.targets
 @@ -0,0 +1,85 @@
@@ -862,7 +727,7 @@ index 0000000..3158d8d
 \ No newline at end of file
 diff --git a/vc_solution/vc11_nasm.xml b/vc_solution/vc11_nasm.xml
 new file mode 100644
-index 0000000..390d570
+index 00000000..ce30cd22
 --- /dev/null
 +++ b/vc_solution/vc11_nasm.xml
 @@ -0,0 +1,149 @@
@@ -1016,3 +881,16 @@ index 0000000..390d570
 +    ItemType="NASM" />
 +</ProjectSchemaDefinitions>
 \ No newline at end of file
+diff --git a/configMS.h b/configMS.h
+index b533a1e4..d7e8aaeb 100644
+--- a/configMS.h
++++ b/configMS.h
+@@ -83,7 +83,7 @@ typedef long double ieee854_float80_t;
+ typedef double      ieee754_float64_t;
+ typedef float       ieee754_float32_t;
+ 
+-#ifdef HAVE_MPGLIB
++#ifdef HAVE_MPG123
+ # define DECODE_ON_THE_FLY 1
+ #endif
+ 
