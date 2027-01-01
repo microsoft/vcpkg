@@ -1821,7 +1821,7 @@
       "port-version": 1
     },
     "cista": {
-      "baseline": "0.16",
+      "baseline": "0.18",
       "port-version": 0
     },
     "cityhash": {
