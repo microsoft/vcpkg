@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index ba935f5..fa37152 100644
+index 249925f..3eb68e3 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -155,7 +155,8 @@ endif ()
+@@ -162,7 +162,8 @@ endif ()
  #################################################
  
  # Determine if compiler is Visual Studio compiler or Clang in MSVC compatible mode
