@@ -47,7 +47,17 @@ vcpkg_fixup_pkgconfig()
 vcpkg_copy_pdbs()
 
 if("tools" IN_LIST FEATURES)
-    vcpkg_copy_tools(TOOL_NAMES BqLog_CategoryLogGenerator BqLog_LogDecoder AUTO_CLEAN)
+    # Upstream sets VERSION on the tool executables, so on symlink-capable Unix platforms CMake
+    # installs both the versioned binary and an unversioned symlink pointing to it. Stage both
+    # into tools/bqlog so the unversioned launchers resolve locally and AUTO_CLEAN removes the
+    # versioned binaries from bin/ and debug/bin/.
+    set(BQ_TOOL_NAMES BqLog_CategoryLogGenerator BqLog_LogDecoder)
+    foreach(tool_name IN ITEMS BqLog_CategoryLogGenerator BqLog_LogDecoder)
+        if(EXISTS "${CURRENT_PACKAGES_DIR}/bin/${tool_name}-${VERSION}${VCPKG_TARGET_EXECUTABLE_SUFFIX}")
+            list(APPEND BQ_TOOL_NAMES "${tool_name}-${VERSION}")
+        endif()
+    endforeach()
+    vcpkg_copy_tools(TOOL_NAMES ${BQ_TOOL_NAMES} AUTO_CLEAN)
 endif()
 
 # Upstream lists `RUNTIME DESTINATION bin` for the library, so CMake creates bin/ and debug/bin/
