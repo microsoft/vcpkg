@@ -436,6 +436,7 @@ imgui[allegro5-binding]:arm64-linux=cascade
 imgui[glfw-binding]:arm64-linux=cascade
 imgui[glut-binding]:arm64-linux=cascade
 imgui-sfml:arm64-linux=cascade
+indridib-activerecord:x64-linux=fail # requires gcc14 or later
 infoware[opengl]:arm64-linux=feature-fails
 infoware[x11]:arm64-linux=feature-fails
 irrlicht[tools]:arm64-linux=feature-fails

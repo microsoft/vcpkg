@@ -1,6 +1,6 @@
 {
   "name": "indridib-activerecord",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "C++23 Active Record library with SQLite, MySQL, PostgreSQL and MS-SQL adapters",
   "homepage": "https://github.com/indridib/activerecord",
   "license": "MIT",
