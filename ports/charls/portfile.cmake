@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO team-charls/charls
     REF "${VERSION}"
-    SHA512 0f1bc0d7aa5eedc4f3c68d014f506391ddf3cf0b2b4054eee8a6a62d4c261081da221d6dc714fc93bb609f78f98048e45a4e1898576357a4d2c6b7e2ffc548f6
+    SHA512 305abcdf85df29e9dd5484d1f980332c5fdc2ded4dcefe993a5f24b328a02d71521fec15db9673d2b3acfef209aaba56502197bca94c2f5482ae1cc455d5eecd
     HEAD_REF master
 )
 
