@@ -1,17 +1,12 @@
 {
   "name": "libavif",
   "version-semver": "1.4.2",
-  "port-version": 2,
+  "port-version": 3,
   "description": "Library for encoding and decoding AVIF files",
   "homepage": "https://github.com/AOMediaCodec/libavif",
   "license": "BSD-2-Clause AND Apache-2.0",
   "dependencies": [
-    {
-      "name": "libyuv",
-      "features": [
-        "jpeg"
-      ]
-    },
+    "libyuv",
     {
       "name": "vcpkg-cmake",
       "host": true

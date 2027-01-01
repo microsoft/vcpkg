@@ -1,0 +1,10 @@
+prefix=@CURRENT_INSTALLED_DIR@
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: libyuv
+Description: YUV scaling and conversion library
+Version: @VERSION@
+@LIBYUV_PC_REQUIRES_PRIVATE@Libs: -L"${libdir}" -l@LIBYUV_PC_LIB@
+Cflags: -I"${includedir}"

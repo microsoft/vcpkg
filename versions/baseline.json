@@ -4882,7 +4882,7 @@
     },
     "libavif": {
       "baseline": "1.4.2",
-      "port-version": 2
+      "port-version": 3
     },
     "libb2": {
       "baseline": "0.98.1",
@@ -6214,7 +6214,7 @@
     },
     "libyuv": {
       "baseline": "1989",
-      "port-version": 0
+      "port-version": 1
     },
     "libzen": {
       "baseline": "0.4.42",

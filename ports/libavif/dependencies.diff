@@ -2,11 +2,11 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 index a28e6c3..aaeb5d2 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -248,6 +248,7 @@ if(AVIF_LIBYUV_ENABLED)
+@@ -248,6 +248,6 @@ if(AVIF_LIBYUV_ENABLED)
      target_compile_definitions(avif_obj PRIVATE -DAVIF_LIBYUV_ENABLED=1)
      avif_target_link_library(yuv::yuv)
-     set(AVIF_PKG_CONFIG_EXTRA_LIBS_PRIVATE "${AVIF_PKG_CONFIG_EXTRA_LIBS_PRIVATE} -lyuv")
-+    set(AVIF_PKG_CONFIG_EXTRA_REQUIRES_PRIVATE "${AVIF_PKG_CONFIG_EXTRA_REQUIRES_PRIVATE} libjpeg")
+-    set(AVIF_PKG_CONFIG_EXTRA_LIBS_PRIVATE "${AVIF_PKG_CONFIG_EXTRA_LIBS_PRIVATE} -lyuv")
++    set(AVIF_PKG_CONFIG_EXTRA_REQUIRES_PRIVATE "${AVIF_PKG_CONFIG_EXTRA_REQUIRES_PRIVATE} libyuv")
      set(AVIF_LIB_USE_CXX ON)
  endif(AVIF_LIBYUV_ENABLED)
  
