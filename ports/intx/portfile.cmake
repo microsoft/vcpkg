@@ -1,24 +1,24 @@
+set(VCPKG_BUILD_TYPE release) # header-only port
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO chfast/intx
     REF "v${VERSION}"
-    SHA512 8d3ab7f8492bc409f075118ed2a85b2efffe1ab9eaf36d93c5532f30d5e80b6eadbd3d5f5dd1e8dc5760f45b0236c633afdc492ad125ffdf9dcdea1ba9c382d9
-    HEAD_REF master
+    SHA512 7193ab783c2c98c780cd595bbc84ebcd1c5893b554465a243bbe11f4a66c78c89f4e016f02afd676d873152dc4d3463cdc3784f201d4283613317e7d90a0b1da
+    HEAD_REF main
 )
-
-set(VCPKG_BUILD_TYPE release) # header-only port
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-    -DINTX_INSTALL=ON
-    -DINTX_TESTING=OFF
-    -DINTX_BENCHMARKING=OFF
-    -DINtX_FUZZING=OFF
+        -DINTX_BENCHMARKING=OFF
+        -DINTX_FUZZING=OFF
+        -DINTX_INSTALL=ON
+        -DINTX_TESTING=OFF
 )
 
 vcpkg_cmake_install()
-vcpkg_cmake_config_fixup(PACKAGE_NAME intx CONFIG_PATH lib/cmake/intx)
+vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/intx)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib")
 

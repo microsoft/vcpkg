@@ -3,7 +3,7 @@ vcpkg_from_gitlab(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO gstreamer/gstreamer
     REF "${VERSION}"
-    SHA512 b29aaf0d6eb6e28184f7cab904cdab06c2680a65b5353d0f0dd0880df530694a41c0b5b0881390bec95115187891b1895912724bedc401b23d766c99421fe790
+    SHA512 6df4604d52e1323af46c4e026bd845a8d74b83476741bdc67138b04b107dbaa60a43e7122c06f088233c84cfe0a8a33ffc3c7a405cb9c4bd85ec4d8b9dffd424
     HEAD_REF main
     PATCHES
         fix-clang-cl.patch
@@ -13,6 +13,7 @@ vcpkg_from_gitlab(
         duplicate-unused.diff
         11894.diff  # https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/11894
         no-moltenvk-download.diff
+        relocate-plugin-scanner.patch
 )
 
 # subprojects that do their own downloads
@@ -65,6 +66,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
         x11             gst-plugins-base:xshm
 
         plugins-good    good
+        adaptivedemux2  gst-plugins-good:adaptivedemux2
         bzip2           gst-plugins-good:bz2
         cairo           gst-plugins-good:cairo
         flac            gst-plugins-good:flac
@@ -72,6 +74,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
         jpeg            gst-plugins-good:jpeg
         mpg123          gst-plugins-good:mpg123
         png             gst-plugins-good:png
+        soup            gst-plugins-good:soup
         speex           gst-plugins-good:speex
         taglib          gst-plugins-good:taglib
         vpx             gst-plugins-good:vpx
@@ -122,6 +125,10 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
 
 string(REPLACE "OFF" "disabled" FEATURE_OPTIONS "${FEATURE_OPTIONS}")
 string(REPLACE "ON" "enabled" FEATURE_OPTIONS "${FEATURE_OPTIONS}")
+
+if("adaptivedemux2" IN_LIST FEATURES)
+    list(APPEND FEATURE_OPTIONS "-Dgst-plugins-good:hls-crypto=openssl")
+endif()
 
 # Align with dependencies of feature gl.
 if(NOT "gl" IN_LIST FEATURES)
@@ -204,12 +211,15 @@ vcpkg_configure_meson(
         -Dgst-plugins-base:gl_winsys=${PLUGIN_BASE_WINDOW_SYSTEM}
         -Dgst-plugins-base:gl_platform=${PLUGIN_BASE_GL_PLATFORM}
         -Dgst-plugins-base:cdparanoia=disabled
+        -Dgst-plugins-base:drm=disabled
         -Dgst-plugins-base:libvisual=disabled
         -Dgst-plugins-base:theora=disabled
         -Dgst-plugins-base:tremor=disabled
         -Dgst-plugins-base:xvideo=disabled
         # gst-plugins-good
         -Dgst-plugins-good:aalib=disabled
+        -Dgst-plugins-good:amrnb=disabled
+        -Dgst-plugins-good:amrwbdec=disabled
         -Dgst-plugins-good:directsound=auto
         -Dgst-plugins-good:dv=disabled
         -Dgst-plugins-good:dv1394=disabled
@@ -224,7 +234,6 @@ vcpkg_configure_meson(
         -Dgst-plugins-good:pulse=disabled # Port pulseaudio depends on gstreamer
         -Dgst-plugins-good:qt5=disabled
         -Dgst-plugins-good:shout2=disabled
-        #-Dgst-plugins-good:soup=disabled
         -Dgst-plugins-good:twolame=disabled
         -Dgst-plugins-good:waveform=auto
         -Dgst-plugins-good:wavpack=disabled # Error during plugin build
@@ -368,6 +377,13 @@ endif()
 
 if(GST_LIBEXEC_TOOLS)
     vcpkg_copy_tools(TOOL_NAMES ${GST_LIBEXEC_TOOLS} SEARCH_DIR "${CURRENT_PACKAGES_DIR}/libexec/gstreamer-1.0" AUTO_CLEAN)
+    if(NOT VCPKG_BUILD_TYPE)
+        vcpkg_copy_tools(
+            TOOL_NAMES gst-plugin-scanner
+            SEARCH_DIR "${CURRENT_PACKAGES_DIR}/debug/libexec/gstreamer-1.0"
+            DESTINATION "${CURRENT_PACKAGES_DIR}/debug/tools/${PORT}"
+        )
+    endif()
 endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share"
@@ -390,8 +406,8 @@ if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
     file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/bin"
                         "${CURRENT_PACKAGES_DIR}/bin"
     )
-    set(PREFIX "${CMAKE_SHARED_LIBRARY_PREFIX}")
-    set(SUFFIX "${CMAKE_SHARED_LIBRARY_SUFFIX}")
+    set(PREFIX "${VCPKG_TARGET_SHARED_LIBRARY_PREFIX}")
+    set(SUFFIX "${VCPKG_TARGET_SHARED_LIBRARY_SUFFIX}")
     file(REMOVE "${CURRENT_PACKAGES_DIR}/debug/lib/${PREFIX}gstreamer-full-1.0${SUFFIX}"
                 "${CURRENT_PACKAGES_DIR}/lib/${PREFIX}gstreamer-full-1.0${SUFFIX}"
     )
@@ -401,12 +417,12 @@ endif()
 if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
     # move plugins to ${prefix}/plugins/${PORT} instead of ${prefix}/lib/gstreamer-1.0
     if(NOT VCPKG_BUILD_TYPE)
-        file(GLOB DBG_BINS "${CURRENT_PACKAGES_DIR}/debug/lib/gstreamer-1.0/${CMAKE_SHARED_LIBRARY_PREFIX}*${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        file(GLOB DBG_BINS "${CURRENT_PACKAGES_DIR}/debug/lib/gstreamer-1.0/${VCPKG_TARGET_SHARED_LIBRARY_PREFIX}*${VCPKG_TARGET_SHARED_LIBRARY_SUFFIX}"
                            "${CURRENT_PACKAGES_DIR}/debug/lib/gstreamer-1.0/*.pdb"
         )
         file(COPY ${DBG_BINS} DESTINATION "${CURRENT_PACKAGES_DIR}/debug/plugins/${PORT}")
     endif()
-    file(GLOB REL_BINS "${CURRENT_PACKAGES_DIR}/lib/gstreamer-1.0/${CMAKE_SHARED_LIBRARY_PREFIX}*${CMAKE_SHARED_LIBRARY_SUFFIX}"
+    file(GLOB REL_BINS "${CURRENT_PACKAGES_DIR}/lib/gstreamer-1.0/${VCPKG_TARGET_SHARED_LIBRARY_PREFIX}*${VCPKG_TARGET_SHARED_LIBRARY_SUFFIX}"
                        "${CURRENT_PACKAGES_DIR}/lib/gstreamer-1.0/*.pdb"
     )
     file(COPY ${REL_BINS} DESTINATION "${CURRENT_PACKAGES_DIR}/plugins/${PORT}")
@@ -419,7 +435,7 @@ if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic")
     if(EXISTS "${_file}")
         file(READ "${_file}" _contents)
         string(REPLACE [[toolsdir=${exec_prefix}/bin]] "toolsdir=\${prefix}/../tools/${PORT}" _contents "${_contents}")
-        string(REPLACE [[pluginscannerdir=${libexecdir}/gstreamer-1.0]] "pluginscannerdir=\${prefix}/../tools/${PORT}" _contents "${_contents}")
+        string(REPLACE [[pluginscannerdir=${libexecdir}/gstreamer-1.0]] "pluginscannerdir=\${prefix}/tools/${PORT}" _contents "${_contents}")
         string(REPLACE [[pluginsdir=${libdir}/gstreamer-1.0]] "pluginsdir=\${prefix}/plugins/${PORT}" _contents "${_contents}")
         file(WRITE "${_file}" "${_contents}")
     endif()

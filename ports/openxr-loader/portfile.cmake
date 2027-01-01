@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/OpenXR-SDK-Source
     REF "release-${VERSION}"
-    SHA512 339ae24974caffa58cabe4e7144a34d5a8c81933ea7f20d142d2af62a19584b466958e3744c45fceb1a33f810a685a64082fa8af20681155a9fbff55e3640131
+    SHA512 2f0e04cc9e9f7e15df698ecc74b58b6851c358b1a24ed9379f97b2966d57b8012718c43bb68cd903aba534acaf51e6109695539a2ded2222d2c5ec838bdf4ca5
     HEAD_REF master
     PATCHES
         fix-openxr-sdk-jsoncpp.patch
@@ -68,4 +68,5 @@ file(REMOVE_RECURSE
 vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/LICENSE"
     "${SOURCE_PATH}/src/external/jnipp/LICENSE"
+    "${SOURCE_PATH}/src/external/android-jni-wrappers/wrap/android.content.h"
 )

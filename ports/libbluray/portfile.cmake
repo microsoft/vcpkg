@@ -3,7 +3,7 @@ vcpkg_from_gitlab(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO videolan/libbluray
     REF "${VERSION}"
-    SHA512 8ee2014bfa0d44d046500818ad6f3795e01b77e4cc59d1b61ee56bfa4bfcb80e9e89ea4f452767eda3f14e6d9b5d305f0e7ed01ce00c570415958cae8ab692a4
+    SHA512 7600887c02411bbc78dd1094caaf957b1ad56b01cb5d39a0e27b8585bbb7a3c9ddda562c71d3de4fd306d70bf6becc10ca2908f1ede478aece2fb5dca8b3b3bb
 )
 
 if(NOT VCPKG_TARGET_IS_WINDOWS)

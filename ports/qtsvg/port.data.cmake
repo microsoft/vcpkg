@@ -1,3 +1,3 @@
-set(qtsvg_HASH "6cbadc333d3616a361360043da9a6809d03ee131cfb0661c9d01901c4bcf1d074c19f04b959616a1d35b712f2f50c66b5c40ea7bf204e680d054d538aabcf3e7")
-set(qtsvg_URL "https://download.qt.io/archive/qt/6.11/6.11.1/submodules/qtsvg-everywhere-src-6.11.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.1/submodules/qtsvg-everywhere-src-6.11.1.tar.xz")
-set(qtsvg_FILENAME "qtsvg-everywhere-src-6.11.1.tar.xz")
+set(qtsvg_HASH "3e29dfbf73d60d26c27748c983ef7e3aa780215bd1949025cd56cf78e95cfda9a1cf323abac374e82c0589c8056a437abefee0564bb7372a93da168c34dc90ad")
+set(qtsvg_URL "https://download.qt.io/archive/qt/6.12/6.12.1/submodules/qtsvg-everywhere-src-6.12.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.12/6.12.1/submodules/qtsvg-everywhere-src-6.12.1.tar.xz")
+set(qtsvg_FILENAME "qtsvg-everywhere-src-6.12.1.tar.xz")

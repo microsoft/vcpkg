@@ -5,7 +5,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO oneapi-src/oneTBB
     REF "v${VERSION}"
-    SHA512 c8e9b9100873d6f8514da18ca700165466a9c042d24a6ce9e8901c8996c348f2e58f0251b1eca47d33cc5f382783bfc7693bc6c451716540d4caa57339b3b535
+    SHA512 c0a1bad3c2926890127775c7437fe78de90beab2456325a5717aca10765a38eb8044e0a1e140a8789968cc812303dfdc6c4441f6e13e821e26a5600237471ec5
     HEAD_REF master
     PATCHES
 )
@@ -13,12 +13,14 @@ vcpkg_from_github(
 vcpkg_check_features(
     OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     INVERTED_FEATURES
-        hwloc TBB_DISABLE_HWLOC_AUTOMATIC_SEARCH)
+        hwloc TBB_DISABLE_HWLOC_AUTOMATIC_SEARCH
+)
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
+        -DTCM_BUILD=OFF # Disabled due to platform-specific build issues
         -DTBB_TEST=OFF
         -DTBB_STRICT=OFF
 )

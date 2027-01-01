@@ -14,12 +14,12 @@ index 541ed217..c090ce2b 100644
  
  /*
 diff --git a/tools/how-to-type.c b/tools/how-to-type.c
-index de170ace..9e5194ba 100644
+index 1a750a48..7913f0d7 100644
 --- a/tools/how-to-type.c
 +++ b/tools/how-to-type.c
-@@ -9,7 +9,9 @@
- #include <locale.h>
+@@ -10,7 +10,9 @@
  #include <stdbool.h>
+ #include <stdint.h>
  #include <stdlib.h>
 +#ifdef HAVE_UNISTD_H
  #include <unistd.h>

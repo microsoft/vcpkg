@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
-    URLS "https://www.aquamaniac.de/rdm/attachments/download/630/gwenhywfar-5.14.1.tar.gz"
+    URLS "https://www.aquamaniac.de/rdm/attachments/download/672/gwenhywfar-${VERSION}.tar.gz"
     FILENAME "gwenhywfar-${VERSION}.tar.gz"
-    SHA512 770a9f3aba84440526229375000b02cb938d2ccd4c75c25503e322ee717f3b738d2bdf17a1dff7f0486b37a60b0038406d336a3167c932a6336abc14d1bea6f0
+    SHA512 5dc44dae341f3a55996d52cfea6f32bc002a177845ada2f8defa15f5e67b5564647dd2bf045a36a0a2aefae6fc8cc76bd6d3304f6f34bbed987e2502203063e5
 )
 
 vcpkg_extract_source_archive(
@@ -9,6 +9,7 @@ vcpkg_extract_source_archive(
     ARCHIVE "${ARCHIVE}"
     SOURCE_BASE "${VERSION}"
     PATCHES
+        cmake-relocation.diff
         control-openssl.diff
         fd_set-android.diff
         pkgconfig.diff

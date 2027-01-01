@@ -1,5 +1,5 @@
 diff --git a/cpp/src/phonenumbers/regexp_adapter_re2.cc b/cpp/src/phonenumbers/regexp_adapter_re2.cc
-index bb542234..398f369b 100644
+index 56a961c..2d9ab68 100644
 --- a/cpp/src/phonenumbers/regexp_adapter_re2.cc
 +++ b/cpp/src/phonenumbers/regexp_adapter_re2.cc
 @@ -31,6 +31,8 @@
@@ -11,3 +11,12 @@ index bb542234..398f369b 100644
  // Implementation of RegExpInput abstract class.
  class RE2RegExpInput : public RegExpInput {
   public:
+@@ -39,7 +41,7 @@ class RE2RegExpInput : public RegExpInput {
+         utf8_input_(string_) {}
+ 
+   virtual string ToString() const {
+-    return utf8_input_.ToString();
++    return string(utf8_input_.data(), utf8_input_.size());
+   }
+ 
+   virtual size_t Length() const {

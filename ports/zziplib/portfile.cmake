@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO gdraheim/zziplib
     REF "v${VERSION}"
-    SHA512 1560b9b6851247ef07e64c689551e191eb26e2756f7ba32bdd1a7ed345a76b444050474b2fdd5f6308ca2ff1e9a55a55c8961eefaf8db0c6674c6a2f1c368a68
+    SHA512 e2c13a006bd97bffb8595a97ff24babddf6bb9363a0ca9816337193b1be24869b96ae263b44fd0e0475ccb88e00847f9fbcad391a38d700f53c471d5a93f651e
     PATCHES
         no-release-postfix.patch
 )

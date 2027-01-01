@@ -1,6 +1,6 @@
 {
   "name": "asock",
-  "version": "1.0.7",
+  "version": "2.4.0",
   "description": "A simple portable socket library",
   "homepage": "https://github.com/jeremyko/ASockLib",
   "license": "MIT",
@@ -14,5 +14,13 @@
       "name": "vcpkg-cmake-config",
       "host": true
     }
-  ]
+  ],
+  "features": {
+    "tls": {
+      "description": "Support TLS with OpenSSL (target asock::tls)",
+      "dependencies": [
+        "openssl"
+      ]
+    }
+  }
 }

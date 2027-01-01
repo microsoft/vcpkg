@@ -10,7 +10,7 @@ add_library(lfs src/lfs.h src/lfs.c src/lfs.def)
 
 target_include_directories(lfs PRIVATE ${LFS_INCLUDES})
 target_link_libraries(lfs PRIVATE ${LFS_LIBRARIES})
-target_include_directories(lfs INTERFACE $<INSTALL_INTERFACE:include/luafilesystem>) 
+target_include_directories(lfs INTERFACE $<INSTALL_INTERFACE:include/luafilesystem>)
 
 install(TARGETS lfs
     EXPORT "unofficial-${PROJECT_NAME}-targets"

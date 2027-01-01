@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO jasper-software/jasper
     REF "version-${VERSION}"
-    SHA512 5c74521150f49a1055b909e01629ced3b97f222d0d81b0f5b42dcca4915fff11a11e247cc1ec37bcb669b819812892c950ec980275cbebe9897a2aec8b52ab3d
+    SHA512 92f22980c25f838862896ed9522c779c85b9e19ff06feeee294bf912c0761aaf106ea000c3cdeec05e07ee32e920176ed007c35432f0a0714f41a656ce468f2e
     HEAD_REF master
     PATCHES
         no_stdc_check.patch
@@ -20,6 +20,8 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
+        -DJAS_ENABLE_CMAKE_PACKAGE_CONFIG=ON
+        -DJAS_ENABLE_CMAKE_PACKAGE_CONFIG_CPS=OFF
         -DJAS_ENABLE_LIBHEIF=OFF # found via find_library instead of find_package
         -DJAS_ENABLE_LIBJPEG=ON
         -DJAS_ENABLE_DOC=OFF
@@ -38,5 +40,7 @@ vcpkg_fixup_pkgconfig()
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share")
+
+vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/JasPer)
 
 vcpkg_install_copyright(FILE_LIST ${SOURCE_PATH}/LICENSE.txt)

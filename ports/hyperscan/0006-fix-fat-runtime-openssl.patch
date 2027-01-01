@@ -1,0 +1,13 @@
+diff --git a/cmake/build_wrapper.sh b/cmake/build_wrapper.sh
+--- a/cmake/build_wrapper.sh
++++ b/cmake/build_wrapper.sh
+@@ -20,7 +20,4 @@
+ nm -f p -g -D ${LIBC_SO} | sed -s 's/\([^ @]*\).*/^\1$/' >> ${KEEPSYMS}
+-# get all symbols from libcrypto (OpenSSL) and keep them unprefixed
+-LIBCRYPTO_SO=$("$@" --print-file-name=libcrypto.so)
+-if [ -f "${LIBCRYPTO_SO}" ]; then
+-    nm -f p -g -D ${LIBCRYPTO_SO} | sed -s 's/\([^ @]*\).*/^\1$/' >> ${KEEPSYMS}
+-fi
++# Keep OpenSSL API references unprefixed regardless of which libcrypto is linked.
++printf '%s\n' '^CRYPTO_.*$' '^EVP_.*$' '^HMAC$' >> ${KEEPSYMS}
+ # build the object

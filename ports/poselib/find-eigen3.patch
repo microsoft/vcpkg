@@ -1,0 +1,13 @@
+diff --git a/cmake/Config.cmake.in b/cmake/Config.cmake.in
+index 9a32898..ee7bb49 100644
+--- a/cmake/Config.cmake.in
++++ b/cmake/Config.cmake.in
+@@ -1,5 +1,8 @@
+ @PACKAGE_INIT@
+ 
++include(CMakeFindDependencyMacro)
++find_dependency(Eigen3 CONFIG)
++
+ if(NOT TARGET ${PROJECT_NAME}::${LIBRARY_NAME})
+     include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@Targets.cmake")
+ endif()

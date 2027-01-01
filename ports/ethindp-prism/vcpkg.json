@@ -1,14 +1,36 @@
 {
   "name": "ethindp-prism",
-  "version": "0.16.7",
+  "version": "1.0.0-rc1",
   "description": "The Platform-agnostic Reader Interface for Speech and Messages",
-  "license": "MPL-2.0",
+  "license": "MPL-2.0 AND BSD-2-Clause AND Apache-2.0 AND Unlicense AND MIT AND Zlib AND HPND-sell-variant",
   "supports": "!uwp",
   "dependencies": [
+    "concurrentqueue",
+    {
+      "name": "dbus",
+      "platform": "linux | freebsd | openbsd"
+    },
+    "fmt",
+    {
+      "name": "highway",
+      "features": [
+        "contrib"
+      ]
+    },
+    {
+      "name": "libxcb",
+      "platform": "linux | freebsd | openbsd"
+    },
+    {
+      "name": "ms-gdkx",
+      "platform": "xbox"
+    },
     {
       "name": "pkgconf",
-      "host": true
+      "host": true,
+      "platform": "linux | freebsd | openbsd"
     },
+    "simdutf",
     {
       "name": "vcpkg-cmake",
       "host": true
@@ -16,14 +38,24 @@
     {
       "name": "vcpkg-cmake-config",
       "host": true
+    },
+    {
+      "name": "wayland",
+      "platform": "linux | freebsd | openbsd"
+    }
+  ],
+  "default-features": [
+    {
+      "name": "speech-dispatcher",
+      "platform": "linux | freebsd | openbsd"
     }
   ],
   "features": {
-    "orca": {
-      "description": "Enable the Orca backend",
-      "supports": "(linux | freebsd | openbsd) & !android & !emscripten",
+    "gdk-speech": {
+      "description": "Enable the Microsoft GDK XSpeechSynthesizer backend on desktop Windows (always enabled on Xbox)",
+      "supports": "windows & (x64 | arm64) & !uwp & !xbox & !staticcrt",
       "dependencies": [
-        "glibmm"
+        "ms-gdk"
       ]
     },
     "speech-dispatcher": {

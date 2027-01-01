@@ -5,8 +5,8 @@ endif()
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO MediaArea/ZenLib
-    REF 65458b340378ecfddd0fa14359a3c57c79257b3d
-    SHA512 3f76b78f813518bbfb82f2b608193e23582911bf6d5b83e1a484476d371e9296019ee60e8d4905d72f3d3ba51a0052d24574206c8bd22ccbeeeaf33f68b5c8f8
+    REF "v${VERSION}"
+    SHA512 7c953bb4caaaad3c0f36ac6db7c0aada94f738b229c5e8ba29183811e04772aebfa3c372843bf3dbffee601cd191bfeee4448c70d0ce6f0a9b789a84cd7e1912
     HEAD_REF master
 )
 
@@ -21,9 +21,6 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME zenlib)
 vcpkg_fixup_pkgconfig()
-if(NOT VCPKG_BUILD_TYPE AND VCPKG_TARGET_IS_WINDOWS)
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/libzen.pc" " -lzen" " -lzend")
-endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
 

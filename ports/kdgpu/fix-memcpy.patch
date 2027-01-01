@@ -1,0 +1,12 @@
+diff --git a/src/KDGpuExample/kdgpuexample.cpp b/src/KDGpuExample/kdgpuexample.cpp
+index ae3fd64..64f3a35 100644
+--- a/src/KDGpuExample/kdgpuexample.cpp
++++ b/src/KDGpuExample/kdgpuexample.cpp
+@@ -16,6 +16,7 @@
+ #include <KDUtils/dir.h>
+ 
+ #include <cstdlib>
++#include <cstring>
+ 
+ namespace KDGpuExample {
+ 

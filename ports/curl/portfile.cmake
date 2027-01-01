@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO curl/curl
     REF ${curl_version}
-    SHA512 0ab6c99c3d5b86fb65c526db517c3159b11db2f8d82552d635c4887059c0602288603c93b754ce0ec543ea2f275122ccec2c8dcd866c2611b5b949c728ee72df
+    SHA512 9a045048a71a88dadb655553b283e7a8747588d662be9f3dc712da608768ccb00356cd755cc76afcd5d7782e805962e18399440544f8df486069ab42e400f882
     HEAD_REF master
     PATCHES
         dependencies.patch
@@ -43,7 +43,6 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     INVERTED_FEATURES
         ldap        CURL_DISABLE_LDAP
         ldap        CURL_DISABLE_LDAPS
-        non-http    HTTP_ONLY
         websockets  CURL_DISABLE_WEBSOCKETS
 )
 

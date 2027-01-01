@@ -1,0 +1,42 @@
+diff --git a/demo/viewer/CMakeLists.txt b/demo/viewer/CMakeLists.txt
+index 89c0865..1481d64 100644
+--- a/demo/viewer/CMakeLists.txt
++++ b/demo/viewer/CMakeLists.txt
+@@ -40,6 +40,7 @@ set_target_properties(mapnik-viewer PROPERTIES
+     AUTORCC ON
+     AUTOUIC ON
+     AUTOMOC ON
++    DEBUG_POSTFIX ""
+ )
+ 
+ target_link_libraries(mapnik-viewer PRIVATE
+diff --git a/plugins/input/ogr/ogr_datasource.cpp b/plugins/input/ogr/ogr_datasource.cpp
+index 471f4ae..552367f 100644
+--- a/plugins/input/ogr/ogr_datasource.cpp
++++ b/plugins/input/ogr/ogr_datasource.cpp
+@@ -378,7 +378,7 @@ void ogr_datasource::init(mapnik::parameters const& params)
+         }
+     }
+     mapnik::parameters& extra_params = desc_.get_extra_parameters();
+-    OGRSpatialReference* srs_ref = layer->GetSpatialRef();
++    const OGRSpatialReference* srs_ref = layer->GetSpatialRef();
+     char* srs_output = nullptr;
+     if (srs_ref && srs_ref->exportToProj4(&srs_output) == OGRERR_NONE)
+     {
+diff --git a/src/json/CMakeLists.txt b/src/json/CMakeLists.txt
+index fd19b38..14fcba3 100644
+--- a/src/json/CMakeLists.txt
++++ b/src/json/CMakeLists.txt
+@@ -22,6 +22,12 @@ target_include_directories(json PRIVATE
+     ${MAPBOX_VARIANT_INCLUDE_DIRS}
+ )
+ target_link_libraries(json PRIVATE mapnik::core ${ICUU_LIB})
++# json references mapnik symbols, so static consumers need mapnik after json in link order.
++# Static GeoJSON/TopoJSON plugins already link json; a shared mapnik would form an unsupported cycle.
++if(NOT BUILD_SHARED_LIBS OR BUILD_SHARED_PLUGINS OR
++   NOT (USE_PLUGIN_INPUT_GEOJSON OR USE_PLUGIN_INPUT_TOPOJSON))
++    target_link_libraries(json PRIVATE mapnik::mapnik)
++endif()
+ 
+ set_target_properties(json PROPERTIES
+     POSITION_INDEPENDENT_CODE ON

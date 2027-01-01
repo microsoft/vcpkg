@@ -3,12 +3,13 @@ vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO luau-lang/luau
-    REF ${VERSION}
-    SHA512 0bc7932e2387dc1a2a8e1dd99b77df21e057f45c1f5ffd7e7596ff599cbc07f1fb1073be002a8371d6f4a3a907fc3b9efcd0767ef83dc5c315c859eaf4cff2d8
+    REF "${VERSION}"
+    SHA512 8da7d76997b57460a622ca1d6f7649de3bf15a5be2608c8b4c0025a4993188fcc1266466d1c3de9be9f0719d0c0b72cf7b0d520015edc4278031f4b771f9a440
     HEAD_REF master
     PATCHES
         cmake-config-export.patch
-        fix-unittest.patch
+        fix-stackpusher-header.patch
+        exclude-unused-isocline.patch
 )
 
 vcpkg_check_features(

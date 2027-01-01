@@ -1,10 +1,15 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/SPIRV-Reflect
     REF "vulkan-sdk-${VERSION}"
-    SHA512 89b8a0363df801aaeac7e01a1af66ef6806c7ef5600a920306ffd3c11f1a089ad01de8bb5a1b186bb9f0c082d5580e8c7fcea185b57e38f18f079f1ccb3940bb
+    SHA512 f1fc2fdd8ff1dcd39180ccd460339f55d4d57971635a242051e57f56a95403013333aa5decebafc6293ad85a06faf669b966792b040f888d32c4e75b710319f1
     HEAD_REF main
     PATCHES
         export-targets.patch
@@ -23,6 +28,7 @@ vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME unofficial-spirv-reflect)
 
 vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/spirv-reflect/spirv_reflect.h" "./include/spirv/unified1/spirv.h" "spirv.h")
+vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/spirv_reflect.h" "./include/spirv/unified1/spirv.h" "spirv-reflect/spirv.h")
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")

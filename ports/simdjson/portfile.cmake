@@ -3,7 +3,7 @@ vcpkg_from_github(
     REPO simdjson/simdjson
     REF "v${VERSION}"
     HEAD_REF master
-    SHA512 2ae72d7a63f997e9a0bd61d0ae5104bfd61654190ff4710caa35477d7fdb84918bf081203b7aff1230f2c2aa20bde64c543fce345fa179134067d657a2623683
+    SHA512 076e5c795056658e01c918c98b8cdf26af639aec8cb561015b142af3d9f0e7f076e0f33d886961015bf5693ca0f8fdd1c756bda7601eef3188672933ca4e9836
 )
 
 vcpkg_check_features(
@@ -49,7 +49,15 @@ vcpkg_fixup_pkgconfig()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
 
+file(READ "${SOURCE_PATH}/src/to_chars.cpp" TO_CHARS_SOURCE)
+# Example: the Zmij notice starts with "/*!" and includes "Copyright (c) 2025 - present, Victor Zverovich".
+string(REGEX MATCH "/\\*![^*]*Zmij:[^*]*Copyright[^*]*\\*/" ZMIJ_NOTICE "${TO_CHARS_SOURCE}")
+if(NOT ZMIJ_NOTICE)
+    message(FATAL_ERROR "Could not find the Zmij notice in src/to_chars.cpp")
+endif()
+
 vcpkg_install_copyright(
+    COMMENT "${ZMIJ_NOTICE}"
     FILE_LIST
         "${SOURCE_PATH}/LICENSE"
         "${SOURCE_PATH}/LICENSE-MIT"

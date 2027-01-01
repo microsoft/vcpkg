@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d7bc6bc..5634743 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -393,7 +393,7 @@ if(CPPTRACE_GET_SYMBOLS_WITH_LIBDWARF)
+   if(CPPTRACE_CONAN)
+     set(dwarf_lib libdwarf::libdwarf)
+     target_link_libraries(${target_name} PRIVATE libdwarf::libdwarf)
+-  elseif(CPPTRACE_VCPKG)
++  elseif(0)
+     set(dwarf_lib libdwarf::dwarf)
+     target_link_libraries(${target_name} PRIVATE libdwarf::dwarf)
+   elseif(CPPTRACE_USE_EXTERNAL_LIBDWARF)

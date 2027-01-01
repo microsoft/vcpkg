@@ -1,0 +1,52 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4eb8b4b..56c6ee4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -136,6 +136,7 @@ if(PLATFORM_WIN32)
+ 	target_link_libraries(${target} PRIVATE dxguid uuid winmm ole32 advapi32 user32 mfplat mfreadwrite mfuuid propsys)
+ 	target_compile_definitions(${target} PUBLIC FAUDIO_WIN32_PLATFORM)
+ 	set(PLATFORM_CFLAGS "-DFAUDIO_WIN32_PLATFORM")
++	set(PC_LIBS_PRIVATE "Libs.private: -ldxguid -luuid -lwinmm -lole32 -ladvapi32 -luser32 -lmfplat -lmfreadwrite -lmfuuid -lpropsys")
+ 	set(XNASONG OFF)
+ else()
+ 	if(BUILD_SDL3)
+diff --git a/cmake/FAudio.pc.in b/cmake/FAudio.pc.in
+index 6d96dbe..36d68e9 100644
+--- a/cmake/FAudio.pc.in
++++ b/cmake/FAudio.pc.in
+@@ -8,6 +8,7 @@ URL: https://github.com/FNA-XNA/FAudio
+ Description: Accuracy-focused XAudio reimplementation for open platforms
+ Version: @LIB_VERSION@
+ @PC_REQUIRES_PRIVATE@
++@PC_LIBS_PRIVATE@
+ 
+ Libs: -L${libdir} -l@PROJECT_NAME@
+ Cflags: -I${includedir} @PLATFORM_CFLAGS@
+diff --git a/src/FACT_internal.c b/src/FACT_internal.c
+index bd863fa..843b7f4 100644
+--- a/src/FACT_internal.c
++++ b/src/FACT_internal.c
+@@ -29,7 +29,7 @@
+ 
+ /* RNG */
+ 
+-#define STB_EXTERN
++#define STB_EXTERN static
+ #define STB_DEFINE
+ #include "stb.h"
+ #define FACT_INTERNAL_rng() ((float) stb_frand())
+diff --git a/src/stb.h b/src/stb.h
+index f412e0f..6d85a7e 100644
+--- a/src/stb.h
++++ b/src/stb.h
+@@ -296,8 +296,8 @@ unsigned int  stb_randLCG(void)
+ // public domain Mersenne Twister by Michael Brundage
+ #define STB__MT_LEN       624
+ 
+-int stb__mt_index = STB__MT_LEN*sizeof(int)+1;
+-unsigned int stb__mt_buffer[STB__MT_LEN];
++static int stb__mt_index = STB__MT_LEN*sizeof(int)+1;
++static unsigned int stb__mt_buffer[STB__MT_LEN];
+ 
+ void stb_srand(unsigned int seed)
+ {

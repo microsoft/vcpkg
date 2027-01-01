@@ -1,0 +1,24 @@
+diff --git a/AbletonLinkConfig.cmake b/AbletonLinkConfig.cmake
+index 19299c6..e3bdd20 100644
+--- a/AbletonLinkConfig.cmake
++++ b/AbletonLinkConfig.cmake
+@@ -1,7 +1,5 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+-set(CMAKE_CXX_STANDARD 17)
+-
+ include(${CMAKE_CURRENT_LIST_DIR}/cmake_include/ConfigureAbletonLink.cmake)
+ ConfigureAbletonLink(${CMAKE_CURRENT_LIST_DIR})
+ 
+diff --git a/cmake_include/ConfigureAbletonLink.cmake b/cmake_include/ConfigureAbletonLink.cmake
+index 1533cc7..8344841 100644
+--- a/cmake_include/ConfigureAbletonLink.cmake
++++ b/cmake_include/ConfigureAbletonLink.cmake
+@@ -8,6 +8,7 @@ endfunction()
+ 
+ function(ConfigureAbletonLink PATH_TO_LINK)
+   add_library(Ableton::Link IMPORTED INTERFACE)
++  target_compile_features(Ableton::Link INTERFACE cxx_std_17)
+   set_property(TARGET Ableton::Link APPEND PROPERTY
+     INTERFACE_INCLUDE_DIRECTORIES
+     ${PATH_TO_LINK}/include

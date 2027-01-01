@@ -1,18 +1,35 @@
 find_package(ZLIB REQUIRED)
 
 list(APPEND ANGLE_SOURCES
-    ${libangle_gpu_info_util_mac_sources}
     ${libangle_gpu_info_util_sources}
-    ${libangle_mac_sources}
 )
 
 list(APPEND ANGLEGLESv2_LIBRARIES
     "-framework CoreGraphics"
     "-framework Foundation"
-    "-framework IOKit"
     "-framework IOSurface"
-    "-framework Quartz"
 )
+
+if(IOS)
+    list(APPEND ANGLE_SOURCES
+        ${libangle_gpu_info_util_ios_sources}
+        src/libANGLE/renderer/driver_utils_ios.mm
+    )
+
+    list(APPEND ANGLEGLESv2_LIBRARIES
+        "-framework QuartzCore"
+    )
+else()
+    list(APPEND ANGLE_SOURCES
+        ${libangle_gpu_info_util_mac_sources}
+        ${libangle_mac_sources}
+    )
+
+    list(APPEND ANGLEGLESv2_LIBRARIES
+        "-framework IOKit"
+        "-framework Quartz"
+    )
+endif()
 
 # Metal backend
 if(USE_METAL)

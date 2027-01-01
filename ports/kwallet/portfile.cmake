@@ -1,0 +1,47 @@
+vcpkg_from_github(
+    OUT_SOURCE_PATH SOURCE_PATH
+    REPO KDE/kwallet
+    REF "v${VERSION}"
+    SHA512 98efd7fecfe528bb4c36e5c98b1e2d6a9e92a2aeaf5bd7d930a54795c8cdf2bf2e89ce4677b798e0b1cccf2f928586d5b63ec76183ef4a8ac9a97e0d61b77435
+    HEAD_REF master
+    PATCHES
+        fix-static-dependencies.patch
+)
+
+# Prevent KDEClangFormat from writing to source effectively blocking parallel configure
+file(WRITE "${SOURCE_PATH}/.clang-format" "DisableFormat: true\nSortIncludes: false\n")
+
+if(VCPKG_CROSSCOMPILING)
+    # Use kconfig_compiler from the host
+    list(APPEND CROSS_OPTIONS
+        "-DKF6_HOST_TOOLING=${CURRENT_HOST_INSTALLED_DIR}/share"
+        "-DKCONFIGCOMPILER_PATH=${CURRENT_HOST_INSTALLED_DIR}/share/kf6config/KF6ConfigCompilerTargets.cmake"
+    )
+endif()
+
+vcpkg_cmake_configure(
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        ${CROSS_OPTIONS}
+        -DBUILD_TESTING=OFF
+        -DCMAKE_DISABLE_FIND_PACKAGE_Qt6Tools=ON
+        -DCMAKE_DISABLE_FIND_PACKAGE_Qt6ToolsTools=ON
+        -DBUILD_KWALLETD=OFF
+        -DBUILD_KSECRETD=OFF
+        -DBUILD_KWALLET_QUERY=OFF
+)
+
+vcpkg_cmake_install()
+vcpkg_cmake_config_fixup(PACKAGE_NAME kf6wallet CONFIG_PATH lib/cmake/KF6Wallet)
+vcpkg_copy_pdbs()
+
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+)
+
+file(GLOB LICENSE_FILES "${SOURCE_PATH}/LICENSES/*")
+vcpkg_install_copyright(
+    FILE_LIST ${LICENSE_FILES}
+    COMMENT "Some upstream files are licensed under GPL-2.0-or-later, whose full text is not included in the upstream release. It can be obtained from https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt."
+)

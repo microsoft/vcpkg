@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO aliyun/alibabacloud-oss-cpp-sdk-v2
     REF "${VERSION}"
-    SHA512 a0a0dcb11fe57a86d43a6a0cd9bbaab4dfbb20ca8e7a18f3adca59993513482773730f85b2ee8c1da642bc0bc6891d9e18a7ef885e1a138b50bcd683e3c0f2f2
+    SHA512 fa0e107681f65a63919a32ca49df4bcefb1f3ca42212e24c490ee846b711b5064c21f3b49b4444ac792ba567686ca451a524400f56c97e41eb4bc6ce78888711
     HEAD_REF main
 )
 

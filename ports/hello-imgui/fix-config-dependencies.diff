@@ -1,0 +1,23 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 519b448..89f42c0 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -477,13 +477,16 @@ if(HELLOIMGUI_INSTALL)
+         if(HELLOIMGUI_USE_FREETYPE AND NOT HELLOIMGUI_USE_IMGUI_CMAKE_PACKAGE AND NOT HELLOIMGUI_FREETYPE_DOWNLOADED)
+             set(HIM_CFG_FREETYPE ON)
+         endif()
+-        if(HELLOIMGUI_USE_GLFW3)
++        # Emscripten provides glfw itself (--use-port=contrib.glfw3): no glfw3 package to find
++        if(HELLOIMGUI_USE_GLFW3 AND NOT EMSCRIPTEN)
+             set(HIM_CFG_GLFW3 ON)
+         endif()
+         if(HELLOIMGUI_USE_SDL2)
+             set(HIM_CFG_SDL2 ON)
+         endif()
+-        if(HELLOIMGUI_HAS_OPENGL3)
++        # Only a glad built here links OpenGL (a glad package loads it at runtime);
++        # iOS, Android and Emscripten use OpenGL ES, without a desktop OpenGL to find
++        if(HELLOIMGUI_HAS_OPENGL3 AND NOT HIM_CFG_GLAD_PACKAGE AND NOT (IOS OR ANDROID OR EMSCRIPTEN))
+             set(HIM_CFG_OPENGL ON)
+         endif()
+         configure_file("hello_imgui_cmake/hello_imgui-config.cmake.in" "${CMAKE_CURRENT_BINARY_DIR}/hello_imgui-config.cmake" @ONLY)

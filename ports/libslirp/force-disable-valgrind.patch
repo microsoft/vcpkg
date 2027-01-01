@@ -1,0 +1,15 @@
+diff --git a/meson.build b/meson.build
+index ba1c586..77af87f 100644
+--- a/meson.build
++++ b/meson.build
+@@ -128,10 +128,6 @@ elif host_system == 'haiku'
+   ]
+ endif
+ 
+-if cc.check_header('valgrind/valgrind.h')
+-  cargs += [ '-DHAVE_VALGRIND=1' ]
+-endif
+-
+ sources = [
+   'src/arp_table.c',
+   'src/bootp.c',

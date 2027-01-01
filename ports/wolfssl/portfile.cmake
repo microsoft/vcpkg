@@ -2,8 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO wolfssl/wolfssl
     REF "v${VERSION}-stable"
-    SHA512 ed0f6bff353b1a835e1f1c15e1863eda9e04030962211be64d7c764f8373b016778e04ea9538ca6cf2f58d55d0f855c2af1739d776f9697b2f4a13a5e489d85f
+    SHA512 2791c9efa248b1419c5eea1e3205884b69bb4beadbb5d50bc24a11a5c46316a30371579d6ca3da18e938f091288c615ac05acabaaa4d1a3a0d96d6e0e768db8c
     HEAD_REF master
+    PATCHES
+        silence-android-warning.patch # First version of https://github.com/wolfSSL/wolfssl/pull/12715
 )
 
 if ("asio" IN_LIST FEATURES)

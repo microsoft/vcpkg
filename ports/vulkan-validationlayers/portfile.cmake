@@ -1,10 +1,15 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 set(VCPKG_LIBRARY_LINKAGE dynamic)
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/Vulkan-ValidationLayers
     REF "vulkan-sdk-${VERSION}"
-    SHA512 5bdec84ad1072e9728ab6c599c2f67af8d5b8b5f58f565a5f74f7a98a5e8b414e7b89b2c0c1b6de45c6ba6c58f9f1cd9953e242919bbb98c0c79888ecd328800
+    SHA512 7dfecb7e92794e47472f908ea661fa931f7dbb8874f65c5a1b20b7da84925cc8207df1521d0d8b88821b646e0db826fba313880296b00b4f6ade0fb708ab7726
     HEAD_REF main
     PATCHES
         disable_vendored_phmap.diff

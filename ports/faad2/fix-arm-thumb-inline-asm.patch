@@ -1,0 +1,13 @@
+diff --git a/libfaad/fixed.h b/libfaad/fixed.h
+index 396f195..f592fff 100644
+--- a/libfaad/fixed.h
++++ b/libfaad/fixed.h
+@@ -156,7 +156,7 @@ static INLINE void ComplexMult(real_t *y1, real_t *y2,
+ }
+ #endif
+ 
+-#elif defined(__GNUC__) && defined (__arm__)
++#elif defined(__GNUC__) && defined (__arm__) && !defined(__thumb__)
+ 
+ /* taken from MAD */
+ static INLINE real_t arm_mul(real_t x, real_t y, unsigned int SCALEBITS)

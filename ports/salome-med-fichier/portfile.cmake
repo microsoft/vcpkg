@@ -1,22 +1,25 @@
-# This library cannot easily be found only. Be aware that the original source repository is not accessible.
-# Checking for updates needs to be done manually by trying to increase the version in the link.
-# med-fichier is needed to build all libraries of the https://www.salome-platform.org/ since it is the io 
+# files.salome-platform.org rejects any download whose User-Agent does not
+# look like a browser (HTTP 403), which breaks vcpkg_download_distfile out of
+# the box. The official website publishes MED only on that server and links
+# its "Git Repositories" to github.com/SalomePlatform, which hosts no
+# med-fichier mirror, so the port keeps the official URL and sends a browser
+# User-Agent.
+# med-fichier is needed to build all libraries of the https://www.salome-platform.org/ since it is the io
 # entry point to open and read .med files.
 vcpkg_download_distfile(ARCHIVE
-  URLS "https://files.salome-platform.org/Salome/medfile/med-${VERSION}.tar.gz"
-  FILENAME "med-${VERSION}.tar.gz"
-  SHA512 f211fa82750a7cc935baa3a50a55d16e40117a0f2254b482492ba8396d82781ca84960995da7a16b2b5be0b93ce76368bf4b311bb8af0e5f0243e7051c9c554c
-  HEADERS 
-    "Referer: https://www.salome-platform.org/"
+    URLS "https://files.salome-platform.org/Salome/medfile/med-${VERSION}.tar.gz"
+    FILENAME "med-${VERSION}.tar.gz"
+    SHA512 4fea2d9a94f827014b0aa4d9fb2ccfb50d97ef5cd863b36ea50cd8c75efe650d62492e354008f0b9e6a82e5d5e28c5007580b01f987341feb137b7001feb40cf
+    HEADERS "User-Agent: Mozilla/5.0"
 )
 
 vcpkg_extract_source_archive(
-  SOURCE_PATH
-  ARCHIVE "${ARCHIVE}"
-  PATCHES 
-    hdf5.patch
-    include-io.patch
-    quote-paths-in-install-code.diff # Required when CMake is in a path with spaces, e.g. C:\Program Files\CMake\bin\cmake.exe
+    SOURCE_PATH
+    ARCHIVE "${ARCHIVE}"
+    PATCHES
+        hdf5.patch
+        include-io.patch
+        quote-paths-in-install-code.diff # Required when CMake is in a path with spaces, e.g. C:\Program Files\CMake\bin\cmake.exe
 )
 
 foreach(_source_file IN ITEMS "CMakeLists.txt" "CMakeLists.txt.in")
@@ -45,12 +48,12 @@ vcpkg_cmake_configure(
     DISABLE_PARALLEL_CONFIGURE # Writes into the source dir
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-      -DMEDFILE_BUILD_SHARED_LIBS=${MEDFILE_BUILD_SHARED_LIBS}
-      -DMEDFILE_BUILD_STATIC_LIBS=${MEDFILE_BUILD_STATIC_LIBS}
-      -DMEDFILE_INSTALL_DOC=OFF
-      -DMEDFILE_BUILD_TESTS=OFF
-      -DCMAKE_Fortran_COMPILER=NOTFOUND # Disable Fortran
-      "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
+        -DMEDFILE_BUILD_SHARED_LIBS=${MEDFILE_BUILD_SHARED_LIBS}
+        -DMEDFILE_BUILD_STATIC_LIBS=${MEDFILE_BUILD_STATIC_LIBS}
+        -DMEDFILE_INSTALL_DOC=OFF
+        -DMEDFILE_BUILD_TESTS=OFF
+        -DCMAKE_Fortran_COMPILER=NOTFOUND # Disable Fortran
+        "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
     )
 
 vcpkg_cmake_install()
@@ -73,6 +76,5 @@ if(VCPKG_LIBRARY_LINKAGE STREQUAL "static" AND VCPKG_TARGET_IS_WINDOWS)
     file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/bin" "${CURRENT_PACKAGES_DIR}/debug/bin")
 endif()
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
-
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING.LESSER") # GPL seems to be mentioned due to autotools stuff

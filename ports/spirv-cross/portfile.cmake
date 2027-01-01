@@ -1,11 +1,19 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/SPIRV-Cross
-    REF vulkan-sdk-${VERSION}
-    SHA512 b02d43382fec30ff4f594794d153918eb1fd9b3329603fbffab0249e29c60c1364d2607317d7a2c6c2c0a61871d669166c4395bace288595ef4e472badaebfd2
+    REF "vulkan-sdk-${VERSION}"
+    SHA512 055cd9149157e68f926874d79f626ada87d5d46013f8ea86e2db27fcb26f73b3e8afdc2c16291596bca4ff728ce29f5265ae06a797368a6d5b3a7e223b53020e
     HEAD_REF master
+    PATCHES
+        fix-cmake-config.patch
+        fix-pkgconfig.patch
 )
 
 if(VCPKG_TARGET_IS_IOS)
@@ -26,9 +34,6 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 vcpkg_copy_pdbs()
 if(NOT VCPKG_BUILD_TYPE)
-    if(VCPKG_TARGET_IS_WINDOWS)
-        vcpkg_replace_string("${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-dbg/spirv-cross-c.pc" "-lspirv-cross-c" "-lspirv-cross-cd")
-    endif()
     file(COPY "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-dbg/spirv-cross-c.pc" DESTINATION "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig")
 endif()
 vcpkg_fixup_pkgconfig()

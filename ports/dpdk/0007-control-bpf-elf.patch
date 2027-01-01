@@ -1,0 +1,31 @@
+diff --git a/lib/bpf/meson.build b/lib/bpf/meson.build
+index 53724ba..6a29c36 100644
+--- a/lib/bpf/meson.build
++++ b/lib/bpf/meson.build
+@@ -44,11 +44,12 @@ headers = files(
+ 
+ deps += ['mbuf', 'net', 'ethdev']
+ 
+-dep = dependency('libelf', required: false, method: 'pkg-config')
++bpf_elf = get_option('bpf_elf')
++dep = dependency('libelf', required: bpf_elf, method: 'pkg-config', allow_fallback: false)
+ if dep.found()
+     dpdk_conf.set('RTE_LIBRTE_BPF_ELF', 1)
+     ext_deps += dep
+-else
++elif not bpf_elf.disabled()
+     warning('libelf is missing, ELF API will be disabled')
+ endif
+ 
+diff --git a/meson_options.txt b/meson_options.txt
+index 340d9d0..c5c675b 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1,5 +1,7 @@
+ # Please keep these options sorted alphabetically.
+ 
++option('bpf_elf', type: 'feature', description:
++       'load BPF programs from ELF files using libelf')
+ option('check_includes', type: 'boolean', value: false, description:
+        'build "chkincs" to verify each header file can compile alone')
+ option('cpu_instruction_set', type: 'string', value: 'auto',

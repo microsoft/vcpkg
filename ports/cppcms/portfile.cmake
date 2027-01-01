@@ -1,8 +1,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO artyom-beilis/cppcms
-    REF v${VERSION}
-    SHA512 b91da68b3e277cf3814f6772a2580db95d55a9022b165b44f9d2fde0bc13779e9198b45e1ebdbd10189cb192109a61777888ce0670644da1e64a0e1008a827a7
+    REF "v${VERSION}"
+    SHA512 7185a31e10f7cbbb76f0196ad1a248692e6dc644805ee483c635bea5fd44ecf8cd840c8b9ebce07e6c6bdb59059c8428101e433d7f76d098159081d420bc2299
     PATCHES
         dependencies.diff
         dllexport.diff
@@ -37,4 +37,14 @@ vcpkg_copy_tools(TOOL_NAMES cppcms_scale cppcms_make_key cppcms_config_find_para
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/MIT.TXT" "${SOURCE_PATH}/THIRD_PARTY_SOFTWARE.TXT")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/MIT.TXT"
+    "${SOURCE_PATH}/THIRD_PARTY_SOFTWARE.TXT"
+    "${SOURCE_PATH}/src/base64.cpp"
+    "${SOURCE_PATH}/src/md5.cpp"
+    "${SOURCE_PATH}/private/md5.h"
+    "${SOURCE_PATH}/private/sha1.h"
+    "${SOURCE_PATH}/booster/LICENSE_1_0.txt"
+    "${SOURCE_PATH}/booster/booster/intrusive_ptr.h"
+    "${SOURCE_PATH}/booster/booster/traits/enable_if.h"
+)

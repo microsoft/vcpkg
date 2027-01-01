@@ -2,8 +2,8 @@ vcpkg_from_github(
 	OUT_SOURCE_PATH SOURCE_PATH
 	REPO martinus/unordered_dense
 	REF "v${VERSION}"
-	SHA512 2ea6cccd7068366f723c6d63b5e70de07d844c1bcafe57db07dd7bd0f1ae1a29664ba6d813f6b35e0ee61c8462a817f74768f5a05c0d682840c2f74f34c17e38
-	HEAD_REF master
+	SHA512 eb0e4be08899a3acd1de2ea6845cf5c3bf9c2fae093c054b5c2850342363962a784fd1631b3e3876ea7e0b5b917d9f26c3afc95c1a66e4652f6f0f0f07489b8e
+	HEAD_REF main
 )
 
 vcpkg_cmake_configure(

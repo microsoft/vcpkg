@@ -1,7 +1,7 @@
 {
   "name": "mapbox-variant",
   "version": "1.2.0",
-  "port-version": 3,
+  "port-version": 4,
   "description": "C++11/C++14 Variant",
   "homepage": "https://github.com/mapbox/variant",
   "license": "BSD-3-Clause AND BSL-1.0",

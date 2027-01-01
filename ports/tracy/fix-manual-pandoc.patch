@@ -1,0 +1,17 @@
+diff --git a/cmake/manual.cmake b/cmake/manual.cmake
+index 3b3b2d80..36a0f81f 100644
+--- a/cmake/manual.cmake
++++ b/cmake/manual.cmake
+@@ -15,6 +15,12 @@ if(TRACY_PANDOC)
+         set(TRACY_PANDOC "")
+     endif()
+ endif()
++if(NOT TRACY_PANDOC)
++    message(FATAL_ERROR "pandoc ${PANDOC_VERSION} is required; set TRACY_PANDOC to its path")
++endif()
++message(STATUS "Using pandoc ${PANDOC_VERSION}: ${TRACY_PANDOC}")
++return()
++
+ if(TRACY_PANDOC)
+     message(STATUS "Using system pandoc ${PANDOC_VERSION}: ${TRACY_PANDOC}")
+ else()

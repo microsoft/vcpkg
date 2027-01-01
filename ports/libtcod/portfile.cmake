@@ -1,8 +1,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO libtcod/libtcod
-    REF ${VERSION}
-    SHA512 e10d6d83e6057336efcc3f2a45dd7d2e287217c3c42f99f594a357668bac89dd8a235d8498d879168418c3b5fc1a3cb5ae2c9e0acadf4e3f95e247da3ab4de40
+    REF "${VERSION}"
+    SHA512 55d5bf02be63f5d96645b630146203677ed1f82cf530c2b1151b6ce98fceb2ed081440347a1eb2efd2542f3f60006c4d41f60447ce248131814c7d04ad04e22d
     HEAD_REF main
 )
 
@@ -36,6 +36,7 @@ vcpkg_cmake_configure(
 )
 
 vcpkg_cmake_install()
+vcpkg_fixup_pkgconfig()
 
 vcpkg_copy_pdbs()
 

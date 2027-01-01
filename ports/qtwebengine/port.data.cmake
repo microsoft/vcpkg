@@ -1,3 +1,5 @@
-set(qtwebengine_HASH "145c55b5288766a94d51f5c8f1a28537d2c9a9c368f55d9b9e7a67ba07a0d43335f65759e41f76528a7ddd78a86deca38fbe407876fc5a322a326dd7f6e56fc2")
-set(qtwebengine_URL "https://download.qt.io/archive/qt/6.11/6.11.1/submodules/qtwebengine-everywhere-src-6.11.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.1/submodules/qtwebengine-everywhere-src-6.11.1.tar.xz")
-set(qtwebengine_FILENAME "qtwebengine-everywhere-src-6.11.1.tar.xz")
+set(qtwebengine_REF "v6.140.1")
+set(qtwebengine_HASH "2eb960c0befc747b9744c064ef9524521ae81217408d7304baf5166bb32948d6f8e12e56dd9f04b0f7c22dc74fa3615dc8a4978b00e1d1d4b4a63222ad6b7f81")
+set(qtwebengine_chromium_REF "06cf2ce6911406bf2326090592d4e17b444f5070")
+set(qtwebengine_chromium_HASH "f88d0587b692c12081664ac182d8080e577b08e9afc9254827b5f110d279a60b6d5da17d715006fe46e7b92990dbc77b0c7811edd69cf75b5e407ea02a199651")
+set(qtwebengine_chromium_HEAD_REF "140-based")

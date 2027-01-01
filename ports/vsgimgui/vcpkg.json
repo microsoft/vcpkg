@@ -1,7 +1,6 @@
 {
   "name": "vsgimgui",
-  "version": "0.7.0",
-  "port-version": 1,
+  "version": "0.10.0",
   "description": "Library that integrates VulkanSceneGraph with Dear ImGui & ImPlot.",
   "homepage": "https://github.com/vsg-dev/vsgImGui",
   "license": "MIT",
@@ -10,9 +9,13 @@
       "name": "imgui",
       "features": [
         "vulkan-binding"
-      ]
+      ],
+      "version>=": "1.93.1"
     },
-    "implot",
+    {
+      "name": "implot",
+      "version>=": "1.1"
+    },
     {
       "name": "vcpkg-cmake",
       "host": true
@@ -21,6 +24,9 @@
       "name": "vcpkg-cmake-config",
       "host": true
     },
-    "vsg"
+    {
+      "name": "vsg",
+      "version>=": "1.1.13"
+    }
   ]
 }

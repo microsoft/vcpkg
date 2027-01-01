@@ -1,0 +1,13 @@
+diff --git a/src/mdl/jit/generator_jit/generator_jit_libbsdf.cpp b/src/mdl/jit/generator_jit/generator_jit_libbsdf.cpp
+index 80663260..2b8aa628 100644
+--- a/src/mdl/jit/generator_jit/generator_jit_libbsdf.cpp
++++ b/src/mdl/jit/generator_jit/generator_jit_libbsdf.cpp
+@@ -8,7 +8,7 @@
+ #include <string>
+ #include <vector>
+ 
+-#include <zlib.h>
++#include <base/lib/zlib/i_zlib.h>
+ 
+ #include <llvm/ADT/SmallVector.h>
+ #include <llvm/Bitcode/BitcodeReader.h>

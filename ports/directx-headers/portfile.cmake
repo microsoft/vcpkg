@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Microsoft/DirectX-Headers
     REF v${VERSION}
-    SHA512 7f7705ddcf95ce1e81fcacfa1dc60288dcaeabbea6538bdd10acdab2a4a944724bb285b4549b4ae5c8f01a8940e2a4e725eb0efb5ccaa9f48483a57c7a0ee239
+    SHA512 62c5727b0826cd391d186a8c5febf10349d380f280d2634a334a140515c7ae927402dcb215be0479b83959afb2e80cffeaff502e3abaf17ff5509ce3ccd26075
     HEAD_REF main
 )
 

@@ -1,14 +1,18 @@
-# header-only library
+set(VCPKG_BUILD_TYPE release) # header-only port
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mattreecebentley/plf_indiesort
-    REF fb28b3f24886253d4eaab5e05f23b8cf84238f1e
-    SHA512 1f8f7b8dbb698d22e02701d6991bf5525a825ac5404bdeba7b09bc7814175fedaeedebbd6aba4db587d5d93ab14d4f3e0dbe78a098b10e9c0d4efb1bc1456026
+    REF 7b95107a100a1ce5329459da8f16d5ef934f4162
+    SHA512 cedba54216ba4e379ede3ba205cb8a1d48e758219a188704bc3aa89f6adabdc3cb35ee7319d8f7bc8a9e12d97422f1716e2f01c83c91b5ffe5c10d4d4724d015
     HEAD_REF master
 )
 
-file(COPY ${SOURCE_PATH}/plf_indiesort.h DESTINATION ${CURRENT_PACKAGES_DIR}/include)
+# Do not copy "plf_tools.h" and "plf_tools_undef.h" here - they get installed
+# via plf-tools to avoid conflicts other ports of the same maintainer
+file(COPY "${SOURCE_PATH}/plf_indiesort.h" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
 
-# Handle copyright
-configure_file(${SOURCE_PATH}/LICENSE.md ${CURRENT_PACKAGES_DIR}/share/${PORT}/copyright COPYONLY)
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE.md"
+)

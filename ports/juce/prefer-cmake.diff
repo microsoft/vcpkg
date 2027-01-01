@@ -1,13 +1,18 @@
 diff --git a/extras/Build/CMake/JUCEModuleSupport.cmake b/extras/Build/CMake/JUCEModuleSupport.cmake
-index e89cc5d..afefe2d 100644
+index e18cd9d..9d4d0c5 100644
 --- a/extras/Build/CMake/JUCEModuleSupport.cmake
 +++ b/extras/Build/CMake/JUCEModuleSupport.cmake
-@@ -390,10 +390,40 @@ function(_juce_create_pkgconfig_target name)
+@@ -388,10 +388,45 @@ function(_juce_create_pkgconfig_target name)
          return()
      endif()
  
 +    # Prefer CMake over pkg-config
 +    set(link_libs "")
++    # Skip dependencies of disabled vcpkg features
++    vcpkg_juce_get_disabled_packages(disabled_packages)
++    foreach(package IN LISTS disabled_packages)
++        list(REMOVE_ITEM JUCE_ARG_UNPARSED_ARGUMENTS "${package}")
++    endforeach()
 +    if("alsa" IN_LIST JUCE_ARG_UNPARSED_ARGUMENTS)
 +        list(REMOVE_ITEM JUCE_ARG_UNPARSED_ARGUMENTS "alsa")
 +        find_package(ALSA REQUIRED)

@@ -1,0 +1,9 @@
+The package syntax-highlighting provides CMake targets:
+
+    find_package(KF6SyntaxHighlighting CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE KF6::SyntaxHighlighting)
+
+By default, only the syntax definitions declared as MIT or BSD-3-Clause are
+built into the library. Many common ones (e.g. C, C++, Python, JavaScript,
+HTML) have other licenses, some GPL, or no license information: the
+"definitions" feature builds all of them into the library.

@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO AcademySoftwareFoundation/MaterialX
     REF "v${VERSION}"
-    SHA512 a9af568dd2918a2679de1727295178a3155cb63a1b1a58eec0ff2bf804031e716918c036546916cfdab2ef1fcbe3cc2edc34037a082f7a50f0c6852236b8e449
+    SHA512 deeb47454354c683a57ae802937fff8427ac93562e581bcbad5a0cbd7b0e62451ae8314bac6a7a9fdf379a170261b3169659019364030f86d5530e1fef01ac66
     HEAD_REF main
 )
 
@@ -54,7 +54,7 @@ file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
 
     # MaterialXGenShader explicitely install resources
-    "${CURRENT_PACKAGES_DIR}/include/MaterialXRender/External/OpenImageIO" 
+    "${CURRENT_PACKAGES_DIR}/include/MaterialXRender/External/OpenImageIO"
 
     # Based on how OSL does it, it could be that those `.mdl` source would be better located inside `libraries/pbrlib/genmdl/**`
     # But it seems that they are instead installed into `libraries/mdl`

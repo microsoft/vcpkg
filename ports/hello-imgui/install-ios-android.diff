@@ -1,0 +1,13 @@
+diff --git a/hello_imgui_cmake/hello_imgui_build_lib.cmake b/hello_imgui_cmake/hello_imgui_build_lib.cmake
+index bad9b40..aa36d8a 100644
+--- a/hello_imgui_cmake/hello_imgui_build_lib.cmake
++++ b/hello_imgui_cmake/hello_imgui_build_lib.cmake
+@@ -1339,7 +1339,7 @@ endfunction()
+ # Install: API = him_install
+ ###################################################################################################
+ function(him_install)
+-    if (HELLOIMGUI_INSTALL AND NOT IOS AND NOT ANDROID)
++    if (HELLOIMGUI_INSTALL)
+         install(TARGETS ${HELLOIMGUI_TARGET} DESTINATION lib/)
+         file(GLOB headers *.h)
+         install(FILES ${headers} DESTINATION include/hello_imgui/)

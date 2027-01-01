@@ -1,0 +1,68 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 6bb297a..c2c7643 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -4,6 +4,7 @@
+ 
+ cmake_minimum_required( VERSION 3.16 )
+ project ( YUV C CXX )	# "C" is required even for C++ projects
++option( BUILD_TOOLS "Build tools" OFF )
+ option( UNIT_TEST "Built unit tests" OFF )
+ option( LIBYUV_DISABLE_JPEG "Disable JPEG support" OFF )
+ option( LIBYUV_DISABLE_ASM "Disable inline assembly" OFF )
+@@ -256,6 +257,8 @@ if(WIN32)
+   set_target_properties( ${ly_lib_shared} PROPERTIES IMPORT_PREFIX "lib" )
+ endif()
+ 
++if (BUILD_TOOLS)
++
+ # this creates the cpuid tool
+ add_executable      ( cpuid ${ly_base_dir}/util/cpuid.c )
+ target_link_libraries  ( cpuid ${ly_lib_static} )
+@@ -271,13 +274,14 @@ if(NOT MSVC)
+   target_link_libraries  ( yuvconstants m )
+ endif()
+ 
++endif()
++
+ if (NOT LIBYUV_DISABLE_JPEG)
+-  find_package ( JPEG )
+-  if (JPEG_FOUND)
+-    include_directories( ${JPEG_INCLUDE_DIR} )
+-    target_link_libraries( ${ly_lib_shared} ${JPEG_LIBRARY} )
+-    add_definitions( -DHAVE_JPEG )
+-  endif()
++  find_package ( JPEG REQUIRED )
++  include_directories( ${JPEG_INCLUDE_DIR} )
++  target_link_libraries( ${ly_lib_static} PRIVATE JPEG::JPEG )
++  target_link_libraries( ${ly_lib_shared} PRIVATE JPEG::JPEG )
++  add_definitions( -DHAVE_JPEG )
+ endif()
+ 
+ if(UNIT_TEST)
+@@ -326,9 +330,22 @@ endif()
+ 
+ 
+ # install the conversion tool, .so, .a, and all the header files
+-install ( TARGETS yuvconvert DESTINATION bin )
+-install ( TARGETS ${ly_lib_static}						DESTINATION lib )
+-install ( TARGETS ${ly_lib_shared} LIBRARY DESTINATION lib RUNTIME DESTINATION bin ARCHIVE DESTINATION lib )
++if (BUILD_TOOLS)
++  install(TARGETS yuvconvert yuvconstants)
++endif()
++if(BUILD_SHARED_LIBS)
++  target_include_directories(${ly_lib_shared} PUBLIC $<INSTALL_INTERFACE:include>)
++  install(TARGETS ${ly_lib_shared} EXPORT libyuv-targets)
++  set_target_properties(${ly_lib_shared} PROPERTIES EXPORT_NAME "${ly_lib_static}") # vcpkg legacy
++  add_definitions(-DLIBYUV_BUILDING_SHARED_LIBRARY)
++else()
++  target_include_directories(${ly_lib_static} PUBLIC $<INSTALL_INTERFACE:include>)
++  install(TARGETS ${ly_lib_static} EXPORT libyuv-targets)
++  set_target_properties(${ly_lib_shared} PROPERTIES EXCLUDE_FROM_ALL 1)
++endif()
++install(EXPORT libyuv-targets DESTINATION share/libyuv)
++configure_file("${PROJECT_SOURCE_DIR}/libyuv-config.cmake.in" "${CMAKE_CURRENT_BINARY_DIR}/libyuv-config.cmake" @ONLY)
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libyuv-config.cmake" DESTINATION share/libyuv)
+ install ( DIRECTORY ${PROJECT_SOURCE_DIR}/include/		DESTINATION include )
+ 
+ # create the .deb and .rpm packages using cpack

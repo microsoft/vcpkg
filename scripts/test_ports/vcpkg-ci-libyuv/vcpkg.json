@@ -1,0 +1,12 @@
+{
+  "name": "vcpkg-ci-libyuv",
+  "version-string": "ci",
+  "description": "Validates libyuv",
+  "dependencies": [
+    "libyuv",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    }
+  ]
+}

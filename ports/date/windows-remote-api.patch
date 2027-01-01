@@ -1,0 +1,13 @@
+diff --git a/include/date/tz.h b/include/date/tz.h
+index df8ab85..c13e4d3 100644
+--- a/include/date/tz.h
++++ b/include/date/tz.h
+@@ -49,7 +49,7 @@
+ 
+ #ifndef HAS_REMOTE_API
+ #  if USE_OS_TZDB == 0
+-#    if defined _WIN32 || defined __ANDROID__
++#    if defined __ANDROID__
+ #      define HAS_REMOTE_API 0
+ #    else
+ #      define HAS_REMOTE_API 1

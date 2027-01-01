@@ -10,7 +10,7 @@ vcpkg_download_distfile(GLIB_ARCHIVE
         "https://download.gnome.org/sources/${PORT}/${VERSION_MAJOR_MINOR}/${PORT}-${VERSION}.tar.xz"
         "https://www.mirrorservice.org/sites/ftp.gnome.org/pub/GNOME/sources/${PORT}/${VERSION_MAJOR_MINOR}/${PORT}-${VERSION}.tar.xz"
     FILENAME "${PORT}-${VERSION}.tar.xz"
-    SHA512 9e2b4985d5e4e06c6897a33cf8c100b9303528ebd72152c10e4cb734fa62fc011c84b816b20f686a3b2aac9a4a5a46f33e7517b4c4c7f3c25c75ac3ddc11f844
+    SHA512 8914f78f21b9e3b2114713de60d5d13bc5fbe04b99b4c19a46bf0d9bf76757da42f4cb453a4a252b0e4eb86bb0f2646b9a32a8ef57466a13610df67abe33b5c5
 )
 
 vcpkg_extract_source_archive(SOURCE_PATH
@@ -106,7 +106,14 @@ if(VCPKG_TARGET_IS_WINDOWS)
 elseif(VCPKG_TARGET_IS_OSX)
     list(REMOVE_ITEM GLIB_TOOLS gapplication)
 endif()
-vcpkg_copy_tools(TOOL_NAMES ${GLIB_TOOLS} AUTO_CLEAN)
+
+vcpkg_copy_tools(TOOL_NAMES ${GLIB_TOOLS})
+if(NOT VCPKG_BUILD_TYPE OR VCPKG_BUILD_TYPE STREQUAL "debug")
+    vcpkg_copy_tools(TOOL_NAMES gio-querymodules
+                     SEARCH_DIR "${CURRENT_PACKAGES_DIR}/debug/bin"
+                     DESTINATION "${CURRENT_PACKAGES_DIR}/debug/tools/${PORT}")
+endif()
+vcpkg_clean_executables_in_bin(FILE_NAMES ${GLIB_TOOLS})
 
 vcpkg_fixup_pkgconfig()
 

@@ -1,0 +1,64 @@
+diff --git a/cmake/spirv-cross-config.cmake.in b/cmake/spirv-cross-config.cmake.in
+new file mode 100644
+index 00000000..212a3e37
+--- /dev/null
++++ b/cmake/spirv-cross-config.cmake.in
+@@ -0,0 +1,9 @@
++@PACKAGE_INIT@
++
++include(CMakeFindDependencyMacro)
++
++foreach(dependency IN ITEMS @SPIRV_CROSS_DEPENDENCIES@)
++    find_dependency(${dependency} CONFIG)
++endforeach()
++
++include("${CMAKE_CURRENT_LIST_DIR}/@SPIRV_CROSS_CONFIG_NAME@Targets.cmake")
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index cbdad7c5..4eee3693 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -205,8 +205,42 @@ macro(spirv_cross_add_library name config_name library_type)
+ 			ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+ 			PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/spirv_cross)
+ 		install(FILES ${hdrs} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/spirv_cross)
+-		install(EXPORT ${config_name}Config DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/${config_name}/cmake)
+-		export(TARGETS ${name} FILE ${config_name}Config.cmake)
++		install(EXPORT ${config_name}Config
++			FILE ${config_name}Targets.cmake
++			DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/${config_name}/cmake)
++		export(TARGETS ${name} FILE ${config_name}Targets.cmake)
++		set(SPIRV_CROSS_CONFIG_NAME "${config_name}")
++		set(SPIRV_CROSS_DEPENDENCIES)
++		if("${config_name}" STREQUAL "spirv_cross_glsl" OR "${config_name}" STREQUAL "spirv_cross_util")
++			list(APPEND SPIRV_CROSS_DEPENDENCIES spirv_cross_core)
++		elseif("${config_name}" STREQUAL "spirv_cross_cpp" OR
++				"${config_name}" STREQUAL "spirv_cross_hlsl" OR
++				"${config_name}" STREQUAL "spirv_cross_msl")
++			list(APPEND SPIRV_CROSS_DEPENDENCIES spirv_cross_glsl)
++		elseif("${config_name}" STREQUAL "spirv_cross_c")
++			if(SPIRV_CROSS_ENABLE_CPP)
++				list(APPEND SPIRV_CROSS_DEPENDENCIES spirv_cross_cpp)
++			endif()
++			if(SPIRV_CROSS_ENABLE_HLSL)
++				list(APPEND SPIRV_CROSS_DEPENDENCIES spirv_cross_hlsl)
++			endif()
++			if(SPIRV_CROSS_ENABLE_MSL)
++				list(APPEND SPIRV_CROSS_DEPENDENCIES spirv_cross_msl)
++			endif()
++			if(SPIRV_CROSS_ENABLE_REFLECT)
++				list(APPEND SPIRV_CROSS_DEPENDENCIES spirv_cross_reflect)
++			endif()
++			if(SPIRV_CROSS_ENABLE_GLSL)
++				list(APPEND SPIRV_CROSS_DEPENDENCIES spirv_cross_glsl)
++			endif()
++		endif()
++		include(CMakePackageConfigHelpers)
++		configure_package_config_file(
++			${CMAKE_CURRENT_SOURCE_DIR}/cmake/spirv-cross-config.cmake.in
++			${CMAKE_CURRENT_BINARY_DIR}/${config_name}Config.cmake
++			INSTALL_DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/${config_name}/cmake)
++		install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${config_name}Config.cmake
++			DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/${config_name}/cmake)
+ 	endif()
+ endmacro()
+ 

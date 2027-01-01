@@ -1,0 +1,6 @@
+xbuffer provides CMake targets:
+
+  find_package(XBuffer CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE XBuffer::xbuffer)
+
+  #include <xbuffer.hpp>

@@ -1,12 +1,12 @@
+set(VCPKG_BUILD_TYPE release) # headers only
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO tristanpenman/valijson
     REF "v${VERSION}"
-    SHA512 bca797e9198a230476788b008c759115ce36f7a5301d8d87afd7160f6207c9a2dbd769f60ad9baaf87983ee08f772a16d01fee1944e053a602b716907e7a7d7b
+    SHA512 c499c13b6e93e6500de79d907d438edc427c6256e41cd0a6435edefdc379b3c980f539ad0cf6e669f9a4b9ad90b6c1b92b364f8c2ac8eddbfa6cfc6162318df0
     HEAD_REF master
 )
-
-set(VCPKG_BUILD_TYPE release) # headers only
 
 vcpkg_cmake_configure(
   SOURCE_PATH "${SOURCE_PATH}"
@@ -15,9 +15,6 @@ vcpkg_cmake_configure(
 )
 vcpkg_cmake_install()
 
-
-vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/valijson")
+vcpkg_cmake_config_fixup(CONFIG_PATH "share/cmake/valijson")
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
-
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib" "${CURRENT_PACKAGES_DIR}/debug/lib")

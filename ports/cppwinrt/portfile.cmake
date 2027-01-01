@@ -2,7 +2,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS "https://www.nuget.org/api/v2/package/Microsoft.Windows.CppWinRT/${VERSION}"
     FILENAME "cppwinrt.${VERSION}.zip"
-    SHA512 ADF9EC7059A58B3E0EB0057DE52900692F58305AEE8BA708D265D273A81127978BEB9BF2599B00855B61B725D4E6EB06206B66897EAEAEF1AEC83948D60BC293
+    SHA512 09c5066f07db56816bdb0f4f45f4b98c2a62c2ff03a4770fbd97fb6bf3acc0366eeb63231002508f101881cc01829a49873d7a3b35022cdfba0081fb3b78e93b
 )
 
 vcpkg_extract_source_archive(
@@ -32,8 +32,23 @@ file(TO_CMAKE_PATH "$ENV{WindowsSDKDir}References/$ENV{WindowsSDKVersion}" winsd
 
 file(GLOB winmds "${winsdk}/*/*/*.winmd")
 
+vcpkg_check_features(OUT_FEATURE_OPTIONS unused_cppwinrt_options
+    FEATURES
+        modules     CPPWINRT_MODULES
+        fastabi     CPPWINRT_FASTABI
+        windowsapp  CPPWINRT_WINDOWSAPP
+)
+
+unset(unused_cppwinrt_options)
+
 #--- Create response file
 set(args "")
+if(CPPWINRT_MODULES)
+    string(APPEND args "-modules ")
+endif()
+if(CPPWINRT_FASTABI)
+    string(APPEND args "-fastabi ")
+endif()
 foreach(winmd IN LISTS winmds)
     string(APPEND args "-input \"${winmd}\"\n")
 endforeach()
@@ -42,9 +57,13 @@ file(REMOVE_RECURSE "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}")
 file(MAKE_DIRECTORY "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}")
 file(WRITE "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}/cppwinrt.rsp" "${args}")
 
-#--- Generate headers
+#--- Generate headers and modules
 string(REGEX MATCH "[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+" SDKVersion $ENV{WindowsSDKVersion})
-message(STATUS "Generating headers for Windows SDK ${SDKVersion}")
+if(CPPWINRT_MODULES)
+    message(STATUS "Generating headers and modules for Windows SDK ${SDKVersion}")
+else()
+    message(STATUS "Generating headers for Windows SDK ${SDKVersion}")
+endif()
 vcpkg_execute_required_process(
     COMMAND "${CPPWINRT_TOOL}"
         "@${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}/cppwinrt.rsp"
@@ -54,11 +73,14 @@ vcpkg_execute_required_process(
     LOGNAME "cppwinrt-generate-${TARGET_TRIPLET}"
 )
 
-set(CPPWINRT_LIB "${src}/build/native/lib/${CPPWINRT_ARCH}/cppwinrt_fast_forwarder.lib")
-file(INSTALL "${CPPWINRT_LIB}" DESTINATION "${CURRENT_PACKAGES_DIR}/lib")
-if(NOT DEFINED VCPKG_BUILD_TYPE)
-    file(INSTALL "${CPPWINRT_LIB}" DESTINATION "${CURRENT_PACKAGES_DIR}/debug/lib")
+if(CPPWINRT_FASTABI)
+    set(CPPWINRT_LIB "${src}/build/native/lib/${CPPWINRT_ARCH}/cppwinrt_fast_forwarder.lib")
+    file(INSTALL "${CPPWINRT_LIB}" DESTINATION "${CURRENT_PACKAGES_DIR}/lib")
+    if(NOT DEFINED VCPKG_BUILD_TYPE)
+        file(INSTALL "${CPPWINRT_LIB}" DESTINATION "${CURRENT_PACKAGES_DIR}/debug/lib")
+    endif()
 endif()
+
 file(INSTALL "${CPPWINRT_TOOL}" DESTINATION "${CURRENT_PACKAGES_DIR}/tools/cppwinrt")
 
 set(tool_path "tools/cppwinrt/cppwinrt.exe")

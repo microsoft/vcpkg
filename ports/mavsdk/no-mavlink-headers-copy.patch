@@ -1,0 +1,15 @@
+diff --git a/cpp/src/mavsdk/core/CMakeLists.txt b/cpp/src/mavsdk/core/CMakeLists.txt
+index b61b53b..33858bd 100644
+--- a/cpp/src/mavsdk/core/CMakeLists.txt
++++ b/cpp/src/mavsdk/core/CMakeLists.txt
+@@ -267,10 +267,6 @@ install(FILES
+     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/mavsdk"
+ )
+ 
+-install(DIRECTORY ${MAVLINK_INCLUDE_DIR}/mavlink
+-    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/mavsdk"
+-)
+-
+ list(APPEND UNIT_TEST_SOURCES
+     ${PROJECT_SOURCE_DIR}/mavsdk/core/callback_list_test.cpp
+     ${PROJECT_SOURCE_DIR}/mavsdk/core/log_race_test.cpp

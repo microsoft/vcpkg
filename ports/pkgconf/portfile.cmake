@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO pkgconf/pkgconf
     REF pkgconf-${VERSION}
-    SHA512 4e49bb7b10c6fdebfa1175b4c33138b8aeca2582e49adb5c7ba66d08e8614771ef060b0c2673bd098c1aed821c8ade1a6dd276c1f4ac6e29bd7efcb8f4c0402e
+    SHA512 00ccb91db8be52d75a17f61a441d2f22820f133ca76f2347039666fc410fe5e8fb7fb2598c17352565932cc3582bb62e6e66787fb325cecf65b5e66ae125b893
     HEAD_REF master
 )
 
@@ -46,6 +46,12 @@ if(NOT VCPKG_CROSSCOMPILING)
         set(SYSTEM_INCLUDEDIR "/usr/include")
         set(SYSTEM_LIBDIR "/lib:/lib/riscv64-linux-gnu:/usr/lib:/usr/lib/riscv64-linux-gnu")
         set(PKG_DEFAULT_PATH "/usr/local/lib/riscv64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig:/usr/local/share/pkgconfig:/usr/lib/riscv64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig")
+        set(PERSONALITY_PATH "/usr/share/pkgconfig/personality.d:/etc/pkgconfig/personality.d")
+    elseif(VCPKG_TARGET_IS_LINUX AND VCPKG_TARGET_ARCHITECTURE MATCHES "arm64")
+        # These defaults are obtained from pkgconf/pkg-config on Ubuntu
+        set(SYSTEM_INCLUDEDIR "/usr/include")
+        set(SYSTEM_LIBDIR "/lib:/lib/aarch64-linux-gnu:/lib64:/usr/lib:/usr/lib/aarch64-linux-gnu:/usr/lib64")
+        set(PKG_DEFAULT_PATH "/usr/local/lib/aarch64-linux-gnu/pkgconfig:/usr/local/lib64/pkgconfig:/usr/local/lib/pkgconfig:/usr/local/share/pkgconfig:/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/lib64/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig")
         set(PERSONALITY_PATH "/usr/share/pkgconfig/personality.d:/etc/pkgconfig/personality.d")
     endif()
 endif()
@@ -97,4 +103,11 @@ endif()
 
 vcpkg_copy_tools(TOOL_NAMES bomtool pkgconf pccritic spdxtool AUTO_CLEAN)
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/cli/getopt_long.c"
+        "${SOURCE_PATH}/cli/getopt_long.h"
+        "${SOURCE_PATH}/cli/spdxtool/main.c"
+        "${SOURCE_PATH}/pkg.m4"
+)

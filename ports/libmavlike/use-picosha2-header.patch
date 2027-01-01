@@ -1,0 +1,17 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 33117b8..9159df7 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -48,9 +48,10 @@ else()
+ endif()
+ 
+ find_package(tinyxml2 REQUIRED)
+-find_package(picosha2 REQUIRED)
++find_path(PICOSHA2_INCLUDE_DIR picosha2.h REQUIRED)
++target_include_directories(mav PRIVATE "${PICOSHA2_INCLUDE_DIR}")
+ target_link_libraries(mav
+-        PUBLIC tinyxml2::tinyxml2 picosha2::picosha2)
++        PUBLIC tinyxml2::tinyxml2)
+ 
+ install(TARGETS mav
+         EXPORT ${PROJECT_NAME}_Targets

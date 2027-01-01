@@ -1,5 +1,5 @@
 diff --git a/win32/Scintilla.vcxproj b/win32/Scintilla.vcxproj
-index 82aa9b7..5eac42f 100644
+index 21fcfc2..b466644 100644
 --- a/win32/Scintilla.vcxproj
 +++ b/win32/Scintilla.vcxproj
 @@ -34,7 +34,7 @@
@@ -11,3 +11,12 @@ index 82aa9b7..5eac42f 100644
      <CharacterSet>Unicode</CharacterSet>
      <PlatformToolset>v143</PlatformToolset>
    </PropertyGroup>
+@@ -89,7 +89,7 @@
+       <BrowseInformation>false</BrowseInformation>
+       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+       <MinimalRebuild>false</MinimalRebuild>
+-      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
++      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+       <AdditionalOptions>/source-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
+     </ClCompile>
+     <Link>

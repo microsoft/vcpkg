@@ -1,4 +1,8 @@
 intel-mkl provides CMake targets:
 
-    find_package(MKL CONFIG REQUIRED)
-    target_link_libraries(main PRIVATE MKL::MKL)
+  find_package(MKL CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE MKL::MKL)
+
+intel-mkl provides pkg-config modules:
+
+  mkl

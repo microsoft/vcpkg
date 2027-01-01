@@ -10,7 +10,7 @@ string(REPLACE "." "_" V_URL ${VERSION})
 vcpkg_download_distfile(ARCHIVE
     URLS "https://ftp.mozilla.org/pub/security/nss/releases/NSS_${V_URL}_RTM/src/nss-${VERSION}.tar.gz"
     FILENAME "nss-${VERSION}.tar.gz"
-    SHA512 5ffb1182e7d65f8895c09656d20bc7146d1616cd4f09046469b2f79f60b57083094c78da39a3f3faa5087742a19f706ce9e7928a662f9f0d3c410514cba2028f
+    SHA512 ae1cce026c0052595b851992c012437206ad40e719b6f0b67fb6f8a74eb0aaf60dbfa9d1cbea1ed7828fa211f27edc74018b78049b40e388fe574d415edc89fd
 )
 
 vcpkg_extract_source_archive(
@@ -77,6 +77,8 @@ elseif(VCPKG_TARGET_IS_LINUX)
     list(APPEND OPTIONS "-DOS=linux")
 elseif(VCPKG_TARGET_IS_OSX)
     list(APPEND OPTIONS "-DOS=mac")
+    # Leave space for vcpkg to set the rpath.
+    string(APPEND VCPKG_LINKER_FLAGS " -headerpad_max_install_names")
 elseif(VCPKG_TARGET_IS_OPENBSD)
     list(APPEND OPTIONS "-DOS=openbsd")
 elseif(VCPKG_TARGET_IS_WINDOWS)
@@ -183,18 +185,36 @@ endforeach()
 foreach(out_var IN ITEMS NSPR_LIBS_RELEASE NSPR_LIBS_DEBUG SQLITE_LIBS_RELEASE SQLITE_LIBS_DEBUG ZLIB_LIBS_RELEASE ZLIB_LIBS_DEBUG)
     separate_arguments(libs UNIX_COMMAND "${PC_${out_var}}")
     set(${out_var} "")
+    set(lib_dirs "")
     foreach(item IN LISTS libs)
         if(item MATCHES "^-L(.*)")
-            cmake_path(SET dir NORMALIZE "${CMAKE_MATCH_1}")
-            if(CMAKE_HOST_WIN32)
-                cygpath_u(dir "${dir}")
-            endif()
+            string(REPLACE "\\ " " " dir "${CMAKE_MATCH_1}")
+            cmake_path(SET dir NORMALIZE "${dir}")
             if(VCPKG_DETECTED_MSVC)
-                string(APPEND ${out_var} " -LIBPATH:${dir}")
+                # gyp appends ".lib" to all libs items, so resolve -l items below instead.
+                list(APPEND lib_dirs "${dir}")
             else()
+                if(CMAKE_HOST_WIN32)
+                    cygpath_u(dir "${dir}")
+                endif()
                 string(APPEND ${out_var} " -L${dir}")
             endif()
         elseif(item MATCHES "^-l(.*)")
+            set(lib_name "${CMAKE_MATCH_1}")
+            if(VCPKG_DETECTED_MSVC)
+                # Absolute paths prevent picking same-named Windows SDK libs (e.g. icuuc).
+                # Single-quote for GYP shlex.split, prefix with -l so GYP MakePathRelative
+                # leaves it untouched and AdjustLibraries strips -l, and double-quote the base
+                # path (leaving .lib outside the quotes so AdjustLibraries recognizes the suffix
+                # while MSVC response-file parsing keeps paths with spaces intact).
+                foreach(dir IN LISTS lib_dirs)
+                    if(EXISTS "${dir}/${lib_name}.lib")
+                        string(REPLACE "'" "'\\''" quoted_path "${dir}/${lib_name}")
+                        set(item "'-l\"${quoted_path}\".lib'")
+                        break()
+                    endif()
+                endforeach()
+            endif()
             string(APPEND ${out_var} " ${item}")
         endif()
     endforeach()
@@ -212,6 +232,7 @@ vcpkg_make_configure(
         -v
         -j "${VCPKG_CONCURRENCY}"
         ${OPTIONS}
+        --python=python # from the gyp-next venv
         -Ddisable_tests=1
         -Ddisable_werror=1
         -Dsign_libs=0
@@ -265,7 +286,7 @@ string(REPLACE "%exec_prefix%" "\${prefix}" pkgconfig "${pkgconfig}")
 string(REPLACE "%libdir%" "\${prefix}/lib" pkgconfig "${pkgconfig}")
 string(REPLACE "%includedir%" "\${prefix}/include/nss" pkgconfig "${pkgconfig}")
 string(REPLACE "%NSS_VERSION%" "${VERSION}" pkgconfig "${pkgconfig}")
-string(REPLACE "%NSPR_VERSION%" "4.36" pkgconfig "${pkgconfig}")
+string(REPLACE "%NSPR_VERSION%" "4.41" pkgconfig "${pkgconfig}")
 string(APPEND pkgconfig "Requires.private: sqlite3\n")
 file(WRITE "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/nss.pc" "${pkgconfig}")
 if(NOT VCPKG_BUILD_TYPE)
@@ -284,7 +305,6 @@ vcpkg_copy_tools(
         "pk12util"
         "pwdecrypt"
         "shlibsign"
-        "signtool"
         "signver"
         "ssltap"
         "symkeyutil"
@@ -293,4 +313,10 @@ vcpkg_copy_tools(
     DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}"
 )
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/nss/COPYING")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/nss/COPYING"
+        "${SOURCE_PATH}/nss/lib/freebl/libcrux/libcrux_mlkem768_portable.h"
+        "${SOURCE_PATH}/nss/lib/freebl/libcrux/karamel/target.h"
+    COMMENT "The vendored libcrux and Karamel headers offer MIT or Apache-2.0; this package selects MIT. Their full license texts are not included upstream: https://spdx.org/licenses/MIT.html and https://www.apache.org/licenses/LICENSE-2.0."
+)

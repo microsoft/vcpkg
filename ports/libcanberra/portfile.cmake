@@ -2,7 +2,7 @@ vcpkg_minimum_required(VERSION 2022-10-12) # for ${VERSION}
 if(VCPKG_TARGET_IS_OSX)
     message("${PORT} currently requires the following libraries from the system package manager:\n    automake\n    libtool\n\nThey can be installed with brew install automake libtool")
 else()
-    message("${PORT} currently requires the following libraries from the system package manager:\n    automake\n    libtool\n    ltdl-dev\n\nThey can be installed with apt-get install automake libtool ltdl-dev")
+    message("${PORT} currently requires the following libraries from the system package manager:\n    automake\n    libtool\n\nThey can be installed with apt-get install automake libtool")
 endif()
 
 vcpkg_download_distfile(ARCHIVE
@@ -21,30 +21,31 @@ vcpkg_extract_source_archive(SOURCE_PATH
         lc-messages.patch
 )
 
-foreach(backend in oss pulse)
-    if("${backend}" IN_LIST FEATURES)
-        message(STATUS "Backend '${backend}' requires system libraries")
-    endif()
-endforeach()
+vcpkg_libltdl_get_vars(LIBLTDL)
+set(ENV{LIBTOOLIZE} "${LIBLTDL_LIBTOOLIZE}")
+
+if("oss" IN_LIST FEATURES)
+    message(STATUS "Backend 'oss' requires system libraries")
+endif()
 
 vcpkg_list(SET OPTIONS)
+set(has_backend OFF)
 foreach(feature IN ITEMS alsa gstreamer gtk3 null oss pulse)
     if("${feature}" IN_LIST FEATURES)
         list(APPEND OPTIONS "--enable-${feature}")
+        if(NOT feature STREQUAL "gtk3")
+            set(has_backend ON)
+        endif()
     else()
         list(APPEND OPTIONS "--disable-${feature}")
     endif()
 endforeach()
+if(NOT has_backend)
+    list(TRANSFORM OPTIONS REPLACE "^--disable-null$" "--enable-null")
+endif()
 
 if(VCPKG_TARGET_IS_OSX)
-    execute_process(
-         COMMAND brew --prefix libtool
-         OUTPUT_VARIABLE BREW_LIBTOOL_PATH
-         OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
     vcpkg_list(APPEND OPTIONS
-        "CPPFLAGS=-I${BREW_LIBTOOL_PATH}/include"
-        "LTDL_LDFLAGS=-L${BREW_LIBTOOL_PATH}/lib"
         cc_cv_LDFLAGS__Wl___as_needed=no
         cc_cv_LDFLAGS__Wl___gc_sections=no
     )
@@ -62,12 +63,24 @@ vcpkg_configure_make(
         --disable-tdb
         --disable-udev
         ${OPTIONS}
+    OPTIONS_RELEASE
+        ${LIBLTDL_OPTIONS_RELEASE}
+    OPTIONS_DEBUG
+        ${LIBLTDL_OPTIONS_DEBUG}
 )
 
 vcpkg_install_make()
 vcpkg_fixup_pkgconfig()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
+# GNOME and GDM session hooks playing the login, ready and logout sounds with the
+# absolute path of canberra-gtk-play: only meaningful in a system installation
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/share/${PORT}/gnome"
+    "${CURRENT_PACKAGES_DIR}/share/${PORT}/gdm"
+    "${CURRENT_PACKAGES_DIR}/lib/gnome-settings-daemon-3.0"
+    "${CURRENT_PACKAGES_DIR}/debug/lib/gnome-settings-daemon-3.0"
+)
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/tools") # empty folder
 
 file(INSTALL "${SOURCE_PATH}/LGPL" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)

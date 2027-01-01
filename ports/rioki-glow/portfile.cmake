@@ -1,14 +1,16 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO rioki/glow
-    REF v0.2.1
-    SHA512 410d0bcc98f9587321dceab498ed84fe2cffbf1f38ba59592d5f7eded9eea67c17e40415966d14f548b7e91f23e17fc0162c216c34b905c641647f90274af5b1
+    REF "v${VERSION}"
+    SHA512 cb7746ce668d6fbf584044ceda36b2edec93a6a84228bb0f57ee38a8dff5845e8d120f38c838b354b0abb821d2f53dc503f43657c3f1b51cb7043a38df7374f4
     PATCHES
-        add-iostream.diff # https://github.com/rioki/glow/pull/21
+        fix-cmake.patch
 )
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DBUILD_TESTING=OFF
 )
 
 vcpkg_cmake_install()

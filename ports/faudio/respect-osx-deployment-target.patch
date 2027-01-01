@@ -1,0 +1,11 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -62,7 +62,6 @@ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules")
+ # Platform Flags
+ if(APPLE)
+ 	set(CMAKE_MACOSX_RPATH ON)
+-	set(CMAKE_OSX_DEPLOYMENT_TARGET 10.9)
+ elseif(WIN32)
+ 	# "FAudio.dll", not "libFAudio.dll"
+ 	set(CMAKE_SHARED_LIBRARY_PREFIX "")

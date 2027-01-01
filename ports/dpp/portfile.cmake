@@ -2,25 +2,37 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO brainboxdotcc/DPP
     REF "v${VERSION}"
-    SHA512 e9c34449c4746c015cbec667d99905c4064f43c379a2280e0d5eddad4b446ee26c6c67acb162d9dcbf73cf2400b0e9b75a45bf1716982ef96e88d34d9e1f8b74
+    SHA512 db5c840aa6ce91f6106e3ffa7ffc27df1f293f845e9613f2554489b28c192e917aa3f311211eeae59ca6e51df968bb14ad1d98402c64902262ebb84c3d40de3a
+    PATCHES
+        use-external-json.patch
+)
+
+file(REMOVE_RECURSE
+    "${SOURCE_PATH}/include/dpp/nlohmann"
 )
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     DISABLE_PARALLEL_CONFIGURE
+    OPTIONS
+        -DAVX_TYPE=AVX0
+        -DDPP_USE_EXTERNAL_JSON=ON
+        -DDPP_BUILD_TEST=OFF
 )
 
 vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup(NO_PREFIX_CORRECTION)
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share/dpp")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+    "${CURRENT_PACKAGES_DIR}/debug/share/dpp"
+)
 
-if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
-    file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/bin" "${CURRENT_PACKAGES_DIR}/debug/bin")
-endif()
-
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
-
-file(COPY "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE"
+        "${SOURCE_PATH}/mlspp/LICENSE" # BSD-2-Clause
+        "${SOURCE_PATH}/src/dpp/dave/clock.h" # MIT
+        "${SOURCE_PATH}/src/dpp/dave/leb128.h" # BSD-3-Clause
+)

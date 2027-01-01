@@ -1,8 +1,13 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/Vulkan-Tools
     REF "vulkan-sdk-${VERSION}"
-    SHA512 edfaf3cb0b7ce0547b7379764aea706443a70cbf1b1074089404ec22f4b84ed3ac55050c1cb230093345f22d6332e9a9459054c730da1e4be636cd09f820c4fa
+    SHA512 cd89af6eda2a2c582305a9ca7e820924e57ec66bb2c36361ea46aa933b354b7272809f49ef0440821ab950fed292de02844d8b388782a06298b592ce53321bfb
     HEAD_REF main
 )
 
@@ -11,9 +16,9 @@ if(NOT VCPKG_TARGET_IS_ANDROID)
 endif()
 
 vcpkg_cmake_configure(
-  SOURCE_PATH "${SOURCE_PATH}"
-  OPTIONS
-    -DBUILD_TESTS:BOOL=OFF
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DBUILD_TESTS:BOOL=OFF
 )
 vcpkg_cmake_install()
 

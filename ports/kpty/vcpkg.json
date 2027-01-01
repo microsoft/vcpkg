@@ -1,0 +1,38 @@
+{
+  "name": "kpty",
+  "version": "6.33.0",
+  "description": "Pty abstraction",
+  "homepage": "https://invent.kde.org/frameworks/kpty",
+  "documentation": "https://api.kde.org/kpty-index.html",
+  "license": "LGPL-2.0-or-later",
+  "supports": "linux | osx | bsd",
+  "dependencies": [
+    "ecm",
+    {
+      "name": "gettext",
+      "host": true,
+      "features": [
+        "tools"
+      ]
+    },
+    "kcoreaddons",
+    "ki18n",
+    {
+      "name": "qtbase",
+      "default-features": false
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "translations": {
+      "description": "Build translations"
+    }
+  }
+}

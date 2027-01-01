@@ -1,3 +1,8 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 set(VCPKG_POLICY_DLLS_WITHOUT_LIBS enabled)
 set(VCPKG_POLICY_EMPTY_INCLUDE_FOLDER enabled)
 
@@ -7,13 +12,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO LunarG/VulkanTools
     REF "vulkan-sdk-${VERSION}"
-    SHA512 b8d1a20a64fe36ddacc2c68298e7a73bbac2030439eaab7de228b6df480348fee5a0a1d72708d5b70aee7c58700b76a41f78b781ef5c9c74a7d59f6675f53e83
+    SHA512 2cfb6bc94bc2d7b4a9f5604793dc5647ed1d589474d331cdd74c92fbb0732852a8dca6b4424a0bf0827cfacfaf8b1407b280356ae0a29a3bd4ee339676be295a
     HEAD_REF main
     PATCHES
         disable-qtdeploy.patch
-        static-linkage.patch
-        # Backport of https://github.com/LunarG/VulkanTools/pull/2707
-        0001-apidump-Add-missing-calling-convention-attributes.patch
+        fix-static-qt-runtime.patch
 )
 
 x_vcpkg_get_python_packages(PYTHON_VERSION "3" PACKAGES jsonschema OUT_PYTHON_VAR PYTHON3)

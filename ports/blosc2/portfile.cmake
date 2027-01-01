@@ -2,10 +2,10 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Blosc/c-blosc2
     REF "v${VERSION}"
-    SHA512 46ef74110fcee712b90543b54116c74dde27604ba17496737ff07c8b236db035e5758ed293cd60b17c10769b0ba19800ca8e6662e4ce325d97eca7433435b7ec
+    SHA512 96e9600a89239e7d3f4211cdf8ee92e6b8e2d44099fd55cd1284212c7b5619e0f957eff2aae2100e628e3128b9f78f734d2060408b4c7be63da6987ac278d2e6
     HEAD_REF main
     PATCHES
-        pkgconfig-dependencies.patch
+        pkgconfig-lz4-dependency.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BLOSC2_STATIC)
@@ -61,6 +61,13 @@ else()
     vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/Blosc2")
 endif()
 vcpkg_fixup_pkgconfig()
+
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/share/${PORT}/Modules" # Find modules that should not be used by vcpkg.
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+)
+
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 vcpkg_install_copyright(
     FILE_LIST
@@ -69,7 +76,3 @@ vcpkg_install_copyright(
         "${SOURCE_PATH}/LICENSES/BITSHUFFLE.txt"
         "${SOURCE_PATH}/plugins/codecs/ndlz/xxhash.c"
 )
-
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/share/${PORT}/Modules") # Find modules that should not be used by vcpkg.
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")

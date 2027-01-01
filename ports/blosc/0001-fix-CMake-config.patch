@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 54d4817..07b551a 100644
+index 0c82744..8516f1f 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -134,7 +134,7 @@ include(GNUInstallDirs)
+@@ -138,7 +138,7 @@ include(GNUInstallDirs)
  
  if(NOT DEACTIVATE_LZ4)
      if(PREFER_EXTERNAL_LZ4)
@@ -11,7 +11,7 @@ index 54d4817..07b551a 100644
      else()
          message(STATUS "Using LZ4 internal sources.")
      endif()
-@@ -144,7 +144,7 @@ if(NOT DEACTIVATE_LZ4)
+@@ -148,7 +148,7 @@ if(NOT DEACTIVATE_LZ4)
  endif()
  
  if(NOT DEACTIVATE_SNAPPY)
@@ -20,7 +20,7 @@ index 54d4817..07b551a 100644
      if(SNAPPY_FOUND)
          message(STATUS "Activating support for SNAPPY.")
          set(HAVE_SNAPPY TRUE)
-@@ -157,7 +157,7 @@ if(NOT DEACTIVATE_ZLIB)
+@@ -161,7 +161,7 @@ if(NOT DEACTIVATE_ZLIB)
      # import the ZLIB_ROOT environment variable to help finding the zlib library
      if(PREFER_EXTERNAL_ZLIB)
          set(ZLIB_ROOT $ENV{ZLIB_ROOT})
@@ -29,7 +29,7 @@ index 54d4817..07b551a 100644
          if(NOT ZLIB_FOUND )
              message(STATUS "No zlib found.  Using internal sources.")
          endif()
-@@ -171,7 +171,7 @@ endif()
+@@ -175,7 +175,7 @@ endif()
  
  if(NOT DEACTIVATE_ZSTD)
      if(PREFER_EXTERNAL_ZSTD)
@@ -38,8 +38,33 @@ index 54d4817..07b551a 100644
      else()
          message(STATUS "Using ZSTD internal sources.")
      endif()
+@@ -352,6 +352,11 @@ endif()
+ 
+ # uninstall target
+ if(BLOSC_INSTALL)
++    if(MSVC AND BUILD_STATIC)
++        set(BLOSC_PC_LIBRARY libblosc)
++    else()
++        set(BLOSC_PC_LIBRARY blosc)
++    endif()
+     configure_file(
+         "${CMAKE_CURRENT_SOURCE_DIR}/blosc.pc.in"
+         "${CMAKE_CURRENT_BINARY_DIR}/blosc.pc"
+diff --git a/blosc.pc.in b/blosc.pc.in
+index 890a10f..83209fb 100644
+--- a/blosc.pc.in
++++ b/blosc.pc.in
+@@ -10,5 +10,7 @@ URL: https://blosc.org/
+ Version: @BLOSC_VERSION_STRING@
+ 
+ Requires:
+-Libs: -L${libdir} -L${sharedlibdir} -lblosc
++Requires.private: liblz4 zlib libzstd
++Libs: -L${libdir} -L${sharedlibdir} -l@BLOSC_PC_LIBRARY@
++Libs.private: @CMAKE_THREAD_LIBS_INIT@
+ Cflags: -I${includedir}
 diff --git a/blosc/CMakeLists.txt b/blosc/CMakeLists.txt
-index 70f80a2..83d90d8 100644
+index dfac7e9..2aa544a 100644
 --- a/blosc/CMakeLists.txt
 +++ b/blosc/CMakeLists.txt
 @@ -88,7 +88,7 @@ endif(WIN32)

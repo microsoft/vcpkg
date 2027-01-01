@@ -16,6 +16,11 @@ vcpkg_extract_source_archive(
         neon.patch # https://github.com/FFTW/fftw3/pull/275/commits/262f5cfe23af54930b119bd3653bc25bf2d881da
 )
 
+if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
+    # There is no libm to link with MSVC
+    vcpkg_replace_string("${SOURCE_PATH}/fftw.pc.in" "Libs.private: -lm" "Libs.private:")
+endif()
+
 vcpkg_check_features(
     OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
@@ -46,7 +51,7 @@ foreach(package_name IN LISTS package_names)
     vcpkg_cmake_configure(
         SOURCE_PATH "${SOURCE_PATH}"
         LOGFILE_BASE "config-${package_name}-${TARGET_TRIPLET}"
-        OPTIONS 
+        OPTIONS
             ${FEATURE_OPTIONS}
             ${${package_name}_options} # may override FEATURE_OPTIONS
             -DBUILD_TESTS=OFF

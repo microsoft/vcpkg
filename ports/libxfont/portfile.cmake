@@ -8,7 +8,7 @@ vcpkg_download_distfile(
     LIBXFONT2_ARCHIVE
     URLS "https://www.x.org/archive/individual/lib/libXfont2-${VERSION}.tar.xz"
     FILENAME "libXfont2-${VERSION}.tar.xz"
-    SHA512 f703127df5d5b1093c9b73e019153ed7799523573d52e61d344209f0acfd4df42e11be12bdd1880479c47c2b70de581a4f2ef74e199e9b1ac438f426593d56b0
+    SHA512 46ee0d4859cafd691b69936ad416d83e3867ea93aee05419fec15cbdabab42f3c9eccef12eb150cfcd8ced78a65f3dcd81532fae755d16e8b43ea82266f8a058
 )
 
 vcpkg_extract_source_archive(

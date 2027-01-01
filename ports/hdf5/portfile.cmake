@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO  HDFGroup/hdf5
     REF "${VERSION}"
-    SHA512 b009572b70eba02fa0963119f202da202cdcf20a3b4c01a94c5618e8b612033c0b8dc23664ccb0c2a2ebbdab427ad96ba8163ff8eb0356bb093617d37a9932f8
+    SHA512 37356abdff59606cceb30536e243b6e028cf9090a05bded4dc68b8b5bdc9a8ebd6e04e1b0b2087108bbad5f7f75f31a87e2b0029c9fc70c81afcd223ddaed705
     HEAD_REF develop
     PATCHES
         default-plugin-dir.diff # avoid absolute path
@@ -77,6 +77,10 @@ file(GLOB pc_files "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/*.pc" "${CURRENT_PACKA
 foreach(file IN LISTS pc_files)
     if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW AND VCPKG_LIBRARY_LINKAGE STREQUAL "static")
         vcpkg_replace_string("${file}" " -lhdf5" " -llibhdf5" IGNORE_UNCHANGED)
+        get_filename_component(pc_name "${file}" NAME)
+        if(pc_name STREQUAL "hdf5.pc")
+            vcpkg_replace_string("${file}" "Libs: " "Libs: -lshlwapi ")
+        endif()
     endif()
     if(VCPKG_TARGET_IS_WINDOWS)
         vcpkg_replace_string("${file}" "/msmpi.lib\"" "/msmpi\"" IGNORE_UNCHANGED)

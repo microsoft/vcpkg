@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO krb5/krb5
     REF "krb5-${VERSION}-final"
-    SHA512 ca1e22a0aced71c004a51716a3237c83d683f81ead2456752079a50cd3406c665822f69bbdfd4999d2ff73ffda0922e4e8330c6c02bdb48ca2745f0ff33a88f1
+    SHA512 4afe9f5299d6ea42a66193bb9fffcfaa97128265adec37a6321bdd8b497c6f3f8666c870f5edfa3f0e64806c2896a0dfa5c06abb03ce9e3532105287bc1a82cb
     HEAD_REF master
     PATCHES
         static-deps.diff
@@ -63,7 +63,7 @@ if (VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
     endforeach()
     file(REMOVE ${debug_tools_to_remove})
 
-    set(WINDOWS_PC_FILES 
+    set(WINDOWS_PC_FILES
         krb5-gssapi
         krb5
         mit-krb5-gssapi
@@ -77,15 +77,23 @@ if (VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW)
     if(NOT DEFINED VCPKG_BUILD_TYPE)
         foreach (PC_FILE ${WINDOWS_PC_FILES})
             configure_file("${CURRENT_PORT_DIR}/windows_pc_files/${PC_FILE}.pc.in" "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/${PC_FILE}.pc" @ONLY)
-        endforeach()    
+        endforeach()
     endif()
 else()
     vcpkg_make_configure(
         SOURCE_PATH "${SOURCE_PATH}/src"
         AUTORECONF
         OPTIONS
+            --disable-aesni
             --disable-nls
+            --enable-pkinit
+            --with-spake-openssl
             --with-tls-impl=no
+            --without-keyutils
+            --without-libedit
+            --without-lmdb
+            --without-system-verto
+            ac_cv_lib_aceclnt_SD_Init=no
             "CFLAGS=-fcommon \$CFLAGS"
     )
     vcpkg_make_install()
@@ -120,4 +128,6 @@ if(VCPKG_BUILD_TYPE)
   file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug")
 endif()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/NOTICE")
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/NOTICE"
+    COMMENT "The Novell portions of src/util/support/utf8_conv.c refer to OpenLDAP Public License 2.0.1, which is not included in the upstream archive: https://spdx.org/licenses/OLDAP-2.0.1.html"
+)

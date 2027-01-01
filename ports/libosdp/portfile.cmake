@@ -2,21 +2,20 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO osdp-dev/libosdp
     REF "v${VERSION}"
-    SHA512 6994d6d54d237d6783a9ad4bdd2f60afedcbcef2bf89b498101aa121b1aeea4108d35da639ced853c0c4bce2782a533ad00215706fa42822e7ea8acf023c65b9
+    SHA512 954a7b1a51a1b4866fcee8cf64454c150d68d93a9c6bd5f84ae6a8e1b74c135386a5897332bdf43b8d0e7262a40505ffff04255619ea59180386149f053c3ad7
     HEAD_REF master
     PATCHES
         fix-export-macros.patch
+        fix-cpp-header-include.patch # https://github.com/osdp-dev/libosdp/pull/337
 )
 
-# Download and extract the c-utils submodule at ${SOURCE_PATH}/utils as
-# it would be during a recursive checkout.
-#
-# Note: During package upgrade, the submodule ref needs to be updated.
+# GitHub archives omit submodules. This pin is newer than the release's
+# gitlink because it includes OpenBSD support; revisit it when updating libosdp.
 vcpkg_from_github(
     OUT_SOURCE_PATH UTILS_SOURCE_PATH
     REPO osdp-dev/c-utils
-    REF "33c08a2bf9ff7fb295677c28174180dec690270a"
-    SHA512 27c5841525d043983bffd1f8ca642dff649d98759db191a224662d149fa1d316518e0043b602177e07519720152896cbb7f15a82b37f3e8390caf4f5a73b6dc9
+    REF de5fd0b21af0fb1c8327b99cda7f2aec754be761
+    SHA512 4710cc6232eb75e35441898573fdbe0388d2d7fa39730ae0238744b346a4557cd86f0f157aea3ec5d4befcc75633a3100ffc7c8ba3470cc747d540c770ab6c7b
     HEAD_REF master
 )
 
@@ -37,6 +36,15 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 vcpkg_copy_pdbs()
+
+# Upstream links libcrypto when OpenSSL is found, which the openssl dependency guarantees:
+# https://github.com/osdp-dev/libosdp/blob/3274c7e8f9d2d962ba4c35ae1ab4d62d65fce175/src/CMakeLists.txt#L81-L85
+# Remove when updating to v4.0.0 or later, which generates this field itself:
+# https://github.com/osdp-dev/libosdp/commit/6c9344a67fef8a57865ee6f073e2cb535cd6fadc
+file(APPEND "${CURRENT_PACKAGES_DIR}/lib/pkgconfig/libosdp.pc" "\nRequires.private: libcrypto\n")
+if(NOT VCPKG_BUILD_TYPE)
+    file(APPEND "${CURRENT_PACKAGES_DIR}/debug/lib/pkgconfig/libosdp.pc" "\nRequires.private: libcrypto\n")
+endif()
 vcpkg_fixup_pkgconfig()
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/libosdp)
 

@@ -1,0 +1,15 @@
+diff --git a/build/cmake/wxWidgetsConfig.cmake.in b/build/cmake/wxWidgetsConfig.cmake.in
+index 54ae43b493..57c5f1410a 100644
+--- a/build/cmake/wxWidgetsConfig.cmake.in
++++ b/build/cmake/wxWidgetsConfig.cmake.in
+@@ -185,6 +185,10 @@ endforeach()
+ 
+ include(CMakeFindDependencyMacro)
+ 
++if("@wxUSE_LIBSDL@")
++    find_dependency(SDL3 CONFIG)
++endif()
++
+ if(TARGET wx::wxnet AND @wxUSE_WEBREQUEST_CURL@)
+     # make sure CURL targets are available:
+     # The link interface of target "wx::wxnet" contains: CURL::libcurl_shared

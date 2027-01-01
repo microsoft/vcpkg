@@ -56,7 +56,7 @@ foreach(_lang IN LISTS VCPKG_LANGUAGES)
     list(APPEND VCPKG_DEFAULT_VARS_TO_CHECK CMAKE_${_lang}_IMPLICIT_LINK_FRAMEWORK_DIRECTORIES)
     list(APPEND VCPKG_DEFAULT_VARS_TO_CHECK CMAKE_${_lang}_COMPILER_TARGET)
 
-    # Probably never required since implicit. 
+    # Probably never required since implicit.
     #list(APPEND VCPKG_DEFAULT_VARS_TO_CHECK CMAKE_${_lang}_IMPLICIT_LINK_FRAMEWORK_DIRECTORIES)
     #list(APPEND VCPKG_DEFAULT_VARS_TO_CHECK CMAKE_${_lang}_IMPLICIT_INCLUDE_DIRECTORIES)
     #list(APPEND VCPKG_DEFAULT_VARS_TO_CHECK CMAKE_${_lang}_IMPLICIT_LINK_DIRECTORIES)
@@ -64,12 +64,13 @@ foreach(_lang IN LISTS VCPKG_LANGUAGES)
 endforeach()
 list(REMOVE_DUPLICATES VCPKG_DEFAULT_VARS_TO_CHECK)
 
-# Environment variables to check. 
+# Environment variables to check.
 list(APPEND VCPKG_DEFAULT_ENV_VARS_TO_CHECK PATH INCLUDE C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIB LIBPATH LIBRARY_PATH LD_LIBRARY_PATH)
 list(REMOVE_DUPLICATES VCPKG_DEFAULT_ENV_VARS_TO_CHECK)
 
-#Flags to check. Flags are a bit special since they are configuration aware. 
-set(FLAGS ${VCPKG_LANGUAGES} RC SHARED_LINKER STATIC_LINKER EXE_LINKER MODULE_LINKER)
+#Flags to check. Flags are a bit special since they are configuration aware.
+list(TRANSFORM VCPKG_LANGUAGES APPEND "_LINK" OUTPUT_VARIABLE language_link_flags)
+set(FLAGS ${VCPKG_LANGUAGES} RC SHARED_LINKER STATIC_LINKER EXE_LINKER MODULE_LINKER ${language_link_flags})
 foreach(flag IN LISTS FLAGS)
     list(APPEND VCPKG_DEFAULT_FLAGS_TO_CHECK CMAKE_${flag}_FLAGS)
 endforeach()
@@ -151,7 +152,22 @@ macro(_vcpkg_adjust_flags flag_var)
             endif()
             if (CMAKE_OSX_DEPLOYMENT_TARGET)
                 list(GET VCPKG_LANGUAGES 0 lang)
-                string(APPEND ${flag_var} " ${CMAKE_${lang}_OSX_DEPLOYMENT_TARGET_FLAG}${CMAKE_OSX_DEPLOYMENT_TARGET}")
+                set(deployment_flag "${CMAKE_${lang}_OSX_DEPLOYMENT_TARGET_FLAG}")
+                # Mac Catalyst and visionOS use a --target template that CMake expands per compile
+                if(deployment_flag MATCHES "<VERSION_MIN>")
+                    # CMake uses the first architecture, or arm64 when none is set
+                    set(arch arm64)
+                    if(CMAKE_OSX_ARCHITECTURES)
+                        list(GET CMAKE_OSX_ARCHITECTURES 0 arch)
+                    endif()
+                    string(REPLACE "<ARCH>" "${arch}" deployment_flag "${deployment_flag}")
+                    string(REPLACE "<VERSION_MIN>" "${CMAKE_OSX_DEPLOYMENT_TARGET}" deployment_flag "${deployment_flag}")
+                    unset(arch)
+                else()
+                    string(APPEND deployment_flag "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+                endif()
+                string(APPEND ${flag_var} " ${deployment_flag}")
+                unset(deployment_flag)
                 unset(lang)
             endif()
         endif()
@@ -187,7 +203,7 @@ foreach(flag IN LISTS VCPKG_FLAGS_TO_CHECK)
     escaped(value "${${flag}}")
     string(APPEND OUTPUT_STRING "set(${VCPKG_VAR_PREFIX}_RAW_${flag} \" ${value}\")\n")
     foreach(config IN LISTS VCPKG_CONFIGS)
-        escaped(raw_value "${CMAKE_${flag}_FLAGS_${config}}")
+        escaped(raw_value "${${flag}_${config}}")
         string(APPEND OUTPUT_STRING "set(${VCPKG_VAR_PREFIX}_RAW_${flag}_${config} \"${raw_value}\")\n")
         string(STRIP "${${flag}_${config}}" ${flag}_${config})
         _vcpkg_adjust_flags(${flag}_${config})
@@ -217,6 +233,8 @@ file(WRITE "${VCPKG_OUTPUT_FILE}" "${OUTPUT_STRING}")
 # Flags:
 # CMAKE_<LANG>_FLAGS
 # CMAKE_<LANG>_FLAGS_<CONFIG>
+# CMAKE_<LANG>_LINK_FLAGS
+# CMAKE_<LANG>_LINK_FLAGS_<CONFIG>
 # CMAKE_RC_FLAGS
 # CMAKE_SHARED_LINKER_FLAGS
 # CMAKE_STATIC_LINKER_FLAGS

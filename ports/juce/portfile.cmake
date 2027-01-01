@@ -20,6 +20,7 @@ vcpkg_from_github(
 file(REMOVE_RECURSE "${SOURCE_PATH}/modules/juce_audio_devices/native/oboe")
 
 set(feature_compile_definitions
+    "alsa"        JUCE_ALSA
     "curl"        JUCE_USE_CURL
     "fontconfig"  JUCE_USE_FONTCONFIG
     "freetype"    JUCE_USE_FREETYPE
@@ -40,11 +41,23 @@ while(feature_compile_definitions)
   endif()
 endwhile()
 list(JOIN enforced_definitions "\n    " enforced_definitions)
+# pkg-config modules which must not be resolved when the feature is disabled
+set(pkgconfig_features alsa curl    fontconfig freetype)
+set(pkgconfig_modules  alsa libcurl fontconfig freetype2)
+set(disabled_packages "")
+foreach(feature pkgconfig_module IN ZIP_LISTS pkgconfig_features pkgconfig_modules)
+  if(NOT feature IN_LIST FEATURES)
+    list(APPEND disabled_packages "${pkgconfig_module}")
+  endif()
+endforeach()
 file(WRITE "${SOURCE_PATH}/extras/Build/CMake/vcpkg-compile-definitions.cmake" "
 function(vcpkg_juce_add_compile_definitions target)
   target_compile_definitions(\${target} INTERFACE
     ${enforced_definitions}
   )
+endfunction()
+function(vcpkg_juce_get_disabled_packages out_var)
+  set(\${out_var} \"${disabled_packages}\" PARENT_SCOPE)
 endfunction()
 ")
 

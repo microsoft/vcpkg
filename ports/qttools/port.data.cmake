@@ -1,3 +1,3 @@
-set(qttools_HASH "826d21ed3e45feebe8c083b9fc9fc8e2a64aaec972d58388c94eabeaa3c2d8e4c86f1620a7caa6a1784f2f84641aec3df4b20006fe369eeaeb1968b838497b56")
-set(qttools_URL "https://download.qt.io/archive/qt/6.11/6.11.1/submodules/qttools-everywhere-src-6.11.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.11/6.11.1/submodules/qttools-everywhere-src-6.11.1.tar.xz")
-set(qttools_FILENAME "qttools-everywhere-src-6.11.1.tar.xz")
+set(qttools_HASH "9eebc066a27f7c2eb6141df58ad289482617bc3a3ef27c47a4f9828fbf4e3ff603c24115a80f964862507401cdda4fc3e63124313c2ff94182354c298f75fab5")
+set(qttools_URL "https://download.qt.io/archive/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz;https://mirrors.ocf.berkeley.edu/qt/archive/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz")
+set(qttools_FILENAME "qttools-everywhere-src-6.12.1.tar.xz")

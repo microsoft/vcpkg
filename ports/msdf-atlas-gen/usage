@@ -1,0 +1,14 @@
+The package msdf-atlas-gen provides the following CMake targets:
+
+Library:
+
+find_package(msdf-atlas-gen CONFIG REQUIRED)
+target_link_libraries(main PRIVATE msdf-atlas-gen::msdf-atlas-gen)
+
+
+Standalone executable (when the standalone feature is enabled):
+
+msdf-atlas-gen
+
+
+Artery Font Format export is available when the artery feature is enabled.
