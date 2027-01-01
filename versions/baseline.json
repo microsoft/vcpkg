@@ -9261,7 +9261,7 @@
       "port-version": 0
     },
     "safetyhook": {
-      "baseline": "0.7.0",
+      "baseline": "0.9.0",
       "port-version": 0
     },
     "sail": {
