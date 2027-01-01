@@ -1,6 +1,6 @@
 {
   "name": "field-reflection",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Header-only C++20 library for compile-time reflection of aggregate fields and enumerators",
   "homepage": "https://github.com/yosh-matsuda/field-reflection",
   "license": "MIT",
