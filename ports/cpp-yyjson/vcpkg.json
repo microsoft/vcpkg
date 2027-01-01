@@ -1,11 +1,14 @@
 {
   "name": "cpp-yyjson",
-  "version-semver": "2.7.0",
+  "version-semver": "2.8.0",
   "description": "C++20 JSON data binding, DOM access and JSON Schema export with a SIMD backend",
   "homepage": "https://github.com/yosh-matsuda/cpp-yyjson",
   "license": "MIT AND Apache-2.0",
   "dependencies": [
-    "field-reflection",
+    {
+      "name": "field-reflection",
+      "version>=": "1.2.0"
+    },
     {
       "name": "vcpkg-cmake",
       "host": true
