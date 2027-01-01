@@ -334,7 +334,7 @@ function(vcpkg_configure_make)
         vcpkg_list(SET add_to_env)
         if(arg_USE_WRAPPERS AND VCPKG_TARGET_IS_WINDOWS)
             vcpkg_list(APPEND add_to_env "${SCRIPTS}/buildsystems/make_wrapper") # Other required wrappers are also located there
-            vcpkg_list(APPEND add_to_env "${MSYS_ROOT}/usr/share/automake-1.16")
+            vcpkg_list(APPEND add_to_env "${MSYS_ROOT}/usr/share/automake-1.17")
         endif()
         cmake_path(CONVERT "$ENV{PATH}" TO_CMAKE_PATH_LIST path_list NORMALIZE)
         cmake_path(CONVERT "$ENV{SystemRoot}" TO_CMAKE_PATH_LIST system_root NORMALIZE)

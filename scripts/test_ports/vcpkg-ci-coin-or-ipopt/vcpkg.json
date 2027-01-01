@@ -4,7 +4,7 @@
   "description": "Validation port",
   "homepage": "https://github.com/microsoft/vcpkg",
   "license": "MIT",
-  "supports": "!android & !ios & !emscripten & !uwp & !(windows & arm) & !(windows & !mingw & static)",
+  "supports": "!android & !ios & !emscripten & !uwp & !(windows & arm) & !(windows & !mingw & static) & !(windows & !mingw & x86)",
   "dependencies": [
     "coin-or-ipopt",
     {

@@ -17,13 +17,9 @@ set(ENV{ACLOCAL} "aclocal -I \"${SOURCE_PATH}/BuildTools\"")
 
 # Ipopt needs a sparse linear solver for the KKT system; LAPACK alone is dense
 # only and leaves the solver unusable at run time. MUMPS is the only sparse
-# solver Ipopt supports that is redistributable, so it is on by default. It is
-# found through the mumps-solver port's unofficial-mumps-solver pkg-config module, which
-# carries the library names and Fortran runtime for the triplet.
-set(mumps_option "--without-mumps")
-if("mumps" IN_LIST FEATURES)
-    set(mumps_option "--with-mumps")
-endif()
+# solver Ipopt supports that is redistributable. The mumps-solver port's
+# unofficial-mumps-solver pkg-config module carries the library names and
+# Fortran runtime for the triplet.
 
 vcpkg_make_configure(
     SOURCE_PATH "${SOURCE_PATH}"
@@ -35,7 +31,7 @@ vcpkg_make_configure(
       --without-hsl
       --without-asl
       --with-lapack
-      ${mumps_option}
+      --with-mumps
       --enable-relocatable
       --disable-f77
       --disable-java

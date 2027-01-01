@@ -8,17 +8,16 @@ SET(VCPKG_POLICY_EMPTY_PACKAGE enabled)
 # Then, we prefer to use openblas and lapack-reference for blas and lapack, respectively, but
 # sometimes are unable.
 #
-# If we are on Windows and arm or uwp, that we use gfortran as our fortran compiler creates an issue
-# because there is no available libgfortran. This means we can't use lapack-reference at all.
-# We choose clapack instead.
+# On Windows ARM and UWP, or on x86 Windows without MinGW, vcpkg cannot provide libgfortran.
+# We choose clapack instead; x86 MinGW can provide its own external Fortran compiler.
 #
 # If we are on Windows and static, there is a linking problem caused by static gfortran in the same
 # link as openblas, so we choose clapack again.
 #
 # That results in roughly the following decision tree:
 #
-# no_libgfortran = (uwp || (windows && arm))
-# can_link_mixed_static_libgfortran = !windows || !static
+# no_libgfortran = (uwp || (windows && arm) || (windows && x86 && !mingw))
+# can_link_mixed_static_libgfortran = !windows || !static || mingw
 #
 # if (no_libgfortran) {
 #    return {
@@ -38,9 +37,9 @@ SET(VCPKG_POLICY_EMPTY_PACKAGE enabled)
 # }
 #
 # Scoping this to just the 'can use openblas' question, we get:
-# uwp || (windows && arm) || !windows || !static
-# and for lapack-reference[blas], the DeMorgan'd inverse of that:
-# !uwp && !(windows && arm) && windows && static
+# uwp || (windows && arm) || (windows && x86 && !mingw) || !windows || !static || mingw
+# and for lapack-reference's internal BLAS, the DeMorgan'd inverse of that:
+# !uwp && !(windows && arm) && !(windows && x86 && !mingw) && windows && static && !mingw
 
 if(VCPKG_TARGET_IS_OSX OR VCPKG_TARGET_IS_IOS)
     # Use Apple's accelerate framework where available

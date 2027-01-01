@@ -5,14 +5,9 @@ macro(z_vcpkg_find_acquire_pkgconfig_msys_declare_packages)
         PROVIDES mingw-w64-clang-aarch64-pkg-config
     )
     z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-pkgconf-1~3.0.7-1-any.pkg.tar.zst"
-        SHA512 27a88825f334d8fe2477f193eaa30785f3b79aa03e07f5793611fe29c9b7dc552338216a4a1f24d2801a467dd453295c077fa07a9c6b83b882afd6bb3928ddec
-        PROVIDES mingw-w64-x86_64-pkg-config
-    )
-    z_vcpkg_acquire_msys_declare_package(
-        URL "https://mirror.msys2.org/mingw/mingw32/mingw-w64-i686-pkgconf-1~3.0.7-1-any.pkg.tar.zst"
-        SHA512 a9a39bd4f4efd1d15f48ab9a1ea50b5eee7a56496bb187d792fb76e93181797e3803e6e78b8e8a1ec376020a8d2bdb6a4fb7db7dbccc88c8a1eea669cc39a1b4
-        PROVIDES mingw-w64-i686-pkg-config
+        URL "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-pkgconf-1~3.0.12-1-any.pkg.tar.zst"
+        SHA512 64a896fd82f23ff8789167b1ba633b03f23645851d9ea7b0fd1c5b263d2ac7f83d53dc5bae90d219c21d820275aa6fb1fb57a7fd74b698a2db9bfebc35b8756f
+        PROVIDES mingw-w64-ucrt-x86_64-pkg-config
     )
 endmacro()
 
@@ -42,16 +37,11 @@ elseif(CMAKE_HOST_WIN32)
             vcpkg_acquire_msys(PKGCONFIG_ROOT
                 NO_DEFAULT_PACKAGES
                 Z_DECLARE_EXTRA_PACKAGES_COMMAND "z_vcpkg_find_acquire_pkgconfig_msys_declare_packages"
-                PACKAGES mingw-w64-x86_64-pkgconf
+                PACKAGES mingw-w64-ucrt-x86_64-pkgconf
             )
-            set("${program}" "${PKGCONFIG_ROOT}/mingw64/bin/pkg-config.exe" CACHE INTERNAL "")
+            set("${program}" "${PKGCONFIG_ROOT}/ucrt64/bin/pkg-config.exe" CACHE INTERNAL "")
         else()
-            vcpkg_acquire_msys(PKGCONFIG_ROOT
-                NO_DEFAULT_PACKAGES
-                Z_DECLARE_EXTRA_PACKAGES_COMMAND "z_vcpkg_find_acquire_pkgconfig_msys_declare_packages"
-                PACKAGES mingw-w64-i686-pkgconf
-            )
-            set("${program}" "${PKGCONFIG_ROOT}/mingw32/bin/pkg-config.exe" CACHE INTERNAL "")
+            message(FATAL_ERROR "Unsupported Windows host architecture '${host_arch}' for MSYS2 pkg-config. Set PKG_CONFIG to an external pkg-config executable.")
         endif()
     endif()
     set("${program}" "${${program}}" PARENT_SCOPE)

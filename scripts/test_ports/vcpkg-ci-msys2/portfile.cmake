@@ -1,21 +1,15 @@
 set(VCPKG_POLICY_EMPTY_PACKAGE enabled)
 
 set(msys_repo_url    "https://mirror.msys2.org/msys/x86_64")
-set(mingw64_repo_url "https://mirror.msys2.org/mingw/mingw64")
-set(mingw32_repo_url "https://mirror.msys2.org/mingw/mingw32")
+set(ucrt64_repo_url  "https://mirror.msys2.org/mingw/ucrt64")
 set(clangarm64_repo_url "https://mirror.msys2.org/mingw/clangarm64")
 
 # Ignore these updates (e.g. for known problems)
-vcpkg_list(SET ignored_updates
-    https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-ca-certificates-20211016-3-any.pkg.tar.zst
-)
+vcpkg_list(SET ignored_updates)
 
-# Known removals that shall not be reported as errors
-# (Packages to be removed from vcpkg scripts ASAP.)
+# Known removals that shall not be reported as errors.
 vcpkg_list(SET known_delisted
     libcrypt
-    mingw-w64-i686-gcc-fortran
-    mingw-w64-i686-gcc-libgfortran
 )
 
 # Ignore these dependencies (e.g. interactive or effectively optional)
@@ -28,8 +22,6 @@ vcpkg_list(SET ignored_dependencies
     less
     libiconv-devel
     libltdl
-    mingw-w64-i686-tzdata
-    mingw-w64-x86_64-tzdata
 )
 
 # Ignore these provides (e.g. effectively optional)
@@ -171,10 +163,8 @@ function(analyze_package_list list_var script)
         set(vcpkg_provides "${Z_VCPKG_MSYS_${name}_PROVIDES}")
 
         set(repo "msys")
-        if(name MATCHES "^mingw-w64-x86_64")
-            set(repo "mingw64")
-        elseif(name MATCHES "^mingw-w64-i686")
-            set(repo "mingw32")
+        if(name MATCHES "^mingw-w64-ucrt-x86_64")
+            set(repo "ucrt64")
         elseif(name MATCHES "^mingw-w64-clang-aarch64")
             set(repo "clangarm64")
         endif()
@@ -319,11 +309,12 @@ endfunction()
 
 message(STATUS "*** Downloading current msys2 package lists")
 string(TIMESTAMP stamp "%Y-%m-%d" UTC)
-foreach(repo IN ITEMS msys mingw32 mingw64 clangarm64)
+foreach(repo IN ITEMS msys ucrt64 clangarm64)
     string(REPLACE "/" "-" local_file "msys2-${stamp}-${repo}.files")
     set(archive "${DOWNLOADS}/${local_file}")
+    string(REPLACE "https://mirror.msys2.org/" "https://repo.msys2.org/" fallback_repo_url "${${repo}_repo_url}")
     vcpkg_download_distfile(repo_files_archive
-        URLS "${${repo}_repo_url}/${repo}.files"
+        URLS "${${repo}_repo_url}/${repo}.files" "${fallback_repo_url}/${repo}.files"
         FILENAME "${local_file}"
         SKIP_SHA512
     )
@@ -347,9 +338,11 @@ vcpkg_acquire_msys(msys_root
     Z_DECLARE_EXTRA_PACKAGES_COMMAND "z_vcpkg_find_acquire_pkgconfig_msys_declare_packages"
     PACKAGES
         mingw-w64-clang-aarch64-pkgconf
-        mingw-w64-x86_64-pkgconf
-        mingw-w64-i686-pkgconf
+        mingw-w64-ucrt-x86_64-pkgconf
 )
+if("msys2-runtime" IN_LIST Z_VCPKG_MSYS_PACKAGES_RESOLVED)
+    message(FATAL_ERROR "Native pkgconf packages must not acquire msys2-runtime.")
+endif()
 analyze_package_list(Z_VCPKG_MSYS_PACKAGES_RESOLVED "vcpkg_find_acquire_program(PKGCONFIG).cmake")
 
 set(CMAKE_Fortran_COMPILER "")
@@ -358,12 +351,27 @@ if(NOT VCPKG_TARGET_IS_WINDOWS)
 endif()
 set(Z_VCPKG_MSYS_PACKAGES_RESOLVED "" CACHE INTERNAL "")
 include("${SCRIPTS}/cmake/vcpkg_find_fortran.cmake")
+execute_process(
+    COMMAND "${CMAKE_COMMAND}" "-DSCRIPTS=${SCRIPTS}" -DPROVIDED=ON -P "${CURRENT_PORT_DIR}/test-fortran-x86.cmake"
+    RESULT_VARIABLE result
+    ERROR_VARIABLE error
+)
+if(result EQUAL 0 OR NOT error MATCHES "MSYS2 no longer provides x86 Fortran")
+    message(FATAL_ERROR "Expected vcpkg_find_fortran to reject x86 with VCPKG_PROVIDED_FORTRAN=ON: ${error}")
+endif()
+vcpkg_execute_required_process(
+    COMMAND "${CMAKE_COMMAND}" "-DSCRIPTS=${SCRIPTS}" -DPROVIDED=OFF -P "${CURRENT_PORT_DIR}/test-fortran-x86.cmake"
+    WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
+    LOGNAME test-fortran-x86-external
+)
 vcpkg_find_fortran(FORTRAN)
 vcpkg_acquire_msys(msys_root
     NO_DEFAULT_PACKAGES
     Z_DECLARE_EXTRA_PACKAGES_COMMAND "z_vcpkg_find_fortran_msys_declare_packages"
     PACKAGES
-        mingw-w64-x86_64-gcc-fortran
-        mingw-w64-i686-gcc-fortran
+        mingw-w64-ucrt-x86_64-gcc-fortran
 )
+if("msys2-runtime" IN_LIST Z_VCPKG_MSYS_PACKAGES_RESOLVED)
+    message(FATAL_ERROR "Native Fortran packages must not acquire msys2-runtime.")
+endif()
 analyze_package_list(Z_VCPKG_MSYS_PACKAGES_RESOLVED "vcpkg_find_fortran.cmake")
