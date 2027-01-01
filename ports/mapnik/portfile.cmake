@@ -12,6 +12,7 @@ vcpkg_from_github(
         combined-static-plugins.patch
         tiles-static-registration.patch
         avif-pkgconfig.patch
+        static-tiles-deps.patch
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
@@ -92,6 +93,7 @@ vcpkg_cmake_configure(
         -DMAPNIK_CMAKE_DIR=share/mapnik/cmake
         -DFONTS_INSTALL_DIR=share/mapnik/fonts
         -DMAPNIK_PKGCONF_DIR=lib/pkgconfig
+        "-DCMAKE_DEBUG_POSTFIX="
         "-DPKG_CONFIG_EXECUTABLE=${PKGCONFIG}"
 )
 
