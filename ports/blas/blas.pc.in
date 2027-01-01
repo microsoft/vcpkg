@@ -2,7 +2,7 @@ prefix=${pcfiledir}/../..
 
 Name: BLAS
 Description: Implementation of BLAS
-Version: 
+Version:
 Requires: @requires@
 Libs: @libs@
 Cflags: @cflags@
