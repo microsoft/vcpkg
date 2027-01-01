@@ -60,6 +60,7 @@ PORT_LIST = [
     "kquickcharts",
     "kservice",
     "kstatusnotifieritem",
+    "ktexteditor",
     "ktexttemplate",
     "ktextwidgets",
     "kuserfeedback",

@@ -1,0 +1,27 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 318d367..86ceea4 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -358,6 +358,9 @@ target_link_libraries(ktexteditor_script_tester
+     KF6TextEditor
+ )
+ set_property(TARGET ktexteditor_script_tester PROPERTY OUTPUT_NAME ktexteditor-script-tester6)
++if (NOT BUILD_SHARED_LIBS)
++    qt_import_plugins(ktexteditor_script_tester EXCLUDE_BY_TYPE multimedia)
++endif()
+ install(TARGETS ktexteditor_script_tester ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+ 
+ # precompiled headers support
+diff --git a/src/part/CMakeLists.txt b/src/part/CMakeLists.txt
+index 1feb8f5..656a10e 100644
+--- a/src/part/CMakeLists.txt
++++ b/src/part/CMakeLists.txt
+@@ -1,5 +1,8 @@
+ # kate part itself just is core + the factory
+ add_library (katepart MODULE katepart.cpp)
++if (NOT BUILD_SHARED_LIBS)
++    qt_import_plugins(katepart EXCLUDE_BY_TYPE multimedia)
++endif()
+ 
+ configure_file(katepart.json.in ${CMAKE_CURRENT_BINARY_DIR}/katepart.json @ONLY)
+ 
