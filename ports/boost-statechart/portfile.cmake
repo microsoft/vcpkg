@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/statechart
     REF boost-${VERSION}
-    SHA512 1b7254a07536f0a649dede747dc174d7980d4f021c0edcd6637ff986d4b113d89f2c80a24f203473e9bc56018ad607cb2f45104c1adc49819cb789c7c0bb3fed
+    SHA512 8c684f9c6902d239b82e4d9b745ef65fd5aa84e7c1ab935b736baf03ac8d4773a5a566ff5f1727e3560de2ceaeb967116a3db5165b61c801a5a3e02f2bbbda32
     HEAD_REF master
 )
 

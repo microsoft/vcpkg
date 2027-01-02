@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 63f903c..2f7286d 100644
+index 1ce212437..b92fede7a 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -846,30 +846,10 @@ else()
+@@ -864,30 +864,10 @@ else()
  endif()
  
  if (webtorrent)
@@ -36,7 +36,7 @@ index 63f903c..2f7286d 100644
  	endif()
  endif()
  
-@@ -960,19 +940,14 @@ include(CheckCXXCompilerFlag)
+@@ -978,19 +958,13 @@ include(CheckCXXCompilerFlag)
  add_subdirectory(bindings)
  
  if(webtorrent)
@@ -55,13 +55,12 @@ index 63f903c..2f7286d 100644
 +        target_link_libraries(torrent-rasterbar PUBLIC LibDataChannel::LibDataChannel)
      endif()
 -    target_compile_definitions(torrent-rasterbar PRIVATE BOOST_JSON_HEADER_ONLY)
-+    target_compile_definitions(torrent-rasterbar PRIVATE
-+        BOOST_JSON_HEADER_ONLY
-+        BOOST_JSON_STATIC_LINK)
++    find_public_dependency(Boost REQUIRED COMPONENTS json)
++    target_link_libraries(torrent-rasterbar PUBLIC Boost::json)
  endif()
  
  if(IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
-@@ -980,16 +955,6 @@ if(IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
+@@ -998,16 +972,6 @@ if(IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
  endif()
  
  set(LIBTORRENT_EXPORT_TARGETS torrent-rasterbar)
@@ -79,7 +78,7 @@ index 63f903c..2f7286d 100644
  install(TARGETS ${LIBTORRENT_EXPORT_TARGETS}
      EXPORT LibtorrentRasterbarTargets
 diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
-index 885818c..e7f7a7b 100644
+index 885818c3d..e7f7a7b53 100644
 --- a/test/CMakeLists.txt
 +++ b/test/CMakeLists.txt
 @@ -44,17 +44,7 @@ foreach(TARGET_SRC ${tests})

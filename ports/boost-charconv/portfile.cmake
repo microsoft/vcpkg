@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/charconv
     REF boost-${VERSION}
-    SHA512 6d4deb5a3fbff19c11eb12aa289c486f775a87e01e430ac18ca959937f9a2e1e76d4dbe5a5dddae45af893358cb2c2fe1d7b3737b0b00102fb9bca13b9a4b566
+    SHA512 840faca4d65e3106e8666d0a8fd28c2a9ea8ba00b5c7cb4d4e645443ecdd6b21017f3abd34e645aeed28101cecede0c4b5f86ce9aa35d30fe91590dd503d4884
     HEAD_REF master
 )
 

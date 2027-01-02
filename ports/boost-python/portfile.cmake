@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO boostorg/python
     REF boost-${VERSION}
-    SHA512 ab1800396d7c9969efd21bee80e21d11c0eff72a3cc6abe13cac3fcf3cbf63f5e02c058a816156a70100d115ce7f96c667b86a3dad86e4036e4d86dabc6fe11e
+    SHA512 07cb614870ab3c2a27fd4089792f7dbe200f6e5a089d7f2ec79f54a911e3fa9f2694b9bfa6d1c3d2af543ab19e0a825c99cc44aeaf65528d163897453306e267
     HEAD_REF master
     PATCHES
         remove_undef.diff
