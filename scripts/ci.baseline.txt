@@ -52,7 +52,6 @@ berkeleydb:arm-neon-android=fail
 berkeleydb:arm64-android=fail
 berkeleydb:x64-android=fail
 bgfx:arm64-linux=fail
-binlog:arm-neon-android=fail
 bond:arm64-linux=fail
 boringssl:arm-neon-android=skip # Conflicts with openssl
 boringssl:arm64-android=skip
