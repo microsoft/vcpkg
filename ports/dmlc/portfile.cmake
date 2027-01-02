@@ -3,11 +3,9 @@ vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO dmlc/dmlc-core
-    REF dfd9365264a060a5096734b7d892e1858b6d2722
-    SHA512 0dc2ecd3c981d88de27bf5184f7b380261335c474934d0db59028adfe75f6b3ee2da5b831135acfaad7943acb3eaa7007c0faf0f14e63b39865354898f64fcea
+    REF 13341857549852a9a86b1894b5ba84c6276ab381
+    SHA512 2e5da790922dee4d480c6f1d3bc1372fc78541513a0bae9926ca4520bb170d43a17d0b5f16b8aba80cba416f9eebcf114f59718c579360d3b0c8ca122cf22d22
     HEAD_REF main
-    PATCHES
-        cxx-fix.patch # from https://github.com/dmlc/dmlc-core/pull/676
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
