@@ -7,11 +7,14 @@ Guide for the x86-windows and x64-windows support in this port. It is not instal
 1. [CMake integration](#1-cmake-integration)
 2. [How 32-bit and 64-bit processes fit together](#2-how-32-bit-and-64-bit-processes-fit-together)
 3. [Large-address-aware x86 executables](#3-large-address-aware-x86-executables)
+    - [3.1 Checking third-party x86 applications](#31-checking-third-party-x86-applications)
 4. [Building the same code for x86 and x64](#4-building-the-same-code-for-x86-and-x64)
 5. [C example that runs unchanged on x86 and x64](#5-c-example-that-runs-unchanged-on-x86-and-x64)
 6. [C++ wrapper example](#6-c-wrapper-example)
 7. [IPC examples (same host, x86 and x64 together)](#7-ipc-examples-same-host-x86-and-x64-together)
 8. [Minimum and maximum settings for x86/x64 interchange](#8-minimum-and-maximum-settings-for-x86x64-interchange)
+    - [8.1 Aeron trading service patterns](#81-aeron-trading-service-patterns)
+    - [8.2 When to choose another messaging option](#82-when-to-choose-another-messaging-option)
 9. [Static libraries versus DLLs](#9-static-libraries-versus-dlls)
 10. [Tested x86 and x64 interoperability](#10-tested-x86-and-x64-interoperability)
 11. [What a failed x86 mapping looks like](#11-what-a-failed-x86-mapping-looks-like)
@@ -35,9 +38,11 @@ target_link_libraries(main PRIVATE aeron::aeron)
 
 For the C++ wrapper, also link `aeron::aeron_client_wrapper`.
 
-On Windows, Aeron is always installed as static libraries, whichever triplet you
-choose. See section 9 for static versus DLL behavior. The packaged `aeronmd` and
-`aeronmd_s` executables are in `tools/aeron`.
+On Windows, linkage follows the triplet: the standard `x86-windows` and
+`x64-windows` triplets build shared Aeron libraries (DLLs), while `-static`
+triplets build static libraries. Explicit `_static` CMake targets are also
+available. See section 9 for runtime deployment details. The packaged
+`aeronmd` and `aeronmd_s` executables are in `tools/aeron`.
 
 ## 2. How 32-bit and 64-bit processes fit together
 
@@ -73,16 +78,33 @@ flowchart LR
     log --> size["size = 3 x term-length + 4 KiB"]
 ```
 
-| Term length | Mapped per log | Logs that fit in 2 GiB (x86) | in 4 GiB (x86 LAA) |
-|-------------|----------------|------------------------------|--------------------|
-| 64 KiB      | ~192 KiB       | thousands                    | thousands          |
-| 1 MiB       | ~3 MiB         | ~600                         | ~1300              |
-| 16 MiB (UDP default) | ~48 MiB | ~40                        | ~85                |
-| 64 MiB (IPC default) | ~192 MiB | ~10                       | ~21                |
-| 1 GiB       | ~3 GiB         | not supported                | not supported      |
+| URI `term-length` value | Term length | Max message size | Mapped per log | Logs in 2 GiB (x86), theoretical | Logs in 4 GiB (x86 LAA), theoretical |
+|-------------------------|-------------|------------------|----------------|----------------------------------|-------------------------------------|
+| `64k` | 64 KiB | 8 KiB (8,192 B) | ~196 KiB | 10,699 | 21,399 |
+| `128k` | 128 KiB | 16 KiB (16,384 B) | ~388 KiB | 5,405 | 10,810 |
+| `256k` | 256 KiB | 32 KiB (32,768 B) | ~772 KiB | 2,716 | 5,433 |
+| `512k` | 512 KiB | 64 KiB (65,536 B) | ~1.5 MiB | 1,361 | 2,723 |
+| `1m` | 1 MiB | 128 KiB (131,072 B) | ~3 MiB | 681 | 1,363 |
+| `2m` | 2 MiB | 256 KiB (262,144 B) | ~6 MiB | 341 | 682 |
+| `4m` | 4 MiB | 512 KiB (524,288 B) | ~12 MiB | 170 | 341 |
+| `8m` | 8 MiB | 1 MiB (1,048,576 B) | ~24 MiB | 85 | 170 |
+| `16m` | 16 MiB (UDP default) | 2 MiB (2,097,152 B) | ~48 MiB | 42 | 85 |
+| `32m` | 32 MiB | 4 MiB (4,194,304 B) | ~96 MiB | 21 | 42 |
+| `64m` | 64 MiB (IPC default) | 8 MiB (8,388,608 B) | ~192 MiB | 10 | 21 |
+| `128m` | 128 MiB | 16 MiB (16,777,216 B) | ~384 MiB | 5 | 10 |
+| `256m` | 256 MiB | 16 MiB (16,777,216 B) | ~768 MiB | 2 | 5 |
+| `512m` | 512 MiB | 16 MiB (16,777,216 B) | ~1.5 GiB | 1 | 2 |
+| `1g` | 1 GiB | 16 MiB (16,777,216 B) | ~3 GiB | 0 | 1 |
 
-These counts are upper bounds. Heap, stacks and DLLs also consume address
-space, so keep real usage well below them.
+The counts assume the entire nominal address space is available for raw logs:
+they are arithmetic upper bounds, not usable capacity estimates. CnC, heaps,
+stacks, DLLs, other mappings, and address-space fragmentation reduce the actual
+number. A 1 GiB term's roughly 3 GiB mapping is not practical for x86 and has
+failed in the interoperability tests; do not treat the theoretical 4 GiB
+count as support guidance.
+
+The maximum message size is `min(term length / 8, 16 MiB)`; these are protocol
+limits, not recommended application payload sizes.
 
 ### Rules for mixed deployments
 
@@ -114,6 +136,30 @@ endif()
 This applies to the whole process, including any DLLs it loads, so all
 code in the process must support such addresses. It does not enlarge the
 largest contiguous mapping or provide more address space on 32-bit Windows.
+
+### 3.1 Checking third-party x86 applications
+
+MetaTrader 4 (MT4) and TradeStation 10 are 32-bit Windows applications. Whether
+an x86 application can use more than 2 GiB on 64-bit Windows depends on the
+`LARGEADDRESSAWARE` flag in its executable:
+
+| Application | Bitness | Large-address-aware status |
+|-------------|---------|-----------------------------|
+| MetaTrader 4 | 32-bit | Do not assume it is LAA. MT4 is distributed in broker-specific builds, and the flag must be checked on the actual `terminal.exe` in use. Until verified, plan for the usual 2 GiB address-space limit. |
+| TradeStation 10 | 32-bit | A [TradeStation/MultiWalk technical note](https://multiwalk.net/knowledge-base/tradestation-multiwalk-runs-out-of-memory/) reports that the TradeStation executable inspected on the author's system was LAA. This is evidence for that executable, not confirmation of every TradeStation 10 build. Check the installed executable. |
+
+Use the Visual Studio Developer Command Prompt to inspect the exact executable:
+
+```powershell
+dumpbin /headers "C:\path\to\terminal.exe" | findstr /i "machine application can handle large"
+```
+
+The `machine (x86)` header identifies a 32-bit executable; `Application can
+handle large (>2GB) addresses` indicates LAA. Microsoft's
+[/LARGEADDRESSAWARE documentation](https://learn.microsoft.com/en-us/cpp/build/reference/largeaddressaware-handle-large-addresses)
+describes the flag and this `DUMPBIN /HEADERS` check. LAA permits up to 4 GiB
+of user-mode virtual address space for a 32-bit process on 64-bit Windows; it
+does not guarantee one large contiguous mapping.
 
 ## 4. Building the same code for x86 and x64
 
@@ -545,39 +591,227 @@ tools\aeron\aeronmd.exe `
   -Daeron.ipc.mtu.length=1408
 ```
 
-## 9. Static libraries versus DLLs
+### 8.1 Aeron trading service patterns
 
-On Windows this port supports static libraries only. It does not ship an Aeron
-DLL for x86 or x64.
+Aeron identifies a logical stream with a **Channel URI** (for example,
+`aeron:udp` or `aeron:ipc`) and a **Stream ID**. The Stream ID is an
+application-chosen 32-bit integer; a Subscription matches a Publication using
+the same Channel and Stream ID. It is distinct from the **Session ID**, which
+identifies a Publication session and its corresponding Image. In the C/C++ API
+the type is `int32_t` (Java uses `int`), with a signed range of
+`-2,147,483,648` through `2,147,483,647`. A **Publication** sends messages on
+a Channel/Stream; a **Subscription** receives them. A connected Publication is
+represented to a Subscription as an **Image**. The **Media Driver** manages
+client connections and the transport. The patterns below are application
+topologies built from these primitives, not turnkey broker features.
 
-| Triplet | Aeron libraries | C runtime (CRT) | `aeronmd.exe` |
-|---------|-----------------|-----------------|---------------|
-| `x86-windows`, `x64-windows` (dynamic triplets) | static `.lib` files | dynamic (`/MD`) | smaller, needs the VC++ runtime DLLs |
-| `x86-windows-static-md`, `x64-windows-static-md` | static `.lib` files | dynamic (`/MD`) | same as above |
-| `x86-windows-static`, `x64-windows-static` | static `.lib` files | static (`/MT`) | larger, self-contained |
+These patterns work with either DLL or static linkage. IPC and UDP are transport
+choices, independent of how each process links Aeron. With a dynamic triplet,
+make the Aeron DLLs from that triplet's `bin` directory available beside the
+application or on `PATH`; this does not change the local Media Driver or
+`aeron.dir` requirements.
+
+Aeron transports application-defined messages; it does not prescribe trading
+payload types. The pattern names below use Aeron's transport terms, such as
+Publication, Subscription, Image, Stream, and Archive.
+
+#### Identifiers and message path
+
+The Channel URI describes the transport and its channel parameters, such as
+`aeron:udp?endpoint=feed-host:40123` or `aeron:ipc`. The Stream ID is supplied
+separately when creating a Publication or Subscription; Aeron uses the channel
+and Stream ID to match them. A Publication has a Session ID for its publication
+session. When that session is available to a Subscription, the consumer sees it
+as an Image. The Media Driver manages the transport and Image lifecycle; the
+Publication and Subscription clients write and read the log data.
 
 ```mermaid
 flowchart LR
-    T1["x86-windows<br/>x64-windows"] --> CRT1["dynamic CRT /MD"]
-    T2["x86-windows-static-md<br/>x64-windows-static-md"] --> CRT1
-    T3["x86-windows-static<br/>x64-windows-static"] --> CRT2["static CRT /MT"]
-    CRT1 --> LIB["static Aeron .lib files<br/>no Aeron DLL"]
-    CRT2 --> LIB
-    LIB --> EXE["linked into your executable"]
+    URI["Channel URI<br/>transport and channel parameters"]
+    SID["Stream ID<br/>application-chosen signed 32-bit value"]
+    MATCH["Channel + Stream ID<br/>logical stream matching"]
+    URI --> MATCH
+    SID --> MATCH
+
+    subgraph PUB["Publisher process"]
+        PA["Publisher application"] --> P["Publication"]
+        P --> PL["Publication raw log<br/>three rotating terms"]
+    end
+    subgraph CON["Consumer process"]
+        I["Image<br/>one connected Publication session"]
+        S["Subscription"]
+        S --> CA["Consumer application<br/>polls fragments"]
+        I --> S
+    end
+    MATCH --> P
+    MATCH --> S
+    P --> SESSION["Session ID<br/>identifies this Publication session"]
+    SESSION --> I
+    PL --> PMD["Media Driver"]
+    PMD -->|UDP: transport frames| RMD["Receiving Media Driver"]
+    RMD --> I
+    PL -->|IPC: shared-memory log| I
 ```
 
-I installed `x86-windows` and `x86-windows-static` and checked that the install
-tree has no `.dll` in either case. A dynamic triplet
-therefore changes only the CRT, not how Aeron is linked.
+In the diagram, `term-length` configures the size of each rotating log term.
+The Publication's `offer` writes a message to its raw log. For UDP, the Media
+Driver sends the logged data to the receiving Media Driver, which makes it
+available in the consumer's Image. For IPC, the processes use the shared-memory
+log. A message larger than the channel MTU may be delivered as multiple
+fragments; the consumer can use a fragment assembler when it needs complete
+messages.
 
-What this means for interchangeable x86 and x64 use:
+This sequence shows both sides. The Publication and Subscription are registered
+with their respective Media Drivers before the message exchange; a Subscription
+can be registered before its Publication becomes available. For IPC, the
+publishing and receiving roles use the same local Media Driver and shared-memory
+log.
+
+```mermaid
+sequenceDiagram
+    participant PA as Publisher application
+    participant P as Publication
+    participant PMD as Publishing Media Driver
+    participant T as UDP transport
+    participant RMD as Receiving Media Driver
+    participant IMG as Image
+    participant S as Subscription
+    participant CA as Consumer application
+
+    PA->>PMD: Register Publication (Channel URI, Stream ID)
+    CA->>RMD: Register Subscription (Channel URI, Stream ID)
+    Note over PMD,RMD: Channel and Stream ID match, and the Publication has a Session ID
+    RMD-->>IMG: Image becomes available for the session
+
+    loop Each application message
+        PA->>P: offer(message)
+        P->>P: Write to Publication raw log
+        alt UDP
+            PMD->>T: Send logged data (Stream ID, Session ID)
+            T->>RMD: Deliver transport frames
+            RMD->>IMG: Write received data to Image log
+        else IPC
+            P->>IMG: Message is available in shared-memory log
+        end
+        CA->>S: poll(fragmentHandler)
+        S->>IMG: Read available fragments
+        IMG-->>CA: Deliver one or more fragments
+    end
+```
+
+| Aeron pattern and trading use case | Topology and implementation | Term-length guidance |
+|---|---|---|
+| Publication fan-out (one Publication delivers its Stream to multiple Subscriptions): market data, quotes, order-book deltas, and trade prints | Publish each feed or partition on a stable Channel/Stream ID. Each strategy, risk service, or dashboard creates its own Subscription and receives an Image. Use UDP multicast where supported, UDP unicast otherwise, or IPC for same-host consumers. Include sequence numbers and a snapshot/gap-recovery path. | 16 MiB per Stream is the UDP default and a practical mixed-bitness starting point. |
+| Bidirectional Publication/Subscription pairs: order-entry commands and execution reports | Use one client-to-gateway Publication and a separate gateway-to-client Publication, with a Subscription at each receiving end. Partition by session or gateway; include request IDs and sequence numbers, and handle acknowledgements and bounded retries in the application. | 1 MiB per direction for small command messages; increase for bursts or larger messages. |
+| Request/reply over paired Publications and Subscriptions: quote requests, pre-trade risk checks, and order acceptance | Build the request and response directions from separate Publication/Subscription pairs, usually on separate Streams. Put a correlation ID in each message; implement deadlines, retry policy, and idempotency. Aeron does not provide an RPC layer. | 1 MiB for each Stream is a reasonable starting point for small requests and replies. |
+| Event fan-out (each interested Subscription receives the event Stream): fills, positions, limits, and reference-data updates | Publish each event category on a Channel/Stream and let each interested service subscribe independently. Use distinct Stream IDs for independently ordered feeds; ordering is per Stream, not global across Streams. | 1-4 MiB per Stream for low-to-moderate event volume; size for bursts. |
+| Application-managed worker dispatch with Publications and Subscriptions: CPU-intensive pricing or risk calculations | A Publication with multiple Subscriptions broadcasts to each Subscription; it is not a competing-consumer queue. Route work through a dispatcher to worker-specific Publications/Streams, or partition work so each item has one owner. Add application-level retry and completion tracking. | 1 MiB per worker Stream to start. Count every worker Stream's mapped log in each process's address-space budget. |
+| Aeron Archive recording and replay: audit capture, recovery, or historical analysis | With this port's optional `archive` feature, use the Archive client to record selected Channels and create replays. Keep sequence IDs and reconciliation logic in the application; Archive is not a transactional database or a broker-managed consumer group. | 16 MiB per recorded Stream is a practical starting point. Term length sets the live log size, not recording retention. |
+| Redundant Publications and Subscriptions: redundant market-data feeds or active/standby gateways | Use independent Channels/Streams for the redundant paths. Include source and sequence IDs, detect gaps, and deduplicate or fail over in application logic; the Media Driver does not elect a leader or perform application-level failover. | 16 MiB per path to start. Budget each active path separately. |
+| IPC Publication/Subscription Stream: same-host service-to-service communication | Use `aeron:ipc` with Publications and Subscriptions, and configure the Media Driver and clients to use the same Aeron directory. Each service creates its own client and receives its own Image. | 16 MiB per Stream when an x86 process participates; x64-only IPC defaults to 64 MiB. |
+| Control Publication/Subscription Stream: heartbeat, limits, or service status | Use a small, separate Stream so liveness and control messages are isolated from market-data back pressure. Define expiry and recovery behavior at the application layer. | 64 KiB is the minimum valid term and suits small control messages; it permits messages up to 8 KiB. |
+| All Aeron-supported term lengths | Any pattern in this table may use a valid term length, subject to message size and address-space limits. | 64 KiB, 128 KiB, 256 KiB, 512 KiB,<br>1 MiB, 2 MiB, 4 MiB, 8 MiB, 16 MiB,<br>32 MiB, 64 MiB, 128 MiB, 256 MiB, 512 MiB, 1 GiB. |
+
+#### Mixing term lengths on one Media Driver
+
+One Media Driver can host many Publications and Subscriptions with different
+term lengths. The term length belongs to each Publication's raw log, not to the
+driver:
+
+- `aeron.term.buffer.length` (UDP) and `aeron.ipc.term.buffer.length` (IPC) are
+  defaults. A Publication URI can override them with `term-length`, for example
+  `aeron:udp?endpoint=host:40123|term-length=16m` or `aeron:ipc?term-length=1m`.
+- A Subscription does not choose the term length. Over UDP the receiving driver
+  takes it from the sender's setup frame; over IPC the subscriber maps the
+  Publication's existing log. A `term-length` on a Subscription URI does not
+  change the received Image.
+- Publications with the same Channel, Stream ID, and Session ID share one log.
+  A second add with a different term length is rejected. Use different Stream
+  IDs or exclusive Publications when streams need different sizes.
+- Each process maps `3 x term length + 4 KiB` for every log it uses. Budget the
+  sum across all Streams, especially in x86 processes.
+- Every term length must be a power of two from 64 KiB to 1 GiB. The maximum
+  message size is per Stream: `min(term length / 8, 16 MiB)`.
+
+Use the C/C++ publication and subscription APIs shown in sections 5-7. For
+example, set the term in the channel URI:
+
+```text
+aeron:udp?endpoint=feed-host:40123|term-length=16m
+aeron:ipc?term-length=1m
+```
+
+Term lengths must be powers of two from 64 KiB through 1 GiB. A raw log maps
+approximately `3 x term length + 4 KiB` in each process that uses it, so a
+1 MiB term is about 3 MiB per log and a 16 MiB term is about 48 MiB. For x86
+processes, start conservatively and keep each term at or below the port's
+128 MiB guidance; budget the sum of all logs, not just one stream. The sender's
+term length applies to receivers, and the maximum message size is
+`min(term length / 8, 16 MiB)`.
+
+These are transport patterns, not guarantees of exactly-once delivery,
+cross-stream ordering, transactional state changes, service discovery, or
+consumer-group balancing. Add sequence numbers, idempotency, schema/version
+handling, persistence, and recovery policies where the trading application
+requires them.
+
+### 8.2 When to choose another messaging option
+
+Aeron is a good fit when low-latency Publication/Subscription Streams over
+shared-memory IPC or UDP are central requirements and the application can own
+its topology, Media Driver deployment, and recovery protocol. Consider another
+option when its built-in service model better matches the requirement:
+
+| Requirement | Possible fit | Trade-off |
+|---|---|---|
+| Lightweight brokerless socket messaging with common request/reply, routing, fan-out, or push/pull socket patterns | ZeroMQ (`REQ/REP`, `ROUTER/DEALER`, `PUB/SUB`, `PUSH/PULL`) | It can avoid Aeron's Media Driver and Channel/Stream setup when those features are not needed. Delivery recovery, persistence, and application-level semantics still need to be designed and tested for the chosen ZeroMQ socket pattern. |
+| Broker-managed durable queues, acknowledgements, routing, or consumer groups | A message broker such as RabbitMQ or Kafka, selected for the required queue or retained-log semantics | Aeron Archive records and replays Aeron Streams, but it is not a general-purpose broker with managed queues and consumer groups. |
+| Transactional updates spanning a trading message and database state, or an end-to-end exactly-once guarantee | A transactional messaging/database design with idempotent handlers and explicit reconciliation | Aeron provides transport and recording primitives, not distributed transactions or exactly-once business processing. |
+| Service discovery, authorization policy, schema governance, leader election, or operational orchestration | The application's platform, registry, coordinator, or a higher-level service framework | These concerns are outside the C/C++ Media Driver and client APIs documented by this port. |
+
+ZeroMQ is not universally faster or more reliable than Aeron, and it is not a
+drop-in replacement for Aeron's IPC log or Archive APIs. Compare complete
+workloads—including back pressure, reconnect behavior, ordering, persistence,
+and deployment operations—rather than choosing from a library-only throughput
+number.
+
+## 9. Static libraries versus DLLs
+
+On Windows, the primary Aeron library linkage follows the triplet. The standard
+`x86-windows` and `x64-windows` triplets produce DLLs and import libraries.
+Static triplets produce static libraries. The explicitly named `_static` CMake
+targets are also installed as static alternatives.
+
+| Triplet | Primary Aeron targets | Explicit `_static` targets | CRT and runtime deployment |
+|---------|-----------------------|----------------------------|----------------------------|
+| `x86-windows`, `x64-windows` | Shared DLLs (`aeron.dll`, `aeron_driver.dll`; `aeron_archive_c_client.dll` with the `archive` feature) and import `.lib` files | Static `.lib` files | `/MD`; keep Aeron DLLs from `bin` beside the application or on `PATH`; the VC++ runtime is also required |
+| `x86-windows-static-md`, `x64-windows-static-md` | Static `.lib` files | Static `.lib` files | `/MD`; no Aeron DLL, but the VC++ runtime is required |
+| `x86-windows-static`, `x64-windows-static` | Static `.lib` files | Static `.lib` files | `/MT`; no Aeron DLL or dynamic VC++ runtime |
+
+```mermaid
+flowchart LR
+    T1["x86-windows<br/>x64-windows"] --> DLL["Aeron DLLs + import .lib<br/>dynamic CRT /MD"]
+    T2["x86-windows-static-md<br/>x64-windows-static-md"] --> SMD["static Aeron .lib<br/>dynamic CRT /MD"]
+    T3["x86-windows-static<br/>x64-windows-static"] --> SMT["static Aeron .lib<br/>static CRT /MT"]
+    DLL --> EXE["application or aeronmd.exe"]
+    SMD --> EXE
+    SMT --> EXE
+```
+
+What this means for IPC and UDP trading services:
 
 - Behavior and wire format are identical for static and dynamic triplets. The
   limits in section 8 and the address-space rules do not depend on this choice.
-- Each Aeron library is linked into the executable that uses it. Two modules in
-  one process that each link Aeron get separate copies and separate client
-  state, so link Aeron into one module (usually the executable) and share the
-  `aeron_t` handle with the others.
+- DLL versus static linkage is local to each process; it does not change IPC
+  shared-memory or UDP interoperability between processes. Each process still
+  uses its own Aeron client and local media-driver connection.
+- For dynamic triplets, deploy the Aeron DLLs from `installed/<triplet>/bin`
+  with the application or ensure that directory is on `PATH`. The packaged
+  `aeronmd.exe` and `aeronmd_s.exe` are large-address-aware; with a dynamic
+  triplet, make their Aeron runtime DLL dependencies available as well.
+- With static linking, avoid linking separate copies of Aeron into multiple
+  modules in one process: each copy has separate client state. Share the
+  `aeron_t` handle from the module that owns the client.
 - Match the CRT of your code to the triplet. Use the same triplet family for
   your own x86 and x64 builds, and do not mix `/MT` Aeron libraries with an
   `/MD` application or the reverse. When you use the vcpkg toolchain file, the
@@ -590,17 +824,13 @@ What this means for interchangeable x86 and x64 use:
   set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL$<$<CONFIG:Debug>:Debug>")
   ```
 
-- `/LARGEADDRESSAWARE` is a property of the executable, so it covers the static
-  Aeron code in it. Set it on your own x86 executable as described in section 3.
-- The packaged `aeronmd.exe` and `aeronmd_s.exe` are linked statically against
-  Aeron and are large-address-aware in every triplet.
-- The CMake targets `aeron::aeron`, `aeron::aeron_static`, `aeron::aeron_driver`
-  and `aeron::aeron_driver_static` are all `STATIC IMPORTED` and resolve to
-  static `.lib` files. Their link interface already adds `ws2_32`, `Iphlpapi`
-  and `Psapi`.
-- On non-Windows platforms the port does not restrict the linkage, so a
-  dynamic build can produce shared libraries. This behavior is not covered by
-  this document.
+- `/LARGEADDRESSAWARE` is a property of the executable and applies to the
+  process whether Aeron is static or loaded from DLLs. Set it on your own x86
+  executable as described in section 3.
+- The CMake targets `aeron::aeron` and `aeron::aeron_driver` follow the triplet
+  linkage; `aeron::aeron_static` and `aeron::aeron_driver_static` are static.
+  Their link interfaces include the required Windows system libraries.
+- The port forces static linkage for MinGW builds.
 
 ## 10. Tested x86 and x64 interoperability
 
@@ -1027,7 +1257,7 @@ sequenceDiagram
     P->>L: Append frames into mapped term
     D->>L: Read term and manage transport
     L-->>S: Subscriber reads mapped term (IPC)
-    Note over P,S: For UDP, the driver sends frames to the receiving endpoint; clients still use local CnC/raw-log mappings.
+    Note over P,S: For UDP, the driver sends frames to the receiving endpoint, and clients still use local CnC/raw-log mappings.
 ```
 
 #### Build and test record
@@ -1198,7 +1428,13 @@ target_link_libraries(cpp_publisher PRIVATE
     aeron::aeron_client_wrapper)
 ```
 
-The source-tree CMake project also defines shared and static client targets, including `aeron::aeron_static`; see the root `CMakeLists.txt`. Do not assume that a package exports every source-tree target. The cited vcpkg guide describes that port revision's Windows libraries as static; confirm the selected port and triplet before relying on static-link or CRT behavior. Keep the application, Aeron libraries, and other static dependencies on compatible architectures and compatible MSVC runtime settings.
+The source-tree CMake project defines triplet-selected and explicitly static
+targets, including `aeron::aeron_static`; see the root `CMakeLists.txt`. This
+port builds its primary Aeron targets as DLLs for `x86-windows` and
+`x64-windows`, and as static libraries for `-static` triplets. The
+`aeron::aeron_static` and `aeron::aeron_driver_static` targets remain static
+alternatives. Keep the application and libraries on compatible architectures
+and CRT settings, and ensure dynamic builds can find their DLLs at runtime.
 
 If producing an x86 MSVC application that needs the expanded 4-GiB user-mode virtual-address range available to 32-bit processes on 64-bit Windows, link it large-address-aware:
 
