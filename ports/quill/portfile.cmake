@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO odygrd/quill
     REF "v${VERSION}"
-    SHA512 0118848f943e11897d5f12391774f9651803235aef6255908aadfed43706c624c721eb95ead60626610e5db7b5c455855251b64ed63ccbc50eb49e18d52ded7a
+    SHA512 a27426f069d87931c54a13207011881777a0a177d7a9a733adb68f13782b039c4b29db9476bee454559e6d8c1f3fa1ddd67d82ae1f3a85e7634c7bd26a47d9e2
     HEAD_REF master
 )
 
@@ -26,12 +26,15 @@ if(NOT VCPKG_BUILD_TYPE)
     )
 endif()
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+)
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 
 vcpkg_install_copyright(
     FILE_LIST
         "${SOURCE_PATH}/LICENSE"
-        "${SOURCE_PATH}/include/quill/bundled/fmt/format.h"
+        "${SOURCE_PATH}/include/quill/bundled/fmt/LICENSE.txt"
 )
