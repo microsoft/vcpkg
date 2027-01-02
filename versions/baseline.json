@@ -7501,8 +7501,8 @@
       "port-version": 4
     },
     "ogre": {
-      "baseline": "14.5.2",
-      "port-version": 1
+      "baseline": "14.6.5",
+      "port-version": 0
     },
     "ogre-next": {
       "baseline": "3.0.0",
