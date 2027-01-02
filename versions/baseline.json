@@ -7053,7 +7053,7 @@
       "port-version": 5
     },
     "muparser": {
-      "baseline": "2.3.5",
+      "baseline": "2.4.0",
       "port-version": 0
     },
     "murmur3": {
