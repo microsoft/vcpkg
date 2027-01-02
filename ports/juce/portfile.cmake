@@ -1,23 +1,23 @@
 set(VCPKG_BUILD_TYPE release)  # no libraries
 
 vcpkg_from_github(
-  OUT_SOURCE_PATH SOURCE_PATH
-  REPO juce-framework/JUCE
-  REF "${VERSION}"
-  SHA512 ca404d94f8f79d9644f391342807dde279d1d313ef597a5d7fa88760e0459f2639cb98b6523c3ae71b2641357df63353c1f32e9b33dd9f050f5651fba470ec33
-  HEAD_REF master
-  PATCHES
-    0001-build-allow-setting-JUCE_PLUGINHOST_LADSPA.patch
-    0004-install-paths.patch
-    gcc-has-builtin.diff
-    devendor-oboe.diff
-    install-extras.diff
-    juceaide.diff
-    prefer-cmake.diff
-    vcpkg-compile-definitions.diff
-    avoid-macos-15-deprecations.patch
+    OUT_SOURCE_PATH SOURCE_PATH
+    REPO juce-framework/JUCE
+    REF "${VERSION}-security"
+    SHA512 ba0cdbdeec4cdcaf4e7adf2af3a71510c763e896f42625830637518823c5a83c0addb5d95e4026eb5b9f7b5b230e2988dd7ac66d23737f59abb30e460ff4005f
+    HEAD_REF master
+    PATCHES
+        0004-install-paths.patch
+        gcc-has-builtin.diff
+        devendor-oboe.diff
+        install-extras.diff
+        juceaide.diff
+        prefer-cmake.diff
+        vcpkg-compile-definitions.diff
+        avoid-macos-15-deprecations.patch
 )
 file(REMOVE_RECURSE "${SOURCE_PATH}/modules/juce_audio_devices/native/oboe")
+file(REMOVE_RECURSE "${SOURCE_PATH}/modules/juce_audio_devices/native/asio")
 
 set(feature_compile_definitions
     "alsa"        JUCE_ALSA
@@ -34,11 +34,11 @@ set(feature_compile_definitions
 )
 set(enforced_definitions "")
 while(feature_compile_definitions)
-  list(POP_FRONT feature_compile_definitions  feature compile_definition)
-  if(NOT feature IN_LIST FEATURES)
-    # Enforce controlled absence of dependency
-    list(APPEND enforced_definitions "${compile_definition}=0")
-  endif()
+    list(POP_FRONT feature_compile_definitions feature compile_definition)
+    if(NOT feature IN_LIST FEATURES)
+        # Enforce controlled absence of dependency
+        list(APPEND enforced_definitions "${compile_definition}=0")
+    endif()
 endwhile()
 list(JOIN enforced_definitions "\n    " enforced_definitions)
 # pkg-config modules which must not be resolved when the feature is disabled
@@ -62,9 +62,9 @@ endfunction()
 ")
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
-FEATURES
-  "extras"      JUCE_BUILD_EXTRAS
-  "ladspa"      JUCE_PLUGINHOST_LADSPA
+    FEATURES
+        "extras"      JUCE_BUILD_EXTRAS
+        "ladspa"      JUCE_PLUGINHOST_LADSPA
 )
 # Based on https://github.com/juce-framework/JUCE/blob/master/docs/Linux%20Dependencies.md
 if(VCPKG_TARGET_IS_LINUX)
@@ -131,20 +131,20 @@ On Ubuntu derivatives:
 endif()
 
 if(VCPKG_CROSSCOMPILING)
-  # Constructed with CURRENT_INSTALLED_DIR, for vcpkg_cmake_config_fixup.
-  list(APPEND FEATURE_OPTIONS "-DWITH_JUCEAIDE=${CURRENT_INSTALLED_DIR}/../${HOST_TRIPLET}/tools/${PORT}/juceaide${VCPKG_HOST_EXECUTABLE_SUFFIX}")
+    # Constructed with CURRENT_INSTALLED_DIR, for vcpkg_cmake_config_fixup.
+    list(APPEND FEATURE_OPTIONS "-DWITH_JUCEAIDE=${CURRENT_INSTALLED_DIR}/../${HOST_TRIPLET}/tools/${PORT}/juceaide${VCPKG_HOST_EXECUTABLE_SUFFIX}")
 endif()
 
 vcpkg_cmake_configure(
-  SOURCE_PATH "${SOURCE_PATH}"
-  OPTIONS
-    -DJUCE_ENABLE_MODULE_SOURCE_GROUPS=ON
-    -DJUCE_INSTALL_DESTINATION=share/juce
-    -DJUCE_TOOL_INSTALL_DIR=bin
-    ${FEATURE_OPTIONS}
-  MAYBE_UNUSED_VARIABLES
-    JUCE_TOOL_INSTALL_DIR
-    JUCE_PLUGINHOST_LADSPA
+    SOURCE_PATH "${SOURCE_PATH}"
+    OPTIONS
+        -DJUCE_ENABLE_MODULE_SOURCE_GROUPS=ON
+        -DJUCE_INSTALL_DESTINATION=share/juce
+        -DJUCE_TOOL_INSTALL_DIR=bin
+        ${FEATURE_OPTIONS}
+    MAYBE_UNUSED_VARIABLES
+        JUCE_TOOL_INSTALL_DIR
+        JUCE_PLUGINHOST_LADSPA
 )
 
 vcpkg_cmake_install()
@@ -154,21 +154,21 @@ vcpkg_copy_pdbs()
 
 file(GLOB icons "${CURRENT_PACKAGES_DIR}/bin/*.ico")
 if(icons)
-  file(REMOVE_RECURSE ${icons})
+    file(REMOVE_RECURSE ${icons})
 endif()
 
 set(tool_names "")
 file(GLOB tools "${CURRENT_PACKAGES_DIR}/bin/*")
 set(name_component NAME_WE)
 if(VCPKG_TARGET_EXECUTABLE_SUFFIX STREQUAL "")
-  set(name_component NAME)
+    set(name_component NAME)
 endif()
 foreach(tool IN LISTS tools)
-  get_filename_component(name "${tool}" ${name_component})
-  list(APPEND tool_names "${name}")
+    get_filename_component(name "${tool}" ${name_component})
+    list(APPEND tool_names "${name}")
 endforeach()
 if(tool_names)
-  vcpkg_copy_tools(TOOL_NAMES ${tool_names} AUTO_CLEAN)
+    vcpkg_copy_tools(TOOL_NAMES ${tool_names} AUTO_CLEAN)
 endif()
 
 # Files not generated for Android or iOS
@@ -179,8 +179,8 @@ file(TOUCH "${CURRENT_PACKAGES_DIR}/share/juce/VST3_HELPER.cmake")
 # This is to avoid ownership conflicts.
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib" "${CURRENT_PACKAGES_DIR}/include/oboe")
 if(EXISTS "${CURRENT_PACKAGES_DIR}/lib")
-  message(${Z_VCPKG_BACKCOMPAT_MESSAGE_LEVEL} "juce must not install files to ${CURRENT_PACKAGES_DIR}/lib.")
-  file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib")
+    message(${Z_VCPKG_BACKCOMPAT_MESSAGE_LEVEL} "juce must not install files to ${CURRENT_PACKAGES_DIR}/lib.")
+    file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib")
 endif()
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
