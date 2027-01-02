@@ -1,0 +1,20 @@
+{
+  "name": "playwright-cpp",
+  "version": "0.1.0",
+  "description": "C++23 coroutine client for the Playwright driver with browser automation, routing and web-first assertions.",
+  "homepage": "https://github.com/stescobedo92/playwright-cpp",
+  "license": "GPL-3.0-only",
+  "supports": "(windows & !uwp & x64) | ((linux | osx) & (x64 | arm64))",
+  "dependencies": [
+    "asio",
+    "nlohmann-json",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}
