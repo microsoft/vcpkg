@@ -1,6 +1,7 @@
 {
   "name": "reflectcpp",
   "version": "0.27.1",
+  "port-version": 1,
   "description": "A C++ library for serialization and deserialization using reflection. Supports JSON, Avro, BSON, Cap'n Proto, CBOR, CSV, flexbuffers, msgpack, parquet, TOML, UBJSON, XML, YAML.",
   "homepage": "https://github.com/getml/reflect-cpp/",
   "documentation": "https://munich-data-engineering.github.io/reflect-cpp",
@@ -153,6 +154,7 @@
     },
     "yas": {
       "description": "Enable yas support",
+      "supports": "!(windows & arm) | (mingw & arm32)",
       "dependencies": [
         {
           "name": "yas",

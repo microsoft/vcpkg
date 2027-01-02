@@ -1,0 +1,50 @@
+diff --git a/include/rfl/internal/processed_t.hpp b/include/rfl/internal/processed_t.hpp
+index 1e6250c5d..a2aee34cc 100644
+--- a/include/rfl/internal/processed_t.hpp
++++ b/include/rfl/internal/processed_t.hpp
+@@ -2,6 +2,7 @@
+ #define RFL_INTERNAL_PROCESSED_T_HPP_
+ 
+ #include <type_traits>
++#include <utility>
+ 
+ #include "../Processors.hpp"
+ #include "ptr_named_tuple_t.hpp"
+@@ -16,9 +17,8 @@ template <class StructType, class... Ps>
+ struct Processed<StructType, Processors<Ps...>> {
+   using PtrNamedTupleType = ptr_named_tuple_t<StructType>;
+   using type = typename remove_ptrs_nt<
+-      std::invoke_result_t<decltype(Processors<Ps...>::template process<
+-                                    StructType, PtrNamedTupleType>),
+-                           PtrNamedTupleType>>::NamedTupleType;
++      decltype(Processors<Ps...>::template process<StructType, PtrNamedTupleType>(
++          std::declval<PtrNamedTupleType>()))>::NamedTupleType;
+ };
+ 
+ template <class StructType, class ProcessorsType>
+diff --git a/include/rfl/view_t.hpp b/include/rfl/view_t.hpp
+index c1c7569df..0896c1018 100644
+--- a/include/rfl/view_t.hpp
++++ b/include/rfl/view_t.hpp
+@@ -2,6 +2,7 @@
+ #define RFL_VIEW_T_HPP_
+ 
+ #include <type_traits>
++#include <utility>
+ 
+ #include "Processors.hpp"
+ #include "internal/ptr_named_tuple_t.hpp"
+@@ -10,10 +11,9 @@ namespace rfl {
+ 
+ /// Generates the named tuple that would be the result of to_view
+ template <class T, class... Ps>
+-using view_t =
+-    std::invoke_result_t<decltype(Processors<Ps...>::template process<
+-                                  T, internal::ptr_named_tuple_t<T>>),
+-                         internal::ptr_named_tuple_t<T>>;
++using view_t = decltype(Processors<Ps...>::template process<
++                          T, internal::ptr_named_tuple_t<T>>(
++    std::declval<internal::ptr_named_tuple_t<T>>()));
+ 
+ }  // namespace rfl
+ 

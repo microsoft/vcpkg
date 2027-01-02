@@ -1,0 +1,13 @@
+diff --git a/reflectcpp-config.cmake.in b/reflectcpp-config.cmake.in
+index 1b45cad..691fc0a 100644
+--- a/reflectcpp-config.cmake.in
++++ b/reflectcpp-config.cmake.in
+@@ -81,8 +81,4 @@ if (REFLECTCPP_YAML)
+   find_dependency(yaml-cpp)
+ endif ()
+ 
+-if (REFLECTCPP_YAS)
+-  find_dependency(yas)
+-endif ()
+-
+ check_required_components(reflectcpp)

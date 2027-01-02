@@ -1,0 +1,18 @@
+{
+  "name": "vcpkg-ci-reflectcpp",
+  "version-string": "ci",
+  "description": "Validates the boost-serialization and yas features of reflectcpp",
+  "dependencies": [
+    {
+      "name": "reflectcpp",
+      "features": [
+        "boost-serialization",
+        "yas"
+      ]
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    }
+  ]
+}
