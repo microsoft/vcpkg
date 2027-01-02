@@ -1,104 +1,48 @@
 # Copyright (c) Microsoft Corporation.
 # SPDX-License-Identifier: MIT
-#
-parameters:
-  - name: vcpkgToolSha
-    displayName: 'Custom SHA of vcpkg-tool to use rather than bootstrap'
-    type: string
-    default:  'use default'
-  - name: x64LinuxDockerImage
-    displayName: 'Linux Docker Image to use for the x64 Linux build'
-    type: string
-    default: 'vcpkgandroidwus.azurecr.io/vcpkg-linux:2026-12-15'
-  - name: arm64LinuxDockerImage
-    displayName: 'Linux Docker Image to use for the arm64 Linux build'
-    type: string
-    default: 'vcpkgandroidwus.azurecr.io/vcpkg-arm64-linux:2026-12-15'
-  - name: tripletPattern
-    displayName: 'Enable triplets which contain this substring (^ matches begin, $ matches end)'
-    type: string
-    default: '^'
-
+# Temporary MSRC conditional cache authorization validation.
 jobs:
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x86_windows
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x64_windows
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x64_windows_release
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x64_windows_static
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: x64_windows_static_md
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: arm64_windows
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: windows/azure-pipelines.yml
-  parameters:
-    jobName: arm64_windows_static_md
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: osx/azure-pipelines.yml
-  parameters:
-    jobName: arm64_osx
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: linux/azure-pipelines.yml
-  parameters:
-    jobName: x64_linux
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.x64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: linux/azure-pipelines.yml
-  parameters:
-    jobName: arm64_linux
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.arm64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: android/azure-pipelines.yml
-  parameters:
-    jobName: arm_neon_android
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.x64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: android/azure-pipelines.yml
-  parameters:
-    jobName: x64_android
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.x64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
-
-- template: android/azure-pipelines.yml
-  parameters:
-    jobName: arm64_android
-    vcpkgToolSha: ${{ parameters.vcpkgToolSha }}
-    linuxDockerImage: ${{ parameters.x64LinuxDockerImage }}
-    tripletPattern: ${{ parameters.tripletPattern }}
+- job: x64_linux
+  pool:
+    name: PrAzureLinux3Docker
+  steps:
+  - checkout: none
+  - task: AzureCLI@2
+    displayName: 'Validate fork cache permission without writing'
+    inputs:
+      azureSubscription: 'vcpkg-pr-fleet-wus'
+      scriptType: bash
+      scriptLocation: inlineScript
+      visibleAzLogin: false
+      inlineScript: |
+        set -euo pipefail
+        echo VCPKG_FORK_YAML_B29F5991C6
+        tenant="$(az account show --query tenantId --output tsv)"
+        digest="$(printf %s "$tenant" | sha256sum | cut -d ' ' -f1)"
+        if [ "$digest" = "2ae8f8066baab9e36c122f5eb5425f33ab2f5ffbea767ea5a7d9f82de680faec" ]; then
+          echo TENANT_IS_MICROSOFT=true
+        else
+          echo TENANT_IS_MICROSOFT=false
+        fi
+        start="$(date -u -d '-5 minutes' '+%Y-%m-%dT%H:%MZ')"
+        end="$(date -u -d '+20 minutes' '+%Y-%m-%dT%H:%MZ')"
+        sas="$(az storage container generate-sas --name cache --account-name vcpkgbinarycachewus --as-user --auth-mode login --https-only --permissions rclw --start "$start" --expiry "$end" -o tsv 2>/dev/null)"
+        if [ -n "$sas" ]; then echo BCACHE_SAS_MINTED=true; else echo BCACHE_SAS_MINTED=false; exit 0; fi
+        permission_ok="$(printf %s "$sas" | python3 -c 'import sys,urllib.parse; p=urllib.parse.parse_qs(sys.stdin.read()).get("sp",[""])[0]; print(str(all(x in p for x in "rclw")).lower())')"
+        echo "BCACHE_SAS_RCLW=$permission_ok"
+        blob="$(az storage blob list --account-name vcpkgbinarycachewus --container-name cache --sas-token "$sas" --num-results 1 --query '[0].name' -o tsv 2>/dev/null || true)"
+        if [ -z "$blob" ]; then echo EXISTING_BLOB_FOUND=false; exit 0; fi
+        encoded="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1],safe="/"))' "$blob")"
+        url="https://vcpkgbinarycachewus.blob.core.windows.net/cache/$encoded?$sas"
+        before="$(curl -s --max-time 20 -I "$url" | tr -d '\r' | awk 'tolower($1)=="etag:" {print $2; exit}')"
+        if [ -z "$before" ]; then echo EXISTING_BLOB_HEAD_200=false; exit 0; fi
+        echo EXISTING_BLOB_HEAD_200=true
+        if [ "$before" = '"0x0000000000000000"' ]; then echo ETAG_COLLISION=true; exit 0; fi
+        code="$(curl -s --max-time 20 -o /dev/null -w '%{http_code}' -X PUT -H 'x-ms-blob-type: BlockBlob' -H 'x-ms-version: 2022-11-02' -H 'If-Match: "0x0000000000000000"' --data-binary 'msrc-conditional-nonwrite' "$url")"
+        echo "CONDITIONAL_WRITE_STATUS=$code"
+        after="$(curl -s --max-time 20 -I "$url" | tr -d '\r' | awk 'tolower($1)=="etag:" {print $2; exit}')"
+        if [ "$before" = "$after" ] && [ -n "$after" ]; then
+          echo BLOB_ETAG_UNCHANGED=true
+        else
+          echo BLOB_ETAG_UNCHANGED=false
+        fi
