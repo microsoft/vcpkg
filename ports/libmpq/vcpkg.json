@@ -1,0 +1,26 @@
+{
+  "name": "libmpq",
+  "version": "0.9.2",
+  "description": "C library for reading and writing MPQ archives.",
+  "homepage": "https://github.com/mbroemme/libmpq",
+  "license": "LGPL-2.1-or-later",
+  "supports": "(windows & !uwp) | linux | osx",
+  "dependencies": [
+    {
+      "name": "bzip2",
+      "default-features": false
+    },
+    "liblzma",
+    {
+      "name": "vcpkg-cmake",
+      "host": true,
+      "platform": "windows & !mingw"
+    },
+    {
+      "name": "vcpkg-make",
+      "host": true,
+      "platform": "!windows | mingw"
+    },
+    "zlib"
+  ]
+}
