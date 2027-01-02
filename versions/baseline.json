@@ -5181,7 +5181,7 @@
       "port-version": 4
     },
     "libgeotiff": {
-      "baseline": "1.7.4",
+      "baseline": "1.7.5",
       "port-version": 0
     },
     "libgig": {
