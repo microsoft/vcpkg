@@ -1,0 +1,22 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e0fc805..c30dd64 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -184,7 +184,7 @@ if(POLYMORPHIC_IS_NOT_SUBPROJECT)
+     )
+ 
+     write_basic_package_version_file(
+-        ${CMAKE_CURRENT_BINARY_DIR}/polymorphic_value-version.cmake
++        ${CMAKE_CURRENT_BINARY_DIR}/polymorphic_value-config-version.cmake
+         VERSION ${POLYMOPHIC_VALUE_VERSION}
+         COMPATIBILITY SameMajorVersion
+         ARCH_INDEPENDENT
+@@ -193,7 +193,7 @@ if(POLYMORPHIC_IS_NOT_SUBPROJECT)
+     install(
+         FILES
+             ${CMAKE_CURRENT_BINARY_DIR}/polymorphic_value-config.cmake
+-            ${CMAKE_CURRENT_BINARY_DIR}/polymorphic_value-version.cmake
++            ${CMAKE_CURRENT_BINARY_DIR}/polymorphic_value-config-version.cmake
+         DESTINATION
+             "${CMAKE_INSTALL_LIBDIR}/cmake/polymorphic_value"
+     )
