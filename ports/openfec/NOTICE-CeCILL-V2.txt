@@ -1,0 +1,5 @@
+OpenFEC.org AL-FEC Library.
+(c) Copyright 2009 - 2011 INRIA - All rights reserved
+
+This software is governed by the CeCILL license under French law and abiding
+by the rules of distribution of free software.

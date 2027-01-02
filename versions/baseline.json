@@ -7612,6 +7612,10 @@
       "baseline": "2024-12-28",
       "port-version": 1
     },
+    "openfec": {
+      "baseline": "1.4.2",
+      "port-version": 0
+    },
     "openfx": {
       "baseline": "1.4",
       "port-version": 0
