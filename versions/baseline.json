@@ -9581,7 +9581,7 @@
       "port-version": 0
     },
     "simdutf": {
-      "baseline": "9.6.0",
+      "baseline": "9.7.0",
       "port-version": 0
     },
     "simonbrunel-qtpromise": {
