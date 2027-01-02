@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ip7z/7zip
     REF "${upstream_version}"
-    SHA512 7b9228a3fd9b719e4f83472e764276deb708e34b53726e615cf6e7b5db2ba10453dc7729776c8a813f8de99c601f68fd7046aabbf4538e106b2417477e1afe91
+    SHA512 e273f6aca0f262ab5a992714ee941eb82130f2f9be157c411b1e0b700b9b9a84c19cd133710f390fe470d293bc599ec94cbda77ad053222e6c8e9c8b447f07af
     HEAD_REF main
     PATCHES
         sort-asm.diff
@@ -25,6 +25,12 @@ vcpkg_copy_pdbs()
 
 vcpkg_cmake_config_fixup()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/DOC/License.txt")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/DOC/License.txt"
+        "${SOURCE_PATH}/DOC/copying.txt"
+        "${SOURCE_PATH}/DOC/unRarLicense.txt"
+    COMMENT "LicenseRef-unRAR is the upstream unRAR restriction bundled with 7-Zip; its distribution terms differ from SPDX's UnRAR. The public-domain notices are in upstream source headers such as C/Md5.c and C/Sha3.c."
+)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
