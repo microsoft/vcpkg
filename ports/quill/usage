@@ -2,9 +2,3 @@ quill is header-only and can be used from CMake via:
 
   find_package(quill CONFIG REQUIRED)
   target_link_libraries(main PRIVATE quill::quill)
-
-quill uses its bundled fmt by default. To use the fmt port instead, define QUILL_FMT_EXTERNAL for the whole program:
-
-  find_package(fmt CONFIG REQUIRED)
-  target_compile_definitions(main PRIVATE QUILL_FMT_EXTERNAL)
-  target_link_libraries(main PRIVATE quill::quill fmt::fmt)
