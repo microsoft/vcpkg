@@ -13,8 +13,6 @@ vcpkg_list(SET ignored_updates
 # Known removals that shall not be reported as errors
 # (Packages to be removed from vcpkg scripts ASAP.)
 vcpkg_list(SET known_delisted
-    mingw-w64-i686-gcc-fortran
-    mingw-w64-i686-gcc-libgfortran
     mingw-w64-x86_64-gcc-fortran
     mingw-w64-x86_64-libgfortran
     mingw-w64-x86_64-openblas
@@ -390,6 +388,6 @@ vcpkg_acquire_msys(msys_root
     Z_DECLARE_EXTRA_PACKAGES_COMMAND "z_vcpkg_find_fortran_msys_declare_packages"
     PACKAGES
         mingw-w64-x86_64-gcc-fortran
-        mingw-w64-i686-gcc-fortran
+        # Delisted: mingw-w64-i686-gcc-fortran
 )
 analyze_package_list(Z_VCPKG_MSYS_PACKAGES_RESOLVED "vcpkg_find_fortran.cmake")
