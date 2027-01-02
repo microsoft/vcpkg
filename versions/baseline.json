@@ -4949,7 +4949,7 @@
       "port-version": 0
     },
     "libconfuse": {
-      "baseline": "3.4",
+      "baseline": "3.5",
       "port-version": 0
     },
     "libcopp": {
