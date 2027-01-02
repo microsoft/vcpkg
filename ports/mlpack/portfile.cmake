@@ -1,9 +1,10 @@
-# header-only library
+set(VCPKG_BUILD_TYPE release) # header-only port
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO mlpack/mlpack
     REF "${VERSION}"
-    SHA512 c5cfb92bbb51a2455039959029d648baca3b1ed1e660393bda2eb6e269dd8808ada47b1c736987d185eb3ee043f6fac1850e72d2c9489f57965e5db70bbc7895
+    SHA512 4775cb06259c8a312d17ac0215b97351871b612642322eca1229051eb488ea91cbb7ca2d0671541e8c4b5611822a6ab4af34f7bc5b065e37df295e0f16a19a39
     HEAD_REF master
 )
 
