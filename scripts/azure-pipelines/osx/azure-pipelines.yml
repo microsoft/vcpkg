@@ -24,6 +24,10 @@ jobs:
     clean: resources
   timeoutInMinutes: 2880 # 2 days
   steps:
+  - checkout: self
+    fetchDepth: 0
+    fetchFilter: tree:0
+    fetchTags: false
   - bash: |
       sudo mkdir -p ~/Data/downloads || 0
       sudo chmod 777 ~/Data/downloads || 0

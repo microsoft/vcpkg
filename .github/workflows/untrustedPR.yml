@@ -14,8 +14,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # fetch-depth 50 tries to ensure we capture the whole history of the branch
-          fetch-depth: 50
+          # demonstrte that treeless works - and we don't need to "hope" that we get the whole PR history any more
+          filter: "tree:0"
+          fetch-depth: 0
 
       - name: Bootstrap
         run: ./bootstrap-vcpkg.sh
@@ -34,14 +35,6 @@ jobs:
           target_branch_commit=$(git rev-parse HEAD^1)
           incoming_branch_commit=$(git rev-parse HEAD^2)
           merge_base=$(git merge-base "$target_branch_commit" "$incoming_branch_commit" || true)
-          if [ -z "$merge_base" ]; then
-            # The two tips can exist in a shallow repository without enough
-            # ancestry to discover their merge-base.
-            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-              git fetch --no-tags --unshallow origin
-            fi
-            merge_base=$(git merge-base "$target_branch_commit" "$incoming_branch_commit")
-          fi
 
           git diff --name-only --no-renames --diff-filter=AM --merge-base HEAD^ HEAD | sed -nE 's|^(ports/[^/]+)/.*|\1|p; /^ports\//!p' | sort -u > .github-pr.changed-crlf-paths
           while IFS= read -r changed_path; do

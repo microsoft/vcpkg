@@ -32,6 +32,10 @@ jobs:
   - name: ExtraChecksTriplet
     value: x86-windows
   steps:
+  - checkout: self
+    fetchDepth: 0
+    fetchFilter: tree:0
+    fetchTags: false
   - script: .\bootstrap-vcpkg.bat
     displayName: 'Bootstrap vcpkg'
     condition: eq('use default', '${{ parameters.vcpkgToolSha }}')
