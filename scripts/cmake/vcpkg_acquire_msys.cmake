@@ -353,13 +353,13 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         URL "https://mirror.msys2.org/msys/x86_64/gawk-5.4.2-1-x86_64.pkg.tar.zst"
         SHA512 31fdd404aba9c8424cb1d7654ae2cc7f227266029d60d6efadbe3710b1851dec42a62717b236f5330b13898da8561af46f980965dd516f4f72efa3372a652c47
         PROVIDES awk
-        DEPS libintl libreadline mpfr sh
+        DEPS libintl libreadline mpfr
     )
     z_vcpkg_acquire_msys_declare_package(
         URL "https://mirror.msys2.org/msys/x86_64/gcc-libs-16.2.0-1-x86_64.pkg.tar.zst"
         SHA512 77d2d3a7567028dbf2755583aa8aceb999a4f9e8f9d75552076a4219ef0e7290993d4947fb6e27eec0767d2e5ae43b0c7eba054143fcf4bc0a65cffba21c1854
     )
-    # This package shouldn't be a here
+    # This package shouldn't be here
     z_vcpkg_acquire_msys_declare_package(
         URL "https://mirror.msys2.org/msys/x86_64/gettext-runtime-0.22.5-2-x86_64.pkg.tar.zst"
         SHA512 8d6d35a12d714b51a7e91e419d844ba989447a6079c55ae6604c6152c78b768f058ee139e8332e52128eb61602f9bf2a22f83ad1b0de06c640d04b5f0bfaf5de
@@ -541,7 +541,7 @@ macro(z_vcpkg_acquire_msys_declare_all_packages)
         URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libgfortran-16.2.0-7-any.pkg.tar.zst"
         SHA512 869dbe4865c99cc26e5fbfbf4cfc04b350b8e06472bb04a97c7957fccde657aaaf76e60a64aab0bc3f36f3c6dc379cfca8631310d4b1fdf205523cbdc261c2fe
         PROVIDES mingw-w64-x86_64-fc-libs mingw-w64-x86_64-gcc-libgfortran
-        DEPS mingw-w64-x86_64-libgcc mingw-w64-x86_64-libquadmath mingw-w64-x86_64-libwinpthread mingw-w64-x86_64-libquadmath
+        DEPS mingw-w64-x86_64-libgcc mingw-w64-x86_64-libquadmath mingw-w64-x86_64-libwinpthread
     )
     z_vcpkg_acquire_msys_declare_package(
         URL "https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-gcc-libs-16.2.0-9-any.pkg.tar.zst"
