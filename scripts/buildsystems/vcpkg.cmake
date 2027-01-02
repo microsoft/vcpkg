@@ -566,6 +566,16 @@ if(VCPKG_MANIFEST_MODE AND VCPKG_MANIFEST_INSTALL AND NOT Z_VCPKG_CMAKE_IN_TRY_C
                 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
                     "${VCPKG_MANIFEST_DIR}/vcpkg-configuration.json")
             endif()
+            set(Z_VCPKG_MANIFEST_INFO_FILE "${_VCPKG_INSTALLED_DIR}/vcpkg/manifest-info.json")
+            # CMake 3.19 is required for string(JSON ...).
+            if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.19" AND EXISTS "${Z_VCPKG_MANIFEST_INFO_FILE}")
+                file(READ "${Z_VCPKG_MANIFEST_INFO_FILE}" Z_VCPKG_MANIFEST_INFO)
+                string(JSON Z_VCPKG_MANIFEST_FEATURES ERROR_VARIABLE Z_VCPKG_MANIFEST_FEATURES_ERROR
+                    GET "${Z_VCPKG_MANIFEST_INFO}" "features")
+                if(NOT Z_VCPKG_MANIFEST_FEATURES_ERROR)
+                    string(REGEX MATCHALL "[a-z0-9_-]+" VCPKG_MANIFEST_RESOLVED_FEATURES "${Z_VCPKG_MANIFEST_FEATURES}")
+                endif()
+            endif()
         else()
             message(STATUS "Running vcpkg install - failed")
             z_vcpkg_add_fatal_error("vcpkg install failed. See logs for more information: ${Z_NATIVE_VCPKG_MANIFEST_INSTALL_LOGFILE}")
