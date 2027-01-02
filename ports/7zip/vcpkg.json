@@ -1,9 +1,9 @@
 {
   "name": "7zip",
-  "version": "26.6",
+  "version": "26.7",
   "description": "Library for archiving file with a high compression ratio.",
   "homepage": "https://www.7-zip.org",
-  "license": "LGPL-2.1-or-later",
+  "license": "LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND LicenseRef-unRAR AND LicenseRef-Public-Domain",
   "supports": "!uwp & !xbox",
   "dependencies": [
     {
