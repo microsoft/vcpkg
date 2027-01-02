@@ -1,0 +1,9 @@
+NinaUI provides CMake targets:
+
+    find_package(NinaUI CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE NinaUI::NinaUI)
+
+With the modern feature, use the following instead:
+
+    find_package(NinaUI CONFIG REQUIRED COMPONENTS Modern)
+    target_link_libraries(main PRIVATE NinaUI::Modern)
