@@ -1,6 +1,6 @@
 {
   "name": "muparser",
-  "version": "2.3.5",
+  "version": "2.4.0",
   "description": "Fast math parser library",
   "homepage": "https://github.com/beltoforion/muparser",
   "license": "BSD-2-Clause",
