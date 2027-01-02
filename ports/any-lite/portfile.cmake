@@ -1,8 +1,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
-    REPO martinmoene/any-lite
-    REF d45a83b8e49d09ff5e5b66c10a56c997946436d9  #v0.4.0
-    SHA512 b73fe2d1e6de24e143337ef72f71949bf2ae4157a58a5c7e45dd0e9412dd798da6ef929fa09d104305483e769a603b37babd7ba65ab854a33483ab3ec8a921ec
+    REPO nonstd-lite/any-lite
+    REF "v${VERSION}"
+    SHA512 ccd7f2ce197f3197560417ff05ff7a32218b3ae334c80cc2805555ff063978121ad4781ba9e2cdb86fdb541f3e972a25845b3fb2b4225b03092e61b685479178
 )
 
 vcpkg_cmake_configure(
@@ -16,6 +16,9 @@ vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/${PORT})
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug" "${CURRENT_PACKAGES_DIR}/lib")
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/debug"
+    "${CURRENT_PACKAGES_DIR}/lib"
+)
 
-file(INSTALL "${SOURCE_PATH}/LICENSE.txt" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")
