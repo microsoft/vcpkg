@@ -7,7 +7,11 @@ param(
     [Parameter(Mandatory=$False)][switch]$disableMetrics = $false
 )
 Set-StrictMode -Version Latest
-# Powershell2-compatible way of forcing named-parameters
+if ($PSVersionTable.PSVersion.Major -lt 7)
+{
+    throw "PowerShell 7 or later is required to bootstrap vcpkg."
+}
+
 if ($badParam)
 {
     if ($disableMetrics -and $badParam -eq "1")
@@ -49,15 +53,73 @@ Write-Verbose "Examining $vcpkgRootDir for .vcpkg-root - Found"
 $Config = ConvertFrom-StringData (Get-Content "$PSScriptRoot\vcpkg-tool-metadata.txt" -Raw)
 $versionDate = $Config.VCPKG_TOOL_RELEASE_TAG
 
-if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_IDENTIFIER -match "ARMv[8,9] \(64-bit\)") {
-    & "$scriptsDir/tls12-download-arm64.exe" github.com "/microsoft/vcpkg-tool/releases/download/$versionDate/vcpkg-arm64.exe" "$vcpkgRootDir\vcpkg.exe"
-} else {
-    & "$scriptsDir/tls12-download.exe" github.com "/microsoft/vcpkg-tool/releases/download/$versionDate/vcpkg.exe" "$vcpkgRootDir\vcpkg.exe"
+function Invoke-DownloadWithRetry
+{
+    param(
+        [Parameter(Mandatory=$true)][string]$Url,
+        [Parameter(Mandatory=$true)][string]$OutFile
+    )
+
+    # Keep TLS 1.2 enabled for the pinned release endpoint.
+    $tls12Protocol = [System.Net.SecurityProtocolType]::Tls12
+
+    $currentSecurityProtocols = [int][System.Net.ServicePointManager]::SecurityProtocol
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]($currentSecurityProtocols -bor [int]$tls12Protocol)
+
+    $tempFile = "$OutFile.part"
+    Remove-Item -Path $tempFile -ErrorAction SilentlyContinue
+
+    $maxAttempts = 3
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++)
+    {
+        try
+        {
+            $webClient = [System.Net.WebClient]::new()
+            try
+            {
+                $webClient.DownloadFile($Url, $tempFile)
+            }
+            finally
+            {
+                $webClient.Dispose()
+            }
+
+            # Match tls12-download.exe: only promote a download with a valid
+            # Authenticode signature.
+            $signature = Get-AuthenticodeSignature -FilePath $tempFile -ErrorAction Stop
+            if ($signature.Status -ne 'Valid')
+            {
+                throw "Downloaded vcpkg.exe has an invalid Authenticode signature (status: $($signature.Status))."
+            }
+
+            Move-Item -Path $tempFile -Destination $OutFile -Force -ErrorAction Stop
+            return $true
+        }
+        catch
+        {
+            Write-Warning "Attempt $attempt of $maxAttempts to download '$Url' failed: $_"
+            Remove-Item -Path $tempFile -ErrorAction SilentlyContinue
+            if ($attempt -lt $maxAttempts)
+            {
+                Start-Sleep -Seconds 1
+            }
+        }
+    }
+
+    return $false
 }
+
+if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_IDENTIFIER -match "ARMv[8,9] \(64-bit\)") {
+    $vcpkgToolUrl = "https://github.com/microsoft/vcpkg-tool/releases/download/$versionDate/vcpkg-arm64.exe"
+} else {
+    $vcpkgToolUrl = "https://github.com/microsoft/vcpkg-tool/releases/download/$versionDate/vcpkg.exe"
+}
+
+$downloadSucceeded = Invoke-DownloadWithRetry -Url $vcpkgToolUrl -OutFile "$vcpkgRootDir\vcpkg.exe"
 
 Write-Host ""
 
-if ($LASTEXITCODE -ne 0)
+if (-not $downloadSucceeded)
 {
     Write-Error "Downloading vcpkg.exe failed. Please check your internet connection, or consider downloading a recent vcpkg.exe from https://github.com/microsoft/vcpkg-tool with a browser."
     throw

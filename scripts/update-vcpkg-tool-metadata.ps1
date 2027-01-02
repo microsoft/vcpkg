@@ -5,6 +5,11 @@ Param(
     [string]$Date
 )
 
+if ($PSVersionTable.PSVersion.Major -lt 7)
+{
+    throw "PowerShell 7 or later is required to update vcpkg tool metadata."
+}
+
 [string]$metadata = "VCPKG_TOOL_RELEASE_TAG=$Date`n"
 Set-Content -LiteralPath "$PSScriptRoot\vcpkg-tool-metadata.txt" -Value $metadata -NoNewline -Encoding utf8NoBOM
 & "$PSScriptRoot\bootstrap.ps1"
