@@ -1,6 +1,6 @@
 {
   "name": "libdvdread",
-  "version-semver": "7.1.1",
+  "version-semver": "7.1.2",
   "description": "Library to read DVD disks",
   "homepage": "https://www.videolan.org/developers/libdvdnav.html",
   "license": "GPL-2.0-or-later",
