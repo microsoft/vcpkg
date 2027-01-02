@@ -1,6 +1,6 @@
 {
   "name": "mimalloc",
-  "version": "3.6.1",
+  "version": "3.7.2",
   "description": "Compact general purpose allocator with excellent performance",
   "homepage": "https://github.com/microsoft/mimalloc",
   "license": "MIT",
@@ -16,10 +16,6 @@
     }
   ],
   "features": {
-    "override": {
-      "description": "Override the standard malloc interface (i.e. define entry points for 'malloc', 'free', etc)",
-      "supports": "!windows | !static"
-    },
     "secure": {
       "description": "Use full security mitigations (like guard pages, allocation randomization, double-free mitigation, and free-list corruption detection)"
     }
