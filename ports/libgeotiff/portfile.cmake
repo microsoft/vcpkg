@@ -1,8 +1,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO OSGeo/libgeotiff
-    REF  ${VERSION}
-    SHA512 03468e8eeaf97d82798bf341cf2e27753eb47af985fb08fc6176be799bd0e1e879c6d1701577f7568f269cbef0bb0a20ae460bb943f847daf49aa54601441683
+    REF "${VERSION}"
+    SHA512 3b3766bb974e749985d614677ed35011f8e085e2bb3cca65bdc4ea2578d18a5c5f3fb64fccfc7761588f3a3e3dd505d53dfaa77864af262f3590a7b514f17c90
     HEAD_REF master
     PATCHES
         cmakelists.patch
@@ -11,7 +11,7 @@ vcpkg_from_github(
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
        tools    WITH_JPEG
-       tools    WITH_UTILITIES 
+       tools    WITH_UTILITIES
 )
 
 vcpkg_cmake_configure(
