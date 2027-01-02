@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 1ab7ea7..2219211 100644
+index 09eb3b0..dfbc5bc 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -161,12 +161,9 @@ if (WITH_TESTS)
+@@ -163,12 +163,9 @@ if (WITH_TESTS)
  endif()
  add_subdirectory(dimbuilder)
  add_subdirectory(vendor/arbiter)
@@ -15,7 +15,7 @@ index 1ab7ea7..2219211 100644
  add_subdirectory(tools)
  add_subdirectory(apps)
  
-@@ -230,12 +227,13 @@ add_library(PDAL::PDAL ALIAS ${PDAL_LIB_NAME})
+@@ -232,12 +229,13 @@ add_library(PDAL::PDAL ALIAS ${PDAL_LIB_NAME})
  
  
  
@@ -31,17 +31,27 @@ index 1ab7ea7..2219211 100644
  target_include_directories(${PDAL_LIB_NAME}
      PRIVATE
          ${ROOT_DIR}
-@@ -270,6 +268,9 @@ target_link_libraries(${PDAL_LIB_NAME}
+@@ -264,14 +262,19 @@ target_link_libraries(${PDAL_LIB_NAME}
+         ${PDAL_LEPCC_LIB_NAME}
+         ${PDAL_LAZPERF_LIB_NAME}
+         ${BACKTRACE_LIBRARIES}
++        ${UTFCPP_LIB_NAME}
+        "$<$<AND:$<CXX_COMPILER_ID:GNU>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,9.0>>:-lstdc++fs>"
+     PUBLIC
++        $<COMPILE_ONLY:CURL::libcurl> # replaces include_directories(${CURL_INCLUDE_DIR})
+         ${WINSOCK_LIBRARY}
+     INTERFACE
+         ${PDAL_LIBDIR}
          ${WINSOCK_LIBRARY}
  )
  
 +find_package(nanoflann CONFIG REQUIRED)
-+target_link_libraries(${PDAL_LIB_NAME} PRIVATE nanoflann::nanoflann)
++target_link_libraries(${PDAL_LIB_NAME} PUBLIC $<COMPILE_ONLY:nanoflann::nanoflann>)
 +
  if (ZSTD_FOUND)
      target_link_libraries(${PDAL_LIB_NAME}
          PRIVATE
-@@ -304,9 +305,6 @@ target_include_directories(${PDAL_LIB_NAME}
+@@ -306,9 +309,6 @@ target_include_directories(${PDAL_LIB_NAME}
      INTERFACE
          $<INSTALL_INTERFACE:include>)
  
@@ -51,6 +61,32 @@ index 1ab7ea7..2219211 100644
  
  if(WIN32)
      target_compile_definitions(${PDAL_LIB_NAME}
+diff --git a/PDALConfig.cmake.in b/PDALConfig.cmake.in
+index 768e6e4..21e93b7 100644
+--- a/PDALConfig.cmake.in
++++ b/PDALConfig.cmake.in
+@@ -1,5 +1,9 @@
+ @PACKAGE_INIT@
+ 
++include(CMakeFindDependencyMacro)
++find_dependency(CURL)
++find_dependency(nanoflann CONFIG)
++
+ set(PDAL_VERSION_MAJOR @PDAL_VERSION_MAJOR@)
+ set(PDAL_VERSION_MINOR @PDAL_VERSION_MINOR@)
+ set(PDAL_VERSION_PATCH @PDAL_VERSION_PATCH@)
+diff --git a/cmake/curl.cmake b/cmake/curl.cmake
+index b2f9da9..06492ae 100644
+--- a/cmake/curl.cmake
++++ b/cmake/curl.cmake
+@@ -6,7 +6,6 @@ find_package(CURL REQUIRED)
+ if (CURL_FOUND)
+     set(CMAKE_THREAD_PREFER_PTHREAD TRUE)
+     find_package(Threads REQUIRED)
+-    include_directories(${CURL_INCLUDE_DIR})
+     if (WIN32)
+         add_definitions("-DWINDOWS")
+     else()
 diff --git a/cmake/h3.cmake b/cmake/h3.cmake
 index 398ad6d..fb3c9ad 100644
 --- a/cmake/h3.cmake
@@ -76,7 +112,7 @@ index 1f9f996..aeb598c 100644
 +find_package(nlohmann_json_schema_validator CONFIG REQUIRED)
 +set(JSON_SCHEMA_LIB_NAME nlohmann_json_schema_validator::validator)
 diff --git a/cmake/utfcpp.cmake b/cmake/utfcpp.cmake
-index 6543ff6..dc6fac8 100644
+index 6543ff6..d61002e 100644
 --- a/cmake/utfcpp.cmake
 +++ b/cmake/utfcpp.cmake
 @@ -1,6 +1,7 @@
@@ -84,9 +120,10 @@ index 6543ff6..dc6fac8 100644
  # UTF CPP
  #
 -set(UTFCPP_INCLUDE_DIR ${PDAL_VENDOR_DIR}/utfcpp/source)
+-set(UTFCPP_LIB_NAME utf8::cpp)
 +find_package(utf8cpp CONFIG REQUIRED)
-+set(UTFCPP_INCLUDE_DIR "")
- set(UTFCPP_LIB_NAME utf8::cpp)
++set(UTFCPP_INCLUDE_DIR "${utf8cpp_INCLUDE_DIRS}")
++set(UTFCPP_LIB_NAME utf8cpp::utf8cpp)
  
 diff --git a/pdal/JsonFwd.hpp b/pdal/JsonFwd.hpp
 index 507c456..6b502d0 100644
@@ -187,7 +224,7 @@ index a328f34..bedb367 100644
          params.sorted = true;
  
 diff --git a/plugins/e57/CMakeLists.txt b/plugins/e57/CMakeLists.txt
-index a94ab26..1d15330 100644
+index 5358575..7ec9e05 100644
 --- a/plugins/e57/CMakeLists.txt
 +++ b/plugins/e57/CMakeLists.txt
 @@ -7,7 +7,7 @@ if (STANDALONE)

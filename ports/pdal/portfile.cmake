@@ -7,22 +7,22 @@ vcpkg_from_github(
     #[[
         Attention: pdal-dimbuilder must be updated together with pdal
     #]]
-    SHA512 051e0a8ee2f03ad6eaf55b5843a41626ebc6d2517cf9eeedffda52878fbb9b7d854ea24174e2b3434f69ef41ab244e20e250f6c2c1083325b496489526fb8fea
+    SHA512 e581f36a1712a6df3e22ed5d40b69d5954e20af52b51a98889a0fbd942d8960a379bec45d9b5524ba29ba48e9722c926eb22b4754545088ada8766e85c106027
     HEAD_REF master
     PATCHES
         dependencies.diff
+        disable-gtest.diff
         external-dimbuilder.diff
         find-library-suffix.diff
         no-rpath.patch
         rapidxml.diff
 )
 file(REMOVE_RECURSE
-    "${SOURCE_PATH}/cmake/modules/FindCurl.cmake"
     "${SOURCE_PATH}/cmake/modules/FindGeoTIFF.cmake"
     "${SOURCE_PATH}/cmake/modules/FindICONV.cmake"
-    "${SOURCE_PATH}/cmake/modules/FindZSTD.cmake"
     "${SOURCE_PATH}/plugins/e57/libE57Format"
     "${SOURCE_PATH}/vendor/eigen"
+    "${SOURCE_PATH}/vendor/gtest"
     "${SOURCE_PATH}/vendor/h3"
     "${SOURCE_PATH}/vendor/nanoflann"
     "${SOURCE_PATH}/vendor/nlohmann"
@@ -47,7 +47,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         draco       BUILD_PLUGIN_DRACO
         e57         BUILD_PLUGIN_E57
-        hdf5        BUILD_PLUGIN_HDF
+        hdf         BUILD_PLUGIN_HDF
         lzma        WITH_LZMA
         pgpointcloud BUILD_PLUGIN_PGPOINTCLOUD
         spz         BUILD_PLUGIN_SPZ
