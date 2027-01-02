@@ -4,12 +4,9 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO yosh-matsuda/cpp-yyjson
     REF "v${VERSION}"
-    SHA512 1a37b5f4c79783aebfa527ceb90aa911ea9ff213ea72862e66a94ebab44fb5739550d4a4c9f57342a4f5b874fda26e25d0820f3e7831a39db50483f8b1df98c0
+    SHA512 b5fa8eed641377aa166f4683e70ab382ae39eff6988adf3232d980fb1e1c3210a832cda63e0163aa04a4ec5a385b51e84e1f3ea16a580fb37c04507ad54b9d67
     HEAD_REF main
-    PATCHES use-field-reflection.patch
 )
-
-file(REMOVE "${SOURCE_PATH}/include/field_reflection.hpp")
 
 set(build_codegen OFF)
 if("codegen" IN_LIST FEATURES AND NOT VCPKG_CROSSCOMPILING)
@@ -22,6 +19,7 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         -DCPPYYJSON_BUILD_TEST=OFF
+        -DCPPYYJSON_USE_BUNDLED_FIELD_REFLECTION=OFF
         -DCPPYYJSON_USE_BUNDLED_YYJSON=ON
         -DCMAKE_INSTALL_INCLUDEDIR=include/${PORT}
     OPTIONS_RELEASE

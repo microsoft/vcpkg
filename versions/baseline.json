@@ -2161,7 +2161,7 @@
       "port-version": 0
     },
     "cpp-yyjson": {
-      "baseline": "2.7.0",
+      "baseline": "2.8.0",
       "port-version": 0
     },
     "cppad": {
