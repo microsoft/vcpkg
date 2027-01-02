@@ -1,0 +1,116 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5926cb3..c2a7cbe 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -458,6 +458,18 @@ add_library(mapnik::json ALIAS json)
+ ###
+ 
+ add_subdirectory(deps)
++if(NOT BUILD_SHARED_PLUGINS AND USE_PLUGIN_INPUT_TILES)
++    mapnik_find_package(ZLIB REQUIRED)
++    mapnik_find_package(SQLite3 REQUIRED)
++    if(WIN32)
++        mapnik_find_package(Boost ${BOOST_MIN_VERSION} REQUIRED COMPONENTS url context json)
++    else()
++        mapnik_find_package(Boost ${BOOST_MIN_VERSION} REQUIRED COMPONENTS url context)
++    endif()
++    if(USE_PLUGIN_INPUT_TILES_SSL)
++        mapnik_pkg_check_modules(OpenSSL REQUIRED IMPORTED_TARGET GLOBAL openssl)
++    endif()
++endif()
+ add_subdirectory(plugins)
+ add_subdirectory(src)
+ add_subdirectory(utils)
+diff --git a/cmake/MapnikExport.cmake b/cmake/MapnikExport.cmake
+index 34c5573..176beea 100644
+--- a/cmake/MapnikExport.cmake
++++ b/cmake/MapnikExport.cmake
+@@ -12,6 +12,9 @@ function(mapnik_export_cmake_config)
+ 
+     # generate all find_dependency and pkg_config calls
+     set(mapnik_find_deps)
++    if(mapnik_deps)
++        list(REMOVE_DUPLICATES mapnik_deps)
++    endif()
+     foreach(dep IN LISTS mapnik_deps)
+         set(ver_comment "# ${dep} used with version ${mapnik_${dep}_version}")
+         set(mapnik_find_deps "${mapnik_find_deps}\n${ver_comment}\n")
+diff --git a/cmake/MapnikExportPkgConfig.cmake b/cmake/MapnikExportPkgConfig.cmake
+index d5ef302..0af75f9 100644
+--- a/cmake/MapnikExportPkgConfig.cmake
++++ b/cmake/MapnikExportPkgConfig.cmake
+@@ -62,6 +62,41 @@ function(create_pkg_config_file_mapnik _lib_name _description)
+     if(USE_AVIF)
+         list(APPEND m_requires libavif)
+     endif()
++    set(m_libs_private)
++    if(NOT BUILD_SHARED_PLUGINS AND USE_PLUGIN_INPUT_TILES)
++        list(APPEND m_requires sqlite3 zlib)
++        if(USE_PLUGIN_INPUT_TILES_SSL)
++            list(APPEND m_requires openssl)
++        endif()
++        set(_boost_targets Boost::url Boost::context)
++        if(WIN32)
++            list(APPEND _boost_targets Boost::json Boost::container)
++        endif()
++        string(TOUPPER "${CMAKE_BUILD_TYPE}" _cfg_upper)
++        foreach(_boost_tgt IN LISTS _boost_targets)
++            get_target_property(_loc ${_boost_tgt} IMPORTED_LOCATION_${_cfg_upper})
++            if(NOT _loc)
++                get_target_property(_loc ${_boost_tgt} IMPORTED_LOCATION_RELEASE)
++            endif()
++            if(NOT _loc)
++                get_target_property(_loc ${_boost_tgt} IMPORTED_LOCATION)
++            endif()
++            if(_loc)
++                get_filename_component(_boost_lib_name "${_loc}" NAME_WE)
++                string(REGEX REPLACE "^lib" "" _boost_lib_name "${_boost_lib_name}")
++                list(APPEND m_libs_private "-l${_boost_lib_name}")
++            endif()
++        endforeach()
++        if(WIN32)
++            list(APPEND m_libs_private "-lws2_32")
++        endif()
++    endif()
++    string(JOIN " " m_libs_private ${m_libs_private})
++    if(m_libs_private)
++        set(m_libs_private_line "\nLibs.private: ${m_libs_private}")
++    else()
++        set(m_libs_private_line "")
++    endif()
+     string(JOIN " " m_requires ${m_requires})
+     string(CONFIGURE [[
+ prefix=@CMAKE_INSTALL_PREFIX@
+@@ -75,7 +110,7 @@ Name: @_lib_name@
+ Description: @_description@
+ Version: @MAPNIK_VERSION@
+ Requires: @m_requires@
+-Libs: -L"${libdir}" -l$<TARGET_FILE_BASE_NAME:mapnik>$<TARGET_PROPERTY:mapnik,$<CONFIG>_POSTFIX>
++Libs: -L"${libdir}" -l$<TARGET_FILE_BASE_NAME:mapnik>$<TARGET_PROPERTY:mapnik,$<CONFIG>_POSTFIX>@m_libs_private_line@
+ Cflags: -I"${includedir}" -I"${includedir}/mapnik" -I"${includedir}/mapnik/agg" @m_str_compile_defs@]]
+     _contents @ONLY)
+     file(GENERATE
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f660748..4d6bcec 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -23,8 +23,18 @@ target_link_libraries(mapnik PRIVATE
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-shape>>:input-shape>
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-sqlite>>:input-sqlite>
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-topojson>>:input-topojson>
+-    $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-tiles>>:input-tiles>
++    $<BUILD_INTERFACE:$<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-tiles>>:input-tiles>>
+ )
++if(NOT BUILD_SHARED_PLUGINS AND USE_PLUGIN_INPUT_TILES)
++    target_link_libraries(mapnik PRIVATE
++        ZLIB::ZLIB
++        SQLite::SQLite3
++        Boost::url
++        Boost::context
++        $<$<BOOL:${WIN32}>:Boost::json>
++        $<$<BOOL:${USE_PLUGIN_INPUT_TILES_SSL}>:PkgConfig::OpenSSL>
++    )
++endif()
+ target_compile_definitions(mapnik PRIVATE
+     # expr: if(BUILD_SHARED_PLUGINS == OFF && <target> is build) then add build definition
+     $<$<AND:$<NOT:$<BOOL:${BUILD_SHARED_PLUGINS}>>,$<TARGET_EXISTS:input-gdal+ogr>>:MAPNIK_STATIC_PLUGIN_GDAL>
