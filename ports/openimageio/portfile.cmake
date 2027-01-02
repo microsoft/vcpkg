@@ -3,7 +3,6 @@ set(PATCHES
     fix-static-ffmpeg.patch
     imath-version-guard.patch
     fix-openimageio_include_dir.patch
-    fix-remove-prefixes-list-separator.patch
 )
 
 if(VCPKG_TARGET_IS_OSX)
@@ -24,7 +23,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO AcademySoftwareFoundation/OpenImageIO
     REF "v${VERSION}"
-    SHA512 49dfbc38350403cec072a6c976544d10e4402c2c416677acb1048537f67288f4cf5f458f2c3adeea26eb8c92f59e039a62f6c23ef75f61fc62534fdb439b40f6
+    SHA512 ee337b00b769314166fa90984ce36c1231ac331d006770e1c4911859a8128c55c60caec2c54358a9ca06db135a67087d60c239127b96b67e5e5cb56980e62f24
     HEAD_REF master
     PATCHES ${PATCHES}
 )
@@ -139,7 +138,10 @@ endif()
 
 
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")
+vcpkg_install_copyright(FILE_LIST
+    "${SOURCE_PATH}/LICENSE.md"
+    "${SOURCE_PATH}/src/include/OpenImageIO/function_view.h"
+)
 file(READ "${SOURCE_PATH}/THIRD-PARTY.md" third_party)
 string(REGEX REPLACE
     "^.*The remainder of this file"
