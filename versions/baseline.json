@@ -5057,7 +5057,7 @@
       "port-version": 0
     },
     "libdvdread": {
-      "baseline": "7.1.1",
+      "baseline": "7.1.2",
       "port-version": 0
     },
     "libdwarf": {
