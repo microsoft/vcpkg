@@ -9,6 +9,10 @@ vcpkg_from_github(
         patches/fix-static-crt-linkage.patch
         patches/fix-library-linkage.patch
         patches/fix-dll-install-paths.patch
+        patches/fix-x86-shared-memory-access.patch
+        patches/fix-x86-validation-tests.patch
+        patches/fix-platform-detection.patch
+        patches/enable-x86-large-address-aware.patch
 )
 
 if (VCPKG_TARGET_IS_MINGW)

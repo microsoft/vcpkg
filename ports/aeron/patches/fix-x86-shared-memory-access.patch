@@ -1,0 +1,1089 @@
+diff --git a/aeron-client/src/main/c/aeron_alloc.c b/aeron-client/src/main/c/aeron_alloc.c
+index b420100..6802db8 100644
+--- a/aeron-client/src/main/c/aeron_alloc.c
++++ b/aeron-client/src/main/c/aeron_alloc.c
+@@ -78,7 +78,7 @@ int aeron_alloc_aligned(void **ptr, size_t *offset, size_t size, size_t alignmen
+ #else
+     if (aeron_alloc(ptr, size + alignment) < 0)
+     {
+-        AERON_APPEND_ERR("alignment=%" PRIu64, alignment);
++        AERON_APPEND_ERR("alignment=%" PRIu64, (uint64_t)alignment);
+         return -1;
+     }
+ 
+diff --git a/aeron-client/src/main/c/aeron_cnc_file_descriptor.c b/aeron-client/src/main/c/aeron_cnc_file_descriptor.c
+index 46f9283..2cccde7 100644
+--- a/aeron-client/src/main/c/aeron_cnc_file_descriptor.c
++++ b/aeron-client/src/main/c/aeron_cnc_file_descriptor.c
+@@ -29,6 +29,18 @@
+ #include "util/aeron_error.h"
+ #include "aeron_cnc_file_descriptor.h"
+ 
++_Static_assert(
++    offsetof(aeron_cnc_metadata_t, client_liveness_timeout) == 24,
++    "offsetof(aeron_cnc_metadata_t, client_liveness_timeout) is wrong");
++_Static_assert(
++    offsetof(aeron_cnc_metadata_t, start_timestamp) == 32,
++    "offsetof(aeron_cnc_metadata_t, start_timestamp) is wrong");
++_Static_assert(offsetof(aeron_cnc_metadata_t, pid) == 40, "offsetof(aeron_cnc_metadata_t, pid) is wrong");
++_Static_assert(
++    offsetof(aeron_cnc_metadata_t, file_page_size) == 48,
++    "offsetof(aeron_cnc_metadata_t, file_page_size) is wrong");
++_Static_assert(sizeof(aeron_cnc_metadata_t) == 52, "sizeof(aeron_cnc_metadata_t) is wrong");
++
+ int32_t aeron_cnc_version_volatile(aeron_cnc_metadata_t *metadata)
+ {
+     int32_t cnc_version;
+diff --git a/aeron-client/src/main/c/aeron_exclusive_publication.h b/aeron-client/src/main/c/aeron_exclusive_publication.h
+index 0501ed3..d7896ee 100644
+--- a/aeron-client/src/main/c/aeron_exclusive_publication.h
++++ b/aeron-client/src/main/c/aeron_exclusive_publication.h
+@@ -92,7 +92,8 @@ inline void aeron_exclusive_publication_rotate_term(aeron_exclusive_publication_
+     publication->term_id = next_term_id;
+     publication->term_begin_position += publication->term_buffer_length;
+ 
+-    publication->log_meta_data->term_tail_counters[next_index] = (int64_t)((uint64_t)next_term_id << 32);
++    AERON_SET_PLAIN(
++        publication->log_meta_data->term_tail_counters[next_index], (int64_t)((uint64_t)next_term_id << 32));
+     AERON_SET_RELEASE(publication->log_meta_data->active_term_count, next_term_count);
+ }
+ 
+diff --git a/aeron-client/src/main/c/aeron_socket.c b/aeron-client/src/main/c/aeron_socket.c
+index c77eed9..adc26db 100644
+--- a/aeron-client/src/main/c/aeron_socket.c
++++ b/aeron-client/src/main/c/aeron_socket.c
+@@ -223,6 +223,7 @@ int aeron_setsockopt(aeron_socket_t fd, int level, int optname, const void *optv
+ #endif
+ 
+ 
++#include <inttypes.h>
+ #include <ws2ipdef.h>
+ #include <iphlpapi.h>
+ 
+@@ -254,7 +255,7 @@ int aeron_set_socket_non_blocking(aeron_socket_t fd)
+     const int result = ioctlsocket(fd, FIONBIO, &mode);
+     if (SOCKET_ERROR == result)
+     {
+-        AERON_SET_ERR_WIN(WSAGetLastError(), "ioctlsocket(fd=%d,...)", fd);
++        AERON_SET_ERR_WIN(WSAGetLastError(), "ioctlsocket(fd=%" PRId64 ",...)", fd);
+         return -1;
+     }
+ 
+@@ -458,7 +459,7 @@ ssize_t aeron_recvmsg(aeron_socket_t fd, struct msghdr *msghdr, int flags)
+             return 0;
+         }
+ 
+-        AERON_SET_ERR_WIN(err, "WSARecvFrom(fd=%d,...)", fd);
++        AERON_SET_ERR_WIN(err, "WSARecvFrom(fd=%" PRId64 ",...)", fd);
+         return -1;
+     }
+ 
+@@ -477,7 +478,7 @@ ssize_t aeron_send(aeron_socket_t fd, const void *buf, size_t len, int flags)
+             return 0;
+         }
+ 
+-        AERON_SET_ERR_WIN(err, "send(fd=%d,...)", fd);
++        AERON_SET_ERR_WIN(err, "send(fd=%" PRId64 ",...)", fd);
+         return -1;
+     }
+ 
+@@ -506,7 +507,7 @@ ssize_t aeron_sendmsg(aeron_socket_t fd, struct msghdr *msghdr, int flags)
+             return 0;
+         }
+ 
+-        AERON_SET_ERR_WIN(err, "WSASendTo(fd=%d,...)", fd);
++        AERON_SET_ERR_WIN(err, "WSASendTo(fd=%" PRId64 ",...)", fd);
+         return -1;
+     }
+ 
+@@ -582,7 +583,7 @@ int aeron_getsockopt(aeron_socket_t fd, int level, int optname, void *optval, so
+ {
+     if (SOCKET_ERROR == getsockopt(fd, level, optname, optval, optlen))
+     {
+-        AERON_SET_ERR_WIN(GetLastError(), "getsockopt(fd=%d,...)", fd);
++        AERON_SET_ERR_WIN(GetLastError(), "getsockopt(fd=%" PRId64 ",...)", fd);
+         return -1;
+     }
+ 
+@@ -593,7 +594,7 @@ int aeron_setsockopt(aeron_socket_t fd, int level, int optname, const void *optv
+ {
+     if (SOCKET_ERROR == setsockopt(fd, level, optname, optval, optlen))
+     {
+-        AERON_SET_ERR_WIN(GetLastError(), "setsockopt(fd=%d,...)", fd);
++        AERON_SET_ERR_WIN(GetLastError(), "setsockopt(fd=%" PRId64 ",...)", fd);
+         return -1;
+     }
+ 
+diff --git a/aeron-client/src/main/c/concurrent/aeron_atomic.h b/aeron-client/src/main/c/concurrent/aeron_atomic.h
+index cbbf454..6111356 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_atomic.h
++++ b/aeron-client/src/main/c/concurrent/aeron_atomic.h
+@@ -58,7 +58,7 @@ while (false)
+ 
+ #endif
+ 
+-#if !defined(AERON_CPU_X64) && !defined(AERON_CPU_ARM) && !defined(AERON_CPU_PPC64)
++#if !defined(AERON_CPU_X64) && !defined(AERON_CPU_X86) && !defined(AERON_CPU_ARM) && !defined(AERON_CPU_PPC64)
+     #error Unsupported CPU type!
+ #endif
+ 
+@@ -76,4 +76,28 @@ while (false)
+     #error Unsupported compiler!
+ #endif
+ 
++/*
++ * Unordered access to a value that other threads or processes may access concurrently. 64-bit values must not tear,
++ * which plain accesses already guarantee on 64-bit CPUs; 32-bit CPUs override these.
++ */
++#if !defined(AERON_GET_PLAIN)
++#define AERON_GET_PLAIN(dst, src) \
++do \
++{ \
++    dst = src; \
++} \
++while (false) \
++
++#endif
++
++#if !defined(AERON_SET_PLAIN)
++#define AERON_SET_PLAIN(dst, src) \
++do \
++{ \
++    dst = src; \
++} \
++while (false) \
++
++#endif
++
+ #endif //AERON_ATOMIC_H
+diff --git a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
+index ef2ed86..686deee 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
++++ b/aeron-client/src/main/c/concurrent/aeron_atomic64_msvc.h
+@@ -19,6 +19,7 @@
+ 
+ #include <stdbool.h>
+ #include <stdint.h>
++#include <string.h>
+ #include <winsock2.h>
+ #include <windows.h>
+ #include <intrin.h>
+@@ -45,6 +46,70 @@ do \
+ } \
+ while (false) \
+ 
++#if defined(AERON_CPU_X86)
++/*
++ * Plain 64-bit loads and stores are not atomic on 32-bit x86. Use single-copy atomic 64-bit accesses, as MSVC's
++ * std::atomic does. Loads must not write, e.g. with cmpxchg8b, because CnC and loss report files can be mapped
++ * read-only.
++ */
++#if defined(__clang__)
++#define AERON_X86_LOAD_INT64(src) __atomic_load_n((src), __ATOMIC_RELAXED)
++#define AERON_X86_STORE_INT64(dst, value) __atomic_store_n((dst), (value), __ATOMIC_RELAXED)
++#else
++#define AERON_X86_LOAD_INT64(src) __iso_volatile_load64(src)
++#define AERON_X86_STORE_INT64(dst, value) __iso_volatile_store64((dst), (value))
++#endif
++
++#undef AERON_GET_ACQUIRE
++#undef AERON_SET_RELEASE
++
++#define AERON_GET_PLAIN(dst, src) \
++do \
++{ \
++    if (sizeof(src) == sizeof(int64_t)) \
++    { \
++        long long aeron_get_plain_value_ = AERON_X86_LOAD_INT64((const volatile long long *)&(src)); \
++        memcpy((void *)&(dst), &aeron_get_plain_value_, sizeof(dst)); \
++    } \
++    else \
++    { \
++        dst = src; \
++    } \
++} \
++while (false) \
++
++#define AERON_SET_PLAIN(dst, src) \
++do \
++{ \
++    if (sizeof(dst) == sizeof(int64_t)) \
++    { \
++        AERON_X86_STORE_INT64((volatile long long *)&(dst), (long long)(src)); \
++    } \
++    else \
++    { \
++        dst = src; \
++    } \
++} \
++while (false) \
++
++#define AERON_GET_ACQUIRE(dst, src) \
++do \
++{ \
++    AERON_GET_PLAIN(dst, src); \
++    AERON_MEMORY_BARRIER(); \
++} \
++while (false) \
++
++#define AERON_SET_RELEASE(dst, src) \
++do \
++{ \
++    AERON_MEMORY_BARRIER(); \
++    AERON_SET_PLAIN(dst, src); \
++} \
++while (false) \
++
++#endif
++
+ #if defined(AERON_CPU_ARM)
+ #define AERON_GET_AND_ADD_INT64(original, current, value) \
+ do \
+diff --git a/aeron-client/src/main/c/concurrent/aeron_broadcast_receiver.c b/aeron-client/src/main/c/concurrent/aeron_broadcast_receiver.c
+index 51c19dc..b8eb6f5 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_broadcast_receiver.c
++++ b/aeron-client/src/main/c/concurrent/aeron_broadcast_receiver.c
+@@ -33,7 +33,8 @@ int aeron_broadcast_receiver_init(aeron_broadcast_receiver_t *receiver, void *bu
+         uint8_t *scratch_buffer;
+         if (aeron_alloc((void**)&scratch_buffer, scratch_buffer_capacity) < 0)
+         {
+-            AERON_APPEND_ERR("failed to allocate scratch buffer of capacity: %" PRIu64, scratch_buffer_capacity);
++            AERON_APPEND_ERR(
++                "failed to allocate scratch buffer of capacity: %" PRIu64, (uint64_t)scratch_buffer_capacity);
+             return -1;
+         }
+ 
+@@ -99,7 +100,8 @@ int aeron_broadcast_receiver_receive(
+             uint8_t *new_scratch_buffer;
+             if (aeron_alloc((void**)&new_scratch_buffer, new_scratch_buffer_capacity) < 0)
+             {
+-                AERON_APPEND_ERR("failed to allocate scratch buffer of capacity: %" PRIu64, new_scratch_buffer_capacity);
++                AERON_APPEND_ERR(
++                    "failed to allocate scratch buffer of capacity: %" PRIu64, (uint64_t)new_scratch_buffer_capacity);
+                 return -1;
+             }
+ 
+diff --git a/aeron-client/src/main/c/concurrent/aeron_broadcast_transmitter.c b/aeron-client/src/main/c/concurrent/aeron_broadcast_transmitter.c
+index ed1368d..6560e93 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_broadcast_transmitter.c
++++ b/aeron-client/src/main/c/concurrent/aeron_broadcast_transmitter.c
+@@ -21,6 +21,14 @@
+ #include "concurrent/aeron_atomic.h"
+ #include "util/aeron_error.h"
+ 
++_Static_assert(
++    offsetof(aeron_broadcast_descriptor_t, tail_counter) == 8,
++    "offsetof(aeron_broadcast_descriptor_t, tail_counter) is wrong");
++_Static_assert(
++    offsetof(aeron_broadcast_descriptor_t, latest_counter) == 16,
++    "offsetof(aeron_broadcast_descriptor_t, latest_counter) is wrong");
++_Static_assert(sizeof(aeron_broadcast_descriptor_t) == 128, "sizeof(aeron_broadcast_descriptor_t) is wrong");
++
+ int aeron_broadcast_transmitter_init(aeron_broadcast_transmitter_t *transmitter, void *buffer, size_t length)
+ {
+     const size_t capacity = length - AERON_BROADCAST_BUFFER_TRAILER_LENGTH;
+diff --git a/aeron-client/src/main/c/concurrent/aeron_counters_manager.c b/aeron-client/src/main/c/concurrent/aeron_counters_manager.c
+index ba5331b..658fbf3 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_counters_manager.c
++++ b/aeron-client/src/main/c/concurrent/aeron_counters_manager.c
+@@ -42,6 +42,31 @@ _Static_assert(
+     offsetof(aeron_counters_manager_t, max_counter_id) == offsetof(aeron_counters_reader_t, max_counter_id),
+     "offsetof(aeron_counters_manager_t, max_counter_id) must match offsetof(aeron_counters_reader_t, max_counter_id)");
+ 
++_Static_assert(
++    offsetof(aeron_counter_value_descriptor_t, registration_id) == 8,
++    "offsetof(aeron_counter_value_descriptor_t, registration_id) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_value_descriptor_t, owner_id) == 16,
++    "offsetof(aeron_counter_value_descriptor_t, owner_id) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_value_descriptor_t, reference_id) == 24,
++    "offsetof(aeron_counter_value_descriptor_t, reference_id) is wrong");
++_Static_assert(
++    sizeof(aeron_counter_value_descriptor_t) == 128,
++    "sizeof(aeron_counter_value_descriptor_t) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_metadata_descriptor_t, free_for_reuse_deadline_ms) == 8,
++    "offsetof(aeron_counter_metadata_descriptor_t, free_for_reuse_deadline_ms) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_metadata_descriptor_t, key) == 16,
++    "offsetof(aeron_counter_metadata_descriptor_t, key) is wrong");
++_Static_assert(
++    offsetof(aeron_counter_metadata_descriptor_t, label_length) == 128,
++    "offsetof(aeron_counter_metadata_descriptor_t, label_length) is wrong");
++_Static_assert(
++    sizeof(aeron_counter_metadata_descriptor_t) == 512,
++    "sizeof(aeron_counter_metadata_descriptor_t) is wrong");
++
+ int aeron_counters_manager_init(
+     aeron_counters_manager_t *manager,
+     uint8_t *metadata_buffer,
+@@ -107,7 +132,7 @@ int32_t aeron_counters_manager_allocate(
+         (manager->metadata + AERON_COUNTER_METADATA_OFFSET(counter_id));
+ 
+     metadata->type_id = type_id;
+-    metadata->free_for_reuse_deadline_ms = AERON_COUNTER_NOT_FREE_TO_REUSE;
++    AERON_SET_PLAIN(metadata->free_for_reuse_deadline_ms, AERON_COUNTER_NOT_FREE_TO_REUSE);
+ 
+     if (NULL != key && key_length > 0)
+     {
+@@ -153,7 +178,7 @@ void aeron_counters_manager_counter_owner_id(
+     aeron_counter_value_descriptor_t *value_descriptor = (aeron_counter_value_descriptor_t *)(
+         manager->values + AERON_COUNTER_OFFSET(counter_id));
+ 
+-    value_descriptor->owner_id = owner_id;
++    AERON_SET_PLAIN(value_descriptor->owner_id, owner_id);
+ }
+ 
+ void aeron_counters_manager_counter_reference_id(
+@@ -162,7 +187,7 @@ void aeron_counters_manager_counter_reference_id(
+     aeron_counter_value_descriptor_t *value_descriptor = (aeron_counter_value_descriptor_t *)(
+         manager->values + AERON_COUNTER_OFFSET(counter_id));
+ 
+-    value_descriptor->reference_id = reference_id;
++    AERON_SET_PLAIN(value_descriptor->reference_id, reference_id);
+ }
+ 
+ void aeron_counters_manager_update_label(
+@@ -225,8 +250,8 @@ int32_t aeron_counters_manager_next_counter_id(aeron_counters_manager_t *manager
+                 aeron_counter_value_descriptor_t *value = (aeron_counter_value_descriptor_t *)
+                     (manager->values + (counter_id * AERON_COUNTERS_MANAGER_VALUE_LENGTH));
+                 AERON_SET_RELEASE(value->registration_id, AERON_COUNTER_REGISTRATION_ID_DEFAULT);
+-                value->owner_id = AERON_COUNTER_OWNER_ID_DEFAULT;
+-                value->reference_id = AERON_COUNTER_REFERENCE_ID_DEFAULT;
++                AERON_SET_PLAIN(value->owner_id, AERON_COUNTER_OWNER_ID_DEFAULT);
++                AERON_SET_PLAIN(value->reference_id, AERON_COUNTER_REFERENCE_ID_DEFAULT);
+                 AERON_SET_RELEASE(value->counter_value, INT64_C(0));
+ 
+                 return counter_id;
+@@ -260,8 +285,9 @@ int aeron_counters_manager_free(aeron_counters_manager_t *manager, int32_t count
+ 
+     AERON_SET_RELEASE(metadata->state, AERON_COUNTER_RECORD_RECLAIMED);
+     memset(metadata->key, 0, sizeof(metadata->key));
+-    metadata->free_for_reuse_deadline_ms =
+-        aeron_clock_cached_epoch_time(manager->cached_clock) + manager->free_to_reuse_timeout_ms;
++    AERON_SET_PLAIN(
++        metadata->free_for_reuse_deadline_ms,
++        aeron_clock_cached_epoch_time(manager->cached_clock) + manager->free_to_reuse_timeout_ms);
+ 
+     if ((manager->free_list_index + 1) >= (int32_t)manager->free_list_length)
+     {
+@@ -436,7 +462,7 @@ int aeron_counters_reader_counter_owner_id(
+     aeron_counter_value_descriptor_t *value_descriptor = (aeron_counter_value_descriptor_t *)(
+         counters_reader->values + AERON_COUNTER_OFFSET(counter_id));
+ 
+-    *owner_id = value_descriptor->owner_id;
++    AERON_GET_PLAIN(*owner_id, value_descriptor->owner_id);
+ 
+     return 0;
+ }
+@@ -452,7 +478,7 @@ int aeron_counters_reader_counter_reference_id(
+     aeron_counter_value_descriptor_t *value_descriptor = (aeron_counter_value_descriptor_t *)(
+         counters_reader->values + AERON_COUNTER_OFFSET(counter_id));
+ 
+-    *reference_id = value_descriptor->reference_id;
++    AERON_GET_PLAIN(*reference_id, value_descriptor->reference_id);
+ 
+     return 0;
+ }
+@@ -532,7 +558,7 @@ int aeron_counters_reader_free_for_reuse_deadline_ms(
+     aeron_counter_metadata_descriptor_t *metadata = (aeron_counter_metadata_descriptor_t *)(
+         counters_reader->metadata + AERON_COUNTER_METADATA_OFFSET(counter_id));
+ 
+-    *deadline_ms = metadata->free_for_reuse_deadline_ms;
++    AERON_GET_PLAIN(*deadline_ms, metadata->free_for_reuse_deadline_ms);
+ 
+     return 0;
+ }
+diff --git a/aeron-client/src/main/c/concurrent/aeron_counters_manager.h b/aeron-client/src/main/c/concurrent/aeron_counters_manager.h
+index 2b6ba38..bb85ca6 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_counters_manager.h
++++ b/aeron-client/src/main/c/concurrent/aeron_counters_manager.h
+@@ -172,7 +172,9 @@ inline void aeron_counter_set_release(volatile int64_t *addr, int64_t value)
+ 
+ inline int64_t aeron_counter_get_plain(volatile int64_t *addr)
+ {
+-    return *addr;
++    int64_t value;
++    AERON_GET_PLAIN(value, *addr);
++    return value;
+ }
+ 
+ inline int64_t aeron_counter_get_acquire(volatile int64_t *addr)
+@@ -199,7 +201,7 @@ inline int64_t aeron_counter_increment_release(volatile int64_t *addr)
+ inline int64_t aeron_counter_increment_plain(volatile int64_t *addr)
+ {
+     int64_t current_value = *addr;
+-    *addr = current_value + 1;
++    AERON_SET_PLAIN(*addr, current_value + 1);
+     return current_value;
+ }
+ 
+@@ -220,7 +222,7 @@ inline int64_t aeron_counter_get_and_add_release(volatile int64_t *addr, int64_t
+ inline int64_t aeron_counter_get_and_add_plain(volatile int64_t *addr, int64_t value)
+ {
+     int64_t current = *addr;
+-    *addr = current + value;
++    AERON_SET_PLAIN(*addr, current + value);
+     return current;
+ }
+ 
+@@ -243,7 +245,7 @@ inline bool aeron_counter_propose_max_plain(volatile int64_t *addr, int64_t prop
+ 
+     if (*addr < proposed_value)
+     {
+-        *addr = proposed_value;
++        AERON_SET_PLAIN(*addr, proposed_value);
+         updated = true;
+     }
+ 
+diff --git a/aeron-client/src/main/c/concurrent/aeron_distinct_error_log.c b/aeron-client/src/main/c/concurrent/aeron_distinct_error_log.c
+index 7599ddb..9f1fbcd 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_distinct_error_log.c
++++ b/aeron-client/src/main/c/concurrent/aeron_distinct_error_log.c
+@@ -27,6 +27,14 @@
+ #include "aeron_alloc.h"
+ #include "aeron_distinct_error_log.h"
+ 
++_Static_assert(
++    offsetof(aeron_error_log_entry_t, last_observation_timestamp) == 8,
++    "offsetof(aeron_error_log_entry_t, last_observation_timestamp) is wrong");
++_Static_assert(
++    offsetof(aeron_error_log_entry_t, first_observation_timestamp) == 16,
++    "offsetof(aeron_error_log_entry_t, first_observation_timestamp) is wrong");
++_Static_assert(sizeof(aeron_error_log_entry_t) == 24, "sizeof(aeron_error_log_entry_t) is wrong");
++
+ int aeron_distinct_error_log_init(
+     aeron_distinct_error_log_t *log, uint8_t *buffer, size_t buffer_size, aeron_clock_func_t clock)
+ {
+diff --git a/aeron-client/src/main/c/concurrent/aeron_logbuffer_descriptor.c b/aeron-client/src/main/c/concurrent/aeron_logbuffer_descriptor.c
+index d208e97..b8b2e15 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_logbuffer_descriptor.c
++++ b/aeron-client/src/main/c/concurrent/aeron_logbuffer_descriptor.c
+@@ -189,7 +189,7 @@ int aeron_logbuffer_check_term_length(uint64_t term_length)
+         AERON_SET_ERR(
+             EINVAL,
+             "term length less than min length of %" PRIu64 ": length=%" PRIu64,
+-            AERON_LOGBUFFER_TERM_MIN_LENGTH, term_length);
++            (uint64_t)AERON_LOGBUFFER_TERM_MIN_LENGTH, term_length);
+         return -1;
+     }
+ 
+@@ -198,7 +198,7 @@ int aeron_logbuffer_check_term_length(uint64_t term_length)
+         AERON_SET_ERR(
+             EINVAL,
+             "term length greater than max length of %" PRIu64 ": length=%" PRIu64,
+-            AERON_LOGBUFFER_TERM_MAX_LENGTH, term_length);
++            (uint64_t)AERON_LOGBUFFER_TERM_MAX_LENGTH, term_length);
+         return -1;
+     }
+ 
+@@ -221,7 +221,7 @@ int aeron_logbuffer_check_page_size(uint64_t page_size)
+         AERON_SET_ERR(
+             EINVAL,
+             "page size less than min size of %" PRIu64 ": size=%" PRIu64,
+-            AERON_PAGE_MIN_SIZE, page_size);
++            (uint64_t)AERON_PAGE_MIN_SIZE, page_size);
+         return -1;
+     }
+ 
+@@ -230,7 +230,7 @@ int aeron_logbuffer_check_page_size(uint64_t page_size)
+         AERON_SET_ERR(
+             EINVAL,
+             "page size greater than max size of %" PRIu64 ": size=%" PRIu64,
+-            AERON_PAGE_MAX_SIZE, page_size);
++            (uint64_t)AERON_PAGE_MAX_SIZE, page_size);
+         return -1;
+     }
+ 
+diff --git a/aeron-client/src/main/c/concurrent/aeron_mpsc_rb.c b/aeron-client/src/main/c/concurrent/aeron_mpsc_rb.c
+index fb2e828..cd0f0dd 100644
+--- a/aeron-client/src/main/c/concurrent/aeron_mpsc_rb.c
++++ b/aeron-client/src/main/c/concurrent/aeron_mpsc_rb.c
+@@ -19,6 +19,21 @@
+ #include "aeron_mpsc_rb.h"
+ #include "util/aeron_error.h"
+ 
++_Static_assert(
++    offsetof(aeron_rb_descriptor_t, tail_position) == 128, "offsetof(aeron_rb_descriptor_t, tail_position) is wrong");
++_Static_assert(
++    offsetof(aeron_rb_descriptor_t, head_cache_position) == 256,
++    "offsetof(aeron_rb_descriptor_t, head_cache_position) is wrong");
++_Static_assert(
++    offsetof(aeron_rb_descriptor_t, head_position) == 384, "offsetof(aeron_rb_descriptor_t, head_position) is wrong");
++_Static_assert(
++    offsetof(aeron_rb_descriptor_t, correlation_counter) == 512,
++    "offsetof(aeron_rb_descriptor_t, correlation_counter) is wrong");
++_Static_assert(
++    offsetof(aeron_rb_descriptor_t, consumer_heartbeat) == 640,
++    "offsetof(aeron_rb_descriptor_t, consumer_heartbeat) is wrong");
++_Static_assert(sizeof(aeron_rb_descriptor_t) == 768, "sizeof(aeron_rb_descriptor_t) is wrong");
++
+ int aeron_mpsc_rb_init(aeron_mpsc_rb_t *ring_buffer, void *buffer, size_t length)
+ {
+     const size_t capacity = length - AERON_RB_TRAILER_LENGTH;
+diff --git a/aeron-client/src/main/c/protocol/aeron_udp_protocol.c b/aeron-client/src/main/c/protocol/aeron_udp_protocol.c
+index 2214921..a8a9a5f 100644
+--- a/aeron-client/src/main/c/protocol/aeron_udp_protocol.c
++++ b/aeron-client/src/main/c/protocol/aeron_udp_protocol.c
+@@ -22,6 +22,19 @@
+ _Static_assert(
+     sizeof(aeron_data_header_as_longs_t) == sizeof(aeron_data_header_t),
+     "sizeof(aeron_data_header_as_longs_t) must match sizeof(aeron_data_header_t)");
++_Static_assert(
++    offsetof(aeron_data_header_t, reserved_value) == 24, "offsetof(aeron_data_header_t, reserved_value) is wrong");
++_Static_assert(sizeof(aeron_data_header_t) == 32, "sizeof(aeron_data_header_t) is wrong");
++_Static_assert(
++    offsetof(aeron_status_message_header_t, receiver_id) == 28,
++    "offsetof(aeron_status_message_header_t, receiver_id) is wrong");
++_Static_assert(sizeof(aeron_status_message_header_t) == 36, "sizeof(aeron_status_message_header_t) is wrong");
++_Static_assert(
++    offsetof(aeron_rttm_header_t, echo_timestamp) == 16, "offsetof(aeron_rttm_header_t, echo_timestamp) is wrong");
++_Static_assert(sizeof(aeron_rttm_header_t) == 40, "sizeof(aeron_rttm_header_t) is wrong");
++_Static_assert(
++    offsetof(aeron_error_header_t, receiver_id) == 16, "offsetof(aeron_error_header_t, receiver_id) is wrong");
++_Static_assert(sizeof(aeron_error_header_t) == 40, "sizeof(aeron_error_header_t) is wrong");
+ 
+ int aeron_udp_protocol_group_tag(aeron_status_message_header_t *sm, int64_t *group_tag)
+ {
+diff --git a/aeron-client/src/main/c/reports/aeron_loss_reporter.c b/aeron-client/src/main/c/reports/aeron_loss_reporter.c
+index b9ef939..6f1b11d 100644
+--- a/aeron-client/src/main/c/reports/aeron_loss_reporter.c
++++ b/aeron-client/src/main/c/reports/aeron_loss_reporter.c
+@@ -18,6 +18,20 @@
+ #include "reports/aeron_loss_reporter.h"
+ #include "util/aeron_fileutil.h"
+ 
++_Static_assert(
++    offsetof(aeron_loss_reporter_entry_t, total_bytes_lost) == 8,
++    "offsetof(aeron_loss_reporter_entry_t, total_bytes_lost) is wrong");
++_Static_assert(
++    offsetof(aeron_loss_reporter_entry_t, first_observation_timestamp) == 16,
++    "offsetof(aeron_loss_reporter_entry_t, first_observation_timestamp) is wrong");
++_Static_assert(
++    offsetof(aeron_loss_reporter_entry_t, last_observation_timestamp) == 24,
++    "offsetof(aeron_loss_reporter_entry_t, last_observation_timestamp) is wrong");
++_Static_assert(
++    offsetof(aeron_loss_reporter_entry_t, session_id) == 32,
++    "offsetof(aeron_loss_reporter_entry_t, session_id) is wrong");
++_Static_assert(sizeof(aeron_loss_reporter_entry_t) == 40, "sizeof(aeron_loss_reporter_entry_t) is wrong");
++
+ int aeron_loss_reporter_init(aeron_loss_reporter_t *reporter, uint8_t *buffer, size_t length)
+ {
+     reporter->buffer = buffer;
+diff --git a/aeron-client/src/main/c/uri/aeron_uri.c b/aeron-client/src/main/c/uri/aeron_uri.c
+index d123ea1..21674cb 100644
+--- a/aeron-client/src/main/c/uri/aeron_uri.c
++++ b/aeron-client/src/main/c/uri/aeron_uri.c
+@@ -295,7 +295,7 @@ int aeron_uri_parse(size_t uri_length, const char *uri, aeron_uri_t *params)
+     {
+         AERON_SET_ERR(-AERON_ERROR_CODE_INVALID_CHANNEL,
+             "URI length (%" PRIu64 ") exceeds max supported length (%d): %.*s",
+-            uri_length, (int32_t)AERON_URI_MAX_LENGTH - 1, AERON_URI_MAX_LENGTH, uri);
++            (uint64_t)uri_length, (int32_t)AERON_URI_MAX_LENGTH - 1, AERON_URI_MAX_LENGTH, uri);
+         return -1;
+     }
+ 
+diff --git a/aeron-client/src/main/c/util/aeron_bitutil.h b/aeron-client/src/main/c/util/aeron_bitutil.h
+index e72df92..13352d7 100644
+--- a/aeron-client/src/main/c/util/aeron_bitutil.h
++++ b/aeron-client/src/main/c/util/aeron_bitutil.h
+@@ -26,9 +26,11 @@
+ #include <intrin.h>
+ #pragma intrinsic(_BitScanForward)
+ #pragma intrinsic(_BitScanReverse)
++#if !defined(_M_IX86)
+ #pragma intrinsic(_BitScanForward64)
+ #pragma intrinsic(_BitScanReverse64)
+ #endif
++#endif
+ 
+ #define AERON_CACHE_LINE_LENGTH (64u)
+ 
+@@ -91,7 +93,7 @@ inline int aeron_number_of_trailing_zeroes_u64(uint64_t value)
+     }
+ #if defined(__GNUC__)
+     return __builtin_ctzll(value);
+-#elif defined(_MSC_VER)
++#elif defined(_MSC_VER) && !defined(_M_IX86)
+     unsigned long r;
+     _BitScanForward64(&r, (__int64)value);
+     return (int)r;
+@@ -147,7 +149,7 @@ inline int aeron_number_of_leading_zeroes_u64(uint64_t value)
+     }
+ #if defined(__GNUC__)
+     return __builtin_clzll(value);
+-#elif defined(_MSC_VER)
++#elif defined(_MSC_VER) && !defined(_M_IX86)
+     unsigned long r;
+     _BitScanReverse64(&r, (__int64)value);
+     return 63 - (int)r;
+diff --git a/aeron-client/src/main/c/util/aeron_deque.c b/aeron-client/src/main/c/util/aeron_deque.c
+index 67a2875..125610c 100644
+--- a/aeron-client/src/main/c/util/aeron_deque.c
++++ b/aeron-client/src/main/c/util/aeron_deque.c
+@@ -47,7 +47,7 @@ static int aeron_deque_reallocate(aeron_deque_t *deque)
+ {
+     if ((SIZE_MAX >> 1) <= deque->element_count)
+     {
+-        AERON_SET_ERR(ENOMEM, "increased size will exceed %" PRIu64, SIZE_MAX);
++        AERON_SET_ERR(ENOMEM, "increased size will exceed %" PRIu64, (uint64_t)SIZE_MAX);
+         return -1;
+     }
+ 
+diff --git a/aeron-client/src/main/c/util/aeron_fileutil.c b/aeron-client/src/main/c/util/aeron_fileutil.c
+index 5c5f59f..c9cf863 100644
+--- a/aeron-client/src/main/c/util/aeron_fileutil.c
++++ b/aeron-client/src/main/c/util/aeron_fileutil.c
+@@ -1129,6 +1129,26 @@ static void aeron_touch_pages(volatile uint8_t *base, size_t length, size_t page
+ }
+ #endif
+ 
++static int aeron_check_mappable_length(uint64_t length, const char *path)
++{
++#if SIZE_MAX < UINT64_MAX
++    if (length > SIZE_MAX)
++    {
++        AERON_SET_ERR(
++            EFBIG,
++            "file length %" PRIu64 " exceeds the address space of a %d-bit process, filename: %s",
++            length,
++            (int)(sizeof(void *) * 8),
++            path);
++        return -1;
++    }
++#else
++    (void)length;
++    (void)path;
++#endif
++    return 0;
++}
++
+ int aeron_map_new_file(aeron_mapped_file_t *mapped_file, const char *path, bool fill_with_zeroes, uint64_t page_size)
+ {
+     int fd = aeron_create_file(path, mapped_file->length, !fill_with_zeroes);
+@@ -1178,6 +1198,16 @@ static int aeron_map_file(aeron_mapped_file_t *mapped_file, const char *path, bo
+         return -1;
+     }
+ 
++    if (aeron_check_mappable_length((uint64_t)file_length, path) < 0)
++    {
++#if !defined(_MSC_VER)
++        close(fd);
++#else
++        _close(fd);
++#endif
++        return -1;
++    }
++
+     mapped_file->length = (size_t)file_length;
+ 
+     if (0 != aeron_mmap(mapped_file, fd, false, read_only))
+@@ -1265,6 +1295,11 @@ int aeron_raw_log_map(
+ {
+     const uint64_t log_length = aeron_logbuffer_compute_log_length(term_length, page_size);
+ 
++    if (aeron_check_mappable_length(log_length, path) < 0)
++    {
++        return -1;
++    }
++
+     int fd = aeron_create_file(path, (size_t)log_length, use_sparse_files);
+     if (-1 == fd)
+     {
+@@ -1330,7 +1365,7 @@ int aeron_raw_log_map_existing(aeron_mapped_raw_log_t *mapped_raw_log, const cha
+     {
+         AERON_SET_ERR(
+             EINVAL,
+-            "Raw log file length less than min length of %d: length=%" PRId64 ", filename: %s",
++            "Raw log file length less than min length of %" PRId64 ": length=%" PRId64 ", filename: %s",
+             (int64_t)AERON_LOGBUFFER_MIN_FILE_SIZE,
+             file_length,
+             path);
+@@ -1342,7 +1377,17 @@ int aeron_raw_log_map_existing(aeron_mapped_raw_log_t *mapped_raw_log, const cha
+         return -1;
+     }
+ 
+-    mapped_raw_log->mapped_file.length = file_length;
++    if (aeron_check_mappable_length((uint64_t)file_length, path) < 0)
++    {
++#if !defined(_MSC_VER)
++        close(fd);
++#else
++        _close(fd);
++#endif
++        return -1;
++    }
++
++    mapped_raw_log->mapped_file.length = (size_t)file_length;
+     mapped_raw_log->mapped_file.addr = NULL;
+ 
+     if (0 != aeron_mmap(&mapped_raw_log->mapped_file, fd, pre_touch, false))
+diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h b/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
+index 99d9889..a121d9e 100644
+--- a/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
++++ b/aeron-client/src/main/cpp_wrapper/concurrent/Atomic64.h
+@@ -24,7 +24,7 @@
+     #include "concurrent/atomic/Atomic64_gcc_cpp11.h"
+ #elif defined(AERON_COMPILER_GCC) && defined(AERON_CPU_PPC64)
+     #include "concurrent/atomic/Atomic64_gcc_cpp11.h"
+-#elif defined(AERON_COMPILER_MSVC) && defined(AERON_CPU_X64)
++#elif defined(AERON_COMPILER_MSVC) && (defined(AERON_CPU_X64) || defined(AERON_CPU_X86))
+     #include "concurrent/atomic/Atomic64_msvc.h"
+ #elif defined(AERON_COMPILER_MSVC) && defined(AERON_CPU_ARM)
+     #include "concurrent/atomic/Atomic64_msvc.h"
+diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/AtomicBuffer.h b/aeron-client/src/main/cpp_wrapper/concurrent/AtomicBuffer.h
+index 337ed63..bdd1e95 100644
+--- a/aeron-client/src/main/cpp_wrapper/concurrent/AtomicBuffer.h
++++ b/aeron-client/src/main/cpp_wrapper/concurrent/AtomicBuffer.h
+@@ -210,13 +210,21 @@ public:
+     inline COND_MOCK_VIRTUAL void putInt64(util::index_t offset, std::int64_t v)
+     {
+         boundsCheck(offset, sizeof(std::int64_t));
++#if defined(AERON_CPU_X86)
++        atomic::x86Store64(reinterpret_cast<volatile std::int64_t *>(m_buffer + offset), v);
++#else
+         *reinterpret_cast<std::int64_t *>(m_buffer + offset) = v;
++#endif
+     }
+ 
+     inline COND_MOCK_VIRTUAL std::int64_t getInt64(util::index_t offset) const
+     {
+         boundsCheck(offset, sizeof(std::int64_t));
++#if defined(AERON_CPU_X86)
++        return atomic::x86Load64(reinterpret_cast<volatile std::int64_t *>(m_buffer + offset));
++#else
+         return *reinterpret_cast<std::int64_t *>(m_buffer + offset);
++#endif
+     }
+ 
+     inline COND_MOCK_VIRTUAL void putInt32(util::index_t offset, std::int32_t v)
+diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/AtomicCounter.h b/aeron-client/src/main/cpp_wrapper/concurrent/AtomicCounter.h
+index fd22a94..82eaab4 100644
+--- a/aeron-client/src/main/cpp_wrapper/concurrent/AtomicCounter.h
++++ b/aeron-client/src/main/cpp_wrapper/concurrent/AtomicCounter.h
+@@ -18,6 +18,8 @@
+ 
+ #include <cstdint>
+ 
++#include "concurrent/Atomic64.h"
++
+ extern "C"
+ {
+ #include "aeronc.h"
+@@ -73,7 +75,11 @@ public:
+ 
+     inline void setWeak(std::int64_t value)
+     {
++#if defined(AERON_CPU_X86)
++        atomic::x86Store64(m_ptr, value);
++#else
+         *m_ptr = value;
++#endif
+     }
+ 
+     inline std::int64_t getAndAdd(std::int64_t value)
+@@ -106,7 +112,11 @@ public:
+ 
+     inline std::int64_t getWeak() const
+     {
++#if defined(AERON_CPU_X86)
++        return atomic::x86Load64(m_ptr);
++#else
+         return *m_ptr;
++#endif
+     }
+ 
+ protected:
+diff --git a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
+index 4873c6f..3ee0685 100644
+--- a/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
++++ b/aeron-client/src/main/cpp_wrapper/concurrent/atomic/Atomic64_msvc.h
+@@ -75,9 +75,62 @@ inline void putInt32Volatile(volatile std::int32_t *address, std::int32_t value)
+     _InterlockedExchange(reinterpret_cast<volatile long *>(address), value);
+ }
+ 
++#if defined(AERON_CPU_X86)
++// Plain 64-bit loads and stores are not atomic on 32-bit x86, and there are no 64-bit exchange/add intrinsics.
++// Loads must not write, e.g. with cmpxchg8b, because CnC and loss report files can be mapped read-only.
++inline std::int64_t x86Load64(volatile std::int64_t *source)
++{
++#if defined(__clang__)
++    return __atomic_load_n(source, __ATOMIC_RELAXED);
++#else
++    return __iso_volatile_load64(reinterpret_cast<volatile long long *>(source));
++#endif
++}
++
++inline void x86Store64(volatile std::int64_t *address, std::int64_t value)
++{
++#if defined(__clang__)
++    __atomic_store_n(address, value, __ATOMIC_RELAXED);
++#else
++    __iso_volatile_store64(reinterpret_cast<volatile long long *>(address), value);
++#endif
++}
++
++inline std::int64_t x86Exchange64(volatile std::int64_t *address, std::int64_t value)
++{
++    std::int64_t original;
++    do
++    {
++        original = x86Load64(address);
++    }
++    while (_InterlockedCompareExchange64(reinterpret_cast<volatile long long *>(address), value, original) != original);
++
++    return original;
++}
++
++inline std::int64_t x86ExchangeAdd64(volatile std::int64_t *address, std::int64_t value)
++{
++    std::int64_t original;
++    do
++    {
++        original = x86Load64(address);
++    }
++    while (_InterlockedCompareExchange64(
++        reinterpret_cast<volatile long long *>(address),
++        static_cast<std::int64_t>(static_cast<std::uint64_t>(original) + static_cast<std::uint64_t>(value)),
++        original) != original);
++
++    return original;
++}
++#endif
++
+ inline std::int64_t getInt64Volatile(volatile std::int64_t *source)
+ {
++#if defined(AERON_CPU_X86)
++    std::int64_t sequence = x86Load64(source);
++#else
+     std::int64_t sequence = *reinterpret_cast<volatile std::int64_t *>(source);
++#endif
+     acquire();
+ 
+     return sequence;
+@@ -86,22 +139,38 @@ inline std::int64_t getInt64Volatile(volatile std::int64_t *source)
+ inline void putInt64Ordered(volatile std::int64_t *address, std::int64_t value)
+ {
+     release();
++#if defined(AERON_CPU_X86)
++    x86Store64(address, value);
++#else
+     *reinterpret_cast<volatile std::int64_t *>(address) = value;
++#endif
+ }
+ 
+ inline void putInt64Atomic(volatile std::int64_t *address, std::int64_t value)
+ {
++#if defined(AERON_CPU_X86)
++    x86Exchange64(address, value);
++#else
+     _InterlockedExchange64(address, value);
++#endif
+ }
+ 
+ inline void putInt64Volatile(volatile std::int64_t *address, std::int64_t value)
+ {
++#if defined(AERON_CPU_X86)
++    x86Exchange64(address, value);
++#else
+     _InterlockedExchange64(address, value);
++#endif
+ }
+ 
+ inline std::int64_t getAndAddInt64(volatile std::int64_t *address, std::int64_t value)
+ {
++#if defined(AERON_CPU_X86)
++    return x86ExchangeAdd64(address, value);
++#else
+     return _InterlockedExchangeAdd64(address, value);
++#endif
+ }
+ 
+ inline std::int32_t getAndAddInt32(volatile std::int32_t *address, std::int32_t value)
+@@ -116,7 +185,11 @@ inline std::int32_t xchg(volatile std::int32_t *address, std::int32_t value)
+ 
+ inline std::int64_t xchg(volatile std::int64_t *address, std::int64_t value)
+ {
++#if defined(AERON_CPU_X86)
++    return x86Exchange64(address, value);
++#else
+     return _InterlockedExchange64(address, value);
++#endif
+ }
+ 
+ inline std::int32_t cmpxchg(volatile std::int32_t *address, std::int32_t expected, std::int32_t desired)
+diff --git a/aeron-driver/src/main/c/aeron_driver.c b/aeron-driver/src/main/c/aeron_driver.c
+index 79c735e..38055f8 100644
+--- a/aeron-driver/src/main/c/aeron_driver.c
++++ b/aeron-driver/src/main/c/aeron_driver.c
+@@ -458,7 +458,7 @@ int aeron_driver_validate_sufficient_socket_buffer_lengths(aeron_driver_t *drive
+             "MTU greater than socket SO_SNDBUF, adjust %s to match MTU: mtuLength=%" PRIu64 ", SO_SNDBUF=%" PRIu64 "\n",
+             AERON_SOCKET_SO_SNDBUF_ENV_VAR,
+             (uint64_t)driver->context->mtu_length,
+-            max_sndbuf);
++            (uint64_t)max_sndbuf);
+         goto cleanup;
+     }
+ 
+@@ -469,7 +469,7 @@ int aeron_driver_validate_sufficient_socket_buffer_lengths(aeron_driver_t *drive
+             "Window length greater than socket SO_RCVBUF, increase %s to match window: windowLength=%" PRIu64 ", SO_RCVBUF=%" PRIu64 "\n",
+             AERON_RCV_INITIAL_WINDOW_LENGTH_ENV_VAR,
+             (uint64_t)driver->context->initial_window_length,
+-            max_rcvbuf);
++            (uint64_t)max_rcvbuf);
+         goto cleanup;
+     }
+ 
+@@ -494,7 +494,7 @@ int aeron_driver_validate_page_size(aeron_driver_t *driver)
+         AERON_SET_ERR(
+             EINVAL,
+             "Page size not a power of 2: page size=%" PRIu64,
+-            driver->context->file_page_size);
++            (uint64_t)driver->context->file_page_size);
+         return -1;
+     }
+ 
+diff --git a/aeron-driver/src/main/c/aeron_driver_conductor.c b/aeron-driver/src/main/c/aeron_driver_conductor.c
+index ea50079..7b00354 100644
+--- a/aeron-driver/src/main/c/aeron_driver_conductor.c
++++ b/aeron-driver/src/main/c/aeron_driver_conductor.c
+@@ -476,8 +476,8 @@ static int aeron_driver_conductor_validate_initial_window_for_rcvbuf(
+             AERON_SET_ERR(
+                 EINVAL,
+                 "Initial window greater than SO_RCVBUF for channel: rcv-wnd=%" PRIu64 " so-rcvbuf=%" PRIu64 " channel=%.*s",
+-                params->initial_window_length,
+-                endpoint_socket_rcvbuf,
++                (uint64_t)params->initial_window_length,
++                (uint64_t)endpoint_socket_rcvbuf,
+                 (int)channel->uri_length,
+                 channel->original_uri);
+         }
+@@ -486,8 +486,8 @@ static int aeron_driver_conductor_validate_initial_window_for_rcvbuf(
+             AERON_SET_ERR(
+                 EINVAL,
+                 "Initial window greater than SO_RCVBUF for channel: rcv-wnd=%" PRIu64 " so-rcvbuf=%" PRIu64 " existingChannel=%.*s channel=%.*s",
+-                params->initial_window_length,
+-                endpoint_socket_rcvbuf,
++                (uint64_t)params->initial_window_length,
++                (uint64_t)endpoint_socket_rcvbuf,
+                 (int)existing_channel->uri_length,
+                 existing_channel->original_uri,
+                 (int)channel->uri_length,
+@@ -503,8 +503,8 @@ static int aeron_driver_conductor_validate_initial_window_for_rcvbuf(
+             AERON_SET_ERR(
+                 EINVAL,
+                 "Initial window greater than SO_RCVBUF for channel: rcv-wnd=%" PRIu64 " so-rcvbuf=%" PRIu64 " (OS default) channel=%.*s",
+-                params->initial_window_length,
+-                endpoint_socket_rcvbuf,
++                (uint64_t)params->initial_window_length,
++                (uint64_t)endpoint_socket_rcvbuf,
+                 (int)channel->uri_length,
+                 channel->original_uri);
+         }
+@@ -513,8 +513,8 @@ static int aeron_driver_conductor_validate_initial_window_for_rcvbuf(
+             AERON_SET_ERR(
+                 EINVAL,
+                 "Initial window greater than SO_RCVBUF for channel: rcv-wnd=%" PRIu64 " so-rcvbuf=%" PRIu64 " (OS default) existingChannel=%.*s channel=%.*s",
+-                params->initial_window_length,
+-                endpoint_socket_rcvbuf,
++                (uint64_t)params->initial_window_length,
++                (uint64_t)endpoint_socket_rcvbuf,
+                 (int)existing_channel->uri_length,
+                 existing_channel->original_uri,
+                 (int)channel->uri_length,
+diff --git a/aeron-driver/src/main/c/media/aeron_receive_channel_endpoint.c b/aeron-driver/src/main/c/media/aeron_receive_channel_endpoint.c
+index d24eb34..5bce848 100644
+--- a/aeron-driver/src/main/c/media/aeron_receive_channel_endpoint.c
++++ b/aeron-driver/src/main/c/media/aeron_receive_channel_endpoint.c
+@@ -928,7 +928,7 @@ static inline bool aeron_receive_channel_endpoint_validate_so_rcvbuf(
+             EINVAL,
+             "%s greater than socket SO_RCVBUF, increase '"
+             AERON_RCV_INITIAL_WINDOW_LENGTH_ENV_VAR "' to match window: value=%" PRIu64 ", SO_RCVBUF=%" PRIu64,
+-            msg, value, so_rcvbuf);
++            msg, (uint64_t)value, (uint64_t)so_rcvbuf);
+ 
+         return false;
+     }
+@@ -939,7 +939,7 @@ static inline bool aeron_receive_channel_endpoint_validate_so_rcvbuf(
+             EINVAL,
+             "%s greater than socket SO_RCVBUF, increase '"
+             AERON_RCV_INITIAL_WINDOW_LENGTH_ENV_VAR "' to match window: value=%" PRIu64 ", SO_RCVBUF=%" PRIu64 " (OS Default)",
+-            msg, value, ctx->os_buffer_lengths.default_so_rcvbuf);
++            msg, (uint64_t)value, (uint64_t)ctx->os_buffer_lengths.default_so_rcvbuf);
+ 
+         return false;
+     }
+diff --git a/aeron-driver/src/main/c/media/aeron_udp_channel_transport.c b/aeron-driver/src/main/c/media/aeron_udp_channel_transport.c
+index 6a380a7..7e6a2ba 100644
+--- a/aeron-driver/src/main/c/media/aeron_udp_channel_transport.c
++++ b/aeron-driver/src/main/c/media/aeron_udp_channel_transport.c
+@@ -149,6 +149,11 @@ int aeron_udp_channel_transport_init(
+     {
+         const int level = is_ipv6 ? IPPROTO_IPV6 : IPPROTO_IP;
+         const int option = is_ipv6 ? IPV6_TCLASS : IP_TOS;
++#if defined(_WIN32)
++        // Windows may reject TOS/TCLASS values as it is governed by QoS policy, so the setting is best effort.
++        setsockopt(
++            transport->fd, level, option, (const char *)&params->socket_tos, (int)sizeof(params->socket_tos));
++#else
+         if (aeron_setsockopt(transport->fd, level, option, &params->socket_tos, sizeof(params->socket_tos)) < 0)
+         {
+             AERON_APPEND_ERR(
+@@ -157,6 +162,7 @@ int aeron_udp_channel_transport_init(
+                 params->socket_tos);
+             goto error;
+         }
++#endif
+     }
+ 
+     if (!is_multicast)
+@@ -949,7 +955,7 @@ int aeron_udp_channel_transport_bind_addr_and_port(
+ 
+     if (getsockname(transport->recv_fd, (struct sockaddr *)&addr, &addr_len) < 0)
+     {
+-        AERON_SET_ERR(errno, "Failed to get socket name for fd: %d", transport->fd);
++        AERON_SET_ERR(errno, "Failed to get socket name for fd: %" PRId64, (int64_t)transport->fd);
+         return -1;
+     }
+ 
+diff --git a/aeron-driver/src/main/c/uri/aeron_driver_uri.c b/aeron-driver/src/main/c/uri/aeron_driver_uri.c
+index 08f9904..492e83c 100644
+--- a/aeron-driver/src/main/c/uri/aeron_driver_uri.c
++++ b/aeron-driver/src/main/c/uri/aeron_driver_uri.c
+@@ -150,7 +150,7 @@ int aeron_uri_get_publication_window_length_param(aeron_uri_params_t *uri_params
+                 AERON_URI_PUBLICATION_WINDOW_KEY,
+                 value,
+                 AERON_URI_MTU_LENGTH_KEY,
+-                params->mtu_length);
++                (uint64_t)params->mtu_length);
+             return -1;
+         }
+ 
+@@ -162,7 +162,7 @@ int aeron_uri_get_publication_window_length_param(aeron_uri_params_t *uri_params
+                 AERON_URI_PUBLICATION_WINDOW_KEY,
+                 value,
+                 AERON_URI_TERM_LENGTH_KEY,
+-                params->term_length);
++                (uint64_t)params->term_length);
+             return -1;
+         }
+ 
+@@ -450,7 +450,7 @@ int aeron_diver_uri_publication_params(
+                 AERON_URI_TERM_OFFSET_KEY,
+                 term_offset,
+                 AERON_URI_TERM_LENGTH_KEY,
+-                params->term_length);
++                (uint64_t)params->term_length);
+             return -1;
+         }
+ 
+@@ -713,7 +713,7 @@ static int aeron_publication_params_validate_mtu(size_t socket_sndbuf, size_t mt
+         AERON_SET_ERR(
+             EINVAL,
+             "MTU greater than SO_SNDBUF for %s: mtu=%" PRIu64 " so-sndbuf=%" PRIu64,
+-            name, mtu_length, socket_sndbuf);
++            name, (uint64_t)mtu_length, (uint64_t)socket_sndbuf);
+         return -1;
+     }
+     else
