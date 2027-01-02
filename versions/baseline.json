@@ -8040,6 +8040,10 @@
       "baseline": "4.3.0",
       "port-version": 0
     },
+    "playwright-cpp": {
+      "baseline": "0.1.0",
+      "port-version": 0
+    },
     "plf-colony": {
       "baseline": "7.8.1",
       "port-version": 0
