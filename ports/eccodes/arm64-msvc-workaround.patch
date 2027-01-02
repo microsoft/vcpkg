@@ -1,0 +1,17 @@
+diff --git a/src/eccodes/CMakeLists.txt b/src/eccodes/CMakeLists.txt
+index f7a55ae45..42b70cdfd 100644
+--- a/src/eccodes/CMakeLists.txt
++++ b/src/eccodes/CMakeLists.txt
+@@ -503,6 +503,12 @@ set_source_files_properties(accessor/DataCcsdsPackingNew.cc PROPERTIES
+     COMPILE_OPTIONS "${ECPACK_CCSDS_OPT_FLAGS}"
+     COMPILE_DEFINITIONS "NDEBUG")
+ 
++if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND
++   VCPKG_TARGET_ARCHITECTURE STREQUAL "arm64")
++    set_property(SOURCE accessor/DataCcsdsPackingNew.cc APPEND PROPERTY COMPILE_OPTIONS
++        "$<$<CONFIG:Release>:/Od>")
++endif()
++
+ # Simple packing: embed the compiled sources of packages/ecpack_simple (works for static and
+ # shared libraries). The accessors that use it (accessor/DataSimplePacking.cc, DataG1SimplePacking.cc,
+ # DataG2SimplePacking.cc) also hold the legacy simple packing: they get no options of ecpack_simple

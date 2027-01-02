@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Tencent/BqLog
     REF "Release_${VERSION}"
-    SHA512 f382da3c2a5042856000802fd70f37dd7f2c7760d0f2c23140779c8d9d5a9a7e1948da6fd4d955bdde5cd96ac34fa89c510c9385469340678bc577e1e5d7562b
+    SHA512 e0f29e94babb4c9148da40452a45b0e99a2f880b361a32f0e73a58122a3ee591a6bea4d70b55bc599414cd00c5f9dd1b3c8f38be447afd46b6878c99244011ae
     HEAD_REF main
 )
 
@@ -47,7 +47,17 @@ vcpkg_fixup_pkgconfig()
 vcpkg_copy_pdbs()
 
 if("tools" IN_LIST FEATURES)
-    vcpkg_copy_tools(TOOL_NAMES BqLog_CategoryLogGenerator BqLog_LogDecoder AUTO_CLEAN)
+    # Upstream sets VERSION on the tool executables, so on symlink-capable Unix platforms CMake
+    # installs both the versioned binary and an unversioned symlink pointing to it. Stage both
+    # into tools/bqlog so the unversioned launchers resolve locally and AUTO_CLEAN removes the
+    # versioned binaries from bin/ and debug/bin/.
+    set(BQ_TOOL_NAMES BqLog_CategoryLogGenerator BqLog_LogDecoder)
+    foreach(tool_name IN ITEMS BqLog_CategoryLogGenerator BqLog_LogDecoder)
+        if(EXISTS "${CURRENT_PACKAGES_DIR}/bin/${tool_name}-${VERSION}${VCPKG_TARGET_EXECUTABLE_SUFFIX}")
+            list(APPEND BQ_TOOL_NAMES "${tool_name}-${VERSION}")
+        endif()
+    endforeach()
+    vcpkg_copy_tools(TOOL_NAMES ${BQ_TOOL_NAMES} AUTO_CLEAN)
 endif()
 
 # Upstream lists `RUNTIME DESTINATION bin` for the library, so CMake creates bin/ and debug/bin/

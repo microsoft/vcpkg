@@ -1,6 +1,7 @@
 {
   "name": "attica",
   "version": "6.33.0",
+  "port-version": 1,
   "description": "Qt library that implements the Open Collaboration Services API",
   "homepage": "https://invent.kde.org/frameworks/attica",
   "documentation": "https://api.kde.org/attica-index.html",

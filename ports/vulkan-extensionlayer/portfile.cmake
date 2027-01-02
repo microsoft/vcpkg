@@ -1,3 +1,8 @@
+# ==============================================================================
+# Use the updater script to bump all Vulkan SDK ports together:
+#   python <vcpkg-root>/scripts/update_vulkan_sdk.py
+# ==============================================================================
+
 set(VCPKG_POLICY_DLLS_WITHOUT_LIBS enabled)
 set(VCPKG_POLICY_EMPTY_INCLUDE_FOLDER enabled)
 
@@ -7,7 +12,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO KhronosGroup/Vulkan-ExtensionLayer
     REF "vulkan-sdk-${VERSION}"
-    SHA512 4904d6e65913b8d23c4074ae4684752677a77caef9aa3f0f0000a1201a6bb217447fbe96a75bd93e1c6c0d7442b288de9e7831bfc2ae97b0510853518a362761
+    SHA512 94e694a3a74f4f7dde2868939c06f1e47ed766069ee655fa76913c901e7dd35d683975a5bee18d270ab37fece0fd49613020b90ae176ec4bb63eb021fe418d07
     HEAD_REF main
 )
 

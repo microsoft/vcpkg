@@ -3,7 +3,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO lsh123/xmlsec
     REF "${release_tag}"
-    SHA512 72611486ae0e14c5402422e69fad63e13824e59cecd5a32d10253c9fdad20e95f05705ad3d350360faf760c49c2c3b460a0bfba6612d4208c21ec7d6d489136d
+    SHA512 daedf9504eacd4033e8b71ba315a8649ed9f8d14d1021af3999a1966ab3cce60a044abfa2b79fa5195062dfa233e5ffacb7a053ac040514af9f3b35b63082a0b
     HEAD_REF master
     PATCHES
         pkgconfig_fixes.patch

@@ -1,0 +1,13 @@
+diff --git a/src/KDGpu/cmake/KDGpuConfig.cmake.in b/src/KDGpu/cmake/KDGpuConfig.cmake.in
+index d9d5650..39fdc0d 100644
+--- a/src/KDGpu/cmake/KDGpuConfig.cmake.in
++++ b/src/KDGpu/cmake/KDGpuConfig.cmake.in
+@@ -13,7 +13,7 @@ include(CMakeFindDependencyMacro)
+ find_dependency(Vulkan REQUIRED)
+ find_dependency(spdlog REQUIRED)
+ find_dependency(VulkanMemoryAllocator REQUIRED)
+-find_dependency(imgui QUIET) # Optional Dependency provided if KDGpu was built with examples
++find_dependency(KDUtils REQUIRED)
+ 
+ include("${CMAKE_CURRENT_LIST_DIR}/KDGpuTargets.cmake")
+ include("${CMAKE_CURRENT_LIST_DIR}/KDGpuCompileShader.cmake")

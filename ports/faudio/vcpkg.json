@@ -1,7 +1,6 @@
 {
   "name": "faudio",
-  "version": "26.12",
-  "port-version": 1,
+  "version": "27.1",
   "description": "FAudio - accuracy-focused XAudio reimplementation for open platforms",
   "homepage": "https://fna-xna.github.io",
   "license": "Zlib AND MIT",

@@ -1,0 +1,7 @@
+{
+  "name": "docbook-xml",
+  "version": "4.5",
+  "description": "DocBook XML 4.5 DTD",
+  "homepage": "https://docbook.org/",
+  "license": "DocBook-DTD AND ISO-permission"
+}

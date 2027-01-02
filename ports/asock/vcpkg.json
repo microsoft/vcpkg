@@ -1,7 +1,7 @@
 {
   "name": "asock",
-  "version": "2.4.0",
-  "description": "A simple portable socket library",
+  "version": "2.5.0",
+  "description": "Versatile, portable C++11 socket library for TCP, TLS, UDP, Unix domain sockets and WebSocket",
   "homepage": "https://github.com/jeremyko/ASockLib",
   "license": "MIT",
   "supports": "windows | linux | osx",

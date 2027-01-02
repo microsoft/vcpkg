@@ -132,10 +132,11 @@ APT_PACKAGES="$APT_PACKAGES libxcb-cursor-dev"
 ## required by libhdfs3
 APT_PACKAGES="$APT_PACKAGES libkrb5-dev"
 
-## required by kf5windowsystem
+## required by kwindowsystem
 APT_PACKAGES="$APT_PACKAGES libxcb-res0-dev"
 
-## required by kf5globalaccel
+## previously required by kf5globalaccel, no longer used by kf6 kglobalaccel
+## (could be dropped if no other port requires them)
 APT_PACKAGES="$APT_PACKAGES libxcb-keysyms1-dev libxcb-xkb-dev libxcb-record0-dev"
 
 ## required by mesa

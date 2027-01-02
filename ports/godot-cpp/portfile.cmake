@@ -2,12 +2,13 @@ vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
-    REPO "godotengine/godot-cpp"
+    REPO godotengine/godot-cpp
     REF "${VERSION}-stable"
-    SHA512 "166421c32a4600b870d2bfe0393923afaa0ac8bbe7dab0042e6eef2fbb9c4a98b1516bc3e9a301ca661f489b1a3b7886874dc51bf0ee44765c6208743e41a84a"
-    HEAD_REF "master"
+    SHA512 0a4662e2ce2a947fc179a76d188acf23e6e3d38b29a6fb4b6a8cebd30ce699cc79262204a63ad0dc67bc088728747cfb781944711ce984e350d51e0c0dc6c06b
+    HEAD_REF master
     PATCHES
-        "packagable.patch"
+        packagable.patch
+        isolate-ok-color.patch
 )
 
 vcpkg_find_acquire_program(PYTHON3)
@@ -34,14 +35,15 @@ vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME "unofficial-${PORT}")
 vcpkg_copy_pdbs()
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")
-
-file(
-    INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage"
-    DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}"
-)
-
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
     "${CURRENT_PACKAGES_DIR}/debug/share"
+    "${CURRENT_PACKAGES_DIR}/include/godot_cpp/thirdparty/misc"
+)
+
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/LICENSE.md"
+        "${SOURCE_PATH}/include/godot_cpp/thirdparty/misc/ok_color.h"
 )

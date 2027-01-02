@@ -1,13 +1,12 @@
-# header-only library
+set(VCPKG_BUILD_TYPE release) # header-only port
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO cppfastio/fast_io
-    REF dd78867b7ae27da71c2e6d5d4f543066c301c047
-    SHA512 7376b4f2420c6b21d1b81f693a067c43ca16ad3110a53893687e1715acfdfa4d41604fb1d13c1537809a9f14321cfae6829f56a10bdceba72926feb45ec9d0a3
-    HEAD_REF master
+    REF e1b93390916012e8d50bb09b071af4f1ec45f097
+    SHA512 8ef2a1f08bb6272438fcc99d4a73bb63d5734488bc3441e2eba7b796a75a16bceac981e9be59126ed3373a5ebf976a644bb1906c8bccf5a1f5d5cf3064978e6a
+    HEAD_REF main
 )
-
-set(VCPKG_BUILD_TYPE release) # header-only port
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"

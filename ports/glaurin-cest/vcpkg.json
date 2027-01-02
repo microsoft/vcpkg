@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "glaurin-cest",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "maintainers": "Guillaume Laurin <glaurin451@gmail.com>",
   "description": "A header-only C++20 test library inspired by Jest",
   "homepage": "https://github.com/GuillaumeLaurin/Cest",
