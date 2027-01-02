@@ -1,0 +1,13 @@
+diff --git a/src/imageformats/CMakeLists.txt b/src/imageformats/CMakeLists.txt
+index c8d08b7..122c573 100644
+--- a/src/imageformats/CMakeLists.txt
++++ b/src/imageformats/CMakeLists.txt
+@@ -46,6 +46,8 @@ endif()
+ 
+ if(KIMAGEFORMATS_DDS)
+     kimageformats_add_plugin(kimg_dds SOURCES dds.cpp bcdec.cpp scanlineconverter.cpp)
++    find_path(BCDEC_INCLUDE_DIR bcdec.h REQUIRED)
++    target_include_directories(kimg_dds PRIVATE ${BCDEC_INCLUDE_DIR})
+ endif()
+ 
+ ##################################
