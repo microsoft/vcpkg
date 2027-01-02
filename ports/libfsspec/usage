@@ -1,0 +1,6 @@
+To link a C or C++ executable against libfsspec:
+
+    find_path(FSSPEC_INCLUDE_DIR fsspec/fsspec.h REQUIRED)
+    find_library(FSSPEC_LIBRARY fsspec REQUIRED)
+    target_include_directories(main PRIVATE "${FSSPEC_INCLUDE_DIR}")
+    target_link_libraries(main PRIVATE "${FSSPEC_LIBRARY}")
