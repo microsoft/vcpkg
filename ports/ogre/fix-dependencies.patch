@@ -1,5 +1,5 @@
 diff --git a/CMake/Dependencies.cmake b/CMake/Dependencies.cmake
-index 77c0bab..8e15949 100644
+index 77c0babe1..7024f02f6 100644
 --- a/CMake/Dependencies.cmake
 +++ b/CMake/Dependencies.cmake
 @@ -213,11 +213,11 @@ endif()
@@ -64,26 +64,16 @@ index 77c0bab..8e15949 100644
    # workaround horribly broken assimp cmake, fixed with assimp 5.1
    add_library(fix::assimp INTERFACE IMPORTED)
    set_target_properties(fix::assimp PROPERTIES
-@@ -332,7 +338,7 @@ endif()
- # Find sdl2
- if(NOT ANDROID AND NOT EMSCRIPTEN)
-   # find script does not work in cross compilation environment
--  find_package(SDL2 QUIET)
-+  find_package(SDL2 CONFIG REQUIRED)
-   macro_log_feature(SDL2_FOUND "SDL2" "Simple DirectMedia Library needed for input handling in samples" "https://www.libsdl.org/")
-   if(SDL2_FOUND AND NOT TARGET SDL2::SDL2)
-     add_library(SDL2::SDL2 INTERFACE IMPORTED)
 diff --git a/CMake/Templates/OGREConfig.cmake.in b/CMake/Templates/OGREConfig.cmake.in
-index 2047f66..a5c7cd0 100644
+index 2047f6648..01df6b8f8 100644
 --- a/CMake/Templates/OGREConfig.cmake.in
 +++ b/CMake/Templates/OGREConfig.cmake.in
-@@ -35,6 +35,25 @@ set(OGRE_LIBRARIES)
+@@ -35,6 +35,24 @@ set(OGRE_LIBRARIES)
  cmake_policy(PUSH)
  cmake_policy(SET CMP0012 NEW)
  
 +include(CMakeFindDependencyMacro)
 +find_dependency(pugixml CONFIG)
-+find_dependency(SDL2 CONFIG)
 +find_dependency(ZLIB)
 +find_dependency(freetype CONFIG)
 +if (@OGRE_BUILD_COMPONENT_OVERLAY_IMGUI@)
@@ -104,7 +94,7 @@ index 2047f66..a5c7cd0 100644
      list(APPEND OGRE_INCLUDE_DIRS @Boost_INCLUDE_DIRS@)
  endif()
 diff --git a/Components/Bites/CMakeLists.txt b/Components/Bites/CMakeLists.txt
-index 9e990b8..16c0ae4 100644
+index 9e990b888..16c0ae40e 100644
 --- a/Components/Bites/CMakeLists.txt
 +++ b/Components/Bites/CMakeLists.txt
 @@ -185,6 +185,12 @@ elseif(NOT EMSCRIPTEN)
@@ -121,7 +111,7 @@ index 9e990b8..16c0ae4 100644
      EXPORT_MACRO_NAME _OgreBitesExport
      EXPORT_FILE_NAME ${PROJECT_BINARY_DIR}/include/OgreBitesPrerequisites.h)
 diff --git a/Components/Bites/src/OgreImGuiInputListener.cpp b/Components/Bites/src/OgreImGuiInputListener.cpp
-index 3cb2379..5629bb5 100644
+index 3cb237946..5629bb5d7 100644
 --- a/Components/Bites/src/OgreImGuiInputListener.cpp
 +++ b/Components/Bites/src/OgreImGuiInputListener.cpp
 @@ -116,7 +116,7 @@ static bool keyEvent(const KeyboardEvent& arg)
@@ -134,7 +124,7 @@ index 3cb2379..5629bb5 100644
  }
  
 diff --git a/Components/Overlay/CMakeLists.txt b/Components/Overlay/CMakeLists.txt
-index e12e53a..fc41612 100644
+index e12e53a3f..fc41612c2 100644
 --- a/Components/Overlay/CMakeLists.txt
 +++ b/Components/Overlay/CMakeLists.txt
 @@ -19,6 +19,8 @@ list(APPEND HEADER_FILES
@@ -156,7 +146,7 @@ index e12e53a..fc41612 100644
      PUBLIC "$<BUILD_INTERFACE:${IMGUI_DIR}>"
      PRIVATE "$<BUILD_INTERFACE:${IMGUI_DIR}/misc/freetype>")
 diff --git a/PlugIns/EXRCodec/src/OgreEXRCodec.cpp b/PlugIns/EXRCodec/src/OgreEXRCodec.cpp
-index efd4b32..1e3ea23 100644
+index efd4b32de..1e3ea2316 100644
 --- a/PlugIns/EXRCodec/src/OgreEXRCodec.cpp
 +++ b/PlugIns/EXRCodec/src/OgreEXRCodec.cpp
 @@ -36,6 +36,9 @@ THE SOFTWARE.
@@ -170,7 +160,7 @@ index efd4b32..1e3ea23 100644
  #include <ImfInputFile.h>
  #include <ImfChannelList.h>
 diff --git a/PlugIns/STBICodec/CMakeLists.txt b/PlugIns/STBICodec/CMakeLists.txt
-index 10283f5..e7edfd3 100644
+index 10283f51e..e7edfd32e 100644
 --- a/PlugIns/STBICodec/CMakeLists.txt
 +++ b/PlugIns/STBICodec/CMakeLists.txt
 @@ -19,8 +19,10 @@ endif()
@@ -185,7 +175,7 @@ index 10283f5..e7edfd3 100644
  
  if(CMAKE_COMPILER_IS_GNUCXX)
 diff --git a/PlugIns/STBICodec/src/OgreSTBICodec.cpp b/PlugIns/STBICodec/src/OgreSTBICodec.cpp
-index 746ebf3..dfca7b7 100644
+index 746ebf3db..dfca7b7a2 100644
 --- a/PlugIns/STBICodec/src/OgreSTBICodec.cpp
 +++ b/PlugIns/STBICodec/src/OgreSTBICodec.cpp
 @@ -40,7 +40,7 @@ THE SOFTWARE.

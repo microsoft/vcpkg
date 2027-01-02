@@ -115,8 +115,7 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
  "openvino"   WITH_OPENVINO
  "openexr"    WITH_OPENEXR
  "opengl"     WITH_OPENGL
- "ovis"       CMAKE_REQUIRE_FIND_PACKAGE_OGRE
- "ovis"       BUILD_opencv_ovis
+ # "ovis"     BUILD_opencv_ovis # ovis as feature removed, as it requires OgreApplicationContext, which still depends on SDL2
  "png"        WITH_PNG
  "python"     BUILD_opencv_python3
  "python"     WITH_PYTHON
@@ -581,9 +580,6 @@ endif()
 if("openvino" IN_LIST FEATURES)
   string(APPEND DEPS_STRING "\nfind_dependency(OpenVINO CONFIG)")
 endif()
-if("ovis" IN_LIST FEATURES)
-  string(APPEND DEPS_STRING "\nfind_dependency(OGRE)")
-endif()
 if("qt" IN_LIST FEATURES)
   string(APPEND DEPS_STRING "
 set(CMAKE_AUTOMOC ON)
@@ -627,11 +623,6 @@ if("openmp" IN_LIST FEATURES)
 INTERFACE_LINK_LIBRARIES \""
                  "set_target_properties(opencv_core PROPERTIES
 INTERFACE_LINK_LIBRARIES \"\$<LINK_ONLY:OpenMP::OpenMP_CXX>;" OPENCV_MODULES "${OPENCV_MODULES}")
-endif()
-
-if("ovis" IN_LIST FEATURES)
-  string(REPLACE "OgreGLSupportStatic"
-                 "OgreGLSupport" OPENCV_MODULES "${OPENCV_MODULES}")
 endif()
 
 file(WRITE "${CURRENT_PACKAGES_DIR}/share/opencv4/OpenCVModules.cmake" "${OPENCV_MODULES}")
