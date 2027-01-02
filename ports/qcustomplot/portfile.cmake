@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS "https://www.qcustomplot.com/release/${VERSION}/QCustomPlot.tar.gz"
     FILENAME "QCustomPlot-${VERSION}.tar.gz"
-    SHA512 2e49a9b3f7ab03bcd580e5f3c3ae0d5e8c57d3ccce0ceed9862cde7ea23e2f3672a963af988be60e504cb5aa50bc462e4b28acf577eae41cc6fea2802642dc19
+    SHA512 6a97c40073b74b0db75e47e75e3b1e21c3322c3e5a8ba8551951e79ba8401a290264ea9624f7f6e0743a1d2589eb67e38f97e74d4e33dea239fe27f8246f2e54
 )
 vcpkg_extract_source_archive(
     SOURCE_PATH
@@ -11,7 +11,7 @@ vcpkg_extract_source_archive(
 vcpkg_download_distfile(ARCHIVE
     URLS "https://www.qcustomplot.com/release/${VERSION}/QCustomPlot-sharedlib.tar.gz"
     FILENAME "QCustomPlot-sharedlib-${VERSION}.tar.gz"
-    SHA512 c661e4a835066fee92b254fbd7b825dbd5c58973189ff2099a01308cb81fe6bf3bac1456f5da91f01c6265f8f548f61b57e237d00a9b5c2c94acf1a024baa18e
+    SHA512 ae57c4d7d7dbef87ef22c96e5be4d0175765856dee3188537a332440da1c4ecb709cec4c0669e70bfcd3d8aff53c5f8c9cf971246a19df2f733c7326a6492ad1
 )
 vcpkg_extract_source_archive(
     SharedLib_SOURCE_PATH
@@ -40,5 +40,4 @@ write_basic_package_version_file("${CURRENT_PACKAGES_DIR}/share/unofficial-qcust
     COMPATIBILITY SameMajorVersion
 )
 
-# Handle copyright
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/GPL.txt")
