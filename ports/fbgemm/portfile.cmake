@@ -5,7 +5,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO pytorch/fbgemm
     REF "v${VERSION}"
-    SHA512 9bfa7ceac02604723085805d66e01df2cb2cfccde4830ed0ff822d0add78f71d75aa19365d86212c841a428be73922b0f027cab9ca2942847e96ae9ef3f25771
+    SHA512 cbbec201c6356f1f955dba1277d904981ab9bf942372a5240a4f66c518d940e0c15a41da1bea3e0288e8152a7bb0621bb084a8b63a17a1d40c931a9a72a9e879
     PATCHES
         fix-cmakelists.patch
 )

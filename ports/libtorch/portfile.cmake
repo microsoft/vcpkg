@@ -5,7 +5,7 @@ vcpkg_from_github(
     REPO pytorch/pytorch
     REF "v${VERSION}"
     SHA512 0f7465835ae9206746d507e1b927afb94f8860248473f2d1c5d71ccd40defbd23d0e3e27a1b09deb907e753a7c9008352830170b53441701ade0916d68a42562
-    HEAD_REF master
+    HEAD_REF main
     PATCHES
         fix-osx-protobuf.patch
         fix-vulkan-vma.patch
@@ -41,16 +41,17 @@ vcpkg_from_github(
         fix-python-package-data.patch
         fix-headeronly-glob.patch
         fix-torch-global-deps.patch
-        )
+        fbgemm-compatibility.patch
+)
 
 file(REMOVE_RECURSE "${SOURCE_PATH}/caffe2/core/macros.h") # We must use generated header files
 
 file(REMOVE
-  "${SOURCE_PATH}/cmake/Modules/FindBLAS.cmake"
-  "${SOURCE_PATH}/cmake/Modules/FindLAPACK.cmake"
-  "${SOURCE_PATH}/cmake/Modules/FindCUDA.cmake"
-  "${SOURCE_PATH}/cmake/Modules/FindCUDAToolkit.cmake"
-  "${SOURCE_PATH}/cmake/Modules/Findpybind11.cmake"
+    "${SOURCE_PATH}/cmake/Modules/FindBLAS.cmake"
+    "${SOURCE_PATH}/cmake/Modules/FindLAPACK.cmake"
+    "${SOURCE_PATH}/cmake/Modules/FindCUDA.cmake"
+    "${SOURCE_PATH}/cmake/Modules/FindCUDAToolkit.cmake"
+    "${SOURCE_PATH}/cmake/Modules/Findpybind11.cmake"
 )
 
 find_program(FLATC NAMES flatc PATHS "${CURRENT_HOST_INSTALLED_DIR}/tools/flatbuffers" REQUIRED NO_DEFAULT_PATH NO_CMAKE_PATH)
@@ -264,9 +265,9 @@ function(cleanup_once folder)
         message(STATUS "Removed ${folder}")
         return()
     endif()
-    # 2. repeat the operation for hop 1 sub-directories 
+    # 2. repeat the operation for hop 1 sub-directories
     foreach(path ${paths})
-        cleanup_once(${path})
+        cleanup_once("${path}")
     endforeach()
 endfunction()
 
