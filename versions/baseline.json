@@ -6006,7 +6006,7 @@
     },
     "libva": {
       "baseline": "2.24.1",
-      "port-version": 0
+      "port-version": 1
     },
     "libvault": {
       "baseline": "0.63.0",
