@@ -3072,6 +3072,10 @@
       "baseline": "2026-12-06",
       "port-version": 0
     },
+    "fastlowess": {
+      "baseline": "5.1.0",
+      "port-version": 0
+    },
     "fastlz": {
       "baseline": "2024-08-02",
       "port-version": 1
