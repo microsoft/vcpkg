@@ -1,11 +1,25 @@
---- src/IO/ERF/vtkHDF5Helper.h.old	2024-02-27 17:35:26.000000000 +0100
-+++ src/IO/ERF/vtkHDF5Helper.h	2024-05-02 15:49:35.716258500 +0200
-@@ -42,7 +42,7 @@ public:
-   /**
-    *  Check existence of group defined by groupName relative to fileId.
-    */
--  static bool GroupExists(int64_t fileId, const char* groupName);
-+  static bool GroupExists(hid_t fileId, const char* groupName);
- 
-   /**
-    *  Get length of array defined by arrayId.
+From acb1aa73c2511f4c0084e6b824d28d6361c0034c Mon Sep 17 00:00:00 2001
+From: Kai Pastor <dg0yt@darc.de>
+Date: Mon, 22 Jun 2026 03:01:05 +0200
+Subject: [PATCH 20/22] hdf5
+
+---
+ CMake/patches/99/FindHDF5.cmake | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CMake/patches/99/FindHDF5.cmake b/CMake/patches/99/FindHDF5.cmake
+index ecc7f568..ae4ef466 100644
+--- a/CMake/patches/99/FindHDF5.cmake
++++ b/CMake/patches/99/FindHDF5.cmake
+@@ -509,7 +509,7 @@ if(NOT HDF5_FOUND AND NOT HDF5_NO_FIND_PACKAGE_CONFIG_FILE)
+         set(HDF5_IS_PARALLEL ${HDF5_ENABLE_PARALLEL})
+         set(HDF5_INCLUDE_DIRS ${HDF5_INCLUDE_DIR})
+         set(HDF5_LIBRARIES)
+-        if (NOT TARGET hdf5 AND NOT TARGET hdf5-static AND NOT TARGET hdf5-shared)
++        if (TARGET hdf5::hdf5-static OR TARGET hdf5::hdf5-shared)
+             # Some HDF5 versions (e.g. 1.8.18) used hdf5::hdf5 etc
+             set(_target_prefix "hdf5::")
+         endif()
+-- 
+2.47.3
+

@@ -1,3 +1,15 @@
+From f7fb47c909df2c61e0eadc56b5bf46ae1e4937a1 Mon Sep 17 00:00:00 2001
+From: Kai Pastor <dg0yt@darc.de>
+Date: Sun, 21 Jun 2026 15:20:31 +0200
+Subject: [PATCH 06/22] pegtl
+
+---
+ CMake/FindPEGTL.cmake                | 14 ++++++++++++++
+ IO/MotionFX/vtkMotionFXCFGGrammar.h  |  2 +-
+ IO/MotionFX/vtkMotionFXCFGReader.cxx |  6 +++---
+ ThirdParty/pegtl/CMakeLists.txt      |  1 -
+ 4 files changed, 18 insertions(+), 5 deletions(-)
+
 diff --git a/CMake/FindPEGTL.cmake b/CMake/FindPEGTL.cmake
 index fbc3e15a..de132db0 100644
 --- a/CMake/FindPEGTL.cmake
@@ -41,10 +53,10 @@ index e58eeb80..67bc5d88 100644
  
  namespace MotionFX
 diff --git a/IO/MotionFX/vtkMotionFXCFGReader.cxx b/IO/MotionFX/vtkMotionFXCFGReader.cxx
-index cb16ea62..7b5ee7b6 100644
+index 37f71f3b..38513f68 100644
 --- a/IO/MotionFX/vtkMotionFXCFGReader.cxx
 +++ b/IO/MotionFX/vtkMotionFXCFGReader.cxx
-@@ -1210,7 +1210,7 @@ bool PositionFileMotion::read_position_file(const std::string& rootDir) const
+@@ -1231,7 +1231,7 @@ bool PositionFileMotion::read_position_file(const std::string& rootDir) const
      }
      return true;
    }
@@ -53,7 +65,7 @@ index cb16ea62..7b5ee7b6 100644
    {
      vtkGenericWarningMacro("PositionFileMotion::read_position_file failed: " << e.what());
    }
-@@ -1229,7 +1229,7 @@ bool UniversalTransformMotion::read_universaltransform_file(const std::string& r
+@@ -1250,7 +1250,7 @@ bool UniversalTransformMotion::read_universaltransform_file(const std::string& r
        in, numbers, this->transforms);
      return true;
    }
@@ -62,7 +74,7 @@ index cb16ea62..7b5ee7b6 100644
    {
      vtkGenericWarningMacro(
        "UniversalTransformMotion::read_universaltransform_file failed: " << e.what());
-@@ -1266,7 +1266,7 @@ public:
+@@ -1287,7 +1287,7 @@ public:
        if (getenv("MOTIONFX_DEBUG_GRAMMAR") != nullptr)
        {
          tao::pegtl::read_input<> in2(filename);
@@ -83,3 +95,6 @@ index 27c89427..d2fd1267 100644
      TARGETS PEGTL::PEGTL
      STANDARD_INCLUDE_DIRS)
  
+-- 
+2.47.3
+
