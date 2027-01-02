@@ -573,6 +573,264 @@ if(VCPKG_MANIFEST_MODE AND VCPKG_MANIFEST_INSTALL AND NOT Z_VCPKG_CMAKE_IN_TRY_C
     endif()
 endif()
 
+# Exports do not include scripts/cmake/z_vcpkg_spdx.cmake, and this runs for every mapping of every target,
+# so it has its own encoder that only scans for control characters when one is present.
+function(z_vcpkg_sourcelink_json_string out_var value)
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.3")
+        string(JSON value STRING_ENCODE "${value}")
+        set("${out_var}" "${value}" PARENT_SCOPE)
+        return()
+    endif()
+    string(REPLACE "\\" "\\\\" value "${value}")
+    string(REPLACE "\"" "\\\"" value "${value}")
+    string(ASCII 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 control_characters)
+    if(value MATCHES "[${control_characters}]")
+        foreach(code RANGE 1 31)
+            string(ASCII "${code}" character)
+            math(EXPR hexadecimal "${code}" OUTPUT_FORMAT HEXADECIMAL)
+            string(SUBSTRING "${hexadecimal}" 2 -1 hexadecimal)
+            if(code LESS 16)
+                set(hexadecimal "0${hexadecimal}")
+            endif()
+            string(REPLACE "${character}" "\\u00${hexadecimal}" value "${value}")
+        endforeach()
+    endif()
+    set("${out_var}" "\"${value}\"" PARENT_SCOPE)
+endfunction()
+
+# Returns the entries of one SourceLink fragment as ",<key> : <value>\n" lines, or a warning if it is invalid.
+function(z_vcpkg_sourcelink_parse_fragment out_entries out_warning sourcelink_file sourcelink_contents installed_triplet_dir)
+    set(entries "")
+    set(warning "")
+    string(JSON documents_type ERROR_VARIABLE json_error TYPE "${sourcelink_contents}" documents)
+    if(json_error OR NOT documents_type STREQUAL "OBJECT")
+        set(warning "Invalid sourcelink file: ${sourcelink_file}")
+    else()
+        string(JSON documents GET "${sourcelink_contents}" documents)
+        string(JSON imax LENGTH "${documents}")
+        if(imax GREATER 0)
+            math(EXPR imax "${imax} - 1")
+
+            # Validate the entire fragment before adding any mappings from it.
+            foreach(i RANGE ${imax})
+                string(JSON entry_key MEMBER "${documents}" ${i})
+                string(JSON entry_type TYPE "${documents}" "${entry_key}")
+                if(NOT entry_type STREQUAL "STRING")
+                    set(warning "Invalid sourcelink file (expected string values): ${sourcelink_file}")
+                    break()
+                endif()
+            endforeach()
+
+            if(warning STREQUAL "")
+                foreach(i RANGE ${imax})
+                    string(JSON entry_key MEMBER "${documents}" ${i})
+                    string(JSON entry_value GET "${documents}" "${entry_key}")
+
+                    # Both the entry_key and installed_triplet_dir are already using the native path format,
+                    # so simply replace the strings in-place
+                    string(REPLACE "__VCPKG_INSTALLED_TRIPLET_DIR__" "${installed_triplet_dir}" entry_key "${entry_key}")
+
+                    # Re-encode both decoded strings to preserve quotes, backslashes and control characters.
+                    z_vcpkg_sourcelink_json_string(entry_key "${entry_key}")
+                    z_vcpkg_sourcelink_json_string(entry_value "${entry_value}")
+
+                    string(APPEND entries ",${entry_key} : ${entry_value}\n")
+                endforeach()
+            endif()
+        endif()
+    endif()
+    set("${out_entries}" "${entries}" PARENT_SCOPE)
+    set("${out_warning}" "${warning}" PARENT_SCOPE)
+endfunction()
+
+set(Z_VCPKG_SOURCELINK_JSON "${CMAKE_BINARY_DIR}/CMakeFiles/vcpkg.sourcelink.json" CACHE INTERNAL "")
+
+# Returns the fragments of the installed packages that a port depends on, directly or indirectly.
+# abi_info_file is the file vcpkg writes for the port before building it. Its "<package> <hash>" lines list the
+# direct dependencies, and the same file is installed as share/<package>/vcpkg_abi_info.txt for each package.
+function(z_vcpkg_sourcelink_dependency_fragments out_var abi_info_file)
+    set(share_dir "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share")
+    # Other keys (such as "cmake", "vcpkg.json" and helper scripts) are not package names, and host-only
+    # dependencies have no share directory for this triplet.
+    set(package_pattern "(^|\n)[a-z0-9][a-z0-9-]* ")
+    file(READ "${abi_info_file}" abi_info)
+    string(REGEX MATCHALL "${package_pattern}" pending "${abi_info}")
+    set(fragments "")
+    set(visited "")
+    while(pending)
+        list(POP_FRONT pending package)
+        string(STRIP "${package}" package)
+        if(NOT package IN_LIST visited AND EXISTS "${share_dir}/${package}/vcpkg_abi_info.txt")
+            list(APPEND visited "${package}")
+            if(EXISTS "${share_dir}/sourcelink/${package}.json")
+                list(APPEND fragments "${share_dir}/sourcelink/${package}.json")
+            endif()
+            file(READ "${share_dir}/${package}/vcpkg_abi_info.txt" abi_info)
+            string(REGEX MATCHALL "${package_pattern}" dependencies "${abi_info}")
+            list(APPEND pending ${dependencies})
+        endif()
+    endwhile()
+    list(SORT fragments)
+    set("${out_var}" "${fragments}" PARENT_SCOPE)
+endfunction()
+
+function(vcpkg_add_sourcelink_link_options target)
+    if(NOT Z_VCPKG_CMAKE_IN_TRY_COMPILE AND
+        MSVC AND (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "19.15.26726.0" OR CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL "19.15.26726.0") AND
+        CMAKE_VERSION VERSION_GREATER_EQUAL 3.19.0)
+        # Sourcelink support added in Visual Studio 2017 Version 15.8.
+
+        # Only targets that run the linker use LINK_OPTIONS. Skipping the others matters because
+        # find_package can create hundreds of IMPORTED and INTERFACE targets.
+        get_target_property(target_type "${target}" TYPE)
+        get_target_property(target_imported "${target}" IMPORTED)
+        if(target_imported OR NOT target_type MATCHES "^(EXECUTABLE|SHARED_LIBRARY|MODULE_LIBRARY)$")
+            return()
+        endif()
+
+        # Rescan per target: SourceLink inputs and discovery paths can change during configure.
+        # Each file is still read, but its parsed entries are reused while its contents and the
+        # path substitution are unchanged. The content comparison below avoids rewriting unchanged output.
+        set(Z_VCPKG_SOURCELINK_LINK_OPTS "")
+
+        # Discover the sourcelink information for all dependencies (but not the current target)
+        # - Search all of the installed sourcelink files from each port (already installed into the target)
+        #   - Note that this runs for every executable and shared/module library created by
+        #     add_executable/add_library, both in consuming projects and when building each port.
+        # - When building a port, this is reduced to the port's dependencies (see below). Otherwise it will
+        #   collect every installed file, because there is no record of which packages the project uses.
+        # - For MSBuild targets, see `VcpkgSourcelinkPrep` in `vcpkg.targets`.
+        file(GLOB sourcelink_files "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/sourcelink/*.json")
+
+        # Discover the sourcelink information for the current build target itself.
+        # - Unlike for dependencies, this file is not installed yet, so it must be picked up directly when linking each port.
+        # - This could be optionally specified via "VCPKG_SOURCELINK_FILE".
+        if(VCPKG_SOURCELINK_FILE)
+            list(APPEND sourcelink_files "${VCPKG_SOURCELINK_FILE}")
+        else()
+            # Port builds install into "<packages root>/<port>_<triplet>" (or its "debug" subdirectory), where
+            # vcpkg_write_sourcelink_file already wrote "share/sourcelink/<port>.json". The packages root may be
+            # outside the vcpkg root, and other projects are unaffected because they lack this layout.
+            string(REGEX REPLACE "/debug$" "" package_dir "${CMAKE_INSTALL_PREFIX}")
+            get_filename_component(package_name "${package_dir}" NAME)
+            string(FIND "${package_name}" "_${VCPKG_TARGET_TRIPLET}" suffix_pos REVERSE)
+            if(suffix_pos GREATER 0)
+                string(SUBSTRING "${package_name}" 0 ${suffix_pos} package_port)
+                if("${package_port}_${VCPKG_TARGET_TRIPLET}" STREQUAL package_name)
+                    # The ports of other packages installed in the same tree are not dependencies of this one. vcpkg
+                    # writes the port's dependencies next to its build directory ("<buildtrees>/<port>/<triplet>-rel")
+                    # before building it, except for --head and --editable builds. Without that file, keep every fragment.
+                    get_filename_component(buildtree_dir "${CMAKE_BINARY_DIR}" DIRECTORY)
+                    get_filename_component(buildtree_name "${buildtree_dir}" NAME)
+                    set(abi_info_file "${buildtree_dir}/${VCPKG_TARGET_TRIPLET}.vcpkg_abi_info.txt")
+                    if(buildtree_name STREQUAL package_port AND EXISTS "${abi_info_file}")
+                        z_vcpkg_sourcelink_dependency_fragments(sourcelink_files "${abi_info_file}")
+                    endif()
+
+                    set(package_sourcelink_file "${package_dir}/share/sourcelink/${package_port}.json")
+                    if(EXISTS "${package_sourcelink_file}")
+                        list(APPEND sourcelink_files "${package_sourcelink_file}")
+                    endif()
+                endif()
+            endif()
+        endif()
+
+        # Using the identified sourcelink files, combine them into a single sourcelink JSON file, while updating
+        # the contents to reference the installed location of the files.
+        # - This substitution of __VCPKG_INSTALLED_TRIPLET_DIR__ is what allows inlined headers to later be resolved correctly.
+        if(sourcelink_files)
+            # Set up the substitution to VCPKG_INSTALLED_DIR/VCPKG_TARGET_TRIPLET which will be used for each file below
+            set(installed_triplet_dir "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
+            file(TO_NATIVE_PATH "${installed_triplet_dir}" installed_triplet_dir)
+
+            # Incorporate the contents of each sourcelink JSON file (produced by vcpkg_write_sourcelink_file).
+            set(sourcelink_fragments "")
+            # Tracked separately so --trace-expand doesn't dump sourcelink_fragments (which grows exponentially during the vcpkg ci build)
+            set(sourcelink_separator " ")
+
+            foreach(sourcelink_file IN LISTS sourcelink_files)
+                if(NOT EXISTS "${sourcelink_file}" OR IS_DIRECTORY "${sourcelink_file}")
+                    message(WARNING "Missing sourcelink file: ${sourcelink_file}")
+                    continue()
+                endif()
+                file(READ "${sourcelink_file}" sourcelink_contents)
+
+                # Parsing is the expensive part, so reuse this file's result from an earlier target when
+                # its contents and the installed directory substitution are unchanged.
+                string(MD5 cache_key "${installed_triplet_dir}|${sourcelink_file}")
+                set(cache_prefix "Z_VCPKG_SOURCELINK_CACHE_${cache_key}")
+                get_property(is_cached GLOBAL PROPERTY "${cache_prefix}_CONTENTS" SET)
+                if(is_cached)
+                    get_property(cached_contents GLOBAL PROPERTY "${cache_prefix}_CONTENTS")
+                    if(NOT cached_contents STREQUAL sourcelink_contents)
+                        set(is_cached OFF)
+                    endif()
+                endif()
+
+                if(is_cached)
+                    get_property(file_warning GLOBAL PROPERTY "${cache_prefix}_WARNING")
+                    get_property(file_entries GLOBAL PROPERTY "${cache_prefix}_ENTRIES")
+                else()
+                    z_vcpkg_sourcelink_parse_fragment(file_entries file_warning
+                        "${sourcelink_file}" "${sourcelink_contents}" "${installed_triplet_dir}")
+                    set_property(GLOBAL PROPERTY "${cache_prefix}_CONTENTS" "${sourcelink_contents}")
+                    set_property(GLOBAL PROPERTY "${cache_prefix}_WARNING" "${file_warning}")
+                    set_property(GLOBAL PROPERTY "${cache_prefix}_ENTRIES" "${file_entries}")
+                endif()
+
+                if(NOT file_warning STREQUAL "")
+                    message(WARNING "${file_warning}")
+                elseif(NOT file_entries STREQUAL "")
+                    # Each cached entry starts with ",", so the first entry written takes the leading separator instead.
+                    if(sourcelink_separator STREQUAL " ")
+                        string(SUBSTRING "${file_entries}" 1 -1 file_entries)
+                        string(APPEND sourcelink_fragments " ${file_entries}")
+                        set(sourcelink_separator ",")
+                    else()
+                        string(APPEND sourcelink_fragments "${file_entries}")
+                    endif()
+                endif()
+            endforeach()
+
+            # Output the combined sourcelink JSON file
+            # - The new contents are produced into a temporary file and then compared to the existing contents (if any),
+            #   which avoids unnecessary updates if nothing changed.
+            # - The separator is used to determine if any entries were added, as is a more efficient check than checking for an empty string
+            if(sourcelink_separator STREQUAL ",")
+                if(EXISTS "${Z_VCPKG_SOURCELINK_JSON}")
+                    file(MD5 "${Z_VCPKG_SOURCELINK_JSON}" sourcelink_json_hash)
+                else()
+                    set(sourcelink_json_hash "missing")
+                endif()
+
+                set(sourcelink_json_tmp "${Z_VCPKG_SOURCELINK_JSON}.tmp")
+                file(WRITE "${sourcelink_json_tmp}" "{\"documents\":{ \n")
+                file(APPEND "${sourcelink_json_tmp}" "${sourcelink_fragments}")
+                file(APPEND "${sourcelink_json_tmp}" "}}")
+                file(MD5 "${sourcelink_json_tmp}" sourcelink_json_tmp_hash)
+
+                if(NOT sourcelink_json_hash STREQUAL sourcelink_json_tmp_hash)
+                    file(RENAME "${sourcelink_json_tmp}" "${Z_VCPKG_SOURCELINK_JSON}")
+                else()
+                    file(REMOVE "${sourcelink_json_tmp}")
+                endif()
+
+                set(Z_VCPKG_SOURCELINK_LINK_OPTS "/sourcelink:${Z_VCPKG_SOURCELINK_JSON}")
+            endif()
+        endif()
+
+        if(Z_VCPKG_SOURCELINK_LINK_OPTS)
+            if(DEFINED CMAKE_CUDA_COMPILER AND NOT CMAKE_CUDA_COMPILER STREQUAL "")
+                message(DEBUG "vcpkg: Detected CUDA compiler, so omitting unrecognized sourcelink linker option")
+            else()
+                set_property( TARGET ${target} APPEND PROPERTY LINK_OPTIONS "${Z_VCPKG_SOURCELINK_LINK_OPTS}")
+                # Relink when only the mappings change. Visual Studio generators track the file through the linker.
+                set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${Z_VCPKG_SOURCELINK_JSON}")
+            endif()
+        endif()
+    endif()
+endfunction()
+
 option(VCPKG_SETUP_CMAKE_PROGRAM_PATH  "Enable the setup of CMAKE_PROGRAM_PATH to vcpkg paths" ON)
 set(VCPKG_CAN_USE_HOST_TOOLS OFF)
 if(DEFINED VCPKG_HOST_TRIPLET AND NOT VCPKG_HOST_TRIPLET STREQUAL "")
@@ -676,6 +934,9 @@ function(add_executable)
         endif()
         set_target_properties("${target_name}" PROPERTIES VS_USER_PROPS do_not_import_user.props)
         set_target_properties("${target_name}" PROPERTIES VS_GLOBAL_VcpkgEnabled false)
+        if(NOT VCPKG_DISABLE_SOURCELINK)
+            vcpkg_add_sourcelink_link_options("${target_name}")
+        endif()
     endif()
 endfunction()
 
@@ -710,6 +971,9 @@ function(add_library)
         endif()
         set_target_properties("${target_name}" PROPERTIES VS_USER_PROPS do_not_import_user.props)
         set_target_properties("${target_name}" PROPERTIES VS_GLOBAL_VcpkgEnabled false)
+        if(NOT VCPKG_DISABLE_SOURCELINK)
+            vcpkg_add_sourcelink_link_options("${target_name}")
+        endif()
     endif()
 endfunction()
 
