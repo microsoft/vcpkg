@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO paullouisageneau/libdatachannel
     REF "v${VERSION}"
-    SHA512 524f98a2bea897ad96146aa4cb08e5cafcb4404637f548586c6ab32b4677616a0c171eaf258dd6e97d69bfeaf32bf8d8e3255dbc54af69b88860ff8f582090ab
+    SHA512 9d6fa652446a8aace24079bec99013b699b2f414d0ee62e2939901344529dd41e34443c72e5dded6969978bd69f361e5d5cfe7eb0edbab8145e3055fecf374c0
     HEAD_REF master
     PATCHES
         dependencies.diff
