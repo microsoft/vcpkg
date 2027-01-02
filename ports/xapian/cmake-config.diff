@@ -1,0 +1,43 @@
+diff --git a/cmake/xapian-config.cmake.in b/cmake/xapian-config.cmake.in
+index 3a5fbfe..7911fc1 100644
+--- a/cmake/xapian-config.cmake.in
++++ b/cmake/xapian-config.cmake.in
+@@ -1,12 +1,20 @@
+-SET(prefix "@prefix@")
+-SET(exec_prefix "@exec_prefix@")
++get_filename_component(prefix "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
++find_library(XAPIAN_LIBRARY_RELEASE NAMES xapian PATHS "${prefix}/lib" NO_DEFAULT_PATH)
++find_library(XAPIAN_LIBRARY_DEBUG NAMES xapian PATHS "${prefix}/debug/lib" NO_DEFAULT_PATH)
++include(SelectLibraryConfigurations)
++select_library_configurations(XAPIAN)
+ SET(XAPIAN_SHARED @XAPIAN_CMAKE_SHARED@ CACHE BOOL "Use shared xapian library")
+-SET(XAPIAN_SHARED_LIBRARY "@libdir@/libxapian@LIBRARY_VERSION_SUFFIX@@SHLIBEXT@@LIBRARY_SHARED_IMP_EXT@" CACHE FILEPATH "Shared Xapian library")
+-SET(XAPIAN_STATIC_LIBRARY "@libdir@/libxapian@LIBRARY_VERSION_SUFFIX@@LIBRARY_STATIC_EXT@" CACHE FILEPATH "Static Xapian library")
++SET(XAPIAN_SHARED_LIBRARY "${XAPIAN_LIBRARY}")
++SET(XAPIAN_STATIC_LIBRARY "${XAPIAN_LIBRARY}")
+ SET(XAPIAN_STATIC_DEP_LIBS "@XAPIAN_CMAKE_LIBS@" CACHE STRING "Dependencies of static xapian library")
+ IF(XAPIAN_SHARED)
+     SET(XAPIAN_LIBRARIES "${XAPIAN_SHARED_LIBRARY}")
+ ELSE()
++    include(CMakeFindDependencyMacro)
++    find_dependency(ZLIB)
++    if("${XAPIAN_STATIC_DEP_LIBS}" MATCHES "unofficial::UUID::uuid")
++        find_dependency(unofficial-libuuid CONFIG)
++    endif()
+     SET(XAPIAN_LIBRARIES "${XAPIAN_STATIC_LIBRARY};${XAPIAN_STATIC_DEP_LIBS}")
+ ENDIF()
+ SET(XAPIAN_INCLUDE_DIR "@incdir@" CACHE PATH "Include path for Xapian")
+diff --git a/configure.ac b/configure.ac
+index b0f9550..21e4f83 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -1640,7 +1640,8 @@ MAJOR_VERSION=`echo "$VERSION"|$SED 's/\..*//'`
+ [REVISION=`echo "$VERSION"|$SED 's/.*\.//;s/_.*$//'`]
+ 
+ dnl Convert the libs in $XAPIAN_LIBS to a CMake list.
+-XAPIAN_CMAKE_LIBS=`echo " $XAPIAN_LIBS" | $SED 's/ -l/;/g;s/ //g'`
++dnl vcpkg: zlib and libuuid are resolved with find_dependency().
++[XAPIAN_CMAKE_LIBS=`echo " $XAPIAN_LIBS " | $SED 's/ -L[^ ]*//g;s/ -l\(lib\)*z[sd]* / -lZLIB::ZLIB /;s/ -luuid / -lunofficial::UUID::uuid /;s/ -l/;/g;s/ //g'`]
+ AC_SUBST([XAPIAN_CMAKE_LIBS])
+ 
+ XAPIAN_CMAKE_SHARED=
