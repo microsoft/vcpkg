@@ -42,6 +42,27 @@ else()
     list(APPEND options -Dwith_glx=no)
 endif()
 
+if(VCPKG_TARGET_ARCHITECTURE STREQUAL "x64")
+    set(libva_driverdir "/usr/lib/x86_64-linux-gnu/dri:/usr/lib64/dri:/usr/lib/dri")
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "x86")
+    set(libva_driverdir "/usr/lib/i386-linux-gnu/dri:/usr/lib32/dri:/usr/lib/dri")
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm64")
+    set(libva_driverdir "/usr/lib/aarch64-linux-gnu/dri:/usr/lib64/dri:/usr/lib/dri")
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm")
+    set(libva_driverdir "/usr/lib/arm-linux-gnueabihf/dri:/usr/lib/dri")
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "s390x")
+    set(libva_driverdir "/usr/lib/s390x-linux-gnu/dri:/usr/lib64/dri:/usr/lib/dri")
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "ppc64le")
+    set(libva_driverdir "/usr/lib/powerpc64le-linux-gnu/dri:/usr/lib64/dri:/usr/lib/dri")
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "riscv64")
+    set(libva_driverdir "/usr/lib/riscv64-linux-gnu/dri:/usr/lib64/dri:/usr/lib/dri")
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "loongarch64")
+    set(libva_driverdir "/usr/lib/loongarch64-linux-gnu/dri:/usr/lib64/dri:/usr/lib/dri")
+else()
+    set(libva_driverdir "/usr/lib64/dri:/usr/lib/dri")
+endif()
+list(APPEND options "-Ddriverdir=${libva_driverdir}")
+
 vcpkg_configure_meson(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS ${options}

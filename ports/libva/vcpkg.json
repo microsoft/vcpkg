@@ -1,6 +1,7 @@
 {
   "name": "libva",
   "version": "2.24.1",
+  "port-version": 1,
   "description": "Libva is an implementation for VA-API (Video Acceleration API)",
   "homepage": "https://github.com/intel/libva",
   "license": "MIT",
