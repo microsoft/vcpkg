@@ -15,7 +15,7 @@ list(APPEND DEFINITIONS -DPACKAGE_VERSION="${PACKAGE_VERSION}")
 
 if(BUILD_SHARED_LIBS)
     if(WIN32)
-        list(APPEND DEFINITIONS -DLIBPLIST_EXPORT)
+        list(APPEND DEFINITIONS -DDLL_EXPORT)
     endif()
 else()
     list(APPEND DEFINITIONS -DLIBPLIST_STATIC)
@@ -88,7 +88,7 @@ endforeach()
 if(BUILD_TOOLS)
     add_executable(plistutil "tools/plistutil.c")
     target_compile_definitions(plistutil PRIVATE
-        -DPACKAGE_VERSION="2.3.0"
+        -DPACKAGE_VERSION="${PACKAGE_VERSION}"
         -DPACKAGE_URL="https://github.com/libimobiledevice/libplist"
         -DPACKAGE_BUGREPORT="https://github.com/libimobiledevice/libplist/issues"
     )
