@@ -1,35 +1,38 @@
-diff --git a/cmake/Modules/Generate.cmake b/cmake/Modules/Generate.cmake
-index 0ed67d63..9037fe05 100644
---- a/cmake/Modules/Generate.cmake
-+++ b/cmake/Modules/Generate.cmake
-@@ -157,11 +157,25 @@ function(IDLC_GENERATE_GENERIC)
-     endforeach()
- 
-     list(APPEND _outputs ${_file_outputs})
--    add_custom_command(
--      OUTPUT   ${_file_outputs}
--      COMMAND  ${_idlc_executable}
--      ARGS     ${_language} ${IDLC_ARGS} ${IDLC_INCLUDE_DIRS} ${_file}
--      DEPENDS  ${_files} ${_depends})
-+    if(APPLE)
-+      add_custom_command(
-+        OUTPUT   ${_file_outputs}
-+        COMMAND  ${CMAKE_COMMAND}
-+        ARGS     -E env "DYLD_LIBRARY_PATH=$<TARGET_FILE_DIR:${_idlc_executable}>/../../lib" $<TARGET_FILE:${_idlc_executable}> ${_language} ${IDLC_ARGS} ${IDLC_INCLUDE_DIRS} ${_file}
-+        DEPENDS  ${_files} ${_depends})
-+    elseif(UNIX)
-+      add_custom_command(
-+        OUTPUT   ${_file_outputs}
-+        COMMAND  ${CMAKE_COMMAND}
-+        ARGS     -E env "LD_LIBRARY_PATH=$<TARGET_FILE_DIR:${_idlc_executable}>/../../lib" $<TARGET_FILE:${_idlc_executable}> ${_language} ${IDLC_ARGS} ${IDLC_INCLUDE_DIRS} ${_file}
-+        DEPENDS  ${_files} ${_depends})
-+    else()
-+      add_custom_command(
-+        OUTPUT   ${_file_outputs}
-+        COMMAND  ${_idlc_executable}
-+        ARGS     ${_language} ${IDLC_ARGS} ${IDLC_INCLUDE_DIRS} ${_file}
-+        DEPENDS  ${_files} ${_depends})
-+    endif()
+diff --git a/src/tools/idlc/cmake/Generate.cmake b/src/tools/idlc/cmake/Generate.cmake
+index b96bbbc4..932bf350 100644
+--- a/src/tools/idlc/cmake/Generate.cmake
++++ b/src/tools/idlc/cmake/Generate.cmake
+@@ -270,11 +270,28 @@ function(IDLC_GENERATE_GENERIC)
+         DEPENDS  ${_files} ${_depends}
+         VERBATIM)
+     else()
+-      add_custom_command(
+-        OUTPUT   ${_file_outputs}
+-        COMMAND  ${_idlc_executable}
+-        ARGS     ${_language} ${IDLC_ARGS} ${IDLC_INCLUDE_DIRS} ${_file}
+-        DEPENDS  ${_files} ${_depends})
++      if(APPLE)
++        set(_idlc_loader_path "DYLD_LIBRARY_PATH")
++      elseif(UNIX)
++        set(_idlc_loader_path "LD_LIBRARY_PATH")
++      endif()
++
++      if(_idlc_loader_path)
++        add_custom_command(
++          OUTPUT ${_file_outputs}
++          COMMAND "${CMAKE_COMMAND}" -E env
++            "${_idlc_loader_path}=$<TARGET_FILE_DIR:${_idlc_executable}>/../../lib"
++            "$<TARGET_FILE:${_idlc_executable}>"
++            ${_language} ${IDLC_ARGS} ${IDLC_INCLUDE_DIRS} ${_file}
++          DEPENDS ${_files} ${_depends}
++          VERBATIM)
++      else()
++        add_custom_command(
++          OUTPUT   ${_file_outputs}
++          COMMAND  ${_idlc_executable}
++          ARGS     ${_language} ${IDLC_ARGS} ${IDLC_INCLUDE_DIRS} ${_file}
++          DEPENDS  ${_files} ${_depends})
++      endif()
+     endif()
    endforeach()
  
-   add_custom_target("${_target}_generate" DEPENDS "${_outputs}")
