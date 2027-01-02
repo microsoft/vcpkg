@@ -1,0 +1,31 @@
+diff --git a/builds/posix/make.shared.variables b/builds/posix/make.shared.variables
+index f55db6a793..6b8dd2dc5c 100644
+--- a/builds/posix/make.shared.variables
++++ b/builds/posix/make.shared.variables
+@@ -34,6 +34,11 @@ CO4:= $(call dirObjects,common/sha2)
+ Common_Objects:= $(CO1) $(CO2) $(CO3) $(CO4)
+ # $(CO5) $(CO6)
+ 
++# SimilarToRegex requires re2 and is not used by the client library
++ifeq ($(CLIENT_ONLY_FLG),Y)
++Common_Objects:= $(filter-out $(OBJ)/common/SimilarToRegex.o,$(Common_Objects))
++endif
++
+ AllObjects += $(Common_Objects)
+ 
+ # Common test files
+diff --git a/builds/win32/msvc15/common.vcxproj b/builds/win32/msvc15/common.vcxproj
+index a5bde75585..a1d4754d86 100644
+--- a/builds/win32/msvc15/common.vcxproj
++++ b/builds/win32/msvc15/common.vcxproj
+@@ -123,7 +123,9 @@
+     <ClCompile Include="..\..\..\src\common\security.cpp" />
+     <ClCompile Include="..\..\..\src\common\sha.cpp" />
+     <ClCompile Include="..\..\..\src\common\sha2\sha2.cpp" />
+-    <ClCompile Include="..\..\..\src\common\SimilarToRegex.cpp" />
++    <ClCompile Include="..\..\..\src\common\SimilarToRegex.cpp">
++      <ExcludedFromBuild Condition="'$(FB_CLIENT_ONLY)'!=''">true</ExcludedFromBuild>
++    </ClCompile>
+     <ClCompile Include="..\..\..\src\common\StatementMetadata.cpp" />
+     <ClCompile Include="..\..\..\src\common\StatusArg.cpp" />
+     <ClCompile Include="..\..\..\src\common\StatusHolder.cpp" />
