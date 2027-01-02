@@ -12,7 +12,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO calvinhxx/Fluent-Qt
     REF "v${VERSION}"
-    SHA512 469590b2dd15d759f327793a7a1a8602462299caf0c541b0d3378f3e0a303b0c1c6ae2a5608d672ce8d77627f0122defd166e27c0b1ccdaca4aade93e34c4414
+    SHA512 9b1ba7c42e5f24d051086875182e7dc38789612fa70a64f9634e99cb4dd623d5de820eae09674df4f0d8d5d37e313664c05c0c147e2e484e12c6915090a8db82
     PATCHES ${direct_include_patch}
 )
 
@@ -21,6 +21,7 @@ vcpkg_cmake_configure(
     OPTIONS
         -DFLUENT_QT_BUILD_EXAMPLES=OFF
         -DFLUENT_QT_DEBUG_RELEASE_RUNTIME=OFF
+        -DFLUENT_QT_INTERFACE_ZOOM_LIVE=OFF
 )
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME FluentQt CONFIG_PATH lib/cmake/FluentQt)
