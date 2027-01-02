@@ -3,4 +3,16 @@ The GameInput package provides CMake targets:
     find_package(gameinput CONFIG REQUIRED)
     target_link_libraries(main PRIVATE Microsoft::GameInput)
 
+Use TARGET_RUNTIME_DLLS to copy GameInputRedist.dll
+
+For Windows, you should also include GameInputRawInputProxy.exe:
+
+    if(TARGET Microsoft::GameInput)
+      get_target_property(runtime_Files Microsoft::GameInput INTERFACE_RUNTIME_FILES)
+
+      if(runtime_Files)
+         # copy ${runtime_Files} to your TARGET_FILE_DIR
+      endif()
+    endif()
+
 Note that the GameInputRedist.msi must be installed on the target system for Windows.

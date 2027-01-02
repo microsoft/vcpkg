@@ -3,10 +3,13 @@ get_filename_component(_gameinput_root "${_gameinput_root}" PATH)
 
 set(_gameinput_root_lib "${_gameinput_root}/lib/@LIB_NAME@")
 
-add_library(Microsoft::GameInput INTERFACE IMPORTED)
+add_library(Microsoft::GameInput SHARED IMPORTED)
 set_target_properties(Microsoft::GameInput PROPERTIES
-   INTERFACE_LINK_LIBRARIES      "${_gameinput_root_lib}"
-   INTERFACE_INCLUDE_DIRECTORIES "${_gameinput_root}/include")
+   IMPORTED_LOCATION                   "${_gameinput_root}/bin/GameInputRedist.dll"
+   IMPORTED_IMPLIB                     "${_gameinput_root_lib}"
+   INTERFACE_INCLUDE_DIRECTORIES       "${_gameinput_root}/include"
+   INTERFACE_RUNTIME_FILES             "${_gameinput_root}/bin/GameInputRawInputProxy.exe"
+   IMPORTED_LINK_INTERFACE_LANGUAGES   "C")
 
 unset(_gameinput_root_lib)
 unset(_gameinput_root)

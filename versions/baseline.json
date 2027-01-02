@@ -2618,11 +2618,11 @@
     },
     "directxtk": {
       "baseline": "2026-12-14",
-      "port-version": 0
+      "port-version": 1
     },
     "directxtk12": {
       "baseline": "2026-12-14",
-      "port-version": 0
+      "port-version": 1
     },
     "dirent": {
       "baseline": "1.26",
@@ -3393,7 +3393,7 @@
       "port-version": 0
     },
     "gameinput": {
-      "baseline": "3.4.218",
+      "baseline": "4.0.306",
       "port-version": 0
     },
     "gamenetworkingsockets": {

@@ -1,0 +1,32 @@
+diff --git a/Inc/SimpleMath.h b/Inc/SimpleMath.h
+index 7a3c073..bbeac85 100644
+--- a/Inc/SimpleMath.h
++++ b/Inc/SimpleMath.h
+@@ -121,8 +121,10 @@ namespace DirectX
+ 
+             // Comparison operators
+ #if (__cplusplus >= 202002L)
+-            bool operator==(Rectangle const&) const    = default;
+-            auto operator<= > (Rectangle const&) const = default;
++            bool operator==(Rectangle const&) const = default;
++            // clang-format off
++            auto operator<=>(Rectangle const&) const = default;
++            // clang-format on
+ #else
+             bool operator==(Rectangle const& r) const noexcept
+             {
+@@ -1417,8 +1419,10 @@ namespace DirectX
+ 
+             // Comparison operators
+ #if (__cplusplus >= 202002L)
+-            bool operator==(Viewport const&) const    = default;
+-            auto operator<= > (Viewport const&) const = default;
++            bool operator==(Viewport const&) const = default;
++            // clang-format off
++            auto operator<=>(Viewport const&) const = default;
++            // clang-format on
+ #else
+             bool operator==(Viewport const& vp) const noexcept;
+             bool operator!=(Viewport const& vp) const noexcept;
+-- 
+2.56.1.vfs.0.1

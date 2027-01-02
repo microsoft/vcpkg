@@ -6,6 +6,9 @@ vcpkg_from_github(
     REF ${DIRECTXTK_TAG}
     SHA512 2c9d54c09cc5fba93fb128c7b6157a9111d20a56fb412ff18f846057bbb906a374d7e3c99a6c4cdd46a1f6872b1d71f44577e5bec518a591235ed88ffb6aef52
     HEAD_REF main
+    PATCHES
+      fix-c-20-math.patch
+      fix-gameinput-v4.patch
 )
 
 vcpkg_check_features(
