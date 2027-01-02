@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO paullouisageneau/libjuice
     REF "v${VERSION}"
-    SHA512 680d78e1003b11c3ef264e2f46e3cce1cebff29c4432ebe6e0531ecf7bef76a805201af0c07d61f962846add7d8532368605bb54abf934e83929e020b225cb6e
+    SHA512 42c34266392936d7e8b2d86e234c736a4c22af3f6c6a88e9c8fa0418b07e8676894ba8b13de5f7f433efbf84bf1e2e154e580b419713456e6f4767ae33cccbd7
     HEAD_REF master
     PATCHES
         dependencies.diff
